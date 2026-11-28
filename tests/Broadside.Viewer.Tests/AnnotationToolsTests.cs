@@ -487,6 +487,29 @@ public sealed class AnnotationToolsTests
     }
 
     [Fact]
+    public async Task The_preview_becomes_one_quad_per_segment_in_viewport_pixels_with_the_styles_color()
+    {
+        await using Fixture f = await Fixture.OpenAsync(Blank());
+        PageLayout layout = await PageLayout.CreateAsync(f.Session, cancellationToken: Token);
+        var viewport = new Viewport(0, 0, 612, 2000, 2);
+        f.Tools.Active = AnnotationToolKind.Rectangle;
+        f.Tools.PointerDown(new PagePoint(0, 100, 100), PointerKind.Mouse);
+        f.Tools.PointerMove(new PagePoint(0, 200, 150));
+        AnnotationToolPreview preview = f.Tools.Preview!;
+        Assert.Equal(4, preview.GetStrokeQuads(layout, viewport, [])); // the count it needs, whatever fits
+        var quads = new Quad[4];
+        Assert.Equal(4, preview.GetStrokeQuads(layout, viewport, quads));
+
+        // The bottom edge from (100, 100) to (200, 100): 200 pixels long plus the square caps, the style's 2 points (4 pixels) wide.
+        PathPoint start = layout.PageToViewport(viewport, 0, 100, 100);
+        Quad bottom = quads[0];
+        Assert.Equal(start.X - 2, Math.Min(bottom.BottomLeft.X, bottom.TopLeft.X), 6);
+        Assert.Equal(4, Math.Abs(bottom.BottomLeft.Y - bottom.TopLeft.Y), 6);
+        Assert.Equal(204, Math.Abs(bottom.BottomRight.X - bottom.BottomLeft.X), 6);
+        Assert.Equal(0xFFD91A1Au, preview.Argb); // red (0.85, 0.1, 0.1), opaque
+    }
+
+    [Fact]
     public void Simplify_keeps_the_points_beyond_the_tolerance()
     {
         PathPoint[] zigzag = [new(0, 0), new(1, 0.1), new(2, 0), new(3, 5), new(4, 0)];

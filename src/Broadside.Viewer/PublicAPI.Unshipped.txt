@@ -232,7 +232,6 @@ const Broadside.Viewer.SigningFlow.DragThreshold = 4 -> double
 static Broadside.Viewer.SignaturePad.FromText(string! name, Broadside.Fonts.PdfCanvasFont! font, double width, double height) -> Broadside.Viewer.SignaturePad!
 Broadside.Viewer.CertificateRequestedEventArgs
 Broadside.Viewer.CertificateRequestedEventArgs.CertificateRequestedEventArgs(Broadside.Viewer.SigningRequest! request) -> void
-Broadside.Viewer.CertificateRequestedEventArgs.GetSignerAsync() -> System.Threading.Tasks.Task<Broadside.Signatures.IPdfSigner?>!
 Broadside.Viewer.CertificateRequestedEventArgs.PendingSigner.get -> System.Threading.Tasks.Task<Broadside.Signatures.IPdfSigner?>?
 Broadside.Viewer.CertificateRequestedEventArgs.PendingSigner.set -> void
 Broadside.Viewer.CertificateRequestedEventArgs.Request.get -> Broadside.Viewer.SigningRequest!

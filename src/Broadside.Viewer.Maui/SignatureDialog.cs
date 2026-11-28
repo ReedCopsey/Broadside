@@ -34,6 +34,7 @@ public sealed class SignatureDialog : ContentPage
     private readonly Entry _name = new() { Placeholder = "Your name", AutomationId = "signature-name" };
     private readonly Label _preview = new() { FontAttributes = FontAttributes.Italic, FontSize = 30 };
     private readonly Label _imageStatus = new() { Text = "No image chosen" };
+    private bool _finished;
 
     /// <summary>Initializes a new instance of the <see cref="SignatureDialog"/> class.</summary>
     /// <param name="model">The dialog's state.</param>
@@ -139,11 +140,12 @@ public sealed class SignatureDialog : ContentPage
     /// <summary>Ends the dialog as a button does (tests and the buttons).</summary>
     internal void Finish(SignatureDialogResult result)
     {
-        if (result == SignatureDialogResult.Electronic && !Model.CanAddElectronic || result == SignatureDialogResult.Digital && !Model.CanSignDigitally)
+        if (_finished || result == SignatureDialogResult.Electronic && !Model.CanAddElectronic || result == SignatureDialogResult.Digital && !Model.CanSignDigitally)
         {
             return;
         }
 
+        _finished = true;
         Result = result;
         Completed?.Invoke(this, EventArgs.Empty);
     }

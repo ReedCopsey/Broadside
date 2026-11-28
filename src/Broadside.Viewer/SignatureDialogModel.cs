@@ -232,8 +232,4 @@ public sealed class CertificateRequestedEventArgs : EventArgs
 
     /// <summary>Gets or sets the signer when the app asks the user asynchronously (a certificate picker); it wins over <see cref="Signer"/>.</summary>
     public Task<IPdfSigner?>? PendingSigner { get; set; }
-
-    /// <summary>Gets the signer the handlers supplied.</summary>
-    /// <returns>The signer, or <see langword="null"/> when none was supplied.</returns>
-    public Task<IPdfSigner?> GetSignerAsync() => PendingSigner ?? Task.FromResult(Signer);
 }

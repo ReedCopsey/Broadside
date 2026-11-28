@@ -33,9 +33,10 @@ public sealed partial class PdfView
     /// placement the user places the signature on a page after the dialog closes (a click, or a drag for the area).
     /// </summary>
     /// <param name="placement">Where the signature goes (an unsigned field), or <see langword="null"/> to place it afterwards.</param>
+    /// <param name="cancellationToken">Closes the dialog, as Cancel does.</param>
     /// <returns>A task that completes when the dialog has closed and its result is carried out (or a placement started).</returns>
     /// <remarks>ISO 32000-2 §12.7.5.5, §12.5.6.13 and §12.8.1.</remarks>
-    public async Task ShowSignatureDialogAsync(SignaturePlacement? placement = null)
+    public async Task ShowSignatureDialogAsync(SignaturePlacement? placement = null, CancellationToken cancellationToken = default)
     {
         if (Signing is not { } signing)
         {
@@ -43,6 +44,7 @@ public sealed partial class PdfView
         }
 
         var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement));
+        using CancellationTokenRegistration closing = cancellationToken.Register(() => dialog.Close());
         if (TopLevel.GetTopLevel(this) is Window owner)
         {
             await dialog.ShowDialog(owner).ConfigureAwait(true);
@@ -109,7 +111,7 @@ public sealed partial class PdfView
 
             var request = new CertificateRequestedEventArgs(model.CreateRequest());
             CertificateRequested?.Invoke(this, request);
-            if (await request.GetSignerAsync().ConfigureAwait(true) is { } signer)
+            if ((request.PendingSigner is { } pending ? await pending.ConfigureAwait(true) : request.Signer) is { } signer)
             {
                 await SignAsync(signer, request.Request).ConfigureAwait(true);
             }
@@ -132,7 +134,7 @@ public sealed partial class PdfView
             }
             else
             {
-                Dispatcher.UIThread.Post(() => _ = ShowSignatureDialogAsync(e.Placement));
+                Dispatcher.UIThread.Post(() => _ = ShowSignatureDialogAsync(e.Placement, CancellationToken.None));
             }
         };
         Controller.SignaturePlaced += (_, e) =>

@@ -96,7 +96,7 @@ public sealed partial class PdfView
 
             var request = new CertificateRequestedEventArgs(model.CreateRequest());
             CertificateRequested?.Invoke(this, request);
-            if (await request.GetSignerAsync().ConfigureAwait(true) is { } signer)
+            if ((request.PendingSigner is { } pending ? await pending.ConfigureAwait(true) : request.Signer) is { } signer)
             {
                 await SignAsync(signer, request.Request).ConfigureAwait(true);
             }

@@ -32,15 +32,8 @@ public sealed partial class HtmlFigureTests
     }
 
     [Fact]
-    public void The_scale_sets_the_size_of_a_rendered_region_and_must_be_positive()
+    public void The_rasterizer_needs_options()
     {
-        using PdfDocument document = PdfDocument.Open(FigureSamples.Vector());
-
-        ImageResult png = SingleImage(document.ExtractHtml(new HtmlSaveOptions().WithFragment(true).UseFigureRasterizer(1)));
-
-        Assert.Equal((200, 100), (png.Width, png.Height));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new HtmlSaveOptions().UseFigureRasterizer(0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new HtmlSaveOptions().UseFigureRasterizer(double.NaN));
         Assert.Throws<ArgumentNullException>(() => HtmlRenderingExtensions.UseFigureRasterizer(null!));
     }
 

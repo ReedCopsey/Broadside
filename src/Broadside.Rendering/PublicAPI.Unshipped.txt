@@ -1,5 +1,3 @@
 #nullable enable
 Broadside.Rendering.HtmlRenderingExtensions
-const Broadside.Rendering.HtmlRenderingExtensions.DefaultScale = 2 -> double
 static Broadside.Rendering.HtmlRenderingExtensions.UseFigureRasterizer(this Broadside.Layout.HtmlSaveOptions! options) -> Broadside.Layout.HtmlSaveOptions!
-static Broadside.Rendering.HtmlRenderingExtensions.UseFigureRasterizer(this Broadside.Layout.HtmlSaveOptions! options, double scale) -> Broadside.Layout.HtmlSaveOptions!

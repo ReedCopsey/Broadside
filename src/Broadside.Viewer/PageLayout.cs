@@ -585,6 +585,53 @@ public sealed class PageLayout
         return Clamp(viewport with { X = (box.X * zoom) - x, Y = (box.Y * zoom) - y });
     }
 
+    /// <summary>
+    /// Moves a viewport from a layout of the pages before a change of the page list (pages moved, inserted or removed, issue #654) to
+    /// this one, so that it keeps showing the page it showed: that page keeps its top-left corner where it was in the viewport, at the
+    /// same zoom, wherever it went. When that page was removed, the first page after it that is still there takes its place, else the
+    /// last one before it.
+    /// </summary>
+    /// <param name="previous">The layout the viewport was in, of the pages before the change.</param>
+    /// <param name="viewport">The viewport.</param>
+    /// <param name="oldToNew">For each page of <paramref name="previous"/>, its index in this layout, or -1 when it was removed (<see cref="PagesChangedEventArgs.OldToNew"/>).</param>
+    /// <returns>The viewport in this layout, kept inside the content (<see cref="Clamp"/>).</returns>
+    /// <remarks>ISO 32000-2 §7.7.3. Spec #33 viewer capability 3.</remarks>
+    public Viewport Anchor(PageLayout previous, in Viewport viewport, IReadOnlyList<int> oldToNew)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        ArgumentNullException.ThrowIfNull(oldToNew);
+        CheckViewport(viewport);
+        int page = previous.GetCurrentPage(viewport);
+        if (page < 0 || page >= previous.PageCount || PageCount == 0)
+        {
+            return Clamp(viewport);
+        }
+
+        int target = -1;
+        for (int p = page; p < oldToNew.Count && target < 0; p++)
+        {
+            target = oldToNew[p];
+        }
+
+        for (int p = Math.Min(page, oldToNew.Count) - 1; p >= 0 && target < 0; p--)
+        {
+            target = oldToNew[p];
+        }
+
+        if (target < 0 || target >= PageCount)
+        {
+            return Clamp(viewport);
+        }
+
+        (double originX, double originY) = previous.Origin(viewport);
+        LayoutRectangle was = previous._bounds[page];
+        LayoutRectangle box = _bounds[target];
+        double zoom = viewport.Zoom;
+        double x = (was.X * zoom) + originX;
+        double y = (was.Y * zoom) + originY;
+        return Clamp(viewport with { X = (box.X * zoom) - x, Y = (box.Y * zoom) - y });
+    }
+
     /// <summary>The scroll offsets along the strip a viewport may take (see <see cref="Clamp"/>).</summary>
     internal (double Min, double Max) AlongRange(in Viewport viewport)
     {

@@ -37,7 +37,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     private static readonly CosName ColumnOrder = new("C");
 
     private readonly TileScheduler? _scheduler;
-    private readonly AnnotationPage?[] _pages;
+    private AnnotationPage?[] _pages;
 
     // A remote document's named destinations, resolved off the UI thread when a page's links load (issue #420): the Dests tree of a
     // linearized file lies after its pages (Annex F, F.3.10), so resolving a name at activation would need a synchronous fetch.
@@ -62,6 +62,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         Session = session;
         _scheduler = scheduler;
         _pages = new AnnotationPage?[session.PageCount];
+        session.PagesChanging += OnPagesChanging;
     }
 
     /// <summary>Raised when the hovered, selected or focused annotation changes, or a dragged annotation moves: redraw the chrome.</summary>
@@ -207,9 +208,10 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <returns>How many annotations of the page take part (see <see cref="AnnotationTarget.Index"/>).</returns>
     public async ValueTask<int> ReadPageAsync(int pageIndex, CancellationToken cancellationToken = default)
     {
+        AnnotationPage?[] pages = _pages; // a load the pages changed under fills the old array, which is dropped (issue #654)
         ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, _pages.Length);
-        if (_pages[pageIndex] is { } loaded)
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, pages.Length);
+        if (pages[pageIndex] is { } loaded)
         {
             return loaded.Count;
         }
@@ -239,14 +241,30 @@ public sealed class AnnotationLayer : IAccessibleElementSource
                     CancellationToken.None).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(true);
-        _pages[pageIndex] ??= created;
+        pages[pageIndex] ??= created;
         if (_xfaForm is { } xfa && !_xfaRaised)
         {
             _xfaRaised = true;
             XfaFormDetected?.Invoke(this, xfa);
         }
 
-        return _pages[pageIndex]!.Count;
+        return pages[pageIndex]!.Count;
+    }
+
+    /// <summary>
+    /// The document's pages changed (issue #654): every page's annotations are read again when next needed, and the hovered, pressed,
+    /// selected and focused annotations are let go (their page indices name other pages now).
+    /// </summary>
+    private void OnPagesChanging(object? sender, PagesChangedEventArgs e)
+    {
+        _pages = new AnnotationPage?[e.PageCount];
+        _loads.Reset();
+        _pressed = null;
+        _dragging = false;
+        Hovered = null;
+        Selected = null;
+        Focused = null;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

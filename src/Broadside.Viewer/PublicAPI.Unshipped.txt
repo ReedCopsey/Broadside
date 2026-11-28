@@ -143,3 +143,41 @@ Broadside.Viewer.PageInvalidation.PageInvalidation(int PageIndex, Broadside.PdfR
 const Broadside.Viewer.ViewerCommandIds.EditRedo = "edit.redo" -> string!
 const Broadside.Viewer.ViewerCommandIds.EditUndo = "edit.undo" -> string!
 static Broadside.Viewer.ViewerCommandIds.Editing.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Viewer.DocumentSession.PagesChanged -> System.EventHandler<Broadside.Viewer.PagesChangedEventArgs!>?
+Broadside.Viewer.PageLayout.Anchor(Broadside.Viewer.PageLayout! previous, in Broadside.Viewer.Viewport viewport, System.Collections.Generic.IReadOnlyList<int>! oldToNew) -> Broadside.Viewer.Viewport
+Broadside.Viewer.PageOrganizer
+Broadside.Viewer.PageOrganizer.CanEdit.get -> bool
+Broadside.Viewer.PageOrganizer.ClearSelection() -> void
+Broadside.Viewer.PageOrganizer.Delete(System.Collections.Generic.IReadOnlyList<int>! pages) -> bool
+Broadside.Viewer.PageOrganizer.Dispose() -> void
+Broadside.Viewer.PageOrganizer.ExtractAsync(System.Collections.Generic.IReadOnlyList<int>! pages, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.PageOrganizer.InsertBlank(int atIndex, Broadside.PdfRectangle? mediaBox = null) -> int
+Broadside.Viewer.PageOrganizer.InsertFromAsync(Broadside.PdfDocument! source, System.Range pages, int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Broadside.Viewer.PageOrganizer.Move(System.Collections.Generic.IReadOnlyList<int>! pages, int toIndex) -> bool
+Broadside.Viewer.PageOrganizer.PageCount.get -> int
+Broadside.Viewer.PageOrganizer.PageOrganizer(Broadside.Viewer.DocumentSession! session, Broadside.Viewer.EditHistory? history = null) -> void
+Broadside.Viewer.PageOrganizer.PagesChanged -> System.EventHandler<Broadside.Viewer.PagesChangedEventArgs!>?
+Broadside.Viewer.PageOrganizer.Rotate(System.Collections.Generic.IReadOnlyList<int>! pages, int quarterTurns) -> bool
+Broadside.Viewer.PageOrganizer.Select(int pageIndex, bool extend = false, bool range = false) -> void
+Broadside.Viewer.PageOrganizer.Selected.get -> System.Collections.Generic.IReadOnlySet<int>!
+Broadside.Viewer.PageOrganizer.SelectionChanged -> System.EventHandler?
+Broadside.Viewer.PageOrganizer.Session.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.PageOrganizer.Warning -> System.EventHandler<Broadside.Viewer.PageOrganizerWarningEventArgs!>?
+Broadside.Viewer.PageOrganizerWarning
+Broadside.Viewer.PageOrganizerWarning.InvalidatesSignatures = 0 -> Broadside.Viewer.PageOrganizerWarning
+Broadside.Viewer.PageOrganizerWarning.OrphansStructure = 1 -> Broadside.Viewer.PageOrganizerWarning
+Broadside.Viewer.PageOrganizerWarningEventArgs
+Broadside.Viewer.PageOrganizerWarningEventArgs.Cancel.get -> bool
+Broadside.Viewer.PageOrganizerWarningEventArgs.Cancel.set -> void
+Broadside.Viewer.PageOrganizerWarningEventArgs.Kind.get -> Broadside.Viewer.PageOrganizerWarning
+Broadside.Viewer.PagesChangedEventArgs
+Broadside.Viewer.PagesChangedEventArgs.OldToNew.get -> System.Collections.Generic.IReadOnlyList<int>!
+Broadside.Viewer.PagesChangedEventArgs.PageCount.get -> int
+Broadside.Viewer.PageOrganizer.HandleKey(Broadside.Viewer.InputKey key, Broadside.Viewer.InputModifiers modifiers, int columns = 1) -> bool
+Broadside.Viewer.PageOrganizer.FocusedPage.get -> int
+Broadside.Viewer.PageOrganizer.InsertFileAsync(System.IO.Stream! file, int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Broadside.Viewer.PageOpenRequestedEventArgs
+Broadside.Viewer.PageOpenRequestedEventArgs.File.get -> System.Threading.Tasks.Task<System.IO.Stream?>?
+Broadside.Viewer.PageOpenRequestedEventArgs.File.set -> void
+Broadside.Viewer.PageOpenRequestedEventArgs.InsertIndex.get -> int
+Broadside.Viewer.PageOpenRequestedEventArgs.PageOpenRequestedEventArgs(int insertIndex) -> void

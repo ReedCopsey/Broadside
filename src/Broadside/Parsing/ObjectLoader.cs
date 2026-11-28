@@ -55,6 +55,7 @@ internal sealed class ObjectLoader
     private ConcurrentDictionary<CosReference, ObjectSourceBytes>? _sourceBytes;
     private Dictionary<int, CosObject>? _added;
     private Dictionary<int, int>? _removed;
+    private HashSet<int>? _removedAdded; // numbers of added objects removed again: Restore may put them back
     private HashSet<int>? _referencedAbove;
     private int _nextNumber; // Negative once no number is left above: minus the lowest number LowestUnusedNumber may take next.
 
@@ -246,10 +247,12 @@ internal sealed class ObjectLoader
         int number = reference.ObjectNumber;
         if (_added is { } added && reference.Generation == 0 && added.Remove(number, out CosObject? addedValue))
         {
+            (_removedAdded ??= []).Add(number);
             Hooks.Cache.Remove(reference);
             ObjectsChanged();
             CosChangeLog.OnRevert(() =>
             {
+                _removedAdded.Remove(number);
                 added[number] = addedValue;
                 Hooks.Cache.Publish(reference, addedValue);
                 ObjectsChanged();
@@ -284,6 +287,39 @@ internal sealed class ObjectLoader
             ObjectsChanged();
         });
         return true;
+    }
+
+    /// <summary>
+    /// Puts back an object <see cref="Remove"/> took out, as <paramref name="value"/> under the same number and generation, so
+    /// references to it resolve again (a page whose removal is undone, issue #654). Only until the next incremental update in place
+    /// (<see cref="Rebase"/>), which writes the number as free.
+    /// </summary>
+    /// <param name="reference">The removed object's number and generation.</param>
+    /// <param name="value">The object, as it was when removed.</param>
+    /// <returns><see langword="false"/> when the object was not removed through this loader, or the number is in use again.</returns>
+    public bool Restore(CosReference reference, CosObject value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        int number = reference.ObjectNumber;
+        if (_removed is { } removed && removed.TryGetValue(number, out int generation) && generation == reference.Generation)
+        {
+            removed.Remove(number);
+            Hooks.Cache.Publish(reference, value);
+            ObjectsChanged();
+            CosChangeLog.OnRevert(() => Remove(reference));
+            return true;
+        }
+
+        if (_removedAdded is { } removedAdded && reference.Generation == 0 && removedAdded.Remove(number))
+        {
+            (_added ??= [])[number] = value;
+            Hooks.Cache.Publish(reference, value);
+            ObjectsChanged();
+            CosChangeLog.OnRevert(() => Remove(reference));
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Records that an object was added or removed: caches that resolved references through the loader are stale.</summary>
@@ -364,6 +400,7 @@ internal sealed class ObjectLoader
 
         _added = null;
         _removed = null;
+        _removedAdded = null;
         _nextNumber = 0;
     }
 

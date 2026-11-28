@@ -37,8 +37,8 @@ public sealed class DocumentSearch : IDisposable
 
     private readonly Lock _lock = new();
     private readonly CancellationTokenSource _disposed = new();
-    private readonly SearchableText?[] _pages;
-    private readonly List<SearchMatch>?[] _pageMatches;
+    private SearchableText?[] _pages;
+    private List<SearchMatch>?[] _pageMatches;
     private readonly List<SearchMatch> _matches = [];
     private SearchMatch[]? _snapshot;
     private CancellationTokenSource? _pass;
@@ -61,6 +61,7 @@ public sealed class DocumentSearch : IDisposable
         Session = session;
         _pages = new SearchableText?[session.PageCount];
         _pageMatches = new List<SearchMatch>?[session.PageCount];
+        session.PagesChanging += OnPagesChanging;
     }
 
     /// <summary>Raised when matches arrive, when the current match moves, and as pages are indexed (so a shell shows progress and redraws).</summary>
@@ -310,6 +311,38 @@ public sealed class DocumentSearch : IDisposable
         }
     }
 
+    /// <summary>
+    /// The document's pages changed (issue #654): the index and the results are dropped, and a query in force is searched again, its
+    /// pages indexed as the pass reaches them.
+    /// </summary>
+    private void OnPagesChanging(object? sender, PagesChangedEventArgs e)
+    {
+        int generation;
+        bool search;
+        lock (_lock)
+        {
+            if (_disposed.IsCancellationRequested)
+            {
+                return;
+            }
+
+            generation = Reset();
+            _pages = new SearchableText?[e.PageCount];
+            _pageMatches = new List<SearchMatch>?[e.PageCount];
+            Volatile.Write(ref _indexed, 0);
+            Volatile.Write(ref _failed, 0);
+            _startPage = e.PageCount == 0 ? 0 : Math.Clamp(e.Map(_startPage) is >= 0 and int mapped ? mapped : _startPage, 0, e.PageCount - 1);
+            search = _textQuery is not null;
+        }
+
+        if (search)
+        {
+            StartPass(generation);
+        }
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Cancels the running pass and clears the results; returns the new generation. Called under the lock.</summary>
     private int Reset()
     {
@@ -395,9 +428,9 @@ public sealed class DocumentSearch : IDisposable
                 await SearchPageAsync(generation, page, token).ConfigureAwait(false);
             }
         }
-        catch (Exception exception) when (exception is OperationCanceledException or ObjectDisposedException)
+        catch (Exception exception) when (exception is OperationCanceledException or ObjectDisposedException || token.IsCancellationRequested)
         {
-            // A newer query, the search's disposal or the session's closing stopped the pass.
+            // A newer query, the search's disposal, the session's closing or a change of the pages stopped the pass.
         }
         finally
         {
@@ -408,11 +441,17 @@ public sealed class DocumentSearch : IDisposable
 
     private async Task SearchPageAsync(int generation, int pageIndex, CancellationToken token)
     {
-        SearchableText? page = Volatile.Read(ref _pages[pageIndex]);
+        SearchableText?[] pages = _pages; // a page indexed as the pages changed fills the old array, which is dropped (issue #654)
+        if ((uint)pageIndex >= (uint)pages.Length)
+        {
+            return;
+        }
+
+        SearchableText? page = Volatile.Read(ref pages[pageIndex]);
         if (page is null)
         {
             page = await IndexPageAsync(pageIndex, token).ConfigureAwait(false);
-            if (Interlocked.CompareExchange(ref _pages[pageIndex], page, null) is { } raced)
+            if (Interlocked.CompareExchange(ref pages[pageIndex], page, null) is { } raced)
             {
                 page = raced;
             }

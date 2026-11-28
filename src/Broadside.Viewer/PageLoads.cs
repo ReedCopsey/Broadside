@@ -10,6 +10,18 @@ internal sealed class PageLoads<T>
     private readonly Lock _lock = new();
     private readonly Dictionary<int, Task<T>> _running = [];
 
+    /// <summary>
+    /// Forgets the loads in progress (the document's pages changed, issue #654): they finish for whoever waits on them, and the next
+    /// request for a page starts a load of its own.
+    /// </summary>
+    public void Reset()
+    {
+        lock (_lock)
+        {
+            _running.Clear();
+        }
+    }
+
     public Task<T> LoadAsync(int pageIndex, Func<Task<T>> load, CancellationToken cancellationToken)
     {
         TaskCompletionSource<T>? owner = null;
@@ -52,7 +64,10 @@ internal sealed class PageLoads<T>
         {
             lock (_lock)
             {
-                _running.Remove(pageIndex);
+                if (_running.TryGetValue(pageIndex, out Task<T>? current) && current == owner.Task)
+                {
+                    _running.Remove(pageIndex);
+                }
             }
         }
     }

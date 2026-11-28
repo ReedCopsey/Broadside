@@ -185,6 +185,7 @@ internal sealed class ViewerController : IDisposable
         }
 
         _session = session;
+        session.PagesChanged += OnPagesChanged; // a page organizer's edits relayout the view (#654)
         _ownsSession = ownsSession;
         if (_colorFilter is { } filter)
         {
@@ -916,6 +917,53 @@ internal sealed class ViewerController : IDisposable
         _selectPointer = pointer;
         _mode = PointerMode.Select;
         return false;
+    }
+
+    /// <summary>
+    /// The document's pages were moved, rotated, inserted or removed (a page organizer's edit, or its undo or redo; issue #654): the
+    /// pages are laid out again with the page in view kept in view wherever it went, and what the view knew per page (links, text,
+    /// accessibility nodes, page sizes) is read again. The session's own components and the tile scheduler have reset themselves.
+    /// </summary>
+    private void OnPagesChanged(object? sender, PagesChangedEventArgs e)
+    {
+        if (_session is not { } session || !ReferenceEquals(sender, session) || _scheduler is null || _zoom is null)
+        {
+            return;
+        }
+
+        int generation = ++_generation;
+        PageMetrics[] previousMetrics = _metrics;
+        var metrics = new PageMetrics[e.PageCount];
+        for (int old = 0; old < previousMetrics.Length && old < e.OldToNew.Count; old++)
+        {
+            if (e.OldToNew[old] is >= 0 and int index && index < metrics.Length)
+            {
+                metrics[index] = previousMetrics[old] with { Index = index };
+            }
+        }
+
+        PageMetrics placeholder = previousMetrics.Length > 0 ? previousMetrics[0] : default;
+        for (int i = 0; i < metrics.Length; i++)
+        {
+            metrics[i] = session.TryGetPageMetrics(i, out PageMetrics known) ? known
+                : metrics[i].CropBox.Width > 0 ? metrics[i]
+                : placeholder with { Index = i };
+        }
+
+        _metrics = metrics;
+        _metricsDirty = false;
+        _requested.Clear();
+        _accessiblePages.Clear();
+        _labels = null;
+        PageLayout previous = _zoom.Layout;
+        PageLayout layout = PageLayout.Create(_metrics, _layoutOptions);
+        _scheduler.SetLayout(layout);
+        _zoom.SetViewport(layout.Anchor(previous, _zoom.Viewport, e.OldToNew));
+        SetState(_state with { PageCount = e.PageCount });
+        _host.AccessibilityChanged(new AccessibilityChange(AccessibilityChangeKind.ChildrenChanged, null));
+        _ = SweepMetricsAsync(session, generation);
+        _ = LoadLabelsAsync(session, generation);
+        Wake();
     }
 
     private void Relayout()
@@ -1692,6 +1740,7 @@ internal sealed class ViewerController : IDisposable
             _session.Dispose();
         }
 
+        _session?.PagesChanged -= OnPagesChanged;
         _session = null;
         SetState(new PdfViewState(0, 0, _state.Zoom, false, false));
         _host.AccessibilityChanged(new AccessibilityChange(AccessibilityChangeKind.ChildrenChanged, null));

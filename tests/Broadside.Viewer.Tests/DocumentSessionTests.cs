@@ -353,4 +353,68 @@ public sealed class DocumentSessionTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new ViewerOptions().WithMaxConcurrency(0));
         Assert.Throws<ArgumentOutOfRangeException>(() => new ViewerOptions().WithSliceBudget(TimeSpan.Zero));
     }
+    [Fact]
+    public async Task A_change_of_the_pages_remaps_known_page_geometry_and_raises_pages_changed()
+    {
+        await using DocumentSession session = DocumentSession.Open(Corpus.Bytes("page-tree-inherited.pdf"), new ViewerOptions().WithThreading(ViewerThreading.Cooperative));
+        PageMetrics first = await session.GetPageMetricsAsync(0, Token);
+        Assert.False(session.TryGetPageMetrics(1, out _));
+        using var organizer = new PageOrganizer(session);
+        var changes = new List<PagesChangedEventArgs>();
+        session.PagesChanged += (_, e) => changes.Add(e);
+
+        Assert.True(organizer.Move([1], 0));
+
+        PagesChangedEventArgs change = Assert.Single(changes);
+        Assert.Equal([1, 0], change.OldToNew);
+        Assert.Equal(2, change.PageCount);
+        Assert.True(session.TryGetPageMetrics(1, out PageMetrics moved)); // the page that was first, under its new index
+        Assert.Equal(first with { Index = 1 }, moved);
+        Assert.False(session.TryGetPageMetrics(0, out _)); // never read: read when first needed
+
+        Assert.True(organizer.Rotate([1], 1));
+        Assert.True(session.TryGetPageMetrics(1, out PageMetrics rotated)); // read again: its geometry changed
+        Assert.Equal((first.Rotation + 90) % 360, rotated.Rotation);
+        Assert.Equal(2, session.PageCount);
+        Assert.True(organizer.Delete([0]));
+        Assert.Equal(1, session.PageCount);
+        Assert.Equal([-1, 0], changes[^1].OldToNew);
+        Assert.True(session.TryGetPageMetrics(0, out PageMetrics kept));
+        Assert.Equal(rotated with { Index = 0 }, kept);
+    }
+    [Fact]
+    public async Task A_tile_rendering_when_the_pages_change_is_dropped_instead_of_presented()
+    {
+        const string fileName = "paths-fill-rules.pdf";
+        var backends = new List<CountingBackend>();
+        var drawing = new TaskCompletionSource();
+        var release = new TaskCompletionSource();
+        int yields = 0;
+        ViewerOptions options = ViewerTestSupport.OptionsFor(fileName, ViewerThreading.Cooperative)
+            .UseBackend(CountingBackend.Factory(backends))
+            .WithSliceBudget(TimeSpan.FromTicks(1))
+            .UseYield(async cancellationToken =>
+            {
+                if (backends.Count > 0 && backends[0].Slices > 0 && ++yields == 1)
+                {
+                    drawing.SetResult();
+                    await release.Task.WaitAsync(cancellationToken);
+                }
+            });
+        await using DocumentSession session = DocumentSession.Open(Corpus.Bytes(fileName), options);
+        using var organizer = new PageOrganizer(session);
+        Assert.Equal(1, organizer.InsertBlank(1));
+        using var surface = new HeadlessSurface();
+        Task render = session.RenderPageAsync(0, 1, surface, Token);
+        await drawing.Task.WaitAsync(Token);
+
+        Assert.True(organizer.Move([1], 0)); // page 0 is another page now
+        release.SetResult();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => render);
+        Assert.Empty(surface.Tiles);
+        Assert.Equal(1, session.Statistics.TilesCancelled);
+        await session.RenderPageAsync(0, 1, surface, Token); // a render started after the change is presented
+        Assert.Single(surface.Tiles);
+    }
 }

@@ -26,8 +26,8 @@ namespace Broadside.Viewer;
 public sealed class AccessibilityBridge
 {
     private readonly PageLoads<LayoutTree> _loads = new();
-    private readonly AccessibleNode[] _pages;
-    private readonly AccessibleNode[]?[] _orders;
+    private AccessibleNode[] _pages;
+    private AccessibleNode[]?[] _orders;
     private readonly List<AccessibleElement> _elements = [];
     private PageLayout? _layout;
     private Viewport _viewport;
@@ -54,18 +54,44 @@ public sealed class AccessibilityBridge
             Document = session.Document,
             Language = session.Document.Language,
         };
-        _pages = new AccessibleNode[session.PageCount];
-        _orders = new AccessibleNode[]?[session.PageCount];
-        for (int i = 0; i < _pages.Length; i++)
+        (_pages, _orders) = CreatePages(session.PageCount);
+        session.PagesChanging += OnPagesChanging;
+    }
+
+    private (AccessibleNode[] Pages, AccessibleNode[]?[] Orders) CreatePages(int count)
+    {
+        var pages = new AccessibleNode[count];
+        for (int i = 0; i < pages.Length; i++)
         {
-            _pages[i] = new AccessibleNode(this, AccessibleRole.Page, i, Root)
+            pages[i] = new AccessibleNode(this, AccessibleRole.Page, i, Root)
             {
-                PageBounds = session.TryGetPageMetrics(i, out PageMetrics metrics) ? metrics.CropBox : null,
+                PageBounds = Session.TryGetPageMetrics(i, out PageMetrics metrics) ? metrics.CropBox : null,
                 Language = Root.Language,
             };
         }
 
-        Root.ChildArray = _pages;
+        Root.ChildArray = pages;
+        return (pages, new AccessibleNode[]?[count]);
+    }
+
+    /// <summary>
+    /// The document's pages changed (issue #654): the page nodes are made again, empty, and each page's children are built again when
+    /// next read; the focus is cleared.
+    /// </summary>
+    private void OnPagesChanging(object? sender, PagesChangedEventArgs e)
+    {
+        _loads.Reset();
+        (_pages, _orders) = CreatePages(e.PageCount);
+        _followPending = -1;
+        _currentPage = -1;
+        bool focused = Focus is not null;
+        Focus = null;
+        if (focused)
+        {
+            Observer?.Invoke(new AccessibilityChange(AccessibilityChangeKind.FocusChanged, null));
+        }
+
+        Observer?.Invoke(new AccessibilityChange(AccessibilityChangeKind.ChildrenChanged, null));
     }
 
     /// <summary>
@@ -128,7 +154,8 @@ public sealed class AccessibilityBridge
     public async ValueTask<AccessibleNode> ReadPageAsync(int pageIndex, CancellationToken cancellationToken = default)
     {
         CheckPage(pageIndex);
-        if (_orders[pageIndex] is null)
+        AccessibleNode[]?[] orders = _orders;
+        if (orders[pageIndex] is null)
         {
             // One extraction per page however many ask (#357). A remote page and everything it uses are fetched first (the layout
             // reads its content and fonts; no display list is built); the layout (structure tree or content reading order) is extracted
@@ -155,6 +182,12 @@ public sealed class AccessibilityBridge
             {
                 // The nodes are built in a step of their own.
                 await Session.PauseAsync(CancellationToken.None).ConfigureAwait(true);
+            }
+
+            if (!ReferenceEquals(orders, _orders))
+            {
+                // The pages changed during the extraction: the tree is another page's now (issue #654).
+                return await ReadPageAsync(pageIndex, cancellationToken).ConfigureAwait(true);
             }
 
             if (_orders[pageIndex] is null)

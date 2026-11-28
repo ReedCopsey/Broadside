@@ -58,6 +58,20 @@ internal static class PageTreeEditor
             MakeInheritedExplicit(document, page, promoted);
         }
 
+        // A page leaving the tree keeps what it inherited as its own too, so inserting it again (an undone delete, issue #654) shows
+        // it as it was.
+        if (previous.Count > pages.Count)
+        {
+            var kept = new HashSet<CosDictionary>(pages.Select(static page => page.Dictionary), ReferenceEqualityComparer.Instance);
+            foreach (PdfPage page in previous)
+            {
+                if (!kept.Contains(page.Dictionary))
+                {
+                    MakeInheritedExplicit(document, page, promoted);
+                }
+            }
+        }
+
         var items = new List<Node>(pages.Count);
         foreach (PdfPage page in pages)
         {

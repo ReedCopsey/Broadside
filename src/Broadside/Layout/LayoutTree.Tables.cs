@@ -3,30 +3,22 @@ namespace Broadside.Layout;
 /// <content>The logical tables of the layout tree (issue #659): ISO 32000-2 §14.8.4.8.3.</content>
 public sealed partial class LayoutTree
 {
-    private LayoutTable[]? _tables;
-
     /// <summary>
     /// Gets the tables of the tree in reading order, one for each logical table: a table split over pages is listed once, as its first
     /// part, whose <see cref="LayoutTable.ToGrid"/> and <see cref="LayoutTable.SaveCsv"/> take in the parts that continue it.
     /// </summary>
     /// <remarks>
     /// ISO 32000-2 §14.8.4.8.3 (Table 371): a table broken across pages is one <c>Table</c> element. A table inside a cell of another
-    /// is not listed; its text is in that cell's. A table with no columns is listed, and its grid is empty. Safe to read from several
-    /// threads.
+    /// is not listed; its text is in that cell's. A table with no columns is listed, and its grid is empty. The list is gathered from
+    /// the tree on each read, so the tree carries nothing more for it. Safe to read from several threads.
     /// </remarks>
     public IReadOnlyList<LayoutTable> Tables
     {
         get
         {
-            if (Volatile.Read(ref _tables) is { } tables)
-            {
-                return tables;
-            }
-
             var found = new List<LayoutTable>();
             Collect(Root, found);
-            tables = [.. found];
-            return Interlocked.CompareExchange(ref _tables, tables, null) ?? tables;
+            return found;
         }
     }
 

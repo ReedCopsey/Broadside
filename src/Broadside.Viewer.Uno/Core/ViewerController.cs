@@ -1118,7 +1118,8 @@ internal sealed class ViewerController : IDisposable
         _accessiblePages.Clear();
         if (_bridge is not null)
         {
-            for (int page = 0; page < _metrics.Length; page++)
+            // The bridge's pages change before this view's metrics do (a page organizer's edit, #654): only pages both know.
+            for (int page = 0; page < Math.Min(_metrics.Length, _session?.PageCount ?? 0); page++)
             {
                 if (_bridge.IsPageLoaded(page))
                 {

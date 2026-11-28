@@ -961,6 +961,13 @@ internal sealed class ViewerController : IAsyncDisposable
             return;
         }
 
+        // The render worker draws from its copy of the file as it was opened, which no longer matches the pages: every tile from
+        // now on is drawn here (#654).
+        if (session.RemoteRenderer is WorkerTileRenderer worker)
+        {
+            worker.IsBroken = true;
+        }
+
         int generation = ++_generation;
         PageMetrics[] previousMetrics = _metrics;
         var metrics = new PageMetrics[e.PageCount];
@@ -1133,7 +1140,9 @@ internal sealed class ViewerController : IAsyncDisposable
         _accessiblePages.Clear();
         if (_bridge is not null)
         {
-            for (int page = 0; page < _metrics.Length; page++)
+            // While the pages change (#654) the bridge already has the new page count and the metrics still the old one.
+            int count = Math.Min(_metrics.Length, _session?.PageCount ?? 0);
+            for (int page = 0; page < count; page++)
             {
                 if (_bridge.IsPageLoaded(page))
                 {

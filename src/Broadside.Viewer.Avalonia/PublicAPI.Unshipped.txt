@@ -12,3 +12,15 @@ Broadside.Viewer.Avalonia.PdfToolbar.Viewer.set -> void
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.ItemTemplateProperty -> Avalonia.StyledProperty<Avalonia.Controls.Templates.IDataTemplate?>!
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.OptionsProperty -> Avalonia.StyledProperty<Broadside.Viewer.ViewerToolbarOptions?>!
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!
+Broadside.Viewer.Avalonia.PdfPageOrganizer
+Broadside.Viewer.Avalonia.PdfPageOrganizer.DeleteSelected() -> bool
+Broadside.Viewer.Avalonia.PdfPageOrganizer.Dispose() -> void
+Broadside.Viewer.Avalonia.PdfPageOrganizer.InsertBlank(int atIndex) -> int
+Broadside.Viewer.Avalonia.PdfPageOrganizer.InsertFromFileAsync(int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Avalonia.PdfPageOrganizer.OpenRequested -> System.EventHandler<Broadside.Viewer.PageOpenRequestedEventArgs!>?
+Broadside.Viewer.Avalonia.PdfPageOrganizer.Organizer.get -> Broadside.Viewer.PageOrganizer?
+Broadside.Viewer.Avalonia.PdfPageOrganizer.PdfPageOrganizer() -> void
+Broadside.Viewer.Avalonia.PdfPageOrganizer.RotateSelected(int quarterTurns) -> bool
+Broadside.Viewer.Avalonia.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Avalonia.PdfView?
+Broadside.Viewer.Avalonia.PdfPageOrganizer.Viewer.set -> void
+static readonly Broadside.Viewer.Avalonia.PdfPageOrganizer.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.Avalonia.PdfView?>!

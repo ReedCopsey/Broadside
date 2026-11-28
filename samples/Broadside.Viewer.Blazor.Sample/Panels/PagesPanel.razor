@@ -1,5 +1,15 @@
 @inherits DemoPanel
 
+<label class="check"><input type="checkbox" checked="@_organize" @onchange="e => Organize((bool)e.Value!)" data-action="organize-pages" />
+  Organize pages</label>
+@if (_organize)
+{
+  <p class="hint">The built-in <code>PdfPageOrganizer</code>: drag thumbnails to reorder, ⟳ rotates, + inserts a blank page, Delete removes the
+    selection. Ctrl+Z on the viewer undoes each change.</p>
+  <PdfPageOrganizer Viewer="Demo.Viewer" />
+}
+else
+{
 <p class="hint">Each thumbnail is a whole page drawn from the viewer's own display list, one at a time while the viewer is idle.</p>
 <ul class="thumbnails">
   @for (int i = 0; i < Count; i++)
@@ -24,6 +34,7 @@
 {
   <p class="hint">Showing the first @Count pages.</p>
 }
+}
 
 @code {
   private const int MaxPages = 300;
@@ -33,6 +44,7 @@
   private bool? _dark;
   private bool _more;
   private PageLabelTable? _labels;
+  private bool _organize;
 
   /// <summary>Gets or sets whether the viewer is in dark mode: the thumbnails are drawn with the session's color filter, so they are drawn again when it changes.</summary>
   [Parameter] public bool DarkMode { get; set; }
@@ -46,6 +58,19 @@
   }
 
   protected override void OnParametersSet() => Reload();
+
+  // The organizer edits the page list: the thumbnails are drawn again when it closes.
+  private void Organize(bool on)
+  {
+    _organize = on;
+    _work?.Cancel();
+    if (!on)
+    {
+      Demo.Thumbnails.Clear();
+      _version = -1;
+      Reload();
+    }
+  }
 
   private string Label(int page) =>
     _labels is { } labels && page < labels.Count ? labels.GetLabel(page) : (page + 1).ToString(CultureInfo.InvariantCulture);

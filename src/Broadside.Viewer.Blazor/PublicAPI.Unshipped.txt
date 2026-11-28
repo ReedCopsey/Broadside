@@ -18,3 +18,23 @@ Broadside.Viewer.Blazor.PdfToolbarItem.Command.get -> Broadside.Viewer.ViewerCom
 Broadside.Viewer.Blazor.PdfToolbarItem.Command.set -> void
 Broadside.Viewer.Blazor.PdfToolbarItem.Dispose() -> void
 Broadside.Viewer.Blazor.PdfToolbarItem.PdfToolbarItem() -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer
+Broadside.Viewer.Blazor.PdfPageOrganizer.Class.get -> string?
+Broadside.Viewer.Blazor.PdfPageOrganizer.Class.set -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.Columns.get -> int
+Broadside.Viewer.Blazor.PdfPageOrganizer.DeleteSelected() -> bool
+Broadside.Viewer.Blazor.PdfPageOrganizer.Dispose() -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.HandleKey(Broadside.Viewer.InputKey key, Broadside.Viewer.InputModifiers modifiers) -> bool
+Broadside.Viewer.Blazor.PdfPageOrganizer.InsertBlank(int atIndex) -> int
+Broadside.Viewer.Blazor.PdfPageOrganizer.InsertFromFileAsync(int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Blazor.PdfPageOrganizer.Label.get -> string?
+Broadside.Viewer.Blazor.PdfPageOrganizer.Label.set -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.OpenRequested -> System.EventHandler<Broadside.Viewer.PageOpenRequestedEventArgs!>?
+Broadside.Viewer.Blazor.PdfPageOrganizer.Organizer.get -> Broadside.Viewer.PageOrganizer?
+Broadside.Viewer.Blazor.PdfPageOrganizer.PageCount.get -> int
+Broadside.Viewer.Blazor.PdfPageOrganizer.PdfPageOrganizer() -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.RenderedCount.get -> int
+Broadside.Viewer.Blazor.PdfPageOrganizer.RotateSelected(int quarterTurns) -> bool
+Broadside.Viewer.Blazor.PdfPageOrganizer.Select(int pageIndex, Broadside.Viewer.InputModifiers modifiers = Broadside.Viewer.InputModifiers.None) -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Blazor.PdfViewer?
+Broadside.Viewer.Blazor.PdfPageOrganizer.Viewer.set -> void

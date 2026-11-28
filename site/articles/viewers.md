@@ -163,3 +163,28 @@ using (history.BeginGroup("Stamp pages"))
 ```
 
 A step restores what it captured: the entries of the annotation and field dictionaries the edit changed, written back into the same live dictionaries, with appearance streams kept by reference rather than copied. The history knows only the edits it is told of. An edit made around the layer, such as `PdfPage.AddTextAnnotation` called directly, is not undoable. If such an edit changed what a step restores, undoing that step returns false, reports a `ViewerEditHistoryRestoreFailed` warning in `PdfDocument.Diagnostics`, and clears the redo stack. A step whose page was removed is dropped with every older step, and closing the session clears the history. `EditHistoryOptions` sets the step limit (100 by default; the oldest steps drop) and the merge window in which value edits of one field merge into one step (one second by default).
+
+## Page organizer
+
+`PdfPageOrganizer` is a thumbnail grid in every shell for reordering, rotating, inserting and deleting pages. Point its `Viewer` at a view. Drag thumbnails to reorder them. Ctrl+arrow (Cmd+arrow on Apple platforms) moves the selected pages and Delete removes them. A rotate button appears on hover, and a "+" between two thumbnails inserts a blank page there. "Insert from file" raises `OpenRequested`; give it the stream your file picker returns:
+
+```csharp
+organizer.Viewer = view;
+organizer.OpenRequested += (_, e) => e.File = PickPdfAsync(); // Task<Stream?>: null when the user cancels
+```
+
+Every operation is one step in the view's `EditHistory`, so Ctrl+Z undoes it. The controls sit on the framework-neutral `PageOrganizer` (`organizer.Organizer`), which apps can also drive directly:
+
+```csharp
+using var pages = new PageOrganizer(session, history);
+pages.Move([0, 1], 4);                       // pages 1 and 2 go before the current fifth page
+pages.Rotate([2], 1);                        // a quarter turn clockwise
+pages.Delete([3]);                           // refuses to delete every page
+pages.InsertBlank(1);                        // the size of the page before it
+await pages.InsertFromAsync(other, 0..2, 0); // copies through one PdfObjectCopier
+await pages.ExtractAsync([4, 2], output);    // a new file with those pages, in that order
+```
+
+Each change raises `DocumentSession.PagesChanged`, with `OldToNew` mapping every old page index to its new one (-1 for a removed page). The views lay out again and keep the page in view anchored (`PageLayout.Anchor(previous, viewport, oldToNew)`). Tiles, text, annotations, search results and accessibility nodes of pages whose index changed are dropped and read again. A tile still rendering is dropped, never presented.
+
+A deleted page keeps its reference, so undoing the delete puts back the same page object with the attributes it inherited. Outline items and links that point at a deleted page are left as they are and reported when you save. Page labels are not renumbered. `Warning` is raised before a change that invalidates signatures and before a delete in a tagged document; set `Cancel` to refuse it. Remote documents cannot be edited (`CanEdit`).

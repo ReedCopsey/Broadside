@@ -1,0 +1,75 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<<  /Length 2063 >>
+stream
+BT /F2 14 Tf 72 730 Td (Balance Movements) Tj ET
+BT /F1 10 Tf 72.00 704.00 Td (The figures below are illustrative and were generated for testing; they describe) Tj ET
+BT /F1 10 Tf 72.00 691.00 Td (no real account, company or person.) Tj ET
+BT /F2 10 Tf 72.00 662.00 Td (Account) Tj ET
+BT /F2 10 Tf 292.20 662.00 Td (Opening) Tj ET
+BT /F2 10 Tf 384.98 662.00 Td (Change) Tj ET
+BT /F2 10 Tf 476.66 662.00 Td (Closing) Tj ET
+BT /F1 10 Tf 72.00 648.00 Td (Cash) Tj ET
+BT /F1 10 Tf 299.42 648.00 Td (500.00) Tj ET
+BT /F1 10 Tf 374.42 648.00 Td (\(1,500.00\)) Tj ET
+BT /F1 10 Tf 464.42 648.00 Td (\(1,000.00\)) Tj ET
+BT /F1 10 Tf 72.00 634.00 Td (Receivables) Tj ET
+BT /F1 10 Tf 291.08 634.00 Td (3,241.00) Tj ET
+BT /F1 10 Tf 389.42 634.00 Td (413.00) Tj ET
+BT /F1 10 Tf 471.08 634.00 Td (3,654.00) Tj ET
+BT /F1 10 Tf 72.00 620.00 Td (Inventory) Tj ET
+BT /F1 10 Tf 291.08 620.00 Td (5,982.00) Tj ET
+BT /F1 10 Tf 382.76 620.00 Td (\(674.00\)) Tj ET
+BT /F1 10 Tf 471.08 620.00 Td (5,308.00) Tj ET
+BT /F1 10 Tf 72.00 606.00 Td (Prepaid) Tj ET
+BT /F1 10 Tf 291.08 606.00 Td (8,723.00) Tj ET
+BT /F1 10 Tf 381.08 606.00 Td (1,239.00) Tj ET
+BT /F1 10 Tf 471.08 606.00 Td (9,962.00) Tj ET
+BT /F1 10 Tf 72.00 592.00 Td (Payables) Tj ET
+BT /F1 10 Tf 284.42 592.00 Td (\(2,464.00\)) Tj ET
+BT /F1 10 Tf 389.42 592.00 Td (152.00) Tj ET
+BT /F1 10 Tf 464.42 592.00 Td (\(2,312.00\)) Tj ET
+BT /F1 10 Tf 72.00 578.00 Td (Accrued wages) Tj ET
+BT /F1 10 Tf 284.42 578.00 Td (\(5,205.00\)) Tj ET
+BT /F1 10 Tf 382.76 578.00 Td (\(935.00\)) Tj ET
+BT /F1 10 Tf 464.42 578.00 Td (\(6,140.00\)) Tj ET
+BT /F1 10 Tf 72.00 564.00 Td (Deferred revenue) Tj ET
+BT /F1 10 Tf 284.42 564.00 Td (\(7,946.00\)) Tj ET
+BT /F1 10 Tf 389.42 564.00 Td (978.00) Tj ET
+BT /F1 10 Tf 464.42 564.00 Td (\(6,968.00\)) Tj ET
+BT /F1 10 Tf 72.00 550.00 Td (Loans) Tj ET
+BT /F1 10 Tf 284.42 550.00 Td (\(1,687.00\)) Tj ET
+BT /F1 10 Tf 382.76 550.00 Td (\(109.00\)) Tj ET
+BT /F1 10 Tf 464.42 550.00 Td (\(1,796.00\)) Tj ET
+BT /F1 10 Tf 72.00 520.00 Td (The table ends above; this closing paragraph is running text.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002367 00000 n 
+0000002464 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2566
+%%EOF

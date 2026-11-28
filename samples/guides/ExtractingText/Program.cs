@@ -10,6 +10,7 @@ ExtractWordsWithPositions();
 ChooseTheReadingOrder();
 WalkTheLayoutTree();
 FindTables();
+ExportTablesToCsv();
 WriteMarkdownAndJson();
 SearchText();
 SearchWithARegularExpression();
@@ -105,6 +106,25 @@ static void FindTables()
     #endregion
 
     Sample.Expect(Descendants(layout.Root).OfType<LayoutTable>().Any(), "a table detected");
+}
+
+static void ExportTablesToCsv()
+{
+    #region tables-csv
+    // One CSV per logical table: a table continued on the next page is written once, its repeated header dropped.
+    using PdfDocument document = PdfDocument.Open("layout-tables.pdf");
+    LayoutTree layout = document.ExtractLayout();
+    for (int index = 0; index < layout.Tables.Count; index++)
+    {
+        using var writer = new StreamWriter($"table-{index + 1}.csv");
+        layout.Tables[index].SaveCsv(writer, new CsvSaveOptions().WithSpans(CsvSpanMode.Repeat));
+    }
+
+    IReadOnlyList<IReadOnlyList<string>> grid = layout.Tables[^1].ToGrid();
+    Console.WriteLine($"The last table: {grid.Count} rows of {grid[0].Count} columns, starting {string.Join(", ", grid[0])}");
+    #endregion
+
+    Sample.Expect(layout.Tables.Count == 3 && grid.Count == 17, $"three tables, the split one joined (found {layout.Tables.Count}, {grid.Count} rows)");
 }
 
 static void WriteMarkdownAndJson()

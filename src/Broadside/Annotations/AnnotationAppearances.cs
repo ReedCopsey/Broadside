@@ -120,6 +120,11 @@ internal static class AnnotationAppearances
         // A stroke reaches half its width past its points; a miter up to the default limit's ten widths, so lines get a full width
         // and round joins; the text markups draw inside their quadrilaterals.
         double margin = annotation is PdfTextMarkupAnnotation ? 0 : width + 1;
+        if (annotation is PdfLineAnnotation { StartLineEnding: PdfLineEnding.OpenArrow or PdfLineEnding.ClosedArrow } or PdfLineAnnotation { EndLineEnding: PdfLineEnding.OpenArrow or PdfLineEnding.ClosedArrow })
+        {
+            margin += ArrowLength(width);
+        }
+
         return new PdfRectangle(left - margin, bottom - margin, right + margin, top + margin);
     }
 
@@ -146,6 +151,8 @@ internal static class AnnotationAppearances
                 break;
             case PdfLineAnnotation line:
                 DrawPath(canvas, [line.Start, line.End], close: false, width, stroke, fill: null, round: false);
+                DrawArrow(canvas, line.End, line.Start, line.EndLineEnding, width, stroke, Interior(annotation));
+                DrawArrow(canvas, line.Start, line.End, line.StartLineEnding, width, stroke, Interior(annotation));
                 break;
             case PdfPolygonAnnotation polygon:
                 DrawPath(canvas, polygon.Vertices, close: true, width, stroke, Interior(annotation), round: false);
@@ -292,6 +299,34 @@ internal static class AnnotationAppearances
         }
 
         Finish(canvas, stroked ? stroke : null, fill);
+    }
+
+    private const double Cos30 = 0.8660254037844386;
+    private const double Sin30 = 0.5;
+
+    /// <summary>The length of an arrowhead's sides for a line of <paramref name="width"/>: three widths, at least six points.</summary>
+    private static double ArrowLength(double width) => Math.Max(3 * width, 6);
+
+    /// <summary>
+    /// An <c>OpenArrow</c> or <c>ClosedArrow</c> line ending (ISO 32000-2 §12.5.6.7, Table 179) at <paramref name="tip"/>, pointing away
+    /// from <paramref name="from"/>: two lines at 30° to the line, closed and filled with the interior colour for a closed arrow. The other
+    /// line endings are not drawn.
+    /// </summary>
+    private static void DrawArrow(PdfCanvas canvas, PathPoint tip, PathPoint from, PdfLineEnding ending, double width, PdfDeviceColor? stroke, PdfDeviceColor? interior)
+    {
+        double dx = tip.X - from.X, dy = tip.Y - from.Y;
+        double length = Math.Sqrt((dx * dx) + (dy * dy));
+        if (ending is not (PdfLineEnding.OpenArrow or PdfLineEnding.ClosedArrow) || stroke is null || !(width > 0) || !(length > 0))
+        {
+            return;
+        }
+
+        double side = ArrowLength(width);
+        double ux = dx / length, uy = dy / length;
+        var left = new PathPoint(tip.X - (side * ((ux * Cos30) - (uy * Sin30))), tip.Y - (side * ((uy * Cos30) + (ux * Sin30))));
+        var right = new PathPoint(tip.X - (side * ((ux * Cos30) + (uy * Sin30))), tip.Y - (side * ((uy * Cos30) - (ux * Sin30))));
+        bool closed = ending == PdfLineEnding.ClosedArrow;
+        DrawPath(canvas, [left, tip, right], close: closed, width, stroke, closed ? interior : null, round: false);
     }
 
     private static void SetPaint(PdfCanvas canvas, double width, PdfDeviceColor? stroke, PdfDeviceColor? fill)

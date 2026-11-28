@@ -263,6 +263,9 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         return (uint)pageIndex < (uint)_pages.Length && _pages[pageIndex] is not null ? Find(pageIndex, dictionary) : null;
     }
 
+    /// <summary>Gets whether <see cref="ReadPageAsync"/> has loaded the page.</summary>
+    internal bool IsLoaded(int pageIndex) => (uint)pageIndex < (uint)_pages.Length && _pages[pageIndex] is not null;
+
     /// <summary>Gets how many annotations of a page take part: 0 until <see cref="ReadPageAsync"/> loaded it.</summary>
     /// <param name="pageIndex">The zero-based page.</param>
     /// <returns>The count.</returns>

@@ -53,6 +53,25 @@ public sealed class AnnotationEditingTests
         Assert.Empty(reopened.Diagnostics);
     }
 
+    [Theory]
+    [InlineData("OpenArrow")]
+    [InlineData("ClosedArrow")]
+    public void A_lines_arrow_ending_is_drawn_and_its_rectangle_takes_the_arrowhead_in(string ending)
+    {
+        // ISO 32000-2 §12.5.6.7, Table 179: OpenArrow and ClosedArrow at the end point (#637).
+        using PdfDocument document = PdfDocument.Create();
+        PdfLineAnnotation line = document.Pages[0].AddLineAnnotation(new PathPoint(100, 100), new PathPoint(200, 100), new PdfAnnotationOptions().WithBorderWidth(2));
+        PdfRectangle plain = line.Rect;
+        line.Dictionary[new CosName("LE")] = new CosArray { new CosName("None"), new CosName(ending) };
+        Assert.True(line.RegenerateAppearance());
+        Assert.Equal(Enum.Parse<PdfLineEnding>(ending), line.EndLineEnding);
+
+        // The arrowhead's sides are six points long at 30° to the line: three points either side of it, past the plain margin.
+        Assert.Equal(plain.Top + 6, line.Rect.Top, 6);
+        Assert.Equal(plain.Bottom - 6, line.Rect.Bottom, 6);
+        Assert.IsType<PdfFormXObject>(line.GetAppearance());
+    }
+
     [Fact]
     public void Every_created_subtype_on_one_page_passes_qpdf()
     {

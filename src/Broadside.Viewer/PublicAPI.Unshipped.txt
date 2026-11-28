@@ -143,3 +143,79 @@ Broadside.Viewer.PageInvalidation.PageInvalidation(int PageIndex, Broadside.PdfR
 const Broadside.Viewer.ViewerCommandIds.EditRedo = "edit.redo" -> string!
 const Broadside.Viewer.ViewerCommandIds.EditUndo = "edit.undo" -> string!
 static Broadside.Viewer.ViewerCommandIds.Editing.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Arrow = 4 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Ellipse = 6 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Eraser = 16 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.FreeText = 14 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Highlight = 9 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Highlighter = 2 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Ink = 1 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Line = 3 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.None = 0 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Note = 13 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Polygon = 7 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.PolyLine = 8 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Rectangle = 5 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Squiggly = 12 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Stamp = 15 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.StrikeOut = 11 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolKind.Underline = 10 -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolPreview
+Broadside.Viewer.AnnotationToolPreview.IsClosed.get -> bool
+Broadside.Viewer.AnnotationToolPreview.Kind.get -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationToolPreview.PageIndex.get -> int
+Broadside.Viewer.AnnotationToolPreview.Points.get -> System.ReadOnlySpan<Broadside.Graphics.PathPoint>
+Broadside.Viewer.AnnotationToolPreview.Style.get -> Broadside.Viewer.AnnotationToolStyle!
+Broadside.Viewer.AnnotationToolPreviewEventArgs
+Broadside.Viewer.AnnotationToolPreviewEventArgs.Preview.get -> Broadside.Viewer.AnnotationToolPreview?
+Broadside.Viewer.AnnotationTools
+Broadside.Viewer.AnnotationTools.Active.get -> Broadside.Viewer.AnnotationToolKind
+Broadside.Viewer.AnnotationTools.Active.set -> void
+Broadside.Viewer.AnnotationTools.AnnotationTools(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.TextSelection! selection, Broadside.Viewer.EditHistory? history = null) -> void
+Broadside.Viewer.AnnotationTools.ApplyToSelection() -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.AnnotationTools.Changed -> System.EventHandler?
+Broadside.Viewer.AnnotationTools.Constrain.get -> bool
+Broadside.Viewer.AnnotationTools.Constrain.set -> void
+Broadside.Viewer.AnnotationTools.Finish() -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.AnnotationTools.GesturePage.get -> int?
+Broadside.Viewer.AnnotationTools.GetToolStyle(Broadside.Viewer.AnnotationToolKind kind) -> Broadside.Viewer.AnnotationToolStyle!
+Broadside.Viewer.AnnotationTools.IsReadOnly.get -> bool
+Broadside.Viewer.AnnotationTools.IsSticky.get -> bool
+Broadside.Viewer.AnnotationTools.IsSticky.set -> void
+Broadside.Viewer.AnnotationTools.LastError.get -> string?
+Broadside.Viewer.AnnotationTools.PlaceStamp(int pageIndex, Broadside.PdfRectangle area, string! name) -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.AnnotationTools.PointerCancel() -> void
+Broadside.Viewer.AnnotationTools.PointerDown(in Broadside.Viewer.PagePoint point, Broadside.Viewer.PointerKind kind, double pressure = 0.5, bool eraser = false) -> bool
+Broadside.Viewer.AnnotationTools.PointerMove(in Broadside.Viewer.PagePoint point, double pressure = 0.5) -> bool
+Broadside.Viewer.AnnotationTools.PointerUp(in Broadside.Viewer.PagePoint point) -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.AnnotationTools.Preview.get -> Broadside.Viewer.AnnotationToolPreview?
+Broadside.Viewer.AnnotationTools.PreviewChanged -> System.EventHandler<Broadside.Viewer.AnnotationToolPreviewEventArgs!>?
+Broadside.Viewer.AnnotationTools.SetToolStyle(Broadside.Viewer.AnnotationToolKind kind, Broadside.Viewer.AnnotationToolStyle! style) -> void
+Broadside.Viewer.AnnotationTools.StampName.get -> string!
+Broadside.Viewer.AnnotationTools.StampName.set -> void
+Broadside.Viewer.AnnotationTools.Style.get -> Broadside.Viewer.AnnotationToolStyle!
+Broadside.Viewer.AnnotationTools.Style.set -> void
+Broadside.Viewer.AnnotationTools.UserNameAsAuthor.get -> bool
+Broadside.Viewer.AnnotationTools.UserNameAsAuthor.set -> void
+Broadside.Viewer.AnnotationTools.Zoom.get -> double
+Broadside.Viewer.AnnotationTools.Zoom.set -> void
+Broadside.Viewer.AnnotationToolStyle
+Broadside.Viewer.AnnotationToolStyle.AnnotationToolStyle(Broadside.Annotations.PdfDeviceColor! Color, Broadside.Annotations.PdfDeviceColor? Interior, double Width, double Opacity, double FontSize, string? Author, Broadside.Annotations.PdfLineEnding LineEnd = Broadside.Annotations.PdfLineEnding.None) -> void
+Broadside.Viewer.AnnotationToolStyle.Author.get -> string?
+Broadside.Viewer.AnnotationToolStyle.Author.init -> void
+Broadside.Viewer.AnnotationToolStyle.Color.get -> Broadside.Annotations.PdfDeviceColor!
+Broadside.Viewer.AnnotationToolStyle.Color.init -> void
+Broadside.Viewer.AnnotationToolStyle.FontSize.get -> double
+Broadside.Viewer.AnnotationToolStyle.FontSize.init -> void
+Broadside.Viewer.AnnotationToolStyle.Interior.get -> Broadside.Annotations.PdfDeviceColor?
+Broadside.Viewer.AnnotationToolStyle.Interior.init -> void
+Broadside.Viewer.AnnotationToolStyle.LineEnd.get -> Broadside.Annotations.PdfLineEnding
+Broadside.Viewer.AnnotationToolStyle.LineEnd.init -> void
+Broadside.Viewer.AnnotationToolStyle.Opacity.get -> double
+Broadside.Viewer.AnnotationToolStyle.Opacity.init -> void
+Broadside.Viewer.AnnotationToolStyle.Width.get -> double
+Broadside.Viewer.AnnotationToolStyle.Width.init -> void
+static Broadside.Viewer.AnnotationToolStyle.GetDefault(Broadside.Viewer.AnnotationToolKind kind) -> Broadside.Viewer.AnnotationToolStyle!
+static Broadside.Viewer.AnnotationTools.StandardStampNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static readonly Broadside.Viewer.AnnotationTools.InkJoinWindow -> System.TimeSpan

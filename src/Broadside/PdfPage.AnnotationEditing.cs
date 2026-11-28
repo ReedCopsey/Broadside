@@ -67,7 +67,7 @@ public sealed partial class PdfPage
     /// <returns>The annotation.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
     /// <exception cref="InvalidOperationException">The page is not an indirect object.</exception>
-    /// <remarks>ISO 32000-2 §12.5.6.7, Table 178 (<c>L</c>, PDF 1.3). Line endings are not drawn.</remarks>
+    /// <remarks>ISO 32000-2 §12.5.6.7, Table 178 (<c>L</c>, PDF 1.3). Of the line endings (<c>LE</c>, Table 179), an appearance draws <c>OpenArrow</c> and <c>ClosedArrow</c>.</remarks>
     public PdfLineAnnotation AddLineAnnotation(PathPoint start, PathPoint end, PdfAnnotationOptions? options = null) =>
         AnnotationEditing.Add<PdfLineAnnotation>(this, PdfAnnotationKind.Line, default, options, d => AnnotationEditing.FillLine(d, start, end));
 

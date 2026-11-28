@@ -19,7 +19,7 @@ public sealed partial class PdfView
     /// Raised before a digital signature is made from the signature dialog: supply the signer (<see cref="CertificateRequestedEventArgs.Signer"/>,
     /// or <see cref="CertificateRequestedEventArgs.PendingSigner"/> after asking the user). The view never reads a certificate store.
     /// </summary>
-    /// <remarks>ISO 32000-2 §12.8.1; ADR 0011.</remarks>
+    /// <remarks>ISO 32000-2 §12.8.1.</remarks>
     public event EventHandler<CertificateRequestedEventArgs>? CertificateRequested;
 
     /// <summary>Gets the signing flow of the open document, or <see langword="null"/> while nothing is open.</summary>
@@ -60,7 +60,7 @@ public sealed partial class PdfView
     /// Signs the open document digitally and shows the signed file in its place, at the same page and zoom. A failure, such as a signer
     /// that throws or a document whose signatures permit no changes, is raised as <see cref="Error"/> and leaves the document as it was.
     /// </summary>
-    /// <param name="signer">The signer (ADR 0011).</param>
+    /// <param name="signer">The signer; the view never sees its private key.</param>
     /// <param name="request">The field or new area, the appearance and the signature's properties.</param>
     /// <param name="cancellationToken">Cancels the signing.</param>
     /// <returns>Whether the document was signed.</returns>

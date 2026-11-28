@@ -211,7 +211,7 @@ public sealed class SignatureDialogModel
 
 /// <summary>
 /// A digital signature is about to be made: supply the signer, as an <see cref="IPdfSigner"/> the app built from a certificate it picked
-/// (<see cref="PdfCertificateSigner"/>), or leave it unset to cancel. The viewer never reads a certificate store (ADR 0011).
+/// (<see cref="PdfCertificateSigner"/>), or leave it unset to cancel. The viewer never reads a certificate store.
 /// </summary>
 /// <remarks>ISO 32000-2 §12.8.1.</remarks>
 public sealed class CertificateRequestedEventArgs : EventArgs

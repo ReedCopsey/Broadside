@@ -20,7 +20,7 @@ namespace Broadside.Viewer;
 /// 32002), unchanged.
 /// </para>
 /// <para>
-/// The flow never reads a certificate store and never touches a private key (ADR 0011): the app passes an <see cref="IPdfSigner"/>,
+/// The flow never reads a certificate store and never touches a private key: the app passes an <see cref="IPdfSigner"/>,
 /// such as a <see cref="PdfCertificateSigner"/> for a certificate it picked, or prepares the signature with
 /// <see cref="PrepareSignature"/> when the key lives outside the process (#640). Signing writes a new incremental revision to a
 /// separate stream; the shell then opens that stream as a new session at the same page and zoom.
@@ -247,7 +247,7 @@ public sealed class SigningFlow
     /// the signer's name and the date when it has neither.
     /// </summary>
     /// <param name="output">Where to write the signed file; open it as the new session afterwards. It is not disposed.</param>
-    /// <param name="signer">Signs the digest (ADR 0011); a <see cref="PdfCertificateSigner"/> for a certificate the app picked.</param>
+    /// <param name="signer">Signs the digest; a <see cref="PdfCertificateSigner"/> for a certificate the app picked.</param>
     /// <param name="request">The field or new area, the appearance and the signature's properties.</param>
     /// <param name="cancellationToken">Cancels the signing.</param>
     /// <returns>A task that completes when the signed file is written.</returns>

@@ -23,7 +23,7 @@ public sealed partial class PdfViewer
     /// (<see cref="CertificateRequestedEventArgs.Signer"/>). The viewer never reads a certificate store; a browser app signs through a
     /// remote <see cref="IPdfSigner"/>, or prepares the signature with <see cref="SigningFlow.PrepareSignature"/>.
     /// </summary>
-    /// <remarks>ISO 32000-2 §12.8.1; ADR 0011.</remarks>
+    /// <remarks>ISO 32000-2 §12.8.1.</remarks>
     [Parameter]
     public EventCallback<CertificateRequestedEventArgs> OnCertificateRequested { get; set; }
 
@@ -53,7 +53,7 @@ public sealed partial class PdfViewer
     /// Signs the open document digitally and shows the signed file in its place, at the same page and zoom. A failure, such as a signer
     /// that throws or a document whose signatures permit no changes, goes to <see cref="OnError"/> and leaves the document as it was.
     /// </summary>
-    /// <param name="signer">The signer (ADR 0011).</param>
+    /// <param name="signer">The signer; the view never sees its private key.</param>
     /// <param name="request">The field or new area, the appearance and the signature's properties.</param>
     /// <param name="cancellationToken">Cancels the signing.</param>
     /// <returns>Whether the document was signed.</returns>

@@ -219,3 +219,5 @@ Broadside.Viewer.AnnotationToolStyle.Width.init -> void
 static Broadside.Viewer.AnnotationToolStyle.GetDefault(Broadside.Viewer.AnnotationToolKind kind) -> Broadside.Viewer.AnnotationToolStyle!
 static Broadside.Viewer.AnnotationTools.StandardStampNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static readonly Broadside.Viewer.AnnotationTools.InkJoinWindow -> System.TimeSpan
+Broadside.Viewer.AnnotationToolPreview.Argb.get -> uint
+Broadside.Viewer.AnnotationToolPreview.GetStrokeQuads(Broadside.Viewer.PageLayout! layout, in Broadside.Viewer.Viewport viewport, System.Span<Broadside.Graphics.Quad> destination) -> int

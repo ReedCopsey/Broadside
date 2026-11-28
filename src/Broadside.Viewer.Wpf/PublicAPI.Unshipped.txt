@@ -12,3 +12,4 @@ Broadside.Viewer.Wpf.PdfToolbar.Viewer.set -> void
 static readonly Broadside.Viewer.Wpf.PdfToolbar.ItemTemplateSelectorProperty -> System.Windows.DependencyProperty!
 static readonly Broadside.Viewer.Wpf.PdfToolbar.OptionsProperty -> System.Windows.DependencyProperty!
 static readonly Broadside.Viewer.Wpf.PdfToolbar.ViewerProperty -> System.Windows.DependencyProperty!
+Broadside.Viewer.Wpf.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?

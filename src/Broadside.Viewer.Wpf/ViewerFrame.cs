@@ -19,6 +19,9 @@ internal sealed class ViewerFrame
         Selection,
         Chrome,
         Handle,
+
+        /// <summary>A segment of the annotation tools' preview (#637): a quad A to D filled with the 0xAARRGGBB color boxed in Image.</summary>
+        ToolStroke,
     }
 
     public int Count { get; private set; }

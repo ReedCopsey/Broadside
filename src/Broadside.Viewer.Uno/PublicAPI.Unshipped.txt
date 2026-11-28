@@ -11,3 +11,4 @@ Broadside.Viewer.Uno.PdfToolbar.Viewer.set -> void
 static readonly Broadside.Viewer.Uno.PdfToolbar.ItemTemplateSelectorProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly Broadside.Viewer.Uno.PdfToolbar.OptionsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly Broadside.Viewer.Uno.PdfToolbar.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
+Broadside.Viewer.Uno.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?

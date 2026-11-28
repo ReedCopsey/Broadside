@@ -89,6 +89,11 @@ internal sealed class FrameView
                     };
                     SetPoints(quad, item, scale);
                     break;
+                case FrameItemKind.ToolStroke:
+                    Polygon stroke = Take(_quadPool, _overlay, ref quads, () => new Polygon());
+                    stroke.Fill = Brush(item.Color);
+                    SetPoints(stroke, item, scale);
+                    break;
                 case FrameItemKind.Chrome:
                     Rectangle ring = Take(_chromePool, _overlay, ref chrome, () => new Rectangle { Stroke = ChromeBrush });
                     ring.StrokeThickness = item.Stroke * scale;

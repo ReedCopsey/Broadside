@@ -33,6 +33,9 @@ internal sealed class ViewerFrame
 
         /// <summary>A selection handle: a bar from the top to the bottom of <see cref="Item.Destination"/> (its left edge) and a knob of radius <see cref="Item.Width"/> under it.</summary>
         Handle,
+
+        /// <summary>A segment of the annotation tools' preview (#637): the quadrilateral <see cref="Item.A"/> to <see cref="Item.D"/> filled with <see cref="Item.Color"/>.</summary>
+        ToolStroke,
     }
 
     /// <summary>Gets or sets the frame's width in device pixels.</summary>
@@ -93,5 +96,8 @@ internal sealed class ViewerFrame
 
         /// <summary>Gets a quadrilateral's fourth corner (top-left).</summary>
         public PathPoint D { get; init; }
+
+        /// <summary>Gets a tool stroke's color, <c>0xAARRGGBB</c>.</summary>
+        public uint Color { get; init; }
     }
 }

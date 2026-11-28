@@ -48,6 +48,8 @@ Broadside.Filters.Ccitt.CcittFaxDecoder                 filter-ccitt
 Broadside.Filters.Ccitt.CcittLineDecoder                filter-ccitt
 Broadside.Filters.Ccitt.CcittBitReader                  filter-ccitt
 Broadside.Filters.Ccitt.MmrDecoder                      filter-ccitt filter-jbig2
+Broadside.Filters.CcittFaxEncoder                       filter-ccitt-encode
+Broadside.Filters.Ccitt.G4Encoder                       filter-ccitt-encode
 Broadside.Filters.DctDecodeFilter                       filter-dct image-decode
 Broadside.Filters.Dct.JpegDecoder                       filter-dct image-decode
 Broadside.Filters.Dct.JpegMarkerReader                  filter-dct

@@ -328,6 +328,39 @@ using (PdfDocument document = PdfDocument.Open("paths-fill-rules.pdf"))
     Sample.Expect(document.CacheStatistics.DisplayLists.Hits >= 1, "the second render reuses the cached display list");
 }
 
+{
+    #region save-tiff
+    using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
+
+    // Every page as one multipage TIFF: CCITT Group 4 bitonal at 300 DPI, the archive and fax format.
+    using (FileStream archive = File.Create("text-standard14.tif"))
+    {
+        document.SaveTiff(archive, tiff: new TiffOptions()
+            .WithDpi(300)                                     // render resolution, written to XResolution and YResolution
+            .WithColor(TiffColor.Bitonal)                     // 1 bit per pixel, white is zero
+            .WithCompression(TiffCompression.CcittGroup4));   // ITU-T T.6, one strip per page
+    }
+
+    // Pages added one at a time, each encoded and written as it is added; the stream must be seekable.
+    using (FileStream pages = File.Create("pages.tif"))
+    using (var writer = new TiffWriter(pages, new TiffOptions().WithColor(TiffColor.Gray).WithCompression(TiffCompression.Deflate)))
+    using (var rasterizer = new SoftwareRasterizer())
+    {
+        foreach (PdfPage page in document.Pages)
+        {
+            using Bitmap bitmap = rasterizer.Render(page, new RenderOptions().WithDpi(150));
+            writer.AddPage(bitmap);
+            bitmap.SaveBmp("page.bmp");                       // 24-bit, or 32-bit with alpha
+            bitmap.SaveGif("page.gif");                       // 256 colors, for thumbnails
+        }
+
+        writer.Complete();
+    }
+    #endregion
+
+    Sample.Expect(new FileInfo("text-standard14.tif").Length > 8 && new FileInfo("pages.tif").Length > 8, "the TIFF files");
+}
+
 Console.WriteLine("OK");
 
 /// <summary>Keeps the last progress value a render reported, on the rendering thread.</summary>

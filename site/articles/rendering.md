@@ -44,6 +44,54 @@ using (Bitmap bitmap = rasterizer.Render(document.Pages[0], new RenderOptions().
 
 A rasterizer keeps working buffers and a glyph cache between renders, so reuse one rather than creating one per page. It renders one page at a time: give each thread its own. A document is safe to render from several threads at once while nobody changes it.
 
+## Saving TIFF, BMP and GIF
+
+`PdfDocument.SaveTiff` renders every page into one multipage TIFF file, one page in memory at a time; `TiffWriter` does the same for bitmaps you render yourself, and `Bitmap.SaveTiff`, `SaveBmp` and `SaveGif` write a single image. Archive, fax and document-management systems usually want CCITT Group 4 bitonal pages: tiny and lossless for text.
+
+<!-- snippet: samples/guides/Rendering/Program.cs#save-tiff -->
+```csharp
+using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
+
+// Every page as one multipage TIFF: CCITT Group 4 bitonal at 300 DPI, the archive and fax format.
+using (FileStream archive = File.Create("text-standard14.tif"))
+{
+    document.SaveTiff(archive, tiff: new TiffOptions()
+        .WithDpi(300)                                     // render resolution, written to XResolution and YResolution
+        .WithColor(TiffColor.Bitonal)                     // 1 bit per pixel, white is zero
+        .WithCompression(TiffCompression.CcittGroup4));   // ITU-T T.6, one strip per page
+}
+
+// Pages added one at a time, each encoded and written as it is added; the stream must be seekable.
+using (FileStream pages = File.Create("pages.tif"))
+using (var writer = new TiffWriter(pages, new TiffOptions().WithColor(TiffColor.Gray).WithCompression(TiffCompression.Deflate)))
+using (var rasterizer = new SoftwareRasterizer())
+{
+    foreach (PdfPage page in document.Pages)
+    {
+        using Bitmap bitmap = rasterizer.Render(page, new RenderOptions().WithDpi(150));
+        writer.AddPage(bitmap);
+        bitmap.SaveBmp("page.bmp");                       // 24-bit, or 32-bit with alpha
+        bitmap.SaveGif("page.gif");                       // 256 colors, for thumbnails
+    }
+
+    writer.Complete();
+}
+```
+<!-- endsnippet -->
+
+`TiffOptions` defaults to LZW-compressed RGB at 72 DPI, composited over white:
+
+| Option | Values | Default |
+|---|---|---|
+| `WithCompression` | `None`, `Lzw`, `Deflate`, `PackBits`, `CcittGroup4` (bitonal only), `Jpeg` (RGB or gray) | `Lzw` |
+| `WithColor` | `Rgb` (8 bits per sample; YCbCr under JPEG), `Gray` (8 bits), `Bitonal` (1 bit, white is zero) | `Rgb` |
+| `WithBinarization` | `Threshold`, `FloydSteinberg` (error diffusion: gray areas become dither patterns) | `Threshold` |
+| `WithThreshold` | the luminance below which a bitonal pixel is black, 0 to 255 | 128 |
+| `WithDpi` | the resolution written to every page; `PdfDocument.SaveTiff` renders at it unless render options are given | 72 |
+| `WithAlpha` | keep transparency as an unassociated alpha sample (RGB and gray, not JPEG) | off |
+
+Every page records its resolution and its page number. Strips hold about 64 KB of rows, except Group 4 and JPEG pages, which are one strip each. Each page's directory is linked by patching the one before it, so the stream must be seekable (`Bitmap.SaveTiff` buffers in memory for one that is not). TIFF offsets are 32-bit: a page that would end the file past 4 GB throws before it is written. A writer belongs to one thread; to render pages in parallel, render on several rasterizers and add the bitmaps in order. The CCITT encoder is also a PDF stream encoder, `CcittFaxEncoder`, for `CCITTFaxDecode` image data.
+
 ## Fonts and character maps
 
 A PDF file may use a font without embedding it, most often one of the 14 standard fonts (Helvetica, Times, Courier, Symbol and ZapfDingbats). Two optional packages make such pages render the same everywhere:

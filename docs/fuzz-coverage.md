@@ -63,6 +63,7 @@ Measured on macOS arm64 with the seeds `--seeds` writes from `tests/Corpus` (no 
 | `filter-ascii85` | 2 | Ascii85DecodeFilter | 50 | 98.0% | meets | 0.3% |
 | `filter-asciihex` | 1 | AsciiHexDecodeFilter | 42 | 100.0% | meets | 0.3% |
 | `filter-ccitt` | 190 | CcittBitReader, CcittFaxDecodeFilter, CcittFaxDecoder, CcittLineDecoder, MmrDecoder | 612 | 66.8% | meets | 1.1% |
+| `filter-ccitt-encode` | 194 | CcittFaxEncoder, G4Encoder | 171 | 91.2% | meets | 0.8% |
 | `filter-dct` | 46 | ArithmeticDecoder, DctDecodeFilter, JpegBitReader, JpegDecoder, JpegMarkerReader, JpegScanDecoder | 804 | 81.8% | meets | 2.8% |
 | `filter-dct-encode` | 190 | (owns no parser) | | | n/a | 2.1% |
 | `filter-encode` | 129 | (owns no parser) | | | n/a | 1.1% |
@@ -120,7 +121,7 @@ Measured on macOS arm64 with the seeds `--seeds` writes from `tests/Corpus` (no 
 | `xmp-xml` | 190 | XmpXmlReader | 360 | 14.4% | below | 0.1% |
 | `xref-stream` | 5 | XrefStreamReader | 186 | 69.9% | meets | 0.8% |
 
-**Summary.** 74 targets; 40 own a parser, of which 30 meet the threshold and 10 are below it; 34 own none. This pass added seeds
+**Summary.** 75 targets; 41 own a parser (or, for `filter-ccitt-encode`, measured 2026-11-28 for issue #656, a codec), of which 31 meet the threshold and 10 are below it; 34 own none. This pass added seeds
 where the corpus had none or too few, and the rows above include them: a signed file with its chain, its CMS signed data, a CRL and
 an OCSP response (`signature-validation`, `cms`, `crl`, `ocsp-response`: 4 to 9 % before, 64 to 74 % after), the JPEG and PNG test
 suites (`jpeg-reader` 51 to 61 %, `png-reader` 50 to 89 %, `filter-dct` 68 to 82 %), test fonts with layout tables (`gpos` 0 to

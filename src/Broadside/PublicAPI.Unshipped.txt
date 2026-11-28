@@ -418,3 +418,9 @@ Broadside.PdfBatesRange.Last.init -> void
 Broadside.PdfBatesRange.LastNumber.get -> long
 Broadside.PdfBatesRange.LastNumber.init -> void
 Broadside.PdfDocument.AddBatesNumbers(Broadside.PdfBatesNumbering! numbering, System.Range? pages = null) -> Broadside.PdfBatesRange
+Broadside.Filters.CcittFaxEncoder
+Broadside.Filters.CcittFaxEncoder.BlackIs1.get -> bool
+Broadside.Filters.CcittFaxEncoder.CcittFaxEncoder(int columns, bool blackIs1 = false) -> void
+Broadside.Filters.CcittFaxEncoder.Columns.get -> int
+Broadside.Filters.CcittFaxEncoder.Encode(System.ReadOnlySpan<byte> data, System.Buffers.IBufferWriter<byte>! output, Broadside.Filters.StreamEncoderContext! context) -> void
+Broadside.Filters.CcittFaxEncoder.Name.get -> Broadside.Objects.CosName!

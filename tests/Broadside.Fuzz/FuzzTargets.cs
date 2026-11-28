@@ -69,6 +69,7 @@ internal static class FuzzTargets
         ["jpeg-reader"] = JpegReaderTarget.Target,
         ["platform-image-eligibility"] = PlatformImageEligibilityTarget.Target,
         ["filter-ccitt"] = CcittTarget.Target,
+        ["filter-ccitt-encode"] = CcittEncodeTarget.Target,
         ["filter-jpx"] = Jpx,
         ["filter-jbig2"] = Jbig2Target.Target,
         ["encrypted-document"] = EncryptedDocument,

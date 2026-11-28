@@ -154,6 +154,12 @@ public sealed class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
     public AnnotationLayer? Annotations => _controller?.Annotations;
 
     /// <summary>
+    /// Gets the annotation tools of the open document, or null: set <see cref="AnnotationTools.Active"/> to draw ink, shapes and
+    /// markups, place notes and stamps, or erase; a pen's eraser end or barrel button erases (#637).
+    /// </summary>
+    public AnnotationTools? Tools => _controller?.Tools;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null while nothing is open: the field being edited, its text and picked options
     /// (spec #33 viewer capability 12).
     /// </summary>

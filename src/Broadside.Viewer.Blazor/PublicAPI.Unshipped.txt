@@ -18,3 +18,4 @@ Broadside.Viewer.Blazor.PdfToolbarItem.Command.get -> Broadside.Viewer.ViewerCom
 Broadside.Viewer.Blazor.PdfToolbarItem.Command.set -> void
 Broadside.Viewer.Blazor.PdfToolbarItem.Dispose() -> void
 Broadside.Viewer.Blazor.PdfToolbarItem.PdfToolbarItem() -> void
+Broadside.Viewer.Blazor.PdfViewer.Tools.get -> Broadside.Viewer.AnnotationTools?

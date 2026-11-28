@@ -84,7 +84,9 @@ export async function attach(id, elementId) {
     host.setPointerCapture(e.pointerId);
     host.focus({ preventScroll: true });
     const [px, py] = point(e);
-    x.OnPointerDown(id, e.pointerId, pointerKind(e.pointerType), px, py, e.detail || 1, modifiers(e));
+    // A pen's eraser end (buttons bit 32) or barrel button (bit 2) erases whatever the annotation tool (#637).
+    const eraser = e.pointerType === "pen" && (e.buttons & 34) !== 0;
+    x.OnPointerDown(id, e.pointerId, pointerKind(e.pointerType), px, py, e.detail || 1, modifiers(e), eraser);
     e.preventDefault();
   }, { signal });
   host.addEventListener("pointermove", (e) => {
@@ -370,6 +372,22 @@ function paint(v, c) {
       case 7:
         g.fillStyle = c[o] === 3 ? "rgba(26,115,232,0.3)" : c[o] === 6 ? "rgba(255,200,0,0.4)" : "rgba(255,120,0,0.55)";
         if (c[o] === 6) v.searchHighlights++;
+        g.beginPath();
+        g.moveTo(c[o + 1], c[o + 2]);
+        g.lineTo(c[o + 3], c[o + 4]);
+        g.lineTo(c[o + 5], c[o + 6]);
+        g.lineTo(c[o + 7], c[o + 8]);
+        g.closePath();
+        g.fill();
+        break;
+      case 9: {
+        // The annotation tools' preview color, 0xAARRGGBB (#637).
+        const argb = c[o + 1];
+        v.toolColor = `rgba(${Math.floor(argb / 65536) % 256},${Math.floor(argb / 256) % 256},${argb % 256},${(Math.floor(argb / 16777216) % 256) / 255})`;
+        break;
+      }
+      case 10:
+        g.fillStyle = v.toolColor || "rgba(0,0,0,1)";
         g.beginPath();
         g.moveTo(c[o + 1], c[o + 2]);
         g.lineTo(c[o + 3], c[o + 4]);

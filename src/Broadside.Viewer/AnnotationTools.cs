@@ -17,7 +17,7 @@ namespace Broadside.Viewer;
 /// <para>
 /// ISO 32000-2 §12.5.6.4 (text), §12.5.6.6 (free text), §12.5.6.7 (line), §12.5.6.8 (square and circle), §12.5.6.9 (polygon and
 /// polyline), §12.5.6.10 (text markup), §12.5.6.12 (rubber stamp) and §12.5.6.13 (ink): every subtype exists in PDF 1.3 or earlier
-/// (ADR 0003). Every edit goes through the layer's <see cref="AnnotationLayer.Add"/>, <see cref="AnnotationLayer.Edit(AnnotationTarget, Action{PdfAnnotation}, bool)"/>
+/// (no version above PDF 1.3 is needed). Every edit goes through the layer's <see cref="AnnotationLayer.Add"/>, <see cref="AnnotationLayer.Edit(AnnotationTarget, Action{PdfAnnotation}, bool)"/>
 /// and <see cref="AnnotationLayer.Remove"/>, so it is recorded in the layer's <see cref="AnnotationLayer.History"/>: ink strokes drawn
 /// within 1.5 s of each other on one page join one ink annotation and undo as one step, and a drag of the eraser undoes as one step.
 /// </para>

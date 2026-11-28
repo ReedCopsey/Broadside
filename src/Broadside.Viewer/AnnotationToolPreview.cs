@@ -9,7 +9,7 @@ namespace Broadside.Viewer;
 /// tiles, and the committed annotation reaches the screen through the annotation layer's display list.
 /// </summary>
 /// <remarks>
-/// ADR 0006 (previews are shell overlays); ISO 32000-2 §12.5.6. The tools reuse one instance and its buffer: read it while handling
+/// Previews are shell overlays, never page content; ISO 32000-2 §12.5.6. The tools reuse one instance and its buffer: read it while handling
 /// <see cref="AnnotationTools.PreviewChanged"/> or drawing a frame, and do not keep <see cref="Points"/>.
 /// </remarks>
 public sealed class AnnotationToolPreview
@@ -65,7 +65,7 @@ public sealed class AnnotationToolPreview
     /// <param name="viewport">The viewport.</param>
     /// <param name="destination">Receives as many quads as fit.</param>
     /// <returns>The number of quads the path needs.</returns>
-    /// <remarks>ADR 0006 (previews are shell overlays). Allocates nothing.</remarks>
+    /// <remarks>Not a spec feature (the preview is a shell overlay). Allocates nothing.</remarks>
     public int GetStrokeQuads(PageLayout layout, in Viewport viewport, Span<Quad> destination)
     {
         ArgumentNullException.ThrowIfNull(layout);
@@ -113,7 +113,7 @@ public sealed class AnnotationToolPreview
 }
 
 /// <summary>Carries the gesture an <see cref="AnnotationTools"/> tool is drawing, or <see langword="null"/> when it ended.</summary>
-/// <remarks>Not a spec feature; ADR 0006. The tools reuse the instance: read it in the handler.</remarks>
+/// <remarks>Not a spec feature. The tools reuse the instance: read it in the handler.</remarks>
 public sealed class AnnotationToolPreviewEventArgs : EventArgs
 {
     internal AnnotationToolPreviewEventArgs(AnnotationToolPreview? preview) => Preview = preview;

@@ -72,7 +72,7 @@ internal sealed class MarkdownWriter : ILayoutInlineSink
     }
 
     /// <inheritdoc/>
-    public void Text(ReadOnlySpan<char> text, InlineEmphasis emphasis, LayoutNode? link, string? uri, bool spaceBefore, LayoutPage page)
+    public void Text(ReadOnlySpan<char> text, InlineEmphasis emphasis, LayoutNode? link, string? uri, bool spaceBefore, LayoutPage page, string? language)
     {
         if (text.IsEmpty)
         {
@@ -158,11 +158,17 @@ internal sealed class MarkdownWriter : ILayoutInlineSink
         }
     }
 
-    private static string Collapse(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    /// <inheritdoc/>
+    public void Field(LayoutNode node)
+    {
+        // A field's value is not page content; the Markdown export writes what the page shows.
+    }
+
+    internal static string Collapse(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     private static int FirstPage(LayoutNode node) => node.Extents.Count > 0 ? node.Extents[0].Page.PageIndex : -1;
 
-    private static bool IsOrdered(LayoutList list)
+    internal static bool IsOrdered(LayoutList list)
     {
         switch (list.Numbering)
         {

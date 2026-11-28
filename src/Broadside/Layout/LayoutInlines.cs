@@ -30,7 +30,8 @@ internal interface ILayoutInlineSink
     /// <param name="uri">The URI the link goes to, or <see langword="null"/> for a link to a destination in the document or none.</param>
     /// <param name="spaceBefore">Whether a word break separates the text from the text before it.</param>
     /// <param name="page">The page the text is on.</param>
-    void Text(ReadOnlySpan<char> text, InlineEmphasis emphasis, LayoutNode? link, string? uri, bool spaceBefore, LayoutPage page);
+    /// <param name="language">The language of the innermost node the text belongs to (<see cref="LayoutNode.Language"/>), or <see langword="null"/>.</param>
+    void Text(ReadOnlySpan<char> text, InlineEmphasis emphasis, LayoutNode? link, string? uri, bool spaceBefore, LayoutPage page, string? language);
 
     /// <summary>Receives a note that stands inline, where its reference goes.</summary>
     /// <param name="note">The note.</param>
@@ -39,6 +40,10 @@ internal interface ILayoutInlineSink
     /// <summary>Receives a node inline content cannot hold, such as a figure in a table cell; the sink writes what it can of it.</summary>
     /// <param name="node">The node.</param>
     void Embedded(LayoutNode node);
+
+    /// <summary>Receives a form field that shows no text of its own on the page: a <c>Form</c> element whose content is its widgets.</summary>
+    /// <param name="node">The node, a span with widget annotations.</param>
+    void Field(LayoutNode node);
 }
 
 /// <summary>
@@ -167,7 +172,7 @@ internal sealed class LayoutInlines
     /// <param name="node">The node.</param>
     /// <param name="sink">What receives the words.</param>
     /// <param name="bold">Whether every word is bold, as the text of a heading in a table cell is written.</param>
-    public void Walk(LayoutNode node, ILayoutInlineSink sink, bool bold = false) => Walk(Items(node), 0, -1, sink, null, null, bold);
+    public void Walk(LayoutNode node, ILayoutInlineSink sink, bool bold = false) => Walk(Items(node), 0, -1, sink, null, null, bold, node.Language);
 
     /// <summary>Walks items <paramref name="start"/> to <paramref name="end"/> (exclusive; -1 for the rest) of a node's content as inline content.</summary>
     /// <param name="items">The items, from <see cref="Items"/>.</param>
@@ -177,7 +182,8 @@ internal sealed class LayoutInlines
     /// <param name="link">The link the items are in.</param>
     /// <param name="uri">The link's URI.</param>
     /// <param name="bold">Whether every word is bold.</param>
-    public void Walk(List<LayoutContentItem> items, int start, int end, ILayoutInlineSink sink, LayoutNode? link = null, string? uri = null, bool bold = false)
+    /// <param name="language">The language of the node the items belong to.</param>
+    public void Walk(List<LayoutContentItem> items, int start, int end, ILayoutInlineSink sink, LayoutNode? link = null, string? uri = null, bool bold = false, string? language = null)
     {
         if (end < 0)
         {
@@ -189,7 +195,7 @@ internal sealed class LayoutInlines
             LayoutContentItem item = items[index];
             if (item.Child is not { } child)
             {
-                Words(item.Page!, item.GlyphStart, item.GlyphCount, sink, link, uri, bold);
+                Words(item.Page!, item.GlyphStart, item.GlyphCount, sink, link, uri, bold, language);
                 continue;
             }
 
@@ -207,13 +213,16 @@ internal sealed class LayoutInlines
                     break;
                 case LayoutNodeKind.Link:
                     string? target = UriOf(child);
-                    Walk(Items(child), 0, -1, sink, child, target ?? uri, bold);
+                    Walk(Items(child), 0, -1, sink, child, target ?? uri, bold, child.Language);
                     break;
                 case LayoutNodeKind.Figure:
                     sink.Embedded(child);
                     break;
+                case LayoutNodeKind.Span when child.Text.Length == 0 && IsField(child):
+                    sink.Field(child);
+                    break;
                 default:
-                    Walk(Items(child), 0, -1, sink, link, uri, bold || child.Kind == LayoutNodeKind.Heading);
+                    Walk(Items(child), 0, -1, sink, link, uri, bold || child.Kind == LayoutNodeKind.Heading, child.Language);
                     break;
             }
         }
@@ -234,6 +243,22 @@ internal sealed class LayoutInlines
         }
 
         return null;
+    }
+
+    /// <summary>Gets whether a node holds a form field's widget annotations (a <c>Form</c> element, ISO 32000-2 §14.8.4.7.2, Table 368).</summary>
+    /// <param name="node">The node.</param>
+    /// <returns><see langword="true"/> when one of its annotations is a widget.</returns>
+    public static bool IsField(LayoutNode node)
+    {
+        foreach (PdfAnnotation annotation in node.Annotations)
+        {
+            if (annotation is PdfWidgetAnnotation)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Gets the emphasis a font shows its text with.</summary>
@@ -278,7 +303,7 @@ internal sealed class LayoutInlines
         return emphasis;
     }
 
-    private void Words(LayoutPage page, int start, int count, ILayoutInlineSink sink, LayoutNode? link, string? uri, bool bold)
+    private void Words(LayoutPage page, int start, int count, ILayoutInlineSink sink, LayoutNode? link, string? uri, bool bold, string? language)
     {
         TextPage text = page.Text;
         ReadOnlySpan<TextGlyph> glyphs = text.GlyphSpan.Slice(start, count);
@@ -321,7 +346,7 @@ internal sealed class LayoutInlines
                 // A heading in a table cell is bold whether or not font emphasis is read: bold is how it stays a heading there.
                 InlineEmphasis emphasis = Emphasis(glyphs.Slice(word.GlyphStart, word.GlyphCount)) | (bold ? InlineEmphasis.Bold : InlineEmphasis.None);
 
-                sink.Text(shown, emphasis, link, uri, space, page);
+                sink.Text(shown, emphasis, link, uri, space, page, language);
                 _lastPage = page;
                 _lastGlyph = glyph + word.GlyphCount - 1;
             }

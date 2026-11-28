@@ -412,6 +412,14 @@ public sealed partial class PdfPage
     /// <remarks>ISO 32000-2 §14.8.4, §14.9.3 and §14.8.2.2 (artifacts are left out); see <see cref="Layout.LayoutTree.SaveMarkdown"/>.</remarks>
     public string ExtractMarkdown(Layout.MarkdownSaveOptions? options = null) => ExtractLayout().ToMarkdown(options);
 
+    /// <summary>Extracts the page's content as semantic, reflowable HTML: its layout tree (<see cref="ExtractLayout()"/>) written by <see cref="Layout.LayoutTree.SaveHtml"/>.</summary>
+    /// <param name="options">What to write; <see langword="null"/> for the defaults.</param>
+    /// <returns>The HTML.</returns>
+    /// <exception cref="Diagnostics.DiagnosticException">In strict mode, for the first deviation found in the content, its fonts, the structure tree or a figure's image.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="Layout.HtmlImageMode.External"/> images were asked for without <see cref="Layout.HtmlSaveOptions.WithImageSink"/>.</exception>
+    /// <remarks>ISO 32000-2 §14.8.4, §14.8.4.8.3, §14.9.2, §14.9.3 and §14.8.2.2 (artifacts are left out); see <see cref="Layout.LayoutTree.SaveHtml"/>.</remarks>
+    public string ExtractHtml(Layout.HtmlSaveOptions? options = null) => ExtractLayout().ToHtml(options);
+
     /// <summary>Extracts the page's text with <paramref name="companion"/>, when given, run in the same pass over the content (issue #186).</summary>
     internal Text.TextPage ExtractText(Text.TextExtractionOptions options, ContentProcessor? companion)
     {

@@ -11,6 +11,7 @@ ChooseTheReadingOrder();
 WalkTheLayoutTree();
 FindTables();
 WriteMarkdownAndJson();
+WriteHtml();
 SearchText();
 SearchWithARegularExpression();
 Sample.Finish();
@@ -152,4 +153,17 @@ static void SearchWithARegularExpression()
 
     string[] words = [.. document.Pages[0].FindText(query).Select(match => match.Text)];
     Sample.Expect(words.SequenceEqual(["Ninety", "Thirty"]), $"the words ending in \"ty\" (found {string.Join(", ", words)})");
+}
+
+static void WriteHtml()
+{
+    #region html
+    // Semantic HTML: headings, lists, tables and figures a browser reflows and a screen reader navigates.
+    using PdfDocument document = PdfDocument.Open("layout-tagged.pdf");
+    string html = document.ExtractHtml(new HtmlSaveOptions().WithPageAnchors(true));
+    File.WriteAllText("layout-tagged.html", html);
+    Console.WriteLine($"{html.Length} characters of HTML");
+    #endregion
+
+    Sample.Expect(html.Contains("<table>", StringComparison.Ordinal) && html.Contains("<figure>", StringComparison.Ordinal), "a table and a figure written");
 }

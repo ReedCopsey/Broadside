@@ -255,12 +255,15 @@ jobs:
           key: playwright-svg-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}-chromium.end
 
       - name: Test the SVG backend in Chromium (Linux)
-        # Without Chromium these tests skip; BROADSIDE_BROWSERS_REQUIRED makes that a failure here.
+        # Without Chromium these tests skip; BROADSIDE_BROWSERS_REQUIRED makes that a failure here. Playwright 1.58 has no build
+        # for the ubuntu-26.04 image ubuntu-latest points at (#459): it installs and runs the ubuntu-24.04 Chromium, whose libraries
+        # the image has (it ships Google Chrome).
         if: runner.os == 'Linux' && (env.TESTS == 'all' || contains(env.PROJECTS, 'tests/Broadside.Rendering.Tests/'))
         timeout-minutes: 25
         shell: bash
         env:
           BROADSIDE_BROWSERS_REQUIRED: chromium
+          PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
         run: |
           pwsh artifacts/bin/Broadside.Rendering.Tests/release/playwright.ps1 install chromium
           dotnet test --project tests/Broadside.Rendering.Tests -c Release --no-build -- \

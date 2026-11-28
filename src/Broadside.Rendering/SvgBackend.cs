@@ -11,7 +11,7 @@ namespace Broadside.Rendering;
 /// </summary>
 /// <remarks>
 /// <para>
-/// It consumes display lists only (ADR 0006): replay a list into it (<see cref="DisplayList.Replay(IRenderingBackend)"/>), then call
+/// It consumes display lists only, never content-stream operators: replay a list into it (<see cref="DisplayList.Replay(IRenderingBackend)"/>), then call
 /// <see cref="Complete"/>; <see cref="PdfPageSvgExtensions"/> does both for a page. Coordinates are written in SVG user units, one per
 /// point of the page (72 per inch): the page's default user space mapped with y down and its origin at the crop box's top-left corner
 /// (ISO 32000-2 §8.3.2.3, §14.11.2). Elements carry their own transform and effects, so a change of state costs no nested group:

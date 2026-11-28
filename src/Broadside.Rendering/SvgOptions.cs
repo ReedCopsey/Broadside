@@ -15,7 +15,7 @@ public enum SvgTextMode
 /// Options of <see cref="SvgBackend"/> and <see cref="PdfPageSvgExtensions"/>: text, images, number precision, raster fallbacks and the
 /// page's layers. Immutable: every <c>With*</c> member returns a changed copy.
 /// </summary>
-/// <remarks>ISO 32000-2 §8 (graphics) and §9 (text) through the display list (ADR 0006); SVG 2 is the output format.</remarks>
+/// <remarks>ISO 32000-2 §8 (graphics) and §9 (text) through the display list; SVG 2 is the output format.</remarks>
 public sealed class SvgOptions
 {
     /// <summary>The default <see cref="Precision"/>: three decimals, a thousandth of a point.</summary>

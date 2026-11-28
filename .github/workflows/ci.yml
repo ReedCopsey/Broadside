@@ -262,7 +262,7 @@ jobs:
         env:
           BROADSIDE_BROWSERS_REQUIRED: chromium
         run: |
-          pwsh artifacts/bin/Broadside.Rendering.Tests/release/playwright.ps1 install --with-deps chromium
+          pwsh artifacts/bin/Broadside.Rendering.Tests/release/playwright.ps1 install chromium
           dotnet test --project tests/Broadside.Rendering.Tests -c Release --no-build -- \
             --filter-class Broadside.Rendering.Tests.SvgRenderDiffTests
 

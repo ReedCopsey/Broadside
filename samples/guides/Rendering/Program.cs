@@ -328,6 +328,22 @@ using (PdfDocument document = PdfDocument.Open("paths-fill-rules.pdf"))
     Sample.Expect(document.CacheStatistics.DisplayLists.Hits >= 1, "the second render reuses the cached display list");
 }
 
+#region svg-output
+using (PdfDocument document = PdfDocument.Open("text-standard14.pdf"))
+{
+    PdfPage page = document.Pages[0];
+    page.SaveSvg("text-standard14.svg"); // paths, glyph outlines, gradients; images embedded as data: URIs
+
+    SvgOptions options = new SvgOptions()
+        .WithText(SvgTextMode.PathsWithSelectableText) // invisible text over the glyphs, for selection and search
+        .WithPrecision(2)                              // decimals of a coordinate (default 3)
+        .WithEmbeddedImages(false);                    // images as files next to the SVG instead
+    page.SaveSvg("text-standard14-selectable.svg", options);
+}
+#endregion
+
+Sample.Expect(File.ReadAllText("text-standard14-selectable.svg").Contains("<text", StringComparison.Ordinal), "the selectable SVG carries the page's text");
+
 Console.WriteLine("OK");
 
 /// <summary>Keeps the last progress value a render reported, on the rendering thread.</summary>

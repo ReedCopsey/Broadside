@@ -75,6 +75,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     public PdfView()
     {
         _controller = new ViewerController(new Host(this), new WriteableTileImageFactory());
+        InitializeSigning();
         _surface.Background = _lightBackground;
         _surface.Clip = _clip;
         _layers = new FrameLayers(_surface);

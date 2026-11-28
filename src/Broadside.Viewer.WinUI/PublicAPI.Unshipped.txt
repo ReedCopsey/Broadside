@@ -12,3 +12,16 @@ Broadside.Viewer.WinUI.PdfToolbar.Viewer.set -> void
 static readonly Broadside.Viewer.WinUI.PdfToolbar.ItemTemplateSelectorProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly Broadside.Viewer.WinUI.PdfToolbar.OptionsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly Broadside.Viewer.WinUI.PdfToolbar.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
+Broadside.Viewer.WinUI.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
+Broadside.Viewer.WinUI.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null) -> System.Threading.Tasks.Task!
+Broadside.Viewer.WinUI.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.WinUI.PdfView.SignatureRequested -> System.EventHandler<Broadside.Viewer.SignaturePlacementEventArgs!>?
+Broadside.Viewer.WinUI.PdfView.Signing.get -> Broadside.Viewer.SigningFlow?
+Broadside.Viewer.WinUI.SignatureDialog
+Broadside.Viewer.WinUI.SignatureDialog.Model.get -> Broadside.Viewer.SignatureDialogModel!
+Broadside.Viewer.WinUI.SignatureDialog.Result.get -> Broadside.Viewer.WinUI.SignatureDialogResult
+Broadside.Viewer.WinUI.SignatureDialog.SignatureDialog(Broadside.Viewer.SignatureDialogModel! model) -> void
+Broadside.Viewer.WinUI.SignatureDialogResult
+Broadside.Viewer.WinUI.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.WinUI.SignatureDialogResult
+Broadside.Viewer.WinUI.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.WinUI.SignatureDialogResult
+Broadside.Viewer.WinUI.SignatureDialogResult.Electronic = 1 -> Broadside.Viewer.WinUI.SignatureDialogResult

@@ -88,6 +88,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     public PdfView()
     {
         _controller = new ViewerController(this);
+        InitializeSigning();
         _root.Background = _background;
         _root.Children.Add(_frameView.Root);
         _root.Children.Add(_editorLayer);

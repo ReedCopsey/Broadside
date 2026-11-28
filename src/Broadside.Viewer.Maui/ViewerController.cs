@@ -58,6 +58,8 @@ internal sealed class ViewerController : IDisposable
     private TextSelection? _selection;
     private DocumentSearch? _search;
     private AnnotationLayer? _annotations;
+    private SigningFlow? _signing;
+    private long? _placementPointer;
     private FormFilling? _filling;
     private AccessibilityBridge? _bridge;
     private bool _showAnnotations = true;
@@ -130,6 +132,15 @@ internal sealed class ViewerController : IDisposable
     public DocumentSearch? Search => _search;
 
     public AnnotationLayer? Annotations => _annotations;
+
+    /// <summary>Gets the signing flow of the open document (#639), or null.</summary>
+    public SigningFlow? Signing => _signing;
+
+    /// <summary>Raised when the user activates an unsigned signature field: the view opens its signature dialog (#639).</summary>
+    public event EventHandler<SignaturePlacementEventArgs>? SignatureFieldRequested;
+
+    /// <summary>Raised when a placement the signature dialog started ends on a page (#639).</summary>
+    public event EventHandler<SignaturePlacementEventArgs>? SignaturePlaced;
 
     /// <summary>The form filling of the open document (#218): Tab order, one commit per edit through the form API.</summary>
     public FormFilling? Forms => _filling;
@@ -227,6 +238,9 @@ internal sealed class ViewerController : IDisposable
         _search.Changed += (_, _) => WakeFromAnyThread();
         _annotations = new AnnotationLayer(session, _scheduler);
         _annotations.History = new EditHistory(session); // Ctrl+Z and Ctrl+Y undo and redo the view's edits (#638)
+        _signing = new SigningFlow(_annotations); // electronic and digital signatures (#639)
+        _signing.FieldRequested += (_, e) => SignatureFieldRequested?.Invoke(this, e);
+        _signing.Placed += (_, e) => SignaturePlaced?.Invoke(this, e);
         _annotations.ActionRequested += OnActionRequested;
         _annotations.Changed += OnAnnotationsChanged;
         _filling = new FormFilling(_annotations);
@@ -339,6 +353,29 @@ internal sealed class ViewerController : IDisposable
     }
 
     // ---- Navigation ----
+
+    /// <summary>
+    /// Signs the open document digitally and opens the signed file in its place, at the same page and zoom (#639). A failure (the
+    /// signer's, or a refusal) is thrown with the document unchanged; the view reports it through its Error event.
+    /// </summary>
+    public async Task SignAsync(Broadside.Signatures.IPdfSigner signer, SigningRequest request, ViewerOptions? options, CancellationToken cancellationToken)
+    {
+        SigningFlow signing = _signing ?? throw new InvalidOperationException("No document is open.");
+        (int page, double zoom) = (_state.PageIndex, _state.Zoom);
+        byte[] signed;
+        using (var output = new System.IO.MemoryStream())
+        {
+            await signing.SignAsync(output, signer, request, cancellationToken).ConfigureAwait(true);
+            signed = output.ToArray();
+        }
+
+        await OpenAsync(_ => Task.FromResult(DocumentSession.Open(signed, options ?? new ViewerOptions())), ownsSession: true, _layoutOptions).ConfigureAwait(true);
+        GoToPage(page);
+        if (zoom > 0 && _state.Zoom > 0 && Math.Abs(zoom - _state.Zoom) > 1e-9)
+        {
+            ZoomBy(zoom / _state.Zoom);
+        }
+    }
 
     public void GoToPage(int pageIndex)
     {
@@ -475,6 +512,13 @@ internal sealed class ViewerController : IDisposable
 
     public void PointerDown(long pointerId, PointerKind kind, double x, double y, int clicks, InputModifiers modifiers)
     {
+        // A placement the signature dialog started takes the next press on a page (#639).
+        if (_signing is { IsPlacing: true } placing && TryGetPagePoint(x, y, out PagePoint placed) && placing.PlacementPointerDown(placed))
+        {
+            _placementPointer = pointerId;
+            return;
+        }
+
         if (_input is null)
         {
             return;
@@ -569,6 +613,11 @@ internal sealed class ViewerController : IDisposable
 
     public void PointerMove(long pointerId, double x, double y)
     {
+        if (pointerId == _placementPointer)
+        {
+            return;
+        }
+
         if (_input is null)
         {
             return;
@@ -604,6 +653,22 @@ internal sealed class ViewerController : IDisposable
 
     public void PointerUp(long pointerId, double x, double y)
     {
+        if (pointerId == _placementPointer)
+        {
+            _placementPointer = null;
+            if (TryGetPagePoint(x, y, out PagePoint placedAt))
+            {
+                _signing?.PlacementPointerUp(placedAt);
+            }
+            else
+            {
+                _signing?.CancelPlacement();
+            }
+
+            Wake();
+            return;
+        }
+
         if (_input is null)
         {
             return;
@@ -655,6 +720,13 @@ internal sealed class ViewerController : IDisposable
 
     public void PointerCancel(long pointerId)
     {
+        if (pointerId == _placementPointer)
+        {
+            _placementPointer = null;
+            _signing?.CancelPlacement();
+            return;
+        }
+
         switch (_mode)
         {
             case PointerMode.Annotation:
@@ -704,6 +776,12 @@ internal sealed class ViewerController : IDisposable
     /// <summary>A key press, named as DOM <c>KeyboardEvent.key</c> names it ("ArrowDown", "PageUp", " ", "a"); returns whether the viewer used it.</summary>
     public bool KeyDown(string key, InputModifiers modifiers)
     {
+        if (key == "Escape" && _signing is { IsPlacing: true } placement)
+        {
+            placement.CancelPlacement(); // Escape abandons a signature placement (#639)
+            return true;
+        }
+
         ArgumentNullException.ThrowIfNull(key);
         if (_input is null)
         {
@@ -1625,6 +1703,8 @@ internal sealed class ViewerController : IDisposable
         _filling?.Changed -= OnFillingChanged;
         _filling = null;
         _annotations = null;
+        _signing = null;
+        _placementPointer = null;
         _bridge = null;
         Surface.Clear();
         _requested.Clear();

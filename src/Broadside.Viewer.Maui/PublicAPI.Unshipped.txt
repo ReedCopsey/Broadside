@@ -12,3 +12,17 @@ Broadside.Viewer.Maui.PdfToolbar.Viewer.set -> void
 static readonly Broadside.Viewer.Maui.PdfToolbar.ItemTemplateProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Broadside.Viewer.Maui.PdfToolbar.OptionsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Broadside.Viewer.Maui.PdfToolbar.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!
+Broadside.Viewer.Maui.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
+Broadside.Viewer.Maui.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Maui.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Maui.PdfView.SignatureRequested -> System.EventHandler<Broadside.Viewer.SignaturePlacementEventArgs!>?
+Broadside.Viewer.Maui.PdfView.Signing.get -> Broadside.Viewer.SigningFlow?
+Broadside.Viewer.Maui.SignatureDialog
+Broadside.Viewer.Maui.SignatureDialog.Completed -> System.EventHandler?
+Broadside.Viewer.Maui.SignatureDialog.Model.get -> Broadside.Viewer.SignatureDialogModel!
+Broadside.Viewer.Maui.SignatureDialog.Result.get -> Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.SignatureDialog.SignatureDialog(Broadside.Viewer.SignatureDialogModel! model) -> void
+Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.SignatureDialogResult.Electronic = 1 -> Broadside.Viewer.Maui.SignatureDialogResult

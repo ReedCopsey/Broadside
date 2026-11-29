@@ -137,7 +137,7 @@ Without `UseSystemFontResolver(null)`, a font that is neither embedded nor in a 
 | `TransparentBackground` / `WithTransparentBackground` | `false`, white paper | Starts from transparent black, so unpainted pixels stay transparent. |
 | `ForceOutlines` / `WithForceOutlines` | `false` | Makes a platform backend draw glyphs from their outlines instead of its own font engine, so its text matches the software rasterizer's. The software rasterizer always draws outlines. |
 | `OverprintPreview` / `WithOverprintPreview` | `false` | Shows overprinting and spot colors as a print preview does. |
-| `ColorFilter` / `WithColorFilter` | `ColorFilter.None` | `DarkMode` darkens the page for display, leaving images as they are. For display only. |
+| `ColorFilter` / `WithColorFilter` | `ColorFilter.None` | `DarkMode` darkens the page for display, leaving images as they are; `Grayscale` shows every pixel, images included, as its luma. For display only. |
 | `ScaledImageDecode` / `WithScaledImageDecode` | `false` | Decodes large images at the resolution they are drawn at, for viewers showing a page small. For display only. |
 | `ImageSamplesPerPixel` / `WithImageSamplesPerPixel` | `2` (`RenderOptions.DefaultImageSamplesPerPixel`) | With `ScaledImageDecode`, the fewest decoded samples a reduced image keeps per device pixel. |
 | `GlyphPositioning` / `WithGlyphPositioning` | `GlyphPositioning.Quantized` | The software rasterizer places glyphs at the nearest quarter pixel so its glyph cache reuses more of them; `Exact` uses the exact position. Other backends ignore it. |
@@ -357,6 +357,14 @@ The dark mode color filter turns white paper black and dark text light while lea
 <!-- snippet: samples/guides/Rendering/Program.cs#dark-mode -->
 ```csharp
 using Bitmap dark = rasterizer.Render(plain.Pages[0], new RenderOptions().WithColorFilter(ColorFilter.DarkMode));
+```
+<!-- endsnippet -->
+
+The grayscale color filter shows the page as a black-and-white printer or a fax would: every pixel, images included, becomes its luma, 0.30 R + 0.59 G + 0.11 B, the weights of the luminosity soft mask. Like dark mode it runs after compositing and changes neither the page nor the display list. To change the colors stored in the file instead, see [Converting colors](editing.md#converting-colors).
+
+<!-- snippet: samples/guides/Rendering/Program.cs#grayscale-preview -->
+```csharp
+using Bitmap gray = rasterizer.Render(plain.Pages[0], new RenderOptions().WithColorFilter(ColorFilter.Grayscale));
 ```
 <!-- endsnippet -->
 

@@ -194,7 +194,7 @@ public sealed partial class SoftwareRasterizer
                 return false;
             }
 
-            if (_colorFilter != ColorFilter.None)
+            if (_colorFilter == ColorFilter.DarkMode)
             {
                 CoverImage();
             }
@@ -358,7 +358,7 @@ public sealed partial class SoftwareRasterizer
 
         /// <summary>Paints the unit square's outline with the image coverage rule (§10.7.4: pixel centres inside, without anti-aliasing).</summary>
         /// <remarks>
-        /// With a color filter (<see cref="ColorFilter.DarkMode"/>) an image's shape is also recorded as covered by an image, which
+        /// With smart dark mode (<see cref="ColorFilter.DarkMode"/>) an image's shape is also recorded as covered by an image, which
         /// the filter leaves as it is; a stencil mask (<paramref name="coversImage"/> false) paints a color and is filtered.
         /// </remarks>
         private void PaintImage(ref ImagePainter painter, bool coversImage = false)
@@ -366,7 +366,7 @@ public sealed partial class SoftwareRasterizer
             _scan.Rule = _imageRule;
             try
             {
-                bool covers = coversImage && _colorFilter != ColorFilter.None;
+                bool covers = coversImage && _colorFilter == ColorFilter.DarkMode;
                 _scan.Paint(FillRule.NonZero, ref painter, keep: covers);
                 if (covers)
                 {

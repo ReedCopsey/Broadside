@@ -31,6 +31,7 @@ Redact();
 ExchangeAnnotations();
 SearchAndRedact();
 ReplaceText();
+ConvertColors();
 EditMetadata();
 AttachAFile();
 Encrypt();
@@ -424,6 +425,28 @@ static void ReplaceText()
     Sample.Expect(result.Replaced == 1, "one match replaced");
     Sample.Expect(text.StartsWith("Support contract", StringComparison.Ordinal), "the new word reads back");
     Sample.Expect(!text.Contains("below", StringComparison.Ordinal), "the deleted word is gone");
+}
+
+static void ConvertColors()
+{
+    #region convert-colors
+    using PdfDocument document = PdfDocument.Open("contract.pdf");
+
+    // Every color operator, image, shading and group in the content, through the conversion rendering uses.
+    PdfColorConversionResult result = document.ConvertColors(DeviceColorModel.Gray, new PdfColorConversionOptions()
+        .WithConvertSpotColors(true)); // spot colors go through their alternate too; by default they are kept and listed
+
+    foreach (Broadside.Diagnostics.Diagnostic kept in result.Diagnostics)
+    {
+        Console.WriteLine($"Kept: {kept.Message}");
+    }
+
+    document.Save("contract-gray.pdf", new PdfSaveOptions().WithIncrementalUpdate(false));
+    #endregion
+
+    using PdfDocument saved = PdfDocument.Open("contract-gray.pdf");
+    Sample.Expect(result.Diagnostics.Count == 0, "nothing kept");
+    Sample.Expect(saved.ConvertColors(DeviceColorModel.Gray).OperatorsRewritten == 0, "converting again changes nothing");
 }
 
 static void EditMetadata()

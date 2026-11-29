@@ -68,6 +68,7 @@ flatten                     ^src/Broadside/(Forms|Annotations|Content|Writing)/
 display-list                ^src/Broadside/(Rendering|Graphics|Content)/
 content-rewrite             ^src/Broadside/(Content|Writing)/
 redact                      ^src/Broadside/(Redaction|Content|Annotations)/|^src/Broadside/PdfRedaction|^src/Broadside/Pdf(Document|Page)\.SearchRedaction|^src/Broadside/Text/(TextPatterns|GlyphMatching|SearchableText)
+color-convert               ^src/Broadside/(Recoloring|Content)/|^src/Broadside/(PdfColorConversion|PdfDocument\.ColorConversion)
 sanitize                    ^src/Broadside/(Sanitizing|Content)/|^src/Broadside/(ActionPruner|PdfSanitiz|PdfDocument\.Sanitize)
 text-replace                ^src/Broadside/(Text|Content|Fonts|Structure)/|^src/Broadside/PdfText|^src/Broadside/Pdf(Document|Page)\.TextEditing
 icc-profile                 ^src/Broadside/Graphics/|^src/Broadside\.Rendering/Icc/

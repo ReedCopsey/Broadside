@@ -365,6 +365,38 @@ Broadside.PdfContentFit.Stretch = 2 -> Broadside.PdfContentFit
 Broadside.PdfDocument.CreateBooklet(Broadside.PdfImpositionOptions? options = null, System.Range? pages = null) -> Broadside.PdfDocument!
 Broadside.PdfDocument.CreateNUp(int columns, int rows, Broadside.PdfImpositionOptions? options = null, System.Range? pages = null) -> Broadside.PdfDocument!
 Broadside.PdfDocument.CreateTiles(int columns, int rows, Broadside.PdfImpositionOptions? options = null, System.Range? pages = null) -> Broadside.PdfDocument!
+Broadside.PdfColorConversionOptions
+Broadside.PdfColorConversionOptions.AddOutputIntent.get -> bool
+Broadside.PdfColorConversionOptions.AddOutputIntent.set -> void
+Broadside.PdfColorConversionOptions.BlackPointCompensation.get -> bool
+Broadside.PdfColorConversionOptions.BlackPointCompensation.set -> void
+Broadside.PdfColorConversionOptions.ConvertSpotColors.get -> bool
+Broadside.PdfColorConversionOptions.ConvertSpotColors.set -> void
+Broadside.PdfColorConversionOptions.IncludeAnnotations.get -> bool
+Broadside.PdfColorConversionOptions.IncludeAnnotations.set -> void
+Broadside.PdfColorConversionOptions.Intent.get -> Broadside.Graphics.RenderingIntent
+Broadside.PdfColorConversionOptions.Intent.set -> void
+Broadside.PdfColorConversionOptions.OutputIntentProfile.get -> System.ReadOnlyMemory<byte>
+Broadside.PdfColorConversionOptions.OutputIntentProfile.set -> void
+Broadside.PdfColorConversionOptions.Pages.get -> System.Range?
+Broadside.PdfColorConversionOptions.Pages.set -> void
+Broadside.PdfColorConversionOptions.PdfColorConversionOptions() -> void
+Broadside.PdfColorConversionOptions.WithAddOutputIntent(bool add = true) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithBlackPointCompensation(bool compensate = true) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithConvertSpotColors(bool convert = true) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithIncludeAnnotations(bool include = true) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithIntent(Broadside.Graphics.RenderingIntent intent) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithOutputIntentProfile(System.ReadOnlyMemory<byte> profile) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithPages(System.Range? pages) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionResult
+Broadside.PdfColorConversionResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.PdfColorConversionResult.ImagesConverted.get -> int
+Broadside.PdfColorConversionResult.OperatorsRewritten.get -> int
+Broadside.PdfColorConversionResult.ShadingsConverted.get -> int
+Broadside.PdfDocument.ConvertColors(Broadside.Graphics.DeviceColorModel target) -> Broadside.PdfColorConversionResult!
+Broadside.PdfDocument.ConvertColors(Broadside.Graphics.DeviceColorModel target, Broadside.PdfColorConversionOptions! options) -> Broadside.PdfColorConversionResult!
+static Broadside.Diagnostics.ColorDiagnostics.ColorConversionImageKept.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.ColorDiagnostics.ColorConversionSpotKept.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfImpositionOptions
 Broadside.PdfImpositionOptions.Boundary.get -> Broadside.PdfPageBoundary
 Broadside.PdfImpositionOptions.Boundary.set -> void

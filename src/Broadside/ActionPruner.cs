@@ -17,6 +17,8 @@ namespace Broadside;
 internal sealed class ActionPruner
 {
     private static readonly CosName NextKey = new("Next");
+    private static readonly CosName SKey = new("S");
+    private static readonly CosName TypeKey = new("Type");
 
     private readonly PdfDocument _document;
     private readonly Func<CosDictionary, bool> _keep;
@@ -107,6 +109,57 @@ internal sealed class ActionPruner
         return changed;
     }
 
+    /// <summary>
+    /// Prunes <paramref name="owner"/>'s <c>Next</c> entry when it holds an action: a dictionary that is not itself an action entry's
+    /// value, such as a typeless dictionary a damaged file left below a kept action, can still head a sequence of actions (§12.6.2), and
+    /// its actions are judged like any other. A <c>Next</c> that holds none (an outline item's sibling) is not touched.
+    /// </summary>
+    /// <param name="owner">Any dictionary.</param>
+    /// <returns><see langword="true"/> when the entry changed.</returns>
+    public bool PruneNext(CosDictionary owner)
+    {
+        if (!owner.TryGetValue(NextKey, out CosObject? value) || !HoldsAction(value))
+        {
+            return false;
+        }
+
+        (List<CosObject> following, bool changed) = Filter(value);
+        if (changed)
+        {
+            SetNext(owner, following);
+        }
+
+        return changed;
+    }
+
+    /// <summary>Whether <paramref name="value"/> is an action, or an array with one: a dictionary with an <c>S</c> or typed <c>Action</c>.</summary>
+    private bool HoldsAction(CosObject value) => _document.Resolve(value) switch
+    {
+        CosDictionary dictionary => IsAction(dictionary),
+        CosArray array => array.Any(item => _document.Resolve(item) is CosDictionary dictionary && IsAction(dictionary)),
+        _ => false,
+    };
+
+    private bool IsAction(CosDictionary dictionary) =>
+        dictionary.ContainsKey(SKey) || _document.Resolve(dictionary.GetValueOrDefault(TypeKey)) is CosName { Value: "Action" };
+
+    /// <summary>Writes the actions that stay after <paramref name="owner"/>: none removes <c>Next</c>, one dictionary is written alone.</summary>
+    private void SetNext(CosDictionary owner, List<CosObject> following)
+    {
+        switch (following.Count)
+        {
+            case 0:
+                owner.Remove(NextKey);
+                break;
+            case 1 when _document.Resolve(following[0]) is CosDictionary:
+                owner[NextKey] = following[0];
+                break;
+            default:
+                owner[NextKey] = new CosArray(following);
+                break;
+        }
+    }
+
     private List<CosObject> Items(CosObject value) => _document.Resolve(value) switch
     {
         CosArray array => [.. array],
@@ -158,18 +211,7 @@ internal sealed class ActionPruner
                 (List<CosObject> following, bool changed) = Filter(next);
                 if (changed)
                 {
-                    switch (following.Count)
-                    {
-                        case 0:
-                            action.Remove(NextKey);
-                            break;
-                        case 1 when _document.Resolve(following[0]) is CosDictionary:
-                            action[NextKey] = following[0];
-                            break;
-                        default:
-                            action[NextKey] = new CosArray(following);
-                            break;
-                    }
+                    SetNext(action, following);
                 }
             }
 

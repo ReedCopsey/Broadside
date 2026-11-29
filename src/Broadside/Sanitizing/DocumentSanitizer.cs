@@ -338,6 +338,13 @@ internal sealed class DocumentSanitizer
         {
             _ = _pruner.PruneAdditionalActions(dictionary, AA);
         }
+
+        if (!(dictionary.ContainsKey(Title) && dictionary.ContainsKey(Parent)))
+        {
+            // Any other dictionary's Next that holds an action heads a sequence (§12.6.2), whatever the dictionary is: a damaged file can
+            // leave one where no action entry names it, such as a typeless A below a kept action. An outline item's Next is its sibling.
+            _ = _pruner.PruneNext(dictionary);
+        }
     }
 
     /// <summary>

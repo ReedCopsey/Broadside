@@ -253,6 +253,7 @@ internal sealed class ViewerController : IDisposable
         _tools = new AnnotationTools(_annotations, _selection);
         _tools.PreviewChanged += (_, _) => Wake(); // the preview is an overlay over the frame (ADR 0006)
         _tools.Changed += (_, _) => Wake();
+        _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
         _filling = new FormFilling(_annotations);
         _filling.Changed += OnFillingChanged;
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };

@@ -42,10 +42,10 @@ public sealed class AnnotationAppearanceRenderingTests
         ["FileAttachmentPaperclip"] = (document, page) => page.AddFileAttachmentAnnotation(new PdfRectangle(150, 200, 190, 240), Attachment(document), "Paperclip"),
         ["FileAttachmentTag"] = (document, page) => page.AddFileAttachmentAnnotation(new PdfRectangle(200, 200, 220, 220), Attachment(document), "Tag"),
         // A uniform image, so the two engines' image sampling cannot differ inside it.
-        ["ImageStamp"] = (document, page) => page.AddStampAnnotation(
+        ["ImageStamp"] = (document, page) => page.AddImageStampAnnotation(
             new PdfRectangle(300, 150, 500, 250),
             document.CreateImage([.. Enumerable.Repeat<byte>(0, 6 * 3).Select((_, index) => (byte)(index % 3 == 2 ? 200 : 40))], new PdfImageLayout(3, 2, PdfDeviceRgbColorSpace.Instance), PdfImageCompression.Flate)),
-        ["FormStamp"] = (document, page) => page.AddStampAnnotation(new PdfRectangle(300, 50, 500, 150), Seal(document)),
+        ["FormStamp"] = (document, page) => page.AddFormStampAnnotation(new PdfRectangle(300, 50, 500, 150), Seal(document)),
     };
 
     private static PdfFileSpecification Attachment(PdfDocument document) => document.CreateEmbeddedFile("notes.txt", "notes"u8);

@@ -146,7 +146,7 @@ public sealed class AnnotationCreatorTests
         using PdfDocument document = PdfDocument.Create();
         Assert.Equal(new PdfVersion(2, 0), document.Version);
         PdfImage image = Image(document, 4, 2);
-        PdfStampAnnotation stamp = document.Pages[0].AddStampAnnotation(Box, image, new PdfAnnotationOptions().WithSubject("Signed"));
+        PdfStampAnnotation stamp = document.Pages[0].AddImageStampAnnotation(Box, image, new PdfAnnotationOptions().WithSubject("Signed"));
 
         Assert.Equal(new CosName("StampImage"), stamp.Intent);
         Assert.False(stamp.Dictionary.ContainsKey(new CosName("Name")));
@@ -166,7 +166,7 @@ public sealed class AnnotationCreatorTests
     {
         using PdfDocument document = PdfDocument.Open(Corpus.Path("empty-page.pdf"));
         Assert.Equal(new PdfVersion(1, 7), document.Version);
-        PdfStampAnnotation stamp = document.Pages[0].AddStampAnnotation(Box, Image(document, 1, 1));
+        PdfStampAnnotation stamp = document.Pages[0].AddImageStampAnnotation(Box, Image(document, 1, 1));
 
         Assert.Null(stamp.Intent);
         Assert.False(stamp.Dictionary.ContainsKey(new CosName("Name")));
@@ -182,7 +182,7 @@ public sealed class AnnotationCreatorTests
     public void Regenerating_a_custom_stamp_keeps_its_appearance_and_a_named_stamp_draws_its_name()
     {
         using PdfDocument document = PdfDocument.Open(Corpus.Path("empty-page.pdf"));
-        PdfStampAnnotation image = document.Pages[0].AddStampAnnotation(Box, Image(document, 1, 1));
+        PdfStampAnnotation image = document.Pages[0].AddImageStampAnnotation(Box, Image(document, 1, 1));
         CosStream before = image.GetAppearance()!.Stream;
         Assert.False(image.RegenerateAppearance());
         Assert.Same(before, image.GetAppearance()!.Stream);
@@ -208,7 +208,7 @@ public sealed class AnnotationCreatorTests
         PdfImage image = PdfImage.Create(document, document.AddObject(mask))!;
         Assert.True(image.IsImageMask);
 
-        PdfStampAnnotation stamp = document.Pages[0].AddStampAnnotation(Box, image, new PdfAnnotationOptions().WithColor(new PdfDeviceColor(0, 0.5, 0)));
+        PdfStampAnnotation stamp = document.Pages[0].AddImageStampAnnotation(Box, image, new PdfAnnotationOptions().WithColor(new PdfDeviceColor(0, 0.5, 0)));
 
         string content = Content(stamp);
         Assert.True(content.IndexOf("0 0.5 0 rg", StringComparison.Ordinal) is >= 0 and var fill && fill < content.IndexOf(" Do", StringComparison.Ordinal), content);
@@ -220,7 +220,7 @@ public sealed class AnnotationCreatorTests
         using PdfDocument source = PdfDocument.Create();
         PdfImage image = Image(source, 2, 2);
         using PdfDocument document = PdfDocument.Create();
-        PdfStampAnnotation stamp = document.Pages[0].AddStampAnnotation(Box, image);
+        PdfStampAnnotation stamp = document.Pages[0].AddImageStampAnnotation(Box, image);
 
         using PdfDocument reopened = Strict.Open(CanvasTests.Saved(document));
         PdfFormXObject appearance = Assert.Single(reopened.Pages[0].Annotations).GetAppearance()!;
@@ -242,7 +242,7 @@ public sealed class AnnotationCreatorTests
             canvas.Fill();
         }
 
-        PdfStampAnnotation stamp = document.Pages[0].AddStampAnnotation(Box, form, new PdfAnnotationOptions().WithTitle("Clerk").WithOpacity(0.5));
+        PdfStampAnnotation stamp = document.Pages[0].AddFormStampAnnotation(Box, form, new PdfAnnotationOptions().WithTitle("Clerk").WithOpacity(0.5));
 
         Assert.Same(form.Reference, ((CosDictionary)stamp.Dictionary[new CosName("AP")])[new CosName("N")]);
         Assert.False(stamp.Dictionary.ContainsKey(new CosName("Name")));
@@ -263,13 +263,13 @@ public sealed class AnnotationCreatorTests
         using PdfDocument source = PdfDocument.Create();
         PdfFormXObject form = source.CreateFormXObject(new PdfRectangle(0, 0, 10, 10));
         using PdfDocument document = PdfDocument.Create();
-        PdfStampAnnotation stamp = document.Pages[0].AddStampAnnotation(Box, form);
+        PdfStampAnnotation stamp = document.Pages[0].AddFormStampAnnotation(Box, form);
         PdfFormXObject appearance = stamp.GetAppearance()!;
         Assert.NotSame(form.Stream, appearance.Stream);
         Assert.Equal(new PdfRectangle(0, 0, 10, 10), appearance.BoundingBox);
 
         PdfFormXObject flat = document.CreateFormXObject(new PdfRectangle(0, 0, 10, 0));
-        Assert.Throws<ArgumentException>(() => document.Pages[0].AddStampAnnotation(Box, flat));
+        Assert.Throws<ArgumentException>(() => document.Pages[0].AddFormStampAnnotation(Box, flat));
         Assert.Single(document.Pages[0].Annotations);
     }
 
@@ -282,8 +282,8 @@ public sealed class AnnotationCreatorTests
         PdfFileSpecification file = document.CreateEmbeddedFile("notes.txt", "notes"u8);
         Assert.Throws<InvalidOperationException>(() => page.AddCaretAnnotation(flat));
         Assert.Throws<InvalidOperationException>(() => page.AddFileAttachmentAnnotation(flat, file));
-        Assert.Throws<InvalidOperationException>(() => page.AddStampAnnotation(flat, Image(document, 1, 1)));
-        Assert.Throws<InvalidOperationException>(() => page.AddStampAnnotation(flat, document.CreateFormXObject(new PdfRectangle(0, 0, 1, 1))));
+        Assert.Throws<InvalidOperationException>(() => page.AddImageStampAnnotation(flat, Image(document, 1, 1)));
+        Assert.Throws<InvalidOperationException>(() => page.AddFormStampAnnotation(flat, document.CreateFormXObject(new PdfRectangle(0, 0, 1, 1))));
         Assert.Empty(page.Annotations);
     }
 
@@ -306,8 +306,8 @@ public sealed class AnnotationCreatorTests
         PdfPage page = document.Pages[0];
         page.AddCaretAnnotation(new PdfRectangle(10, 10, 20, 20), PdfCaretSymbol.Paragraph);
         page.AddFileAttachmentAnnotation(new PdfRectangle(30, 10, 50, 30), document.CreateEmbeddedFile("notes.txt", "notes"u8), "Tag");
-        page.AddStampAnnotation(Box, Image(document, 3, 2));
-        page.AddStampAnnotation(new PdfRectangle(100, 100, 200, 150), document.CreateFormXObject(new PdfRectangle(0, 0, 1, 1)));
+        page.AddImageStampAnnotation(Box, Image(document, 3, 2));
+        page.AddFormStampAnnotation(new PdfRectangle(100, 100, 200, 150), document.CreateFormXObject(new PdfRectangle(0, 0, 1, 1)));
 
         (int exitCode, string output) = ExternalTool.Run("qpdf", CanvasTests.Saved(document), "--check");
         Assert.True(exitCode == 0, output);

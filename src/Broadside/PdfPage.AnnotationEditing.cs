@@ -186,12 +186,8 @@ public sealed partial class PdfPage
     /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
     /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
     /// <remarks>ISO 32000-2 §12.5.6.12, Table 184 (PDF 1.3).</remarks>
-    // RS0027: this overload shipped in 1.0 with its defaulted options, before the image and form overloads of the same length; the
-    // v1 freeze keeps its signature (an accepted exception in KnownViolations and site/articles/api-review.md, issue #661).
-#pragma warning disable RS0027
     public PdfStampAnnotation AddStampAnnotation(PdfRectangle rect, string name, PdfAnnotationOptions? options = null) =>
         AnnotationEditing.Add<PdfStampAnnotation>(this, PdfAnnotationKind.Stamp, Checked(rect), options, d => AnnotationEditing.FillStamp(d, name));
-#pragma warning restore RS0027
 
     /// <summary>Adds a stamp annotation that shows <paramref name="image"/>, as large as fits <paramref name="rect"/>, keeping its aspect ratio, centered.</summary>
     /// <param name="rect">The stamp's rectangle in default user space.</param>
@@ -201,8 +197,8 @@ public sealed partial class PdfPage
     /// <exception cref="ArgumentException"><paramref name="image"/> is an inline image.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
     /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
-    /// <remarks>ISO 32000-2 §12.5.6.12, Table 184, and §12.5.5. As <see cref="AddStampAnnotation(PdfRectangle, PdfImage, PdfAnnotationOptions?)"/> with the default options.</remarks>
-    public PdfStampAnnotation AddStampAnnotation(PdfRectangle rect, PdfImage image) => AddStampAnnotation(rect, image, null);
+    /// <remarks>ISO 32000-2 §12.5.6.12, Table 184, and §12.5.5. As <see cref="AddImageStampAnnotation(PdfRectangle, PdfImage, PdfAnnotationOptions?)"/> with the default options.</remarks>
+    public PdfStampAnnotation AddImageStampAnnotation(PdfRectangle rect, PdfImage image) => AddImageStampAnnotation(rect, image, null);
 
     /// <summary>Adds a stamp annotation that shows <paramref name="image"/>, as large as fits <paramref name="rect"/>, keeping its aspect ratio, centered.</summary>
     /// <param name="rect">The stamp's rectangle in default user space.</param>
@@ -219,7 +215,7 @@ public sealed partial class PdfPage
     /// intent <c>IT</c> is <c>StampImage</c> and <c>Name</c> is omitted, as Table 184 requires; on an earlier one neither is written,
     /// so the optional PDF 2.0 key does not raise the version. <see cref="PdfAnnotation.RegenerateAppearance"/> keeps the image.
     /// </remarks>
-    public PdfStampAnnotation AddStampAnnotation(PdfRectangle rect, PdfImage image, PdfAnnotationOptions? options)
+    public PdfStampAnnotation AddImageStampAnnotation(PdfRectangle rect, PdfImage image, PdfAnnotationOptions? options)
     {
         AnnotationEditing.CheckImage(image);
         return AnnotationEditing.Add<PdfStampAnnotation>(this, PdfAnnotationKind.Stamp, Checked(rect), options, d => AnnotationEditing.FillImageStamp(Document, d), stamp => AnnotationEditing.DrawImageStamp(stamp, image));
@@ -233,8 +229,8 @@ public sealed partial class PdfPage
     /// <exception cref="ArgumentException"><paramref name="appearance"/> is not a form XObject, or its bounding box has no area.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
     /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
-    /// <remarks>ISO 32000-2 §12.5.6.12, Table 184, and §12.5.5. As <see cref="AddStampAnnotation(PdfRectangle, PdfFormXObject, PdfAnnotationOptions?)"/> with the default options.</remarks>
-    public PdfStampAnnotation AddStampAnnotation(PdfRectangle rect, PdfFormXObject appearance) => AddStampAnnotation(rect, appearance, null);
+    /// <remarks>ISO 32000-2 §12.5.6.12, Table 184, and §12.5.5. As <see cref="AddFormStampAnnotation(PdfRectangle, PdfFormXObject, PdfAnnotationOptions?)"/> with the default options.</remarks>
+    public PdfStampAnnotation AddFormStampAnnotation(PdfRectangle rect, PdfFormXObject appearance) => AddFormStampAnnotation(rect, appearance, null);
 
     /// <summary>Adds a stamp annotation whose normal appearance is <paramref name="appearance"/>, drawn in any coordinate system and fitted to <paramref name="rect"/>.</summary>
     /// <param name="rect">The stamp's rectangle in default user space.</param>
@@ -250,7 +246,7 @@ public sealed partial class PdfPage
     /// appearance algorithm maps its bounding box, transformed by its matrix, onto the rectangle. No <c>Name</c> or <c>IT</c> is
     /// written. <see cref="PdfAnnotation.RegenerateAppearance"/> keeps the form.
     /// </remarks>
-    public PdfStampAnnotation AddStampAnnotation(PdfRectangle rect, PdfFormXObject appearance, PdfAnnotationOptions? options)
+    public PdfStampAnnotation AddFormStampAnnotation(PdfRectangle rect, PdfFormXObject appearance, PdfAnnotationOptions? options)
     {
         AnnotationEditing.CheckForm(appearance);
         return AnnotationEditing.Add<PdfStampAnnotation>(this, PdfAnnotationKind.Stamp, Checked(rect), options, _ => { }, stamp => AnnotationEditing.SetFormStamp(stamp, appearance));

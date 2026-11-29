@@ -59,7 +59,6 @@ The v1 review accepted these breaches of the guarded rules; each is listed in `K
 - **Accumulators.** `PdfPublicKeyEncryptionOptions.AddOwner` and `AddRecipient` add one entry per call (one per certificate), which neither `Use*` (select) nor `With*` (set) describes.
 - **Glossary terms.** `IReadingOrderProvider` and `IRemoteTileRenderer` contain nouns the glossary avoids elsewhere, but they are the glossary's own terms ("Reading-order provider", "Remote tile renderer").
 - **Importing form data.** `PdfDocument.ImportFormData` starts with a verb the glossary avoids, but it is ISO 32000-2's own word for applying FDF or XFDF data to an open document (§12.7.6.4, the import-data action; §12.7.8): it is neither Open nor Read of a PDF file.
-- **The named stamp's defaulted options.** `PdfPage.AddStampAnnotation(rect, name, options = null)` shipped in 1.0 with a defaulted parameter, before the image and form overloads existed (issue #661). Dropping the default would change a shipped member, which the v1 freeze forbids; the new overloads follow the rule.
 
 ## The v1 freeze
 

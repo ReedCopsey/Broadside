@@ -144,14 +144,14 @@ Broadside.PdfPage.AddCaretAnnotation(Broadside.PdfRectangle rect, Broadside.Anno
 Broadside.PdfPage.AddFileAttachmentAnnotation(Broadside.PdfRectangle rect, Broadside.PdfFileSpecification! file) -> Broadside.Annotations.PdfFileAttachmentAnnotation!
 Broadside.PdfPage.AddFileAttachmentAnnotation(Broadside.PdfRectangle rect, Broadside.PdfFileSpecification! file, string! iconName) -> Broadside.Annotations.PdfFileAttachmentAnnotation!
 Broadside.PdfPage.AddFileAttachmentAnnotation(Broadside.PdfRectangle rect, Broadside.PdfFileSpecification! file, string! iconName, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfFileAttachmentAnnotation!
+Broadside.PdfPage.AddFormStampAnnotation(Broadside.PdfRectangle rect, Broadside.Graphics.PdfFormXObject! appearance) -> Broadside.Annotations.PdfStampAnnotation!
+Broadside.PdfPage.AddFormStampAnnotation(Broadside.PdfRectangle rect, Broadside.Graphics.PdfFormXObject! appearance, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfStampAnnotation!
+Broadside.PdfPage.AddImageStampAnnotation(Broadside.PdfRectangle rect, Broadside.Images.PdfImage! image) -> Broadside.Annotations.PdfStampAnnotation!
+Broadside.PdfPage.AddImageStampAnnotation(Broadside.PdfRectangle rect, Broadside.Images.PdfImage! image, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfStampAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect, Broadside.PdfRedactionOptions! options) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfQuadrilateral>! quadrilaterals) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfQuadrilateral>! quadrilaterals, Broadside.PdfRedactionOptions! options) -> Broadside.Annotations.PdfRedactAnnotation!
-Broadside.PdfPage.AddStampAnnotation(Broadside.PdfRectangle rect, Broadside.Graphics.PdfFormXObject! appearance) -> Broadside.Annotations.PdfStampAnnotation!
-Broadside.PdfPage.AddStampAnnotation(Broadside.PdfRectangle rect, Broadside.Graphics.PdfFormXObject! appearance, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfStampAnnotation!
-Broadside.PdfPage.AddStampAnnotation(Broadside.PdfRectangle rect, Broadside.Images.PdfImage! image) -> Broadside.Annotations.PdfStampAnnotation!
-Broadside.PdfPage.AddStampAnnotation(Broadside.PdfRectangle rect, Broadside.Images.PdfImage! image, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfStampAnnotation!
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>! areas) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>! areas, Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
 Broadside.PdfRedactionImageMode

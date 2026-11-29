@@ -137,7 +137,16 @@ public sealed class PdfSaveOptions
     /// and refuses this option.
     /// </para>
     /// </remarks>
-    public bool MergeFontSubsets { get; set; }
+    public bool MergeFontSubsets
+    {
+        get => FontSubsetMerger is not null;
+
+        // The pass is reached only through this setter, so a trimmed application that never turns it on does not carry it.
+        set => FontSubsetMerger = value ? Writing.FontSubsetMerge.Apply : null;
+    }
+
+    /// <summary>Gets the font subset pass a save runs (<see cref="MergeFontSubsets"/>), or <see langword="null"/>.</summary>
+    internal Writing.FontSubsetMerger? FontSubsetMerger { get; private set; }
 
     /// <summary>Sets <see cref="MergeFontSubsets"/>.</summary>
     /// <param name="merge">Whether subsets of one font program are written as one subset.</param>

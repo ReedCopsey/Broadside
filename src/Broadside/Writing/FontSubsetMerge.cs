@@ -879,6 +879,18 @@ internal static class FontSubsetMerge
     private sealed record Written(List<(CosReference, CosObject)> Replacements, long Before, long After);
 }
 
+/// <summary>The signature of <see cref="FontSubsetMerge.Apply"/>, which <see cref="PdfSaveOptions.MergeFontSubsets"/> hands the save.</summary>
+/// <param name="kept">The objects the save writes.</param>
+/// <param name="trailer">The trailer the save writes.</param>
+/// <param name="excluded">Whether an object must keep its own definition.</param>
+/// <param name="decode">Decodes a stream's data through its filters.</param>
+/// <returns>What was merged and what was left alone.</returns>
+internal delegate FontSubsetMergeResult FontSubsetMerger(
+    List<(CosReference Reference, CosObject Value)> kept,
+    CosDictionary trailer,
+    Func<CosObject, bool> excluded,
+    Func<CosStream, ReadOnlyMemory<byte>> decode);
+
 /// <summary>A font <see cref="FontSubsetMerge"/> left alone, and why.</summary>
 /// <param name="Font">The font dictionary.</param>
 /// <param name="Name">The font's name after its subset tag.</param>

@@ -172,7 +172,7 @@ internal static class SavePlan
         // Issue #731: subsets of one font program are written as one subset, every reference to another font of a set written as
         // one to the font kept. Then issue #634: duplicates are left out of what is written, and every reference to one is written
         // as one to the object kept, the fonts merged first counted as merged.
-        FontSubsetMergeResult? fonts = options.MergeFontSubsets ? FontSubsetMerge.Apply(kept, trailer, encryption.HoldsLockedData, decode) : null;
+        FontSubsetMergeResult? fonts = options.FontSubsetMerger?.Invoke(kept, trailer, encryption.HoldsLockedData, decode);
         IReadOnlyDictionary<CosReference, CosReference>? fontAliases = fonts is { Aliases.Count: > 0 } ? fonts.Aliases : null;
         IReadOnlySet<CosReference>? replaced = fonts is { Replaced.Count: > 0 } ? fonts.Replaced : null;
         DuplicateMergeResult? merged = options.MergeDuplicateObjects ? DuplicateMerge.Apply(kept, encryption.HoldsLockedData, fontAliases) : null;

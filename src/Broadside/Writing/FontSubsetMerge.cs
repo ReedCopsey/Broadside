@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
+using Broadside.Filters;
 using Broadside.Fonts;
 using Broadside.Fonts.TrueType;
 using Broadside.Objects;
@@ -46,13 +47,13 @@ internal static class FontSubsetMerge
     /// <param name="kept">The objects the save writes; the merged fonts' values are replaced and the objects left out removed.</param>
     /// <param name="trailer">The trailer the save writes, whose references keep objects.</param>
     /// <param name="excluded">Whether an object must keep its own definition: a stream whose data could not be decrypted.</param>
-    /// <param name="decode">Decodes a stream's data through its filters.</param>
+    /// <param name="streams">Decodes a stream's data through its filters.</param>
     /// <returns>What was merged and what was left alone.</returns>
     public static FontSubsetMergeResult Apply(
         List<(CosReference Reference, CosObject Value)> kept,
         CosDictionary trailer,
         Func<CosObject, bool> excluded,
-        Func<CosStream, ReadOnlyMemory<byte>> decode)
+        StreamDecoder streams)
     {
         var objects = new Dictionary<CosReference, int>(kept.Count);
         for (int index = 0; index < kept.Count; index++)
@@ -60,7 +61,7 @@ internal static class FontSubsetMerge
             objects[kept[index].Reference] = index;
         }
 
-        var context = new Context(kept, objects, excluded, decode);
+        var context = new Context(kept, objects, excluded, streams);
 
         // The fonts with a subset tag, by their name without it.
         var groups = new SortedDictionary<string, List<(CosReference Reference, CosDictionary Font)>>(StringComparer.Ordinal);
@@ -426,7 +427,7 @@ internal static class FontSubsetMerge
         List<(CosReference Reference, CosObject Value)> kept,
         Dictionary<CosReference, int> objects,
         Func<CosObject, bool> excluded,
-        Func<CosStream, ReadOnlyMemory<byte>> decode)
+        StreamDecoder streams)
     {
         private List<(CosReference? Referrer, CosReference Target)>? _references;
 
@@ -568,14 +569,14 @@ internal static class FontSubsetMerge
                 cidSet = setReference;
             }
 
-            ReadOnlyMemory<byte> data = decode(programStream);
+            ReadOnlyMemory<byte> data = streams.Decode(programStream);
             if (SfntFile.Open(data, new FontProgramContext()) is not { } sfnt || TrueTypeGlyphTable.Open(sfnt) is not { } table)
             {
                 reason = "its program is not a usable TrueType program";
                 return null;
             }
 
-            ToUnicodeMap unicode = ToUnicodeMap.Parse(decode(toUnicodeStream).Span, new CMapContext());
+            ToUnicodeMap unicode = ToUnicodeMap.Parse(streams.Decode(toUnicodeStream).Span, new CMapContext());
             double defaultWidth = descendant.TryGetValue(CompositeFontNames.DW, out CosObject? dw) && Resolve(dw) is CosNumber number ? number.ToDouble() : 1000;
             Dictionary<int, double> widths = ReadWidths(Resolve(descendant.TryGetValue(CompositeFontNames.W, out CosObject? w) ? w : null));
 
@@ -583,7 +584,7 @@ internal static class FontSubsetMerge
             var glyphs = new Dictionary<int, int>();
             if (mapStream is not null)
             {
-                ReadOnlySpan<byte> entries = decode(mapStream).Span;
+                ReadOnlySpan<byte> entries = streams.Decode(mapStream).Span;
                 for (int cid = 1; (cid * 2) + 2 <= entries.Length; cid++)
                 {
                     int glyph = BinaryPrimitives.ReadUInt16BigEndian(entries[(cid * 2)..]);
@@ -883,13 +884,13 @@ internal static class FontSubsetMerge
 /// <param name="kept">The objects the save writes.</param>
 /// <param name="trailer">The trailer the save writes.</param>
 /// <param name="excluded">Whether an object must keep its own definition.</param>
-/// <param name="decode">Decodes a stream's data through its filters.</param>
+/// <param name="streams">Decodes a stream's data through its filters.</param>
 /// <returns>What was merged and what was left alone.</returns>
 internal delegate FontSubsetMergeResult FontSubsetMerger(
     List<(CosReference Reference, CosObject Value)> kept,
     CosDictionary trailer,
     Func<CosObject, bool> excluded,
-    Func<CosStream, ReadOnlyMemory<byte>> decode);
+    StreamDecoder streams);
 
 /// <summary>A font <see cref="FontSubsetMerge"/> left alone, and why.</summary>
 /// <param name="Font">The font dictionary.</param>

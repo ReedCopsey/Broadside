@@ -65,16 +65,7 @@ internal static class TrueTypeSubsetter
         }
 
         int[] order = [.. kept];
-        var written = new List<TrueTypeGlyph>(order.Length);
-        foreach (int glyph in order)
-        {
-            byte[] data = table.Data(glyph).ToArray();
-            Renumber(data, order);
-            (ushort advance, short bearing) = table.Metrics(glyph);
-            written.Add(new TrueTypeGlyph(data, advance, bearing));
-        }
-
-        return new SubsetProgram(Assemble(table, written), order);
+        return new SubsetProgram(Assemble(table, new Kept(table, order)), order);
     }
 
     /// <summary>
@@ -83,9 +74,13 @@ internal static class TrueTypeSubsetter
     /// <c>fpgm</c>, <c>name</c> and <c>prep</c> copied, and <c>post</c> as format 3.
     /// </summary>
     /// <param name="template">The program whose other tables the output carries.</param>
-    /// <param name="glyphs">Each glyph's description (components already numbered in the output) and horizontal metrics.</param>
+    /// <param name="glyphs">
+    /// Each glyph's description (components already numbered in the output) and horizontal metrics, asked for once each, in order.
+    /// </param>
+    /// <typeparam name="TGlyphs">The glyph source, a struct so that writing a subset allocates nothing for it.</typeparam>
     /// <returns>The program.</returns>
-    internal static byte[] Assemble(TrueTypeGlyphTable template, IReadOnlyList<TrueTypeGlyph> glyphs)
+    internal static byte[] Assemble<TGlyphs>(TrueTypeGlyphTable template, TGlyphs glyphs)
+        where TGlyphs : ITrueTypeGlyphSource
     {
         int count = glyphs.Count;
         SfntFile font = template.Font;
@@ -97,13 +92,13 @@ internal static class TrueTypeSubsetter
         for (int index = 0; index < count; index++)
         {
             BinaryPrimitives.WriteUInt32BigEndian(newLoca.AsSpan(index * 4), (uint)newGlyf.Length);
-            byte[] data = glyphs[index].Data;
+            (byte[] data, ushort advance, short bearing) = glyphs.Get(index);
             newGlyf.Write(data);
             newGlyf.Write(new byte[(4 - (data.Length % 4)) % 4]);
 
             // hmtx: one long metric per new glyph.
-            BinaryPrimitives.WriteUInt16BigEndian(newHmtx.AsSpan(index * 4), glyphs[index].Advance);
-            BinaryPrimitives.WriteInt16BigEndian(newHmtx.AsSpan((index * 4) + 2), glyphs[index].Bearing);
+            BinaryPrimitives.WriteUInt16BigEndian(newHmtx.AsSpan(index * 4), advance);
+            BinaryPrimitives.WriteInt16BigEndian(newHmtx.AsSpan((index * 4) + 2), bearing);
         }
 
         BinaryPrimitives.WriteUInt32BigEndian(newLoca.AsSpan(count * 4), (uint)newGlyf.Length);
@@ -273,5 +268,19 @@ internal static class TrueTypeSubsetter
         }
 
         return sum;
+    }
+
+    /// <summary>The glyphs a subset keeps, in their new order, their components renumbered.</summary>
+    private readonly struct Kept(TrueTypeGlyphTable table, int[] order) : ITrueTypeGlyphSource
+    {
+        public int Count => order.Length;
+
+        public TrueTypeGlyph Get(int index)
+        {
+            byte[] data = table.Data(order[index]).ToArray();
+            Renumber(data, order);
+            (ushort advance, short bearing) = table.Metrics(order[index]);
+            return new TrueTypeGlyph(data, advance, bearing);
+        }
     }
 }

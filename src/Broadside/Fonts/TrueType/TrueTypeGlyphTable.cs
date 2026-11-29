@@ -7,7 +7,7 @@ namespace Broadside.Fonts.TrueType;
 /// the <c>head</c>, <c>hhea</c> and <c>maxp</c> tables a program written from it starts from.
 /// </summary>
 /// <remarks>ISO 32000-2 §9.9 (Table 124). The tables are those of the OpenType specification's <c>glyf</c> outlines.</remarks>
-internal sealed class TrueTypeGlyphTable
+internal readonly struct TrueTypeGlyphTable
 {
     private readonly ReadOnlyMemory<byte> _loca;
     private readonly ReadOnlyMemory<byte> _glyf;
@@ -89,6 +89,18 @@ internal sealed class TrueTypeGlyphTable
         short bearing = bearingAt + 2 <= hmtx.Length ? BinaryPrimitives.ReadInt16BigEndian(hmtx[bearingAt..]) : (short)0;
         return (advance, bearing);
     }
+}
+
+/// <summary>The glyphs of a TrueType program being written, asked for once each, in order (<see cref="TrueTypeSubsetter.Assemble"/>).</summary>
+internal interface ITrueTypeGlyphSource
+{
+    /// <summary>Gets the number of glyphs.</summary>
+    int Count { get; }
+
+    /// <summary>Gives one glyph.</summary>
+    /// <param name="index">The glyph's id in the program written.</param>
+    /// <returns>Its description, components numbered in the program written, and its horizontal metrics.</returns>
+    TrueTypeGlyph Get(int index);
 }
 
 /// <summary>A glyph of a TrueType program being written: its description and its horizontal metrics.</summary>

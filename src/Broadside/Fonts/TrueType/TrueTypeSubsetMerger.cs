@@ -161,28 +161,7 @@ internal sealed class TrueTypeSubsetMerger
             }
         }
 
-        var written = new List<TrueTypeGlyph>(slots.Count);
-        foreach (int @class in slots)
-        {
-            if (@class < 0)
-            {
-                written.Add(new TrueTypeGlyph([], 0, 0));
-                continue;
-            }
-
-            (Source source, int glyph, int[] components) = _representatives[@class];
-            byte[] data = source.Table.Data(glyph).ToArray();
-            List<int> offsets = TrueTypeSubsetter.ComponentOffsets(data);
-            for (int index = 0; index < offsets.Count && index < components.Length; index++)
-            {
-                BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(offsets[index]), (ushort)placed[components[index]]);
-            }
-
-            (ushort advance, short bearing) = source.Table.Metrics(glyph);
-            written.Add(new TrueTypeGlyph(data, advance, bearing));
-        }
-
-        return (TrueTypeSubsetter.Assemble(template.Table, written), cidGlyphs);
+        return (TrueTypeSubsetter.Assemble(template.Table, new Slots(this, slots, placed)), cidGlyphs);
     }
 
     /// <summary>Why <paramref name="other"/> is not a subset of the same program as <paramref name="first"/>, or <see langword="null"/>.</summary>
@@ -235,6 +214,32 @@ internal sealed class TrueTypeSubsetMerger
 
         source.Classes[glyph] = @class;
         return @class;
+    }
+
+    /// <summary>The merged program's glyphs: each slot's class, its components numbered where they were placed.</summary>
+    private readonly struct Slots(TrueTypeSubsetMerger merger, List<int> slots, Dictionary<int, int> placed) : ITrueTypeGlyphSource
+    {
+        public int Count => slots.Count;
+
+        public TrueTypeGlyph Get(int index)
+        {
+            int @class = slots[index];
+            if (@class < 0)
+            {
+                return new TrueTypeGlyph([], 0, 0);
+            }
+
+            (Source source, int glyph, int[] components) = merger._representatives[@class];
+            byte[] data = source.Table.Data(glyph).ToArray();
+            List<int> offsets = TrueTypeSubsetter.ComponentOffsets(data);
+            for (int component = 0; component < offsets.Count && component < components.Length; component++)
+            {
+                BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(offsets[component]), (ushort)placed[components[component]]);
+            }
+
+            (ushort advance, short bearing) = source.Table.Metrics(glyph);
+            return new TrueTypeGlyph(data, advance, bearing);
+        }
     }
 
     /// <summary>A subset added (or refused): its tables and the class of each glyph looked at.</summary>

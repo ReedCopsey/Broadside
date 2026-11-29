@@ -61,6 +61,8 @@
     <PackageVersion Include="Microsoft.Playwright" Version="1.58.0" />
     <!-- An independent, fully managed PNG decoder (public domain port of stb_image) that checks the rasterizer's PNG output (#95); never in a package. -->
     <PackageVersion Include="StbImageSharp" Version="2.30.15" />
+    <!-- An independent, fully managed barcode decoder that reads back the Layout barcode encoders' rendered symbols (#734); test projects only, never in a package. -->
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
     <!-- Compiles tiny assemblies with portable PDBs and chosen SourceLink maps for tools/PackageCheck's tests (#265); never in a package. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
     <!-- SkiaSharp's native library for Linux (SkiaSharp itself carries only the Windows and Apple ones), so the Skia backend's tests and

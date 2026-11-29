@@ -6,7 +6,7 @@ using Broadside.TestSupport;
 
 namespace Broadside.Viewer.Tests;
 
-public sealed class DocumentSessionTests
+public sealed partial class DocumentSessionTests
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

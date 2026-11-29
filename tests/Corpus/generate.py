@@ -4382,6 +4382,28 @@ def gen_layout_tables() -> bytes:
     ])
 
 
+def gen_layout_type3_shows() -> bytes:
+    """Auto-tagging a Type 3 show sequence (issue #748): an untagged page whose one text object (9.4.1) shows (AA) with Tj
+    and then [(A) -250 (A)] with TJ (9.4.3, Table 107) in a Type 3 font (9.6.4, Tables 110, 111) at 24 pt from (72, 700).
+    Glyph A is a 750-unit square declared with d1 (FontMatrix 0.001, width 750); a ToUnicode CMap (9.10.3) maps code 65
+    to U+0041. Every shown glyph runs a glyph description, so a tagging walk that loses its place after the first one
+    leaves the TJ outside any marked-content sequence (14.6, 14.8.2)."""
+    content = b"BT /T3 24 Tf 72 700 Td (AA) Tj [(A) -250 (A)] TJ ET\n"
+    tounicode = to_unicode(b"1 begincodespacerange\n<00> <FF>\nendcodespacerange\n",
+                           b"1 beginbfchar\n<41> <0041>\nendbfchar\n")
+    return simple_file([
+        (1, catalog()),
+        (2, pages()),
+        (3, page(contents=4, resources=False, extra=b" /Resources << /Font << /T3 5 0 R >> >>")),
+        (4, stream(b"", content)),
+        (5, b"<< /Type /Font /Subtype /Type3 /FontBBox [0 0 750 750] /FontMatrix [0.001 0 0 0.001 0 0]"
+            b" /CharProcs << /A 6 0 R >> /Encoding << /Type /Encoding /Differences [65 /A] >>"
+            b" /FirstChar 65 /LastChar 65 /Widths [750] /Resources << >> /ToUnicode 7 0 R >>"),
+        (6, stream(b"", b"750 0 0 0 750 750 d1 0 0 750 750 re f")),
+        (7, tounicode),
+    ])
+
+
 def gen_layout_figures() -> bytes:
     """Figure and caption detection (spec story 36, issue #190) over two untagged pages in Helvetica 10 (headings in
     Helvetica-Bold). Page 1: a bar chart drawn with paths (8.5.2 m/l/re, 8.5.3 S/f: two axis lines, four filled bars, tick marks)
@@ -8272,6 +8294,7 @@ FILES = {
     "layout-headings-lists.pdf": gen_layout_headings_lists,
     "layout-tables.pdf": gen_layout_tables,
     "layout-figures.pdf": gen_layout_figures,
+    "layout-type3-shows.pdf": gen_layout_type3_shows,
     **borderless_files(),
     "destinations-all.pdf": gen_destinations_all,
     "outline-full.pdf": gen_outline_full,

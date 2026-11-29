@@ -91,6 +91,7 @@ public static class Corpus
         "layout-headings-lists.pdf",
         "layout-tables.pdf",
         "layout-figures.pdf",
+        "layout-type3-shows.pdf",
         "destinations-all.pdf",
         "outline-full.pdf",
         "functions.pdf",

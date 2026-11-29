@@ -180,7 +180,7 @@ public sealed class RedactionSessionTests
         var region = new PdfRectangle(60, 590, 200, 720);
         using Bitmap before = rasterizer.Render(f.Session.Document.Pages[0], new RenderOptions().WithRegion(region));
         await f.Redaction.ApplyAsync(output, Token);
-        using PdfDocument redacted = await PdfDocument.OpenAsync(output.ToArray(), Token);
+        using PdfDocument redacted = await new PdfEngine(Fixture.Fonts()).OpenAsync(output.ToArray(), Token);
         using Bitmap after = rasterizer.Render(redacted.Pages[0], new RenderOptions().WithRegion(region));
         using var both = new Bitmap(before.Width, before.Height * 2);
         before.Pixels.CopyTo(both.Pixels);
@@ -319,7 +319,10 @@ public sealed class RedactionSessionTests
         public RedactionSession Redaction { get; }
 
         public static DocumentSession OpenSession(byte[] file) =>
-            DocumentSession.Open(file, new ViewerOptions().WithThreading(ViewerThreading.Cooperative));
+            DocumentSession.Open(file, new ViewerOptions().WithDocumentOptions(Fonts()).WithThreading(ViewerThreading.Cooperative));
+
+        /// <summary>The bundled Standard 14 fonts and no system fonts, so a rendered page is the same on every platform.</summary>
+        public static PdfOptions Fonts() => new PdfOptions().UseStandard14Fonts().UseSystemFontResolver(null);
 
         public static async Task<Fixture> OpenAsync(byte[] file)
         {

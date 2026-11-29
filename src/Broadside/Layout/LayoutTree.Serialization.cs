@@ -79,4 +79,60 @@ public sealed partial class LayoutTree
         ArgumentNullException.ThrowIfNull(stream);
         LayoutJsonWriter.Write(this, stream, options ?? new LayoutJsonOptions());
     }
+
+    /// <summary>
+    /// Writes the tree as semantic, reflowable HTML (the WHATWG HTML living standard), lines ended by line feeds: a whole document, or
+    /// with <see cref="HtmlSaveOptions.Fragment"/> the body's content only.
+    /// </summary>
+    /// <param name="writer">Where to write. The document declares UTF-8, so write it to a file or stream in UTF-8.</param>
+    /// <param name="options">What to write; <see langword="null"/> for the defaults.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><see cref="HtmlImageMode.External"/> images were asked for without <see cref="HtmlSaveOptions.WithImageSink"/>.</exception>
+    /// <remarks>
+    /// <para>
+    /// ISO 32000-2 §14.8.4: each node kind is the HTML element its standard structure type stands for. The document is <c>html</c> with
+    /// <c>lang</c> from the tree's language (§14.9.2) and <c>title</c> from the document's title, else its first heading. A
+    /// <see cref="LayoutNodeKind.Section"/> is <c>section</c>; a heading is <c>h1</c> to <c>h6</c> by its level (a title, level 0, as
+    /// 1); a paragraph is <c>p</c>; a list is <c>ul</c>, or <c>ol</c> with <c>type</c> and <c>start</c> from its numbering and first
+    /// label, its items <c>li</c> without the labels that are their markers, and a description list (<c>ListNumbering
+    /// Description</c>) is <c>dl</c> with each label a <c>dt</c>. A table (§14.8.4.8.3) is <c>table</c>, its captions one
+    /// <c>caption</c>, its leading rows of header cells <c>thead</c>, header cells <c>th</c> with <c>scope</c>, spans as
+    /// <c>rowspan</c> and <c>colspan</c>, a cell's <c>Headers</c> as <c>headers</c> naming the header cells' ids, and the parts of a
+    /// table split over pages (<see cref="LayoutTable.NextPart"/>) one table. A figure is <c>figure</c> with <c>img</c>, its
+    /// alternate description (§14.9.3) the <c>alt</c> (empty, with a <c>data-missing-alt</c> attribute, when it has none), its
+    /// caption <c>figcaption</c>; the image is the figure's single upright baseline JPEG passed through, or the PNG the figure renderer
+    /// writes (<see cref="HtmlSaveOptions.UseFigureRenderer"/>; <c>Broadside.Rendering</c>'s <c>UseFigureRasterizer</c>), and without
+    /// one the figure is its alternate description. A link with a URI action (§12.6.4.8) is <c>a href</c>; a link to a destination in
+    /// the document is <c>a href="#id"</c> to the block on the destination's page at or below its top. A note between blocks is
+    /// <c>aside role="note"</c>; a note inside a block of text is a numbered reference to an <c>aside</c> at the end. A node whose
+    /// language differs from its parent's carries <c>lang</c>, a span of text in another language is <c>span lang</c>, and bold and
+    /// italic (from the fonts of each word's glyphs, §9.8) are <c>strong</c> and <c>em</c>. A form field (<c>Form</c>) is its
+    /// current value as text.
+    /// </para>
+    /// <para>
+    /// Text and attribute values are escaped; no script, event handler or inline style is written, and a link whose URI has a scheme
+    /// other than <c>http</c>, <c>https</c>, <c>mailto</c>, <c>ftp</c> or <c>tel</c> is written as its text. Artifacts are not in the
+    /// tree (§14.8.2.2). The structure of an untagged file is only as good as layout detection (<see cref="LayoutDetection"/>); check
+    /// it with <see cref="PdfDocument.AutoTag()"/>. Beyond the tree, only the images figures paint are read: an image that cannot be
+    /// decoded is left out, its diagnostic recorded on the document as decoding records it, and its figure keeps its alternate
+    /// description. Safe to call from several threads on one tree.
+    /// </para>
+    /// </remarks>
+    public void SaveHtml(TextWriter writer, HtmlSaveOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        HtmlWriter.Write(this, writer, options ?? new HtmlSaveOptions());
+    }
+
+    /// <summary>Returns the tree as HTML, as <see cref="SaveHtml"/> writes it.</summary>
+    /// <param name="options">What to write; <see langword="null"/> for the defaults.</param>
+    /// <returns>The HTML.</returns>
+    /// <exception cref="InvalidOperationException"><see cref="HtmlImageMode.External"/> images were asked for without <see cref="HtmlSaveOptions.WithImageSink"/>.</exception>
+    /// <remarks>ISO 32000-2 §14.8.4, §14.8.4.8.3, §14.9.2 and §14.9.3; see <see cref="SaveHtml"/>.</remarks>
+    public string ToHtml(HtmlSaveOptions? options = null)
+    {
+        var writer = new StringWriter(new StringBuilder(), System.Globalization.CultureInfo.InvariantCulture);
+        SaveHtml(writer, options);
+        return writer.ToString();
+    }
 }

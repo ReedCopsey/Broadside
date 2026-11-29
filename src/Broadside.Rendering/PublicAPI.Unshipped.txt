@@ -137,3 +137,5 @@ const Broadside.Rendering.VisualComparisonOptions.DefaultDpi = 96 -> double
 const Broadside.Rendering.VisualComparisonOptions.DefaultMinRegionArea = 16 -> int
 const Broadside.Rendering.VisualComparisonOptions.DefaultTolerance = 16 -> int
 static Broadside.Rendering.VisualComparison.Compare(Broadside.PdfPage! oldPage, Broadside.PdfPage! newPage, Broadside.Rendering.VisualComparisonOptions? options = null) -> Broadside.Rendering.VisualComparison!
+Broadside.Rendering.HtmlRenderingExtensions
+static Broadside.Rendering.HtmlRenderingExtensions.UseFigureRasterizer(this Broadside.Layout.HtmlSaveOptions! options) -> Broadside.Layout.HtmlSaveOptions!

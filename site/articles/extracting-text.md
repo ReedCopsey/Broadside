@@ -156,6 +156,28 @@ Console.WriteLine($"{json.Length} bytes of layout JSON");
 
 The same tree drives [automatic tagging](accessibility-and-conformance.md#tagging-an-existing-file), which writes it into the document as its structure.
 
+## HTML export
+
+`ExtractHtml` (on the document or a page) and `LayoutTree.SaveHtml` write the layout tree as semantic, reflowable HTML for the web, email or a help center, and as an accessible alternative to a PDF that fails accessibility checks. Each node becomes the element its structure type stands for: sections as `section`, headings as `h1` to `h6`, paragraphs as `p`, lists as `ul` or `ol` (with `start` and `type` from the numbering, the labels dropped) or `dl` for description lists, tables as `table` with a `caption`, a `thead` of header rows, `th scope`, `rowspan`, `colspan` and `headers` (a table split over pages is one table), figures as `figure` with `img alt` and `figcaption`, links with a URI as `a href`, links to a destination in the file as `#id` links to the block they land on, and notes as `aside role="note"` (a note inside running text becomes a numbered reference to it). Languages become `lang` attributes, bold and italic `strong` and `em`, and a form field its current value as text.
+
+All text and attribute values are escaped. Nothing executable is written: no script, no event handler, no inline style, and a link whose URI is not `http`, `https`, `mailto`, `ftp` or `tel` is written as its text.
+
+`HtmlSaveOptions` chooses the details: `WithFragment(true)` writes the body's content only, for inclusion in another page; `WithStyles(false)` leaves out the small built-in stylesheet; `WithPageAnchors(true)` writes `<span id="page-n">` before each page's first block. `WithImages` picks how figures' images are written: `Embedded` (the default) as `data:` URLs, `External` to the streams `WithImageSink` opens, named `page-n-figure-k.png` or `.jpg`, or `None`, which writes the alternate text instead. A figure without alternate text gets `alt=""` and a `data-missing-alt` attribute, so you can find it.
+
+The core passes a figure's single upright baseline JPEG straight through. Everything else (a chart drawn with paths, a figure of several images, a PNG-like image) needs the rasterizer: add `UseFigureRasterizer()` from `Broadside.Rendering`, which writes a single image as a PNG at its own resolution and renders any other figure's region at twice its size. An image that cannot be decoded is left out, with its diagnostic on the document, and its figure keeps its alternate text.
+
+<!-- snippet: samples/guides/ExtractingText/Program.cs#html -->
+```csharp
+// Semantic HTML: headings, lists, tables and figures a browser reflows and a screen reader navigates.
+using PdfDocument document = PdfDocument.Open("layout-tagged.pdf");
+string html = document.ExtractHtml(new HtmlSaveOptions().WithPageAnchors(true));
+File.WriteAllText("layout-tagged.html", html);
+Console.WriteLine($"{html.Length} characters of HTML");
+```
+<!-- endsnippet -->
+
+The HTML of an untagged file is only as good as [layout detection](#the-layout-tree): check the structure it found with `PdfDocument.AutoTag` (see [automatic tagging](accessibility-and-conformance.md#tagging-an-existing-file)) before you publish it.
+
 ## Searching text
 
 `PdfDocument.FindText`, `PdfPage.FindText` and `TextPage.Find` find a `TextQuery` in the same text `ExtractText` returns. A page is searched as its words in reading order joined by single spaces, the breaks between lines included, so a phrase matches across a line break, and any run of white space in the query matches one such break. Each `TextMatch` has the text it covers, its page, the range of `TextPage.Glyphs` that shows it (`GlyphStart`, `GlyphCount`), one quad per line it covers and their `Bounds`. `PdfDocument.FindText` is lazy: it extracts one page at a time as you enumerate, keeps nothing between pages, and takes an optional page range and cancellation token.

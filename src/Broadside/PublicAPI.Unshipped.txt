@@ -675,3 +675,36 @@ Broadside.Layout.LayoutTable.SaveCsv(System.IO.TextWriter! writer, Broadside.Lay
 Broadside.Layout.LayoutTable.ToCsv(Broadside.Layout.CsvSaveOptions? options = null) -> string!
 Broadside.Layout.LayoutTable.ToGrid(Broadside.Layout.CsvSpanMode spans = Broadside.Layout.CsvSpanMode.FirstCellOnly) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
 Broadside.Layout.LayoutTree.Tables.get -> System.Collections.Generic.IReadOnlyList<Broadside.Layout.LayoutTable!>!
+Broadside.Layout.HtmlFigure
+Broadside.Layout.HtmlFigure.Image.get -> Broadside.Images.ExtractedImage?
+Broadside.Layout.HtmlFigure.Page.get -> Broadside.PdfPage!
+Broadside.Layout.HtmlFigure.Region.get -> Broadside.PdfRectangle
+Broadside.Layout.HtmlImage
+Broadside.Layout.HtmlImage.FileName.get -> string!
+Broadside.Layout.HtmlImage.MediaType.get -> string!
+Broadside.Layout.HtmlImage.PageIndex.get -> int
+Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlImageMode.Embedded = 0 -> Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlImageMode.External = 1 -> Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlImageMode.None = 2 -> Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlSaveOptions
+Broadside.Layout.HtmlSaveOptions.FigureRenderer.get -> System.Func<Broadside.Layout.HtmlFigure!, System.IO.Stream!, bool>?
+Broadside.Layout.HtmlSaveOptions.Fragment.get -> bool
+Broadside.Layout.HtmlSaveOptions.HtmlSaveOptions() -> void
+Broadside.Layout.HtmlSaveOptions.ImageSink.get -> System.Func<Broadside.Layout.HtmlImage!, System.IO.Stream!>?
+Broadside.Layout.HtmlSaveOptions.Images.get -> Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlSaveOptions.IncludeStyles.get -> bool
+Broadside.Layout.HtmlSaveOptions.InlineEmphasis.get -> bool
+Broadside.Layout.HtmlSaveOptions.PageAnchors.get -> bool
+Broadside.Layout.HtmlSaveOptions.UseFigureRenderer(System.Func<Broadside.Layout.HtmlFigure!, System.IO.Stream!, bool>! renderer) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithFragment(bool fragment) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithImageSink(System.Func<Broadside.Layout.HtmlImage!, System.IO.Stream!>! sink) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithImages(Broadside.Layout.HtmlImageMode mode) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithInlineEmphasis(bool include) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithPageAnchors(bool include) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithStyles(bool include) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.LayoutTree.SaveHtml(System.IO.TextWriter! writer, Broadside.Layout.HtmlSaveOptions? options = null) -> void
+Broadside.Layout.LayoutTree.ToHtml(Broadside.Layout.HtmlSaveOptions? options = null) -> string!
+Broadside.PdfDocument.ExtractHtml(Broadside.Layout.HtmlSaveOptions? options = null) -> string!
+Broadside.PdfPage.ExtractHtml(Broadside.Layout.HtmlSaveOptions? options = null) -> string!
+override Broadside.Layout.HtmlImage.ToString() -> string!

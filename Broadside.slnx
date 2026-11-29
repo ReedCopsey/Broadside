@@ -49,6 +49,7 @@
     <Project Path="src/Broadside.Fonts.Cmaps/Broadside.Fonts.Cmaps.csproj" />
     <Project Path="src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
     <Project Path="src/Broadside.Layout/Broadside.Layout.csproj" />
+    <Project Path="src/Broadside.Layout.Hyphenation/Broadside.Layout.Hyphenation.csproj" />
     <Project Path="src/Broadside.Rendering.Android/Broadside.Rendering.Android.csproj" />
     <Project Path="src/Broadside.Rendering.CoreGraphics/Broadside.Rendering.CoreGraphics.csproj" />
     <Project Path="src/Broadside.Rendering.Direct2D/Broadside.Rendering.Direct2D.csproj" />
@@ -104,6 +105,7 @@
     <Project Path="tools/CorpusFetcher/CorpusFetcher.csproj" />
     <Project Path="tools/DiagnosticCatalogPage/DiagnosticCatalogPage.csproj" />
     <Project Path="tools/DocSnippets/DocSnippets.csproj" />
+    <Project Path="tools/HyphenationCompiler/HyphenationCompiler.csproj" />
     <Project Path="tools/PackageCheck/PackageCheck.csproj" />
     <Project Path="tools/PerfCompare/PerfCompare.csproj" />
     <Project Path="tools/ReleaseNotes/ReleaseNotes.csproj" />

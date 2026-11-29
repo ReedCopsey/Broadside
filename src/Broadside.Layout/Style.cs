@@ -109,6 +109,13 @@ public sealed record Style
     /// <summary>Gets the OpenType features and script used to shape text, or null to inherit.</summary>
     public TextShaping? Shaping { get; init; }
 
+    /// <summary>
+    /// Gets the automatic hyphenation of paragraphs, or null to inherit; <see cref="Flow.Hyphenation.None"/> turns it off. The document's
+    /// (<c>DocumentBuilder.WithHyphenation</c>) applies when nothing nearer sets one.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §14.9.2 and §14.9.4.</remarks>
+    public Hyphenation? Hyphenation { get; init; }
+
     /// <summary>Returns this style with every property that <paramref name="other"/> sets taken from it.</summary>
     /// <param name="other">The nearer style, or null.</param>
     /// <returns>The merged style.</returns>
@@ -140,6 +147,7 @@ public sealed record Style
             FirstLineIndent = other.FirstLineIndent ?? FirstLineIndent,
             Language = other.Language ?? Language,
             Shaping = other.Shaping ?? Shaping,
+            Hyphenation = other.Hyphenation ?? Hyphenation,
         };
     }
 

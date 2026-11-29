@@ -172,6 +172,7 @@ The built-in renderer draws the same pixels on every platform, so a page looks i
 | `Broadside.Fonts.Standard14` | The 14 standard PDF fonts, for files that use them without embedding them |
 | `Broadside.Fonts.Cmaps` | Character maps for Chinese, Japanese and Korean text |
 | `Broadside.Layout` | The document builder |
+| `Broadside.Layout.Hyphenation` | Hyphenation patterns for 57 languages, for the document builder |
 | `Broadside.Viewer` | The shared engine behind every viewer control |
 | `Broadside.Viewer.*` | The viewer controls listed above |
 

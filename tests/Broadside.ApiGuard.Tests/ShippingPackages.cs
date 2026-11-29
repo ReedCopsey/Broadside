@@ -18,6 +18,7 @@ internal static class ShippingPackages
         "Broadside.Fonts.Cmaps",
         "Broadside.Fonts.Standard14",
         "Broadside.Layout",
+        "Broadside.Layout.Hyphenation",
         "Broadside.Viewer",
         "Broadside.Viewer.Avalonia",
         "Broadside.Viewer.Blazor",

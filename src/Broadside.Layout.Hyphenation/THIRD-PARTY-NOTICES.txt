@@ -1,0 +1,35 @@
+Broadside.Layout.Hyphenation third-party notices
+================================================
+
+Broadside is licensed under the MIT License (LICENSE). This package also carries hyphenation patterns from the hyph-utf8 project,
+each language under its own permissive terms. They are embedded in the assembly as resources Broadside.Layout.Hyphenation.<tag>,
+one per language: the upstream patterns and exception words compiled to a binary trie and Deflate-compressed (in the repository
+under src/Broadside.Layout.Hyphenation/Patterns/, produced by tools/HyphenationCompiler, whose manifest Data/manifest.tsv records
+the SHA-256 of every input). The patterns themselves are unchanged; only their representation is.
+
+
+hyph-utf8 hyphenation patterns
+------------------------------
+
+Used for:  automatic hyphenation in flow layout (HyphenationPatterns.Default and HyphenationPatterns.For).
+Source:    https://github.com/hyphenation/tex-hyphen, commit 5684c0f51c0b81133db2efbe60a408b4155a3ff5,
+           hyph-utf8/tex/generic/hyph-utf8/patterns/txt/hyph-<language>.pat.txt and .hyp.txt; the license of each file is the
+           metadata block of hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-<language>.tex.
+Licenses:  per language, in licenses/hyph-utf8/LICENSE.md of this package, which reproduces each file's copyright and license
+           notice verbatim:
+           - MIT: af as be bn cop cu cy da de-1901 de-1996 de-CH-1901 el-monoton el-polyton en-GB es et fi-x-school fr fur ga grc gu
+             hi it ka kn la la-x-classic la-x-liturgic lt ml mn-Cyrl mr mul-Ethi nl oc or pa pi pl rm sk sl sq ta te tk uk
+             zh-Latn-pinyin (several of these files are offered under MIT or another license; MIT is the one taken);
+           - GNU all-permissive license (FSFAP): en-US nb nn;
+           - BSD 3-Clause: pt;
+           - the Unlicense: gl;
+           - public domain: kk;
+           - permissive terms of their own, reproduced in LICENSE.md: bg (use, modify, copy, distribute and sell, keeping the
+             notice) and sa (freely use, copy, modify and distribute).
+Modified:  converted to a binary trie; patterns and exceptions unchanged.
+
+Not shipped, because their files offer no permissive license (LPPL, GPL, LGPL or MPL only) or state none that permits
+modification: ca cs eo eu fi grc-x-ibycus hr hsb hu hy ia id is kmr lv mk mn-cyrl-x-lmc pms ro ru sh-cyrl sh-latn sr-cyrl sv th
+tr vi; ar fa he ship no patterns upstream. eu and hr are under a permissive data-files license that requires a notice inside
+each modified file, pms lists MIT with LPPL without saying they are alternatives, and fi only permits distribution; they are left
+out until reviewed.

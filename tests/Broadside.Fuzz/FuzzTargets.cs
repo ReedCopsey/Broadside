@@ -40,7 +40,7 @@ internal static class FuzzTargets
     };
 
     /// <summary>The targets whose committed seeds (<c>Seeds/&lt;target&gt;/</c>) are also mutated, as no corpus file is of their format (Markdown, issue #645).</summary>
-    public static IReadOnlySet<string> MutatedCommittedSeeds { get; } = new HashSet<string>(StringComparer.Ordinal) { "markdown" };
+    public static IReadOnlySet<string> MutatedCommittedSeeds { get; } = new HashSet<string>(StringComparer.Ordinal) { "markdown", "hyphenation-patterns", "hyphenation-compiled" };
 
     /// <summary>The corpus files that seed <paramref name="target"/>: every PDF file, then the files of its own format.</summary>
     public static string[] SeedFiles(string target)
@@ -145,6 +145,8 @@ internal static class FuzzTargets
         ["ocsp-response"] = SignatureValidationTarget.OcspResponse,
         ["crl"] = SignatureValidationTarget.Crl,
         ["markdown"] = MarkdownTarget.Target,
+        ["hyphenation-patterns"] = HyphenationTarget.Patterns,
+        ["hyphenation-compiled"] = HyphenationTarget.Compiled,
     };
 
     /// <summary>

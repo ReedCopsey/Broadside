@@ -76,3 +76,5 @@ rasterize-page              ^src/Broadside\.Rendering/|^src/Broadside/(Rendering
 svg                         ^src/Broadside/(Graphics/Svg|Css)/|^src/Broadside/PdfDocument\.SvgImport\.cs$|^src/Broadside/[^/]*Xmp[^/]*\.cs$
 svg-css                     ^src/Broadside/(Css|Graphics/Svg)/
 markdown                    ^src/Broadside\.Layout/(Markdown[^/]*|ContainerBuilder|DocumentAssembler|DocumentBuilderNodes|PdfDocumentMarkdownExtensions)\.cs$
+hyphenation-patterns        ^src/Broadside\.Layout/Hyphen[^/]*\.cs$
+hyphenation-compiled        ^src/Broadside\.Layout/Hyphen[^/]*\.cs$|^src/Broadside\.Layout\.Hyphenation/

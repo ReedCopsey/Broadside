@@ -105,6 +105,46 @@ internal sealed class FlowContext : IDisposable
     /// <summary>What the layout found worth reporting, shared by a context and its regions.</summary>
     public List<Diagnostic> Diagnostics => _diagnostics;
 
+    /// <summary>
+    /// The natural language content inherits here (ISO 32000-2 §14.9.2): the innermost open block or part that has one, then the
+    /// region's parent, then the flow's tagging language.
+    /// </summary>
+    public string? Language
+    {
+        get
+        {
+            for (int index = _open.Count - 1; index >= 0; index--)
+            {
+                string? language = _open[index] switch
+                {
+                    FlowBlock block => block.Language,
+                    FlowPart part => part.Language,
+                    _ => null,
+                };
+                if (language is not null)
+                {
+                    return language;
+                }
+            }
+
+            return _parent is not null ? _parent.Language : _flow.Tagging?.Language;
+        }
+    }
+
+    /// <summary>Adds a diagnostic unless one with the same code and message is already recorded (layout passes repeat).</summary>
+    public void ReportOnce(DiagnosticCode code, string message)
+    {
+        foreach (Diagnostic diagnostic in _diagnostics)
+        {
+            if (diagnostic.Code == code.Name && diagnostic.Message == message)
+            {
+                return;
+            }
+        }
+
+        _diagnostics.Add(new Diagnostic(code.Name, code.DefaultSeverity, message));
+    }
+
     /// <summary>The lowest the cursor has been after placed content (<see cref="Advance"/>); <see cref="Top"/> before any.</summary>
     public double ContentBottom { get; private set; }
 

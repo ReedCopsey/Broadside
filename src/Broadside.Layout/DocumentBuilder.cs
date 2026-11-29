@@ -97,6 +97,22 @@ public readonly ref struct DocumentBuilder
         return this;
     }
 
+    /// <summary>
+    /// Hyphenates the document's paragraphs automatically: a word that does not fit its line may break at a hyphenation point of the
+    /// hyphenator for its language, showing a hyphen. <c>Hyphenate(false)</c> on an element or group turns it off there. The
+    /// <c>Broadside.Layout.Hyphenation</c> package ships patterns for many languages (<c>HyphenationPatterns.Default</c>).
+    /// </summary>
+    /// <param name="hyphenation">The hyphenators and limits; <see cref="Hyphenation.None"/> for none (the default).</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="hyphenation"/> is null.</exception>
+    /// <remarks>ISO 32000-2 §14.9.2 (the language that picks the hyphenator) and §14.9.4 (broken words read back whole).</remarks>
+    public DocumentBuilder WithHyphenation(Hyphenation hyphenation)
+    {
+        ArgumentNullException.ThrowIfNull(hyphenation);
+        Context.Hyphenation = hyphenation;
+        return this;
+    }
+
     /// <summary>Sets the theme: fonts, sizes, colors, element styles and the default page setup.</summary>
     /// <param name="theme">The theme.</param>
     /// <returns>This builder.</returns>

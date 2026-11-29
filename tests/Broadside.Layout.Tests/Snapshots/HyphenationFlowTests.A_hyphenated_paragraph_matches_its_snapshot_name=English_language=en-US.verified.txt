@@ -1,0 +1,70 @@
+﻿== shown ==
+Hyphenation lets
+justified paragraphs
+in narrow columns
+avoid enormous gaps
+between representa-
+tive words of inter-
+national documents.
+== extracted ==
+Hyphenation lets
+justified paragraphs
+in narrow columns
+avoid enormous gaps
+between representative
+words of international
+documents.
+== content ==
+BT
+/F1 10 Tf
+24 Tw
+1 0 0 1 72 519.64 Tm
+(Hyphenation lets) Tj
+ET
+BT
+/F1 10 Tf
+0 Tw
+1 0 0 1 72 507.64 Tm
+(justified paragraphs) Tj
+ET
+BT
+/F1 10 Tf
+9 Tw
+1 0 0 1 72 495.64 Tm
+(in narrow columns) Tj
+ET
+BT
+/F1 10 Tf
+3 Tw
+1 0 0 1 72 483.64 Tm
+(avoid enormous gaps) Tj
+ET
+BT
+/F1 10 Tf
+6 Tw
+1 0 0 1 72 471.64 Tm
+(between ) Tj
+/Span << /ActualText (representative) >> BDC
+(representa-) Tj
+EMC
+ET
+BT
+/F1 10 Tf
+0 Tw
+1 0 0 1 72 459.64 Tm
+/Span << /ActualText () >> BDC
+(tive) Tj
+EMC
+( words of ) Tj
+/Span << /ActualText (international) >> BDC
+(inter-) Tj
+EMC
+ET
+BT
+/F1 10 Tf
+1 0 0 1 72 447.64 Tm
+/Span << /ActualText () >> BDC
+(national) Tj
+EMC
+( documents.) Tj
+ET

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Compiles the hyph-utf8 hyphenation patterns that Broadside.Layout.Hyphenation ships (issue #675) into its embedded resources,
+    through Broadside.Layout's own pattern parser (Hyphenator.FromPatterns, fuzzed by the hyphenation-patterns target). See README.md.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Broadside.Tools.HyphenationCompiler</RootNamespace>
+    <AssemblyName>HyphenationCompiler</AssemblyName>
+    <Description>Compiles hyph-utf8 hyphenation patterns into the resources of Broadside.Layout.Hyphenation.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Broadside.Layout/Broadside.Layout.csproj" />
+  </ItemGroup>
+
+</Project>

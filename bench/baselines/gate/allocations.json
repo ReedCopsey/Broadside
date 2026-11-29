@@ -220,6 +220,8 @@
     "Broadside.Benchmarks.HitTestBenchmarks.FindPoint(Glyphs: 2000)": 0,
     "Broadside.Benchmarks.HitTestBenchmarks.FindSmallRectangle(Glyphs: 10000)": 0,
     "Broadside.Benchmarks.HitTestBenchmarks.FindSmallRectangle(Glyphs: 2000)": 0,
+    "Broadside.Benchmarks.HyphenationBenchmarks.FindPoints(Language: \"de-1996\")": 0,
+    "Broadside.Benchmarks.HyphenationBenchmarks.FindPoints(Language: \"en-US\")": 0,
     "Broadside.Benchmarks.IccConversionBenchmarks.ConvertBytes(Space: \"CS0\")": 0,
     "Broadside.Benchmarks.IccConversionBenchmarks.ConvertBytes(Space: \"CS2\")": 0,
     "Broadside.Benchmarks.IccLutConversionBenchmarks.ConvertCmykBytes(Space: \"CS0\")": 0,

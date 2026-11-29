@@ -6,13 +6,16 @@ using Broadside.Graphics;
 using Broadside.Layout.Flow;
 using Broadside.Layout.Tests.Builder;
 using Broadside.Rendering;
+using ZXing;
+using ZXing.Common;
 
 namespace Broadside.Layout.Tests.Barcodes;
 
 /// <summary>
 /// Each symbology drawn by <see cref="BarcodeCanvasExtensions.DrawBarcode"/> into a saved PDF, rendered by <see cref="SoftwareRasterizer"/>,
 /// sampled at the module centers and read back by <see cref="ReferenceDecoders"/> (issue #631): the painted rectangles reproduce the
-/// module matrix exactly, quiet zone included, and the symbol decodes to its data.
+/// module matrix exactly, quiet zone included, and the symbol decodes to its data. The same rendered page is also handed to ZXing.Net,
+/// a decoder written independently of both the encoders and the reference decoders (issue #734).
 /// </summary>
 public sealed class BarcodeRoundTripTests
 {
@@ -58,6 +61,74 @@ public sealed class BarcodeRoundTripTests
         Assert.Equal(Expected(kind), decoded);
     }
 
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void A_rendered_symbol_decodes_with_ZXing_to_its_data(string kind)
+    {
+        Barcode barcode = Sample(kind);
+        using Bitmap bitmap = Render(barcode, out PdfRectangle box, out double pageTop);
+
+        // The symbol's box and a margin of white paper, cropped out of the page: ZXing's Data Matrix detector searches outward from the
+        // middle of the image, so a small symbol in a page corner is never found. Premultiplied BGRA is composited over white and its green
+        // channel taken as luminance: the symbol is black on white.
+        const double Margin = 10;
+        int left = (int)((box.Left - Margin) * PixelsPerPoint);
+        int top = (int)((pageTop - box.Top - Margin) * PixelsPerPoint);
+        int width = (int)((box.Width + (2 * Margin)) * PixelsPerPoint);
+        int height = (int)((box.Height + (2 * Margin)) * PixelsPerPoint);
+        byte[] gray = new byte[width * height];
+        for (int y = 0; y < height; y++)
+        {
+            Span<byte> row = bitmap.GetRow(top + y);
+            for (int x = 0; x < width; x++)
+            {
+                int offset = (left + x) * 4;
+                gray[(y * width) + x] = (byte)Math.Min(255, row[offset + 1] + 255 - row[offset + 3]);
+            }
+        }
+
+        var reader = new BarcodeReaderGeneric
+        {
+            AutoRotate = false,
+            Options = new DecodingOptions
+            {
+                PossibleFormats = [ZXingFormat(kind)],
+                TryHarder = true,
+                AssumeGS1 = kind == "Gs1128",
+                AssumeCode39CheckDigit = kind == "Code39",
+            },
+        };
+        Result? result = reader.Decode(new RGBLuminanceSource(gray, width, height, RGBLuminanceSource.BitmapFormat.Gray8));
+
+        Assert.NotNull(result);
+        Assert.Equal(ZXingFormat(kind), result.BarcodeFormat);
+        Assert.Equal(ZXingExpected(kind), result.Text);
+    }
+
+    private static BarcodeFormat ZXingFormat(string kind) => kind switch
+    {
+        "Code128" or "Gs1128" => BarcodeFormat.CODE_128,
+        "Code39" => BarcodeFormat.CODE_39,
+        "Ean13" => BarcodeFormat.EAN_13,
+        "UpcA" => BarcodeFormat.UPC_A,
+        "QrCode" => BarcodeFormat.QR_CODE,
+        "DataMatrix" => BarcodeFormat.DATA_MATRIX,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No ZXing format mapped for this symbology."),
+    };
+
+    /// <summary>
+    /// What ZXing reports: with <see cref="DecodingOptions.AssumeGS1"/> a leading FNC1 becomes the <c>]C1</c> symbology identifier,
+    /// with <see cref="DecodingOptions.AssumeCode39CheckDigit"/> the check character is verified and dropped, and UPC-A reads as twelve
+    /// digits rather than the EAN-13 form with a leading zero.
+    /// </summary>
+    private static string ZXingExpected(string kind) => kind switch
+    {
+        "Gs1128" => "]C101095011015300031725010110ABC123",
+        "Code39" => "BROADSIDE 631",
+        "UpcA" => "036000291452",
+        _ => Expected(kind),
+    };
+
     internal static Barcode Sample(string kind) => kind switch
     {
         "Code128" => Barcode.Code128("Broadside-631"),
@@ -92,20 +163,7 @@ public sealed class BarcodeRoundTripTests
         quiet = barcode.QuietZone;
         int columns = barcode.Columns + (2 * quiet);
         int rows = barcode.IsLinear ? 1 : barcode.Rows + (2 * quiet);
-        double width = columns * Module;
-        double height = barcode.IsLinear ? 60 : rows * Module;
-        using PdfDocument document = PdfDocument.Create(BuilderTestSupport.Options());
-        PdfCanvasFont font = BuilderTestSupport.Embed(document, Standard14Font.Helvetica);
-        var box = new PdfRectangle(20, 20, 20 + width, 20 + height);
-        using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
-        {
-            canvas.DrawBarcode(barcode, box, new BarcodeOptions().WithFont(font, 8).WithBackground(PdfColor.FromGray(1)));
-        }
-
-        using PdfDocument reopened = PdfDocument.Open(BuilderTestSupport.Save(document));
-        using var rasterizer = new SoftwareRasterizer();
-        using Bitmap bitmap = rasterizer.Render(reopened.Pages[0], new RenderOptions().WithScale(PixelsPerPoint));
-        double pageTop = reopened.Pages[0].MediaBox.Top;
+        using Bitmap bitmap = Render(barcode, out PdfRectangle box, out double pageTop);
 
         bool[,] sampled = new bool[rows, columns];
         for (int row = 0; row < rows; row++)
@@ -123,6 +181,28 @@ public sealed class BarcodeRoundTripTests
         }
 
         return sampled;
+    }
+
+    /// <summary>Draws the symbol on a page with its text and quiet zone, saves and reopens the document, and renders the page at 144 dpi.</summary>
+    private static Bitmap Render(Barcode barcode, out PdfRectangle box, out double pageTop)
+    {
+        int quiet = barcode.QuietZone;
+        int columns = barcode.Columns + (2 * quiet);
+        int rows = barcode.IsLinear ? 1 : barcode.Rows + (2 * quiet);
+        double width = columns * Module;
+        double height = barcode.IsLinear ? 60 : rows * Module;
+        using PdfDocument document = PdfDocument.Create(BuilderTestSupport.Options());
+        PdfCanvasFont font = BuilderTestSupport.Embed(document, Standard14Font.Helvetica);
+        box = new PdfRectangle(20, 20, 20 + width, 20 + height);
+        using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
+        {
+            canvas.DrawBarcode(barcode, box, new BarcodeOptions().WithFont(font, 8).WithBackground(PdfColor.FromGray(1)));
+        }
+
+        using PdfDocument reopened = PdfDocument.Open(BuilderTestSupport.Save(document));
+        using var rasterizer = new SoftwareRasterizer();
+        pageTop = reopened.Pages[0].MediaBox.Top;
+        return rasterizer.Render(reopened.Pages[0], new RenderOptions().WithScale(PixelsPerPoint));
     }
 
     private static bool[,] Inner(bool[,] sampled, int quiet)

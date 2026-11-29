@@ -106,7 +106,7 @@ public sealed class AnnotationCreatorTests
     {
         using PdfDocument document = PdfDocument.Create();
         PdfFileSpecification file = document.CreateEmbeddedFile("notes.txt", "notes"u8, new PdfEmbeddedFileOptions().WithDescription("Described"));
-        PdfFileAttachmentAnnotation attachment = document.Pages[0].AddFileAttachmentAnnotation(new PdfRectangle(10, 10, 30, 30), file, new PdfAnnotationOptions().WithContents("Mine"));
+        PdfFileAttachmentAnnotation attachment = document.Pages[0].AddFileAttachmentAnnotation(new PdfRectangle(10, 10, 30, 30), file, "PushPin", new PdfAnnotationOptions().WithContents("Mine"));
         Assert.Equal("Mine", attachment.Contents);
     }
 

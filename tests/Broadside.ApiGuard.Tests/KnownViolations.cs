@@ -47,6 +47,13 @@ internal static class KnownViolations
                 + "it reads a forms data file into an open document, which is not Open or Read of a PDF file (issue #626)",
         },
 
+        [nameof(ApiRules.NoOptionalParametersOnOverloads)] = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Broadside.PdfPage.AddStampAnnotation(PdfRectangle, String, PdfAnnotationOptions)"] =
+                "shipped in 1.0 with a defaulted options parameter before the image and form overloads existed (issue #661); dropping the "
+                + "default would change a shipped member, which the v1 freeze forbids, and the new overloads follow the rule",
+        },
+
         [nameof(ApiRules.ExtensionPointsHaveManagedDefaults)] = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["Broadside.Rendering.IRenderingBackend"] =

@@ -200,9 +200,12 @@ public abstract class PdfAnnotation
     /// <summary>
     /// Draws a new normal appearance stream from the annotation's entries, replacing its appearance dictionary, for the subtypes
     /// the library creates: Text, Link, FreeText, Line, Square, Circle, Polygon, PolyLine, Ink, Highlight, Underline, Squiggly,
-    /// StrikeOut and Stamp. Editing an annotation's entries keeps its appearance until this is called.
+    /// StrikeOut, Stamp, Caret and FileAttachment. Editing an annotation's entries keeps its appearance until this is called.
     /// </summary>
-    /// <returns><see langword="false"/>, changing nothing, for another subtype.</returns>
+    /// <returns>
+    /// <see langword="false"/>, changing nothing, for another subtype, and for a stamp whose appearance is its own: one whose intent
+    /// (<c>IT</c>) is present and not <c>Stamp</c>, or one with an appearance and no <c>Name</c>, such as an image or form stamp.
+    /// </returns>
     /// <exception cref="InvalidOperationException">The rectangle has no area, or free text has characters no available font can show; nothing is changed.</exception>
     /// <remarks>
     /// ISO 32000-2 §12.5.5 and §12.5.6. A Line, Polygon, PolyLine, Ink or text markup annotation's rectangle is first fitted to its

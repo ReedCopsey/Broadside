@@ -535,11 +535,12 @@ public sealed class VersionRaisingTests
     {
         { "text", "1.0", 1, 1, "an annotation's flags, modification date or title (F, M, T) or a URI action (ISO 32000-2 §12.5.2, Table 166; §12.5.6.2, Table 172; §12.6.4.8) needs PDF 1.1" },
         { "link", "1.1", 1, 2, "an annotation's border style dictionary (BS)" },
-        { "square", "1.2", 1, 3, "a FreeText, Line, Square, Circle, Highlight, Underline, StrikeOut, Stamp, Ink or Popup annotation (ISO 32000-2 §12.5.6.1, Table 171) needs PDF 1.3" },
+        { "square", "1.2", 1, 3, "a FreeText, Line, Square, Circle, Highlight, Underline, StrikeOut, Stamp, Ink, Popup or FileAttachment annotation (ISO 32000-2 §12.5.6.1, Table 171) needs PDF 1.3" },
         { "squiggly", "1.3", 1, 4, "a Squiggly annotation, an annotation name (NM) or an interior colour (IC)" },
         { "interior colour", "1.3", 1, 4, "a Squiggly annotation, an annotation name (NM) or an interior colour (IC)" },
-        { "polygon", "1.4", 1, 5, "a Polygon or PolyLine annotation, or a markup annotation's subject or creation date (Subj, CreationDate)" },
-        { "subject", "1.4", 1, 5, "a Polygon or PolyLine annotation, or a markup annotation's subject or creation date (Subj, CreationDate)" },
+        { "polygon", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, or a markup annotation's subject or creation date (Subj, CreationDate)" },
+        { "subject", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, or a markup annotation's subject or creation date (Subj, CreationDate)" },
+        { "caret", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, or a markup annotation's subject or creation date (Subj, CreationDate)" },
     };
 
     [Theory]
@@ -568,6 +569,9 @@ public sealed class VersionRaisingTests
                 break;
             case "polygon":
                 page.AddPolygonAnnotation([new(72, 700), new(272, 700), new(172, 724)]);
+                break;
+            case "caret":
+                page.AddCaretAnnotation(rect, PdfCaretSymbol.Paragraph);
                 break;
             default:
                 page.AddSquareAnnotation(rect, new PdfAnnotationOptions().WithSubject("Checked"));

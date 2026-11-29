@@ -332,7 +332,7 @@ Conformance: [ISO 32000-2 §12.7 (forms)](https://github.com/michaelstonis/Broad
 
 ## Annotations
 
-Each page has `Add*Annotation` methods for the standard types: text notes, free text, lines, squares and circles, polygons, ink, text markup (highlight, underline, squiggly, strike-out), stamps and links. Each draws its normal appearance stream, so readers that do not generate appearances show it the same way:
+Each page has `Add*Annotation` methods for the standard types: text notes, free text, lines, squares and circles, polygons, ink, text markup (highlight, underline, squiggly, strike-out), carets, file attachments, stamps and links. Each draws its normal appearance stream, so readers that do not generate appearances show it the same way:
 
 <!-- snippet: samples/guides/Editing/Program.cs#annotations -->
 ```csharp
@@ -350,6 +350,8 @@ document.Save("contract-annotated.pdf");
 <!-- endsnippet -->
 
 `PdfPage.Annotations` lists a page's annotations, and `RemoveAnnotation` removes one.
+
+A caret (`AddCaretAnnotation`, PDF 1.5) marks an insertion point, with a pilcrow for `PdfCaretSymbol.Paragraph`. A file attachment (`AddFileAttachmentAnnotation`) pins a file from `CreateEmbeddedFile` to the page as a `PushPin`, `Graph`, `Paperclip` or `Tag` icon; a file specification of another document is copied, and the annotation's `Contents` defaults to the file's description, then its name. A stamp (`AddStampAnnotation`) shows its icon name in a frame. `AddImageStampAnnotation` fits an image (a signature, a scanned seal) into its rectangle, and `AddFormStampAnnotation` takes a form XObject you drew in any coordinate system, which the appearance algorithm maps onto the rectangle. On a PDF 2.0 document an image stamp is marked `IT /StampImage`.
 
 Markup annotations travel the same way, as XFDF (how viewers exchange review comments) or FDF: `WithAnnotations()` adds them to `SaveFormData`, with replies and pop-ups kept together. On import an annotation whose name (`NM`) is already on its page replaces that one in place, so syncing comments twice does not duplicate them; the others are added, and those without an appearance get one:
 

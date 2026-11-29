@@ -57,13 +57,24 @@ public static partial class HyphenationPatterns
     /// <summary>A bundled pattern set: the tag it is compiled for and resource-named by, and the tags that fall back to it.</summary>
     private sealed record Bundled(string Tag, string[] Aliases)
     {
-        /// <summary>Inflates the resource and reads the trie: no pattern text is parsed at run time.</summary>
+        /// <summary>
+        /// Inflates the resource and reads the trie after its notice (the source, the modification and the license, up to a NUL):
+        /// no pattern text is parsed at run time.
+        /// </summary>
         public Hyphenator Load()
         {
-            using Stream resource = typeof(HyphenationPatterns).Assembly.GetManifestResourceStream(ResourcePrefix + Tag)
-                ?? throw new InvalidOperationException($"The hyphenation patterns for {Tag} are missing from {typeof(HyphenationPatterns).Assembly.GetName().Name}.");
-            using var inflate = new DeflateStream(resource, CompressionMode.Decompress);
-            return Hyphenator.Open(inflate);
+            byte[] data = Inflate(Tag);
+            return Hyphenator.Open(data.AsSpan(Array.IndexOf(data, (byte)0) + 1));
         }
+    }
+
+    private static byte[] Inflate(string tag)
+    {
+        using Stream resource = typeof(HyphenationPatterns).Assembly.GetManifestResourceStream(ResourcePrefix + tag)
+            ?? throw new InvalidOperationException($"The hyphenation patterns for {tag} are missing from {typeof(HyphenationPatterns).Assembly.GetName().Name}.");
+        using var inflate = new DeflateStream(resource, CompressionMode.Decompress);
+        using var buffer = new MemoryStream();
+        inflate.CopyTo(buffer);
+        return buffer.ToArray();
     }
 }

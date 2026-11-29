@@ -220,8 +220,8 @@ The package bundles the hyph-utf8 patterns whose licenses are permissive, each l
 hyphenated: Afrikaans (`af`), Assamese (`as`), Belarusian (`be`), Bulgarian (`bg`), Bengali (`bn`), Coptic (`cop`), Church Slavonic
 (`cu`), Welsh (`cy`), Danish (`da`), German in reformed (`de-1996`, also `de`), traditional (`de-1901`) and Swiss traditional
 (`de-CH-1901`) spelling, monotonic and polytonic Greek (`el-monoton`, also `el`, and `el-polyton`), British and American English
-(`en-GB`, `en-US`, also `en`), Spanish (`es`), Estonian (`et`), Finnish school hyphenation (`fi-x-school`), French (`fr`), Friulian
-(`fur`), Irish (`ga`), Galician (`gl`), Ancient Greek (`grc`), Gujarati (`gu`), Hindi (`hi`), Italian (`it`), Georgian (`ka`), Kazakh
+(`en-GB`, `en-US`, also `en`), Spanish (`es`), Estonian (`et`), Basque (`eu`), Finnish school hyphenation (`fi-x-school`), French (`fr`), Friulian
+(`fur`), Irish (`ga`), Galician (`gl`), Ancient Greek (`grc`), Gujarati (`gu`), Hindi (`hi`), Croatian (`hr`), Italian (`it`), Georgian (`ka`), Kazakh
 (`kk`), Kannada (`kn`), Latin (`la`, `la-x-classic`, `la-x-liturgic`), Lithuanian (`lt`), Malayalam (`ml`), Mongolian (`mn-Cyrl`,
 also `mn`), Marathi (`mr`), Ethiopic scripts (`mul-Ethi`), Norwegian Bokmål and Nynorsk (`nb`, also `no`, and `nn`), Dutch (`nl`),
 Occitan (`oc`), Odia (`or`), Punjabi (`pa`), Pali (`pi`), Polish (`pl`), Portuguese (`pt`), Romansh (`rm`), Sanskrit (`sa`), Slovak

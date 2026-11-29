@@ -21,7 +21,9 @@ license):
 
 Outputs:
 
-- `Patterns/<tag>.deflate`: the compiled trie (`Hyphenator.Save`), raw Deflate.
+- `Patterns/<tag>.deflate`: raw Deflate of a UTF-8 notice (where the data came from, that it was modified by conversion to a trie,
+  and the `.tex` metadata block verbatim, so each data file carries its copyright and license notice), a NUL, then the compiled
+  trie (`Hyphenator.Save`).
 - `Data/manifest.tsv`: one row per language with the SHA-256 and size of every input and the pattern counts. When it exists the
   inputs must match it (pin check); pass `--update` to accept new upstream files.
 - `Data/LICENSE.md`: each shipped file's license and source, with its metadata block verbatim.

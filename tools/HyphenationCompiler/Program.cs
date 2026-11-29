@@ -62,16 +62,38 @@ foreach (string[] row in File.ReadAllLines(Path.Combine(data, "languages.tsv")).
 
     using var compiled = new MemoryStream();
     hyphenator.Save(compiled);
+    // Each resource opens with a notice: where its data came from, that it was modified (converted), and the source file's
+    // metadata block verbatim (its copyright and license notice), then a NUL, then the compiled trie. Several licenses (the data
+    // files license of eu and hr) ask for a notice of modification in each modified data file and the notice with every copy.
+    string notice = $"""
+        Broadside.Layout.Hyphenation: hyphenation patterns for {tag}, from hyph-{stem}.pat.txt{(hyp is null ? string.Empty : $" and hyph-{stem}.hyp.txt")}
+        of the hyph-utf8 project (https://github.com/hyphenation/tex-hyphen, commit 5684c0f51c0b81133db2efbe60a408b4155a3ff5).
+        This data file has been modified: the patterns and exceptions were converted to a binary trie by tools/HyphenationCompiler;
+        the patterns themselves are unchanged. The metadata of hyph-{stem}.tex, with its copyright and license notice, follows.
+
+        {string.Join('\n', header)}
+
+        """.ReplaceLineEndings("\n");
+    if (notice.Contains('\0', StringComparison.Ordinal))
+    {
+        throw new InvalidDataException($"{tag}: the metadata holds a NUL.");
+    }
+
     using var compressed = new MemoryStream();
     using (var deflate = new DeflateStream(compressed, CompressionLevel.SmallestSize, leaveOpen: true))
     {
+        deflate.Write(Encoding.UTF8.GetBytes(notice));
+        deflate.WriteByte(0);
         deflate.Write(compiled.GetBuffer(), 0, (int)compiled.Length);
     }
 
     // Round trip: what the package will load is what was compiled.
     using (var inflate = new DeflateStream(new MemoryStream(compressed.ToArray()), CompressionMode.Decompress))
     {
-        Hyphenator loaded = Hyphenator.Open(inflate);
+        using var inflated = new MemoryStream();
+        inflate.CopyTo(inflated);
+        byte[] resource = inflated.ToArray();
+        Hyphenator loaded = Hyphenator.Open(resource.AsSpan(Array.IndexOf(resource, (byte)0) + 1));
         using var again = new MemoryStream();
         loaded.Save(again);
         if (!again.ToArray().AsSpan().SequenceEqual(compiled.ToArray()))

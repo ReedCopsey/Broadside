@@ -162,7 +162,32 @@ public sealed class HyphenatorTests
         Assert.Same(HyphenationPatterns.For("nb"), HyphenationPatterns.For("no"));
         Assert.Null(HyphenationPatterns.For("ru"));
         Assert.Contains("en-US", HyphenationPatterns.Languages);
-        Assert.Equal(57, HyphenationPatterns.Languages.Count);
+        Assert.Equal(59, HyphenationPatterns.Languages.Count);
+    }
+
+    [Fact]
+    public void Every_bundled_pattern_set_carries_its_source_modification_and_license_notice()
+    {
+        System.Reflection.Assembly package = typeof(HyphenationPatterns).Assembly;
+        foreach (string tag in HyphenationPatterns.Languages)
+        {
+            using Stream resource = package.GetManifestResourceStream("Broadside.Layout.Hyphenation." + tag)!;
+            using var inflate = new System.IO.Compression.DeflateStream(resource, System.IO.Compression.CompressionMode.Decompress);
+            using var buffer = new MemoryStream();
+            inflate.CopyTo(buffer);
+            byte[] data = buffer.ToArray();
+            int end = Array.IndexOf(data, (byte)0);
+            string notice = System.Text.Encoding.UTF8.GetString(data, 0, end);
+
+            Assert.Contains("This data file has been modified", notice, StringComparison.Ordinal);
+            Assert.Contains("licence:", notice, StringComparison.Ordinal);
+            Assert.Contains("copyright", notice, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(tag, Hyphenator.Open(data.AsSpan(end + 1)).Language);
+        }
+
+        // The data files license of eu and hr asks for its notice in each modified data file.
+        Assert.Equal("eu", HyphenationPatterns.For("eu")!.Language);
+        Assert.Equal("hr", HyphenationPatterns.For("hr-HR")!.Language);
     }
 
     [Fact]

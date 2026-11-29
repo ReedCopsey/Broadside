@@ -352,6 +352,41 @@ Console.WriteLine($"SHA-256 of the pixels: {hash}");
 
 This makes the rasterizer suitable for snapshot tests and for caching renders by hash. WebAssembly is not yet covered: in the browser, the elementary functions come from the runtime's own library. The platform backends anti-alias with platform code, so they match the rasterizer within the golden-image threshold, not bit for bit, whether or not `ForceOutlines` is set.
 
+## SVG output
+
+`SaveSvg` writes a page as an SVG document: vector paths, clips, glyph outlines and gradients, so it stays sharp at any zoom, embeds in a web page or another document, and opens in a vector editor. It is one more backend over the page's display list (`SvgBackend`, in `Broadside.Rendering`), so it draws what the rasterizer draws:
+
+<!-- snippet: samples/guides/Rendering/Program.cs#svg-output -->
+```csharp
+using (PdfDocument document = PdfDocument.Open("text-standard14.pdf"))
+{
+    PdfPage page = document.Pages[0];
+    page.SaveSvg("text-standard14.svg"); // paths, glyph outlines, gradients; images embedded as data: URIs
+
+    SvgOptions options = new SvgOptions()
+        .WithText(SvgTextMode.PathsWithSelectableText) // invisible text over the glyphs, for selection and search
+        .WithPrecision(2)                              // decimals of a coordinate (default 3)
+        .WithEmbeddedImages(false);                    // images as files next to the SVG instead
+    page.SaveSvg("text-standard14-selectable.svg", options);
+}
+```
+<!-- endsnippet -->
+
+One SVG unit is one point: the SVG is the crop box, turned by the page's rotation, with its origin at the top-left corner. How each part of a page comes out:
+
+| Page content | SVG |
+|---|---|
+| Fills, strokes, clips | `<path>` with `fill-rule` and the stroke's width, caps, joins, miter limit and dashes; each clip is one `<clipPath>`, written once and chained to the clip around it. Strokes keep the page's transform, so a stretched pen stays stretched. |
+| Text | Glyph outlines, each written once per font and glyph and placed with `<use>`. With `SvgTextMode.PathsWithSelectableText`, invisible `<text>` over each line adds the text a reader can select and search. No fonts are embedded. |
+| Images | PNG in a `data:` URI (or a file through `WithImageSink`), at the image's own resolution with its masks applied; a plain JPEG keeps its own bytes. |
+| Axial and radial shadings | `<linearGradient>` and `<radialGradient>` with up to 64 stops sampled from the shading's function. |
+| Transparency | `opacity`, `mix-blend-mode` (every PDF blend mode has a CSS one), `<g style="isolation:isolate">` for isolated groups, `<mask>` for soft masks. |
+| Overprint, halftones | Ignored, as on screen. |
+
+What SVG cannot express is rasterized for its bounds by the software rasterizer at `RasterDpi` (144 by default) and embedded as an image: other shading types (function-based, meshes, radial shadings whose circles are not nested), tiling patterns, knockout groups and soft masks with a transfer function. When that happens the document records the Information diagnostic `SvgRasterFallback`. Colors are converted to sRGB, and groups blend in sRGB whatever their color space. `SvgOptions.Layers` and `Intent` choose the annotations and form fields drawn, as for a render.
+
+To write a display list you already have, replay it into an `SvgBackend` and call `Complete`.
+
 ## Memory budgets
 
 A document keeps what it decodes so that the next render of a page is faster, and drops the least recently used entries beyond a budget. Each budget is a `PdfOptions` setting; zero keeps nothing.

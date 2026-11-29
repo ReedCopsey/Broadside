@@ -124,6 +124,165 @@ public static class GoldenThresholds
             "Glyph c of both Type 3 fonts is an 8x1 image mask magnified by the glyph matrix; as for image-stencil-mask, a texel " +
             "boundary on a pixel centre goes to the next texel on the GPU, moving the edge of one bar by a pixel (18 pixels a glyph, " +
             "#353)."),
+        new(
+            "svg",
+            null,
+            null,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 0),
+            "SVG written by SvgBackend (#657) and rasterized by headless Chromium: Skia's analytic anti-aliasing of small glyph " +
+            "outlines and thin strokes leaves single edge pixels up to 0.45 from the rasterizer's exact area coverage (layout-tables, " +
+            "layout-figures), with the same ink; flat areas match within the default."),
+        new(
+            "svg",
+            "ccitt-g3-1d-eol-align.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 2600),
+            "Bilevel scan shrunk to the page (#657): Chromium filters a reduced image with its own bilinear and mipmap sampling where the " +
+            "rasterizer averages every sample under a pixel, so the strokes of the scan come out lighter or darker by up to half a " +
+            "level on their edges; the image is at the same place and size."),
+        new(
+            "svg",
+            "ccitt-g3-1d.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 2400),
+            "Bilevel scan shrunk to the page (#657): Chromium filters a reduced image with its own bilinear and mipmap sampling where the " +
+            "rasterizer averages every sample under a pixel, so the strokes of the scan come out lighter or darker by up to half a " +
+            "level on their edges; the image is at the same place and size."),
+        new(
+            "svg",
+            "ccitt-g3-2d.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 3500),
+            "Bilevel scan shrunk to the page (#657): Chromium filters a reduced image with its own bilinear and mipmap sampling where the " +
+            "rasterizer averages every sample under a pixel, so the strokes of the scan come out lighter or darker by up to half a " +
+            "level on their edges; the image is at the same place and size."),
+        new(
+            "svg",
+            "ccitt-g4-no-eob.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 2400),
+            "Bilevel scan shrunk to the page (#657): Chromium filters a reduced image with its own bilinear and mipmap sampling where the " +
+            "rasterizer averages every sample under a pixel, so the strokes of the scan come out lighter or darker by up to half a " +
+            "level on their edges; the image is at the same place and size."),
+        new(
+            "svg",
+            "ccitt-g4.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 3600),
+            "Bilevel scan shrunk to the page (#657): Chromium filters a reduced image with its own bilinear and mipmap sampling where the " +
+            "rasterizer averages every sample under a pixel, so the strokes of the scan come out lighter or darker by up to half a " +
+            "level on their edges; the image is at the same place and size."),
+        new(
+            "svg",
+            "jbig2-generic-mmr.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 600),
+            "Bilevel scan shrunk to the page (#657): Chromium filters a reduced image with its own bilinear and mipmap sampling where the " +
+            "rasterizer averages every sample under a pixel, so the strokes of the scan come out lighter or darker by up to half a " +
+            "level on their edges; the image is at the same place and size."),
+        new(
+            "svg",
+            "jbig2-generic.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 600),
+            "Bilevel scan shrunk to the page (#657): Chromium filters a reduced image with its own bilinear and mipmap sampling where the " +
+            "rasterizer averages every sample under a pixel, so the strokes of the scan come out lighter or darker by up to half a " +
+            "level on their edges; the image is at the same place and size."),
+        new(
+            "svg",
+            "ccitt-g3-damaged.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 560),
+            "Image samples enlarged without Interpolate (#657): the SVG asks for image-rendering:pixelated, nearest-neighbour like the " +
+            "rasterizer, but Chromium picks the neighbour of a pixel centre that falls near a sample boundary by its own fixed-point " +
+            "arithmetic, so one row or column of a step of the shape moves by a pixel; the shape and every other pixel match."),
+        new(
+            "svg",
+            "ccitt-g4-align.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 530),
+            "Image samples enlarged without Interpolate (#657): the SVG asks for image-rendering:pixelated, nearest-neighbour like the " +
+            "rasterizer, but Chromium picks the neighbour of a pixel centre that falls near a sample boundary by its own fixed-point " +
+            "arithmetic, so one row or column of a step of the shape moves by a pixel; the shape and every other pixel match."),
+        new(
+            "svg",
+            "ccitt-g4-truncated.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 60),
+            "Image samples enlarged without Interpolate (#657): the SVG asks for image-rendering:pixelated, nearest-neighbour like the " +
+            "rasterizer, but Chromium picks the neighbour of a pixel centre that falls near a sample boundary by its own fixed-point " +
+            "arithmetic, so one row or column of a step of the shape moves by a pixel; the shape and every other pixel match."),
+        new(
+            "svg",
+            "image-1bpc.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 180),
+            "Image samples enlarged without Interpolate (#657): the SVG asks for image-rendering:pixelated, nearest-neighbour like the " +
+            "rasterizer, but Chromium picks the neighbour of a pixel centre that falls near a sample boundary by its own fixed-point " +
+            "arithmetic, so one row or column of a step of the shape moves by a pixel; the shape and every other pixel match."),
+        new(
+            "svg",
+            "image-stencil-mask.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 180),
+            "Image samples enlarged without Interpolate (#657): the SVG asks for image-rendering:pixelated, nearest-neighbour like the " +
+            "rasterizer, but Chromium picks the neighbour of a pixel centre that falls near a sample boundary by its own fixed-point " +
+            "arithmetic, so one row or column of a step of the shape moves by a pixel; the shape and every other pixel match."),
+        new(
+            "svg",
+            "image-explicit-mask.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 20),
+            "Image samples enlarged without Interpolate (#657): the SVG asks for image-rendering:pixelated, nearest-neighbour like the " +
+            "rasterizer, but Chromium picks the neighbour of a pixel centre that falls near a sample boundary by its own fixed-point " +
+            "arithmetic, so one row or column of a step of the shape moves by a pixel; the shape and every other pixel match."),
+        new(
+            "svg",
+            "text-type3.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 150),
+            "Image samples enlarged without Interpolate (#657): the SVG asks for image-rendering:pixelated, nearest-neighbour like the " +
+            "rasterizer, but Chromium picks the neighbour of a pixel centre that falls near a sample boundary by its own fixed-point " +
+            "arithmetic, so one row or column of a step of the shape moves by a pixel; the shape and every other pixel match."),
+        new(
+            "svg",
+            "dct-baseline.pdf",
+            0,
+            new GoldenThreshold(0.5, 0.12, 0),
+            "A baseline or progressive JPEG in DeviceRGB is embedded as its own codestream (#657), which Chromium decodes with " +
+            "libjpeg-turbo: its IDCT and chroma upsampling differ from Broadside's DCT decoder by up to 0.1 (25 levels) on single " +
+            "samples of the busy test image; the image's colours and place are the same."),
+        new(
+            "svg",
+            "dct-progressive.pdf",
+            0,
+            new GoldenThreshold(0.5, 0.12, 0),
+            "A baseline or progressive JPEG in DeviceRGB is embedded as its own codestream (#657), which Chromium decodes with " +
+            "libjpeg-turbo: its IDCT and chroma upsampling differ from Broadside's DCT decoder by up to 0.1 (25 levels) on single " +
+            "samples of the busy test image; the image's colours and place are the same."),
+        new(
+            "svg",
+            "paths-strokes.pdf",
+            0,
+            new GoldenThreshold(0.5, GoldenThreshold.Default.FlatTolerance, 60),
+            "The dotted line [0 12] 0 with round caps (#657): its length is a whole number of periods, and Chromium paints the " +
+            "zero-length dash at the very end of the path, where the rasterizer stops; one extra dot of 6 points, the other dots match."),
+        new(
+            "svg",
+            "transparency-groups.pdf",
+            0,
+            new GoldenThreshold(0.6, GoldenThreshold.Default.FlatTolerance, 32000),
+            "SVG blends in sRGB and composites every group with opacity as isolated (#657): the DeviceCMYK group of row 3 multiplies " +
+            "RGB colours instead of complemented inks (its centre red, not near black), and the non-isolated knockout group of row 2, " +
+            "rasterized for its bounds over a transparent backdrop, knocks out to that backdrop instead of the page (§11.4.6); every " +
+            "other cell, the knockout fill and stroke of row 4 included, matches."),
+        new(
+            "svg",
+            "transparency-groups.pdf",
+            1,
+            new GoldenThreshold(0.5, 0.1, 0),
+            "The page group's DeviceCMYK blending space (#657): SVG blends in sRGB, so the half-transparent cyan and magenta discs and " +
+            "the multiplied yellow one composite as RGB colours, up to 0.08 from the CMYK composite onto white; the shapes match."),
     ];
 
     /// <summary>Returns the threshold a backend's render of one corpus page must meet.</summary>

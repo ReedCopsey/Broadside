@@ -4448,6 +4448,466 @@ def gen_layout_figures() -> bytes:
     ])
 
 
+# ---------------------------------------------------------------------------
+# Borderless tables (issue #659): a measured corpus for table detection from white space
+# ---------------------------------------------------------------------------
+
+# Helvetica advance widths (AFM, 1/1000 em) for printable ASCII 32-126, in code order; used to align text right or centre.
+HELVETICA_ASCII_WIDTHS = [
+    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+    1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+    333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+    556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+]
+
+
+def helvetica_width(text: str, size: float) -> float:
+    return sum(HELVETICA_ASCII_WIDTHS[ord(c) - 32] for c in text) * size / 1000
+
+
+def pdf_literal(text: str) -> bytes:
+    """7.3.4.2 literal string: backslash, parentheses escaped."""
+    return text.encode("ascii").replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
+
+
+class BCell:
+    """A cell of a borderless table: its text (lines split by a line feed), how many columns it spans, an indent, bold."""
+
+    def __init__(self, text: str, span: int = 1, indent: float = 0, bold: bool | None = None):
+        self.text, self.span, self.indent, self.bold = text, span, indent, bold
+
+
+class BTable:
+    """A table drawn from white space alone. ``columns`` are (anchor, align): the left edge for "l", the right edge for "r", the
+    centre for "c". Each row is (cells, bold) with a cell per column (or fewer, spans covering the rest); a cell is a str, None
+    (empty) or a BCell. ``header`` rows are drawn bold and repeated at the top of each later page. ``csv`` is False for content
+    that only looks like it may be a table (the ground truth then has no table)."""
+
+    def __init__(self, columns, rows, header=1, size=10, pitch=14, bold_header=True, csv_table=True):
+        self.columns, self.rows, self.header, self.size, self.pitch = columns, rows, header, size, pitch
+        self.bold_header, self.csv_table = bold_header, csv_table
+
+    def truth(self) -> list[list[str]]:
+        """The grid a reader sees: header once, spanned positions empty after the first, cell lines joined by a space."""
+        grid = []
+        for cells, _ in self.rows:
+            out = []
+            for cell in cells:
+                c = cell if isinstance(cell, BCell) else BCell(cell or "")
+                out.append(" ".join(c.text.split("\n")))
+                out.extend([""] * (c.span - 1))
+            out.extend([""] * (len(self.columns) - len(out)))
+            grid.append(out)
+        return grid
+
+
+def draw_cells(table: BTable, cells, bold_row: bool, y: float) -> tuple[list[bytes], int]:
+    """Draws one row at baseline y; returns the content and how many lines it took."""
+    parts, column, lines = [], 0, 1
+    for cell in cells:
+        c = cell if isinstance(cell, BCell) else BCell(cell or "")
+        bold = c.bold if c.bold is not None else bold_row
+        first_anchor, align = table.columns[column]
+        last_anchor, last_align = table.columns[column + c.span - 1]
+        for index, text in enumerate(c.text.split("\n") if c.text else []):
+            width = helvetica_width(text, table.size)
+            if c.span > 1:
+                # A cell over several columns is centred over them: from the first column's left to the last column's right.
+                left = first_anchor if align == "l" else first_anchor - (width if align == "r" else width / 2)
+                right = last_anchor if last_align == "r" else last_anchor + (helvetica_width("0000", table.size) if last_align == "l" else 0)
+                x = (left + right) / 2 - width / 2
+            elif align == "l":
+                x = first_anchor + c.indent
+            elif align == "r":
+                x = first_anchor - width
+            else:
+                x = first_anchor - width / 2
+            parts.append(b"BT /F%d %g Tf %.2f %.2f Td (%s) Tj ET" % (2 if bold else 1, table.size, x, y - index * table.pitch, pdf_literal(text)))
+            lines = max(lines, index + 1)
+        column += c.span
+    return parts, lines
+
+
+def text_lines(lines: list[str], x: float, y: float, size: float = 10, pitch: float = 13) -> tuple[list[bytes], float]:
+    parts = [b"BT /F1 %g Tf %.2f %.2f Td (%s) Tj ET" % (size, x, y - i * pitch, pdf_literal(line)) for i, line in enumerate(lines)]
+    return parts, y - len(lines) * pitch
+
+
+def borderless_file(title: str, before: list[str], table: BTable | None, after: list[str], rows_per_page: int | None = None,
+                    extra=None) -> tuple[bytes, bytes]:
+    """An untagged Letter file in Helvetica 10 (header rows in Helvetica-Bold): a title, a paragraph, a table drawn from white space
+    alone (no rulings, 8.5), a closing paragraph. With ``rows_per_page`` the body rows continue on further pages under a repeated
+    header. ``extra(page_index)`` returns more content for a page. Returns the file and its ground-truth CSV (RFC 4180, CR LF)."""
+    pages_content: list[list[bytes]] = [[b"BT /F2 14 Tf 72 730 Td (%s) Tj ET" % pdf_literal(title)]]
+    body, y = text_lines(before, 72, 704)
+    pages_content[0] += body
+    if table is not None:
+        header_rows, body_rows = table.rows[:table.header], table.rows[table.header:]
+        chunks = [body_rows] if rows_per_page is None else [body_rows[i:i + rows_per_page] for i in range(0, len(body_rows), rows_per_page)]
+        y -= 16
+        for page_index, chunk in enumerate(chunks):
+            if page_index > 0:
+                pages_content.append([])
+                y = 740
+            for cells, bold in header_rows:
+                parts, lines = draw_cells(table, cells, bold, y)
+                pages_content[-1] += parts
+                y -= table.pitch * lines
+            for cells, bold in chunk:
+                parts, lines = draw_cells(table, cells, bold, y)
+                pages_content[-1] += parts
+                y -= table.pitch * lines
+        y -= 16
+    body, y = text_lines(after, 72, y)
+    pages_content[-1] += body
+    if extra is not None:
+        for index, content in enumerate(pages_content):
+            content += extra(index)
+    fonts = b" /Resources << /Font << /F1 %d 0 R /F2 %d 0 R >> >>"
+    count = len(pages_content)
+    font1, font2 = 3 + 2 * count, 4 + 2 * count
+    objects = [(1, catalog()), (2, pages([3 + 2 * i for i in range(count)]))]
+    for i, content in enumerate(pages_content):
+        objects.append((3 + 2 * i, page(contents=4 + 2 * i, resources=False, extra=fonts % (font1, font2))))
+        objects.append((4 + 2 * i, stream(b"", b"\n".join(content))))
+    objects += [(font1, HELVETICA), (font2, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>")]
+    csv_text = ""
+    if table is not None and table.csv_table:
+        import csv
+        import io
+        out = io.StringIO()
+        csv.writer(out, lineterminator="\r\n").writerows(table.truth())
+        csv_text = out.getvalue()
+    return simple_file(objects), csv_text.encode("ascii")
+
+
+def money(cents: int, parens: bool = False) -> str:
+    sign = "-" if cents < 0 else ""
+    text = "{:,}.{:02d}".format(abs(cents) // 100, abs(cents) % 100)
+    return ("(%s)" % text) if (parens and cents < 0) else sign + text
+
+
+PROSE = [
+    "The figures below are illustrative and were generated for testing; they describe",
+    "no real account, company or person.",
+]
+CLOSING = ["The table ends above; this closing paragraph is running text."]
+
+
+def bt_bank_statement(two_pages: bool = False) -> tuple[bytes, bytes]:
+    """A bank statement: date, description, debit, credit, balance; empty debit or credit cells; amounts right-aligned. On one page
+    the descriptions start 5 points after the dates, the tightest gutter of the corpus; the two-page statement leaves 25."""
+    columns = [(72, "l"), (150 if two_pages else 130, "l"), (380, "r"), (450, "r"), (530, "r")]
+    descriptions = ["Opening balance", "Grocery store", "Salary deposit", "Electric utility", "Coffee shop", "Rent payment",
+                    "Interest earned", "Bookshop", "Transfer from savings", "Pharmacy", "Restaurant", "Fuel station",
+                    "Phone bill", "Refund received", "Cinema tickets", "Hardware store", "Insurance premium", "Bakery",
+                    "Gift received", "Water utility", "Parking", "Bank fee", "Online order", "Dividend"]
+    count = 24 if two_pages else 12
+    balance, rows = 152034, [(["Date", "Description", "Debit", "Credit", "Balance"], True)]
+    for n in range(count):
+        amount = ((n * 7919) % 24000) + 350
+        credit = n % 4 == 2 or n == 0
+        if n == 0:
+            rows.append((["2026-03-01", descriptions[0], None, None, money(balance)], False))
+            continue
+        balance += amount if credit else -amount
+        rows.append((["2026-03-%02d" % (1 + n), descriptions[n], None if credit else money(amount), money(amount) if credit else None,
+                      money(balance)], False))
+    table = BTable(columns, rows)
+    title = "Statement of Account, March 2026" + (" (two pages)" if two_pages else "")
+    return borderless_file(title, PROSE, table, CLOSING if not two_pages else [], rows_per_page=14 if two_pages else None)
+
+
+def bt_price_list() -> tuple[bytes, bytes]:
+    columns = [(72, "l"), (150, "l"), (400, "l"), (530, "r")]
+    names = ["Hex bolt M6 x 20", "Hex bolt M8 x 30", "Washer M6", "Washer M8", "Wing nut M6", "Wood screw 4 x 40",
+             "Wall plug 6 mm", "Cable tie 200 mm", "Hinge 75 mm", "Shelf bracket", "Door handle", "Hook 50 mm",
+             "Chain 5 mm", "Rope 8 mm", "Padlock 40 mm"]
+    units = ["box 100", "box 50", "box 200", "box 200", "box 50", "box 100", "box 100", "pack 100", "pair", "each", "each",
+             "pack 10", "metre", "metre", "each"]
+    rows = [(["Code", "Description", "Unit", "Price"], True)]
+    for n, (name, unit) in enumerate(zip(names, units)):
+        rows.append((["HW-%04d" % (101 + n * 3), name, unit, money(199 + (n * 3571) % 4500)], False))
+    return borderless_file("Hardware Price List, Spring 2026", PROSE, BTable(columns, rows), CLOSING)
+
+
+def bt_financial_statement() -> tuple[bytes, bytes]:
+    """An income statement: line items, sub-items indented under them, totals in bold, two years right-aligned."""
+    columns = [(72, "l"), (430, "r"), (520, "r")]
+    rows = [(["", "2026", "2025"], True),
+            (["Revenue", "", ""], True),
+            ([BCell("Product sales", indent=12), "1,204.5", "1,098.2"], False),
+            ([BCell("Services", indent=12), "310.8", "287.4"], False),
+            ([BCell("Total revenue", bold=True), BCell("1,515.3", bold=True), BCell("1,385.6", bold=True)], False),
+            (["Operating expenses", "", ""], True),
+            ([BCell("Cost of sales", indent=12), "(612.0)", "(574.9)"], False),
+            ([BCell("Salaries", indent=12), "(402.7)", "(371.3)"], False),
+            ([BCell("Depreciation", indent=12), "(58.1)", "(55.0)"], False),
+            ([BCell("Other", indent=12), "(41.6)", "(39.8)"], False),
+            ([BCell("Total expenses", bold=True), BCell("(1,114.4)", bold=True), BCell("(1,041.0)", bold=True)], False),
+            ([BCell("Operating profit", bold=True), BCell("400.9", bold=True), BCell("344.6", bold=True)], False),
+            ([BCell("Finance costs", indent=12), "(22.3)", "(25.1)"], False),
+            ([BCell("Profit before tax", bold=True), BCell("378.6", bold=True), BCell("319.5", bold=True)], False)]
+    return borderless_file("Income Statement (in thousands)", PROSE, BTable(columns, rows), CLOSING)
+
+
+def bt_merged_header() -> tuple[bytes, bytes]:
+    """Two header rows: Revenue and Costs each centred over their Q1 and Q2 columns."""
+    columns = [(72, "l"), (250, "r"), (310, "r"), (400, "r"), (460, "r")]
+    rows = [(["Region", BCell("Revenue", span=2), BCell("Costs", span=2)], True),
+            (["", "Q1", "Q2", "Q1", "Q2"], True)]
+    for n, region in enumerate(["North", "South", "East", "West", "Central", "Islands"]):
+        rows.append(([region] + [str(100 + (n * 37 + k * 53) % 400) for k in range(4)], False))
+    return borderless_file("Quarterly Revenue and Costs by Region", PROSE, BTable(columns, rows, header=2), CLOSING)
+
+
+def bt_two_column_prose() -> tuple[bytes, bytes]:
+    """Not a table: a page of running text in two columns, whose gutter crosses every line."""
+    left = ["Two columns of running text share this", "page. The gutter between them is wide",
+            "and crosses every line, as it would in", "a table, but each line is a run of words", "that wraps into the next one.",
+            "A reader goes down the left column", "first and then down the right one.", "Nothing here lines up in cells."]
+    right = ["The right column goes on with the", "same text. Its lines are as long as the", "lines on the left, and they wrap the",
+             "same way: words fill a line, then the", "next line takes over.", "Detection should read this page as", "two columns of paragraphs and find",
+             "no table on it at all."]
+    def extra(index):
+        a, _ = text_lines(left, 72, 680)
+        b, _ = text_lines(right, 320, 680)
+        return a + b
+    return borderless_file("Two Columns, No Table", [], None, [], extra=extra)
+
+
+def bt_definition_list() -> tuple[bytes, bytes]:
+    """Not a table: terms in a left column and multi-line definitions of running text beside them."""
+    terms = [("Ledger", ["The book of accounts in which every transaction", "is recorded under the account it affects."]),
+             ("Journal", ["The book of first entry, where transactions are", "written down in the order they happen."]),
+             ("Accrual", ["Revenue or expense recognized when it is earned", "or incurred, not when cash changes hands."]),
+             ("Reconciliation", ["The comparison of two records of the same", "account to make sure that they agree."])]
+    def extra(index):
+        parts, y = [], 680
+        for term, lines in terms:
+            parts.append(b"BT /F2 10 Tf 72 %d Td (%s) Tj ET" % (y, pdf_literal(term)))
+            body, _ = text_lines(lines, 180, y)
+            parts += body
+            y -= 13 * len(lines) + 10
+        return parts
+    return borderless_file("Glossary", [], None, [], extra=extra)
+
+
+def bt_simple(title, columns, header, body, header_rows=1, size=10, pitch=14, bold_header=True, before=None, after=None):
+    rows = [(h, bold_header) for h in header] + [(r, False) for r in body]
+    return borderless_file(title, PROSE if before is None else before, BTable(columns, rows, header=header_rows, size=size, pitch=pitch,
+                                                                              bold_header=bold_header), CLOSING if after is None else after)
+
+
+def bt_timetable():
+    stops = ["Central Station", "Market Square", "Hospital", "University", "Riverside", "Airport"]
+    times = [[(6 * 60 + 10 + 30 * k + 7 * s) for k in range(6)] for s in range(len(stops))]
+    columns = [(72, "l")] + [(250 + 52 * k, "r") for k in range(6)]
+    body = [[stop] + ["%02d:%02d" % divmod(t, 60) for t in row] for stop, row in zip(stops, times)]
+    return bt_simple("Bus Line 7, Weekday Departures", columns, [["Stop"] + ["Trip %d" % (k + 1) for k in range(6)]], body)
+
+
+def bt_grade_report():
+    columns = [(72, "l"), (260, "r"), (330, "r"), (410, "r"), (490, "r")]
+    names = ["Avery", "Blake", "Casey", "Devon", "Emery", "Finley", "Gray", "Harper", "Indigo", "Jordan"]
+    body = []
+    for n, name in enumerate(names):
+        marks = [55 + (n * 13 + k * 29) % 45 for k in range(3)]
+        body.append([name] + [str(m) for m in marks] + ["%.1f" % (sum(marks) / 3)])
+    return bt_simple("Term Grades", columns, [["Student", "Math", "Physics", "Chemistry", "Average"]], body)
+
+
+def bt_inventory():
+    columns = [(72, "l"), (140, "l"), (340, "r"), (410, "r"), (440, "l")]
+    items = ["Copy paper A4", "Toner black", "Toner color", "Stapler", "Staples box", "Envelopes C5", "Folders", "Markers",
+             "Notebooks", "Labels"]
+    body = [["SKU-%03d" % (10 + n), item, str((n * 47) % 120), str(10 + (n * 5) % 30), "Aisle %d, bin %d" % (1 + n % 4, 1 + n)]
+            for n, item in enumerate(items)]
+    return bt_simple("Stationery Inventory", columns, [["SKU", "Name", "On hand", "Reorder", "Location"]], body)
+
+
+def bt_invoice_lines():
+    columns = [(90, "r"), (110, "l"), (440, "r"), (530, "r")]
+    lines = [("Consulting, March", 12, 15000), ("Travel expenses", 1, 48210), ("Software license", 3, 9900),
+             ("Training session", 2, 35000), ("Support plan", 1, 120000)]
+    body, total = [], 0
+    for desc, qty, unit in lines:
+        body.append([str(qty), desc, money(unit), money(qty * unit)])
+        total += qty * unit
+    body += [["", "Subtotal", "", money(total)], ["", "Tax 8%", "", money(total * 8 // 100)], ["", "Total", "", money(total + total * 8 // 100)]]
+    return bt_simple("Invoice 2026-0412", columns, [["Qty", "Description", "Unit price", "Amount"]], body)
+
+
+def bt_currency_rates():
+    columns = [(72, "l"), (250, "l"), (400, "r"), (500, "r")]
+    rates = [("Euro", "EUR", 0.9132), ("Pound sterling", "GBP", 0.7811), ("Yen", "JPY", 151.42), ("Swiss franc", "CHF", 0.8854),
+             ("Canadian dollar", "CAD", 1.3627), ("Australian dollar", "AUD", 1.5240), ("Krona", "SEK", 10.481), ("Rand", "ZAR", 18.233)]
+    body = [[name, code, "%.4f" % (rate * 0.99), "%.4f" % (rate * 1.01)] for name, code, rate in rates]
+    return bt_simple("Exchange Rates per US Dollar", columns, [["Currency", "Code", "Buy", "Sell"]], body)
+
+
+def bt_standings():
+    columns = [(72, "l"), (260, "r"), (290, "r"), (320, "r"), (350, "r"), (390, "r")]
+    teams = ["Harbor City", "Northfield", "Lakeside", "Westbrook", "Pinecrest", "Riverton", "Stonebridge", "Elmwood"]
+    body = []
+    for n, team in enumerate(teams):
+        w, d = 12 - n, (n * 3) % 5
+        lost = 20 - w - d
+        body.append([team, "20", str(w), str(d), str(lost), str(3 * w + d)])
+    return bt_simple("League Standings", columns, [["Team", "P", "W", "D", "L", "Pts"]], body)
+
+
+def bt_multiline_cells():
+    """A description column whose cells wrap onto a second line, the other columns on the first line only."""
+    columns = [(72, "l"), (140, "l"), (400, "r"), (490, "r")]
+    body = [["2026-01", BCell("Annual maintenance of the\nheating system"), "1", money(42000)],
+            ["2026-02", BCell("Window cleaning"), "4", money(6000)],
+            ["2026-03", BCell("Replacement of two exterior\ndoor locks and keys"), "2", money(18550)],
+            ["2026-04", BCell("Garden service"), "1", money(9000)],
+            ["2026-05", BCell("Roof inspection after the\nspring storm, with report"), "1", money(25000)],
+            ["2026-06", BCell("Pest control"), "1", money(7500)]]
+    return bt_simple("Maintenance Log", columns, [["Month", "Work", "Visits", "Cost"]], body)
+
+
+def bt_quoting():
+    """Cell text holding commas and quotation marks, which the CSV must quote."""
+    columns = [(72, "l"), (230, "l"), (420, "r")]
+    body = [["Smith, Jane", 'Said "yes" at once', "12"], ["Ito, Ken", "Asked for more time", "7"],
+            ["O'Neil, Pat", 'Quoted "fair, but late"', "9"], ["Garcia, Luz", "No reply", "0"],
+            ["Novak, Eva", 'Marked "urgent"', "15"]]
+    return bt_simple("Survey Replies", columns, [["Name", "Comment", "Score"]], body)
+
+
+def bt_distance_matrix():
+    cities = ["Aston", "Bexley", "Corby", "Dover", "Exeter", "Frome"]
+    columns = [(72, "l")] + [(200 + 60 * k, "r") for k in range(len(cities))]
+    body = [[a] + ["-" if i == j else str(10 + (i * 31 + j * 17 + abs(i - j) * 23) % 290) for j in range(len(cities))]
+            for i, a in enumerate(cities)]
+    return bt_simple("Road Distances (km)", columns, [[""] + cities], body)
+
+
+def bt_sparse():
+    """Many empty cells: a schedule where most slots are free."""
+    columns = [(72, "l")] + [(190 + 80 * k, "l") for k in range(5)]
+    slots = {(0, 0): "Standup", (0, 2): "Standup", (1, 1): "Review", (2, 4): "Demo", (3, 0): "Planning", (3, 3): "1:1",
+             (4, 2): "Workshop", (5, 1): "Lunch talk", (5, 4): "Retro"}
+    body = [["%02d:00" % (9 + h)] + [slots.get((h, d)) for d in range(5)] for h in range(6)]
+    return bt_simple("Team Calendar, Week 14", columns, [["Time", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]], body)
+
+
+def bt_accounting_negatives():
+    columns = [(72, "l"), (330, "r"), (420, "r"), (510, "r")]
+    accounts = ["Cash", "Receivables", "Inventory", "Prepaid", "Payables", "Accrued wages", "Deferred revenue", "Loans"]
+    body = []
+    for n, account in enumerate(accounts):
+        opening = (n * 2741 % 9000 + 500) * (1 if n < 4 else -1)
+        change = ((n * 1913) % 3000 - 1500)
+        body.append([account, money(opening * 100, parens=True), money(change * 100, parens=True), money((opening + change) * 100, parens=True)])
+    return bt_simple("Balance Movements", columns, [["Account", "Opening", "Change", "Closing"]], body)
+
+
+def bt_wide_table():
+    columns = [(50, "l")] + [(170 + 56 * k, "r") for k in range(7)]
+    metrics = ["Visitors", "Sign-ups", "Orders", "Returns", "Tickets", "Refunds", "Reviews", "Shares", "Bounces"]
+    body = [[m] + [str((i * 997 + k * 131) % 9000 + 100) for k in range(7)] for i, m in enumerate(metrics)]
+    return bt_simple("Weekly Metrics", columns, [["Metric", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]], body, size=8, pitch=11)
+
+
+def bt_footnotes():
+    columns = [(72, "l"), (300, "r"), (400, "r")]
+    body = [["Wheat", "3.2", "4.1"], ["Barley", "2.7", "3.0"], ["Oats", "1.9", "2.2"], ["Rye", "1.1", "1.4"], ["Maize", "5.6", "6.3"]]
+    after = ["1 Yields in tonnes per hectare, averaged over all reporting farms.", "2 The 2026 figures are provisional."]
+    return bt_simple("Crop Yields", columns, [["Crop", "2025 (1)", "2026 (2)"]], body, after=after)
+
+
+def bt_plain_header():
+    """A header row in the body font: only its words over columns of numbers set it apart."""
+    columns = [(72, "l"), (280, "r"), (370, "r"), (460, "r")]
+    body = [["Alpine", "1,820", "2,105", "2,390"], ["Coastal", "960", "1,040", "1,215"], ["Desert", "430", "512", "601"],
+            ["Forest", "2,210", "2,330", "2,480"], ["Prairie", "1,105", "1,190", "1,322"], ["Tundra", "88", "97", "104"]]
+    return bt_simple("Visitors by Park Type", columns, [["Park type", "2024", "2025", "2026"]], body, bold_header=False)
+
+
+def bt_centered_columns():
+    columns = [(72, "l"), (280, "c"), (380, "c"), (480, "c")]
+    body = [["Monday", "Open", "Open", "Closed"], ["Tuesday", "Open", "Closed", "Open"], ["Wednesday", "Closed", "Open", "Open"],
+            ["Thursday", "Open", "Open", "Open"], ["Friday", "Open", "Closed", "Closed"], ["Saturday", "Closed", "Closed", "Open"]]
+    return bt_simple("Branch Opening Days", columns, [["Day", "Downtown", "Harbor", "Hillside"]], body)
+
+
+def bt_tight_gutters():
+    """Columns only about 10 points apart, the narrowest white space the table has."""
+    columns = [(72, "l"), (150, "r"), (190, "r"), (230, "r"), (270, "r"), (310, "r")]
+    body = [["Batch %d" % (n + 1)] + [str(100 + (n * 41 + k * 67) % 900) for k in range(5)] for n in range(8)]
+    return bt_simple("Sensor Readings", columns, [["Batch", "S1", "S2", "S3", "S4", "S5"]], body)
+
+
+def bt_nutrition():
+    """A label and value table of two columns, the values with units."""
+    columns = [(72, "l"), (300, "r")]
+    body = [["Energy", "1,046 kJ"], ["Fat", "8.2 g"], ["Saturated fat", "1.1 g"], ["Carbohydrate", "36.4 g"], ["Sugars", "4.9 g"],
+            ["Fibre", "6.0 g"], ["Protein", "9.7 g"], ["Salt", "0.8 g"]]
+    return bt_simple("Nutrition per 100 g", columns, [["Nutrient", "Amount"]], body)
+
+
+def bt_fund_summary():
+    """A short table of three columns, percentages right-aligned."""
+    first_cols = [(72, "l"), (300, "r"), (400, "r")]
+    first = [(["Fund", "Return", "Fee"], True)] + [([f, "%.1f%%" % r, "%.2f%%" % fee], False)
+                                                  for f, r, fee in [("Growth", 7.4, 0.45), ("Income", 4.1, 0.30), ("Balanced", 5.6, 0.38),
+                                                                    ("Index", 6.9, 0.05)]]
+    return borderless_file("Fund Summary", PROSE, BTable(first_cols, first), CLOSING)
+
+
+def bt_long_list():
+    """A long table of 30 rows filling most of the page."""
+    columns = [(72, "l"), (200, "l"), (420, "r"), (520, "r")]
+    body = [["%04d" % (7000 + n * 13), ["Pending", "Shipped", "Delivered", "Returned"][n % 4], "2026-04-%02d" % (1 + n % 28),
+             money(1999 + (n * 7333) % 50000)] for n in range(30)]
+    return bt_simple("Order Status Report", columns, [["Order", "Status", "Date", "Total"]], body, pitch=13)
+
+
+BORDERLESS_TABLES = {
+    "bank-statement": bt_bank_statement,
+    "bank-statement-two-pages": lambda: bt_bank_statement(two_pages=True),
+    "price-list": bt_price_list,
+    "financial-statement": bt_financial_statement,
+    "merged-header": bt_merged_header,
+    "two-column-prose": bt_two_column_prose,
+    "definition-list": bt_definition_list,
+    "timetable": bt_timetable,
+    "grade-report": bt_grade_report,
+    "inventory": bt_inventory,
+    "invoice-lines": bt_invoice_lines,
+    "currency-rates": bt_currency_rates,
+    "standings": bt_standings,
+    "multiline-cells": bt_multiline_cells,
+    "quoting": bt_quoting,
+    "distance-matrix": bt_distance_matrix,
+    "sparse-schedule": bt_sparse,
+    "accounting-negatives": bt_accounting_negatives,
+    "wide-table": bt_wide_table,
+    "footnotes": bt_footnotes,
+    "plain-header": bt_plain_header,
+    "centered-columns": bt_centered_columns,
+    "tight-gutters": bt_tight_gutters,
+    "nutrition": bt_nutrition,
+    "fund-summary": bt_fund_summary,
+    "order-status": bt_long_list,
+}
+
+
+def borderless_files() -> dict:
+    """The borderless-table corpus: for each name, the PDF and its ground-truth CSV in tests/Corpus/borderless-tables/."""
+    files = {}
+    for name, gen in BORDERLESS_TABLES.items():
+        files["borderless-tables/%s.pdf" % name] = (lambda g=gen: g()[0])
+        files["borderless-tables/%s.csv" % name] = (lambda g=gen: g()[1])
+    return files
+
+
 def gen_functions() -> bytes:
     """7.10 functions as Separation tint transforms (8.6.6.4), one rectangle per colour space.
     CS0: Type 0 (7.10.2), 8-bit, 1 in, 4 out (DeviceCMYK), Size [3], painted at 0.5 (the middle sample).
@@ -7812,6 +8272,7 @@ FILES = {
     "layout-headings-lists.pdf": gen_layout_headings_lists,
     "layout-tables.pdf": gen_layout_tables,
     "layout-figures.pdf": gen_layout_figures,
+    **borderless_files(),
     "destinations-all.pdf": gen_destinations_all,
     "outline-full.pdf": gen_outline_full,
     "outline-broken.pdf": gen_outline_broken,
@@ -7993,6 +8454,7 @@ def main(argv: list[str]) -> int:
     out_dir = argv[1] if len(argv) > 1 else os.path.dirname(os.path.abspath(__file__))
     for name, gen in FILES.items():
         data = gen()
+        os.makedirs(os.path.dirname(os.path.join(out_dir, name)), exist_ok=True)
         with open(os.path.join(out_dir, name), "wb") as fh:
             fh.write(data)
         print("%-28s %6d bytes" % (name, len(data)))

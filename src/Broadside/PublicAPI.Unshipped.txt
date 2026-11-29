@@ -658,3 +658,20 @@ Broadside.PdfTextReplaceOptions.WithUpdateReplacementText(bool update = true) ->
 Broadside.PdfAConformance.PdfA2a = 7 -> Broadside.PdfAConformance
 Broadside.PdfAConformance.PdfA3a = 8 -> Broadside.PdfAConformance
 Broadside.PdfAConformance.PdfA4e = 9 -> Broadside.PdfAConformance
+Broadside.Layout.CsvSaveOptions
+Broadside.Layout.CsvSaveOptions.CsvSaveOptions() -> void
+Broadside.Layout.CsvSaveOptions.Delimiter.get -> char
+Broadside.Layout.CsvSaveOptions.IncludeHeader.get -> bool
+Broadside.Layout.CsvSaveOptions.NewLine.get -> string!
+Broadside.Layout.CsvSaveOptions.Spans.get -> Broadside.Layout.CsvSpanMode
+Broadside.Layout.CsvSaveOptions.WithDelimiter(char delimiter) -> Broadside.Layout.CsvSaveOptions!
+Broadside.Layout.CsvSaveOptions.WithHeader(bool include) -> Broadside.Layout.CsvSaveOptions!
+Broadside.Layout.CsvSaveOptions.WithNewLine(string! newLine) -> Broadside.Layout.CsvSaveOptions!
+Broadside.Layout.CsvSaveOptions.WithSpans(Broadside.Layout.CsvSpanMode mode) -> Broadside.Layout.CsvSaveOptions!
+Broadside.Layout.CsvSpanMode
+Broadside.Layout.CsvSpanMode.FirstCellOnly = 1 -> Broadside.Layout.CsvSpanMode
+Broadside.Layout.CsvSpanMode.Repeat = 0 -> Broadside.Layout.CsvSpanMode
+Broadside.Layout.LayoutTable.SaveCsv(System.IO.TextWriter! writer, Broadside.Layout.CsvSaveOptions? options = null) -> void
+Broadside.Layout.LayoutTable.ToCsv(Broadside.Layout.CsvSaveOptions? options = null) -> string!
+Broadside.Layout.LayoutTable.ToGrid(Broadside.Layout.CsvSpanMode spans = Broadside.Layout.CsvSpanMode.FirstCellOnly) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
+Broadside.Layout.LayoutTree.Tables.get -> System.Collections.Generic.IReadOnlyList<Broadside.Layout.LayoutTable!>!

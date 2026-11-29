@@ -1,0 +1,57 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<<  /Length 1188 >>
+stream
+BT /F2 14 Tf 72 730 Td (Survey Replies) Tj ET
+BT /F1 10 Tf 72.00 704.00 Td (The figures below are illustrative and were generated for testing; they describe) Tj ET
+BT /F1 10 Tf 72.00 691.00 Td (no real account, company or person.) Tj ET
+BT /F2 10 Tf 72.00 662.00 Td (Name) Tj ET
+BT /F2 10 Tf 230.00 662.00 Td (Comment) Tj ET
+BT /F2 10 Tf 393.88 662.00 Td (Score) Tj ET
+BT /F1 10 Tf 72.00 648.00 Td (Smith, Jane) Tj ET
+BT /F1 10 Tf 230.00 648.00 Td (Said "yes" at once) Tj ET
+BT /F1 10 Tf 408.88 648.00 Td (12) Tj ET
+BT /F1 10 Tf 72.00 634.00 Td (Ito, Ken) Tj ET
+BT /F1 10 Tf 230.00 634.00 Td (Asked for more time) Tj ET
+BT /F1 10 Tf 414.44 634.00 Td (7) Tj ET
+BT /F1 10 Tf 72.00 620.00 Td (O'Neil, Pat) Tj ET
+BT /F1 10 Tf 230.00 620.00 Td (Quoted "fair, but late") Tj ET
+BT /F1 10 Tf 414.44 620.00 Td (9) Tj ET
+BT /F1 10 Tf 72.00 606.00 Td (Garcia, Luz) Tj ET
+BT /F1 10 Tf 230.00 606.00 Td (No reply) Tj ET
+BT /F1 10 Tf 414.44 606.00 Td (0) Tj ET
+BT /F1 10 Tf 72.00 592.00 Td (Novak, Eva) Tj ET
+BT /F1 10 Tf 230.00 592.00 Td (Marked "urgent") Tj ET
+BT /F1 10 Tf 408.88 592.00 Td (15) Tj ET
+BT /F1 10 Tf 72.00 562.00 Td (The table ends above; this closing paragraph is running text.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001492 00000 n 
+0000001589 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1691
+%%EOF

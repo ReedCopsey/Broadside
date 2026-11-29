@@ -9,7 +9,7 @@ namespace Broadside.Layout;
 /// geometry (ruling lines, or aligned white space) has the same shape: a row per grid row, each cell in the row it starts in, spans
 /// and header cells as found, and a cell for every grid position no cell covers.
 /// </remarks>
-public sealed class LayoutTable : LayoutNode
+public sealed partial class LayoutTable : LayoutNode
 {
     internal LayoutTable(PdfStructureElement? element)
         : base(LayoutNodeKind.Table, element)

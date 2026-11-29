@@ -110,6 +110,28 @@ static IEnumerable<LayoutNode> Descendants(LayoutNode node) => node.Children.Sel
 ```
 <!-- endsnippet -->
 
+## Tables to CSV
+
+`LayoutTree.Tables` lists the tables in reading order, one per logical table: a table split over pages is listed once, as its first part. `LayoutTable.SaveCsv` (or `ToCsv`) writes it as RFC 4180 CSV, the parts that continue it on later pages included and a header row they repeat dropped. A field holding the delimiter, a quotation mark or a line break is quoted, line breaks inside a cell become one space, and text is written as extracted, with no number or date parsing. `CsvSaveOptions` sets the delimiter (`WithDelimiter`), the record end (`WithNewLine`, CR LF by default), whether the header rows are written (`WithHeader`), and how a merged cell fills the positions it covers (`WithSpans`: its text in the first only, the default, or repeated in each). `ToGrid` returns the same dense grid of strings, for code that wants rows and columns rather than text.
+
+<!-- snippet: samples/guides/ExtractingText/Program.cs#tables-csv -->
+```csharp
+// One CSV per logical table: a table continued on the next page is written once, its repeated header dropped.
+using PdfDocument document = PdfDocument.Open("layout-tables.pdf");
+LayoutTree layout = document.ExtractLayout();
+for (int index = 0; index < layout.Tables.Count; index++)
+{
+    using var writer = new StreamWriter($"table-{index + 1}.csv");
+    layout.Tables[index].SaveCsv(writer, new CsvSaveOptions().WithSpans(CsvSpanMode.Repeat));
+}
+
+IReadOnlyList<IReadOnlyList<string>> grid = layout.Tables[^1].ToGrid();
+Console.WriteLine($"The last table: {grid.Count} rows of {grid[0].Count} columns, starting {string.Join(", ", grid[0])}");
+```
+<!-- endsnippet -->
+
+How well does detection do on tables without ruling lines, the hard case? A measured corpus of 26 generated pages (24 borderless tables of 1,085 cells: bank statements, price lists, an income statement with indented rows, merged header cells, wrapped cells, sparse and wide tables; and two pages of columns that are not tables) is checked cell for cell against hand-kept CSV. Detection finds 1,051 of the 1,085 cells (recall 0.969), and 98.6% of the cells it reports are right (precision 0.986); 24 of the 26 pages come out exactly, and no table is found on the two pages without one. The misses are columns set closer than half the text height (a date 5 points from its description reads as one column) and total rows under a table whose first column is empty, which are read as lines continuing the last row. A tagged file does not depend on detection: its tables come from the structure tree.
+
 ## Markdown and JSON for LLMs
 
 Plain text loses the structure a language model or a search index needs. `ExtractMarkdown` (on the document or a page) and `LayoutTree.ToMarkdown` write the layout tree as Markdown: headings as `#` by level, paragraphs, bullet and numbered lists nested under their items, tables as pipe tables (a table split over pages becomes one), figures as image references or their alternate text followed by their caption, links with a URI as Markdown links, and notes as footnotes. Bold and italic come from the fonts. Headers, footers and page numbers are artifacts, so they are left out.

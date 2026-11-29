@@ -7,7 +7,17 @@ namespace Broadside;
 /// </param>
 /// <param name="Message">What in the document breaks it.</param>
 /// <remarks>ISO 19005-2, -3 and -4, cited by veraPDF validation-profile rule identifiers (the standard is not in the repository).</remarks>
-public readonly record struct PdfARuleViolation(string Rule, string Message);
+public readonly record struct PdfARuleViolation(string Rule, string Message) : IPdfRuleViolation
+{
+    /// <summary>Gets the indirect object the rule fails on, when known; <see langword="null"/> otherwise (issue #651).</summary>
+    public Objects.CosReference? Reference { get; init; }
+
+    /// <summary>
+    /// Gets the clause the rule belongs to: the ISO 19005 clause, <c>6.2.11.4.1</c> for <c>6.2.11.4.1-1</c> (issue #651); for a level A
+    /// check beyond veraPDF's profile, the ISO 32000-2 clause, <c>ISO 32000-2 14.9.3</c> for <c>ISO 32000-2 14.9.3-1</c> (issue #650).
+    /// </summary>
+    public string Clause => Rule is null ? string.Empty : Rule.LastIndexOf('-') is > 0 and var dash ? Rule[..dash] : Rule;
+}
 
 /// <summary>
 /// The outcome of <see cref="PdfDocument.ConvertToPdfA"/>: what the conversion changed, what it could not fix, the rules the document

@@ -100,6 +100,36 @@ document.Save("two-columns-pdfua1-pdfa2u.pdf", conversion.CreateSaveOptions().Wi
 
 Here the file uses fonts it does not embed, which PDF/UA does not allow; the PDF/A conversion embeds them, so the file is saved as both PDF/UA-1 and PDF/A-2u.
 
+## Validating PDF/UA
+
+`ValidatePdfUA` checks a document as it is, without saving it, so an incoming file can be checked before anyone relies on it. It runs the checks a PDF/UA save runs, and checks what a save would write (the `pdfuaid` identification, the metadata stream, `MarkInfo`, `DisplayDocTitle`, page `Tabs`) on the file's own values. It changes nothing. The level comes from the file's claim, or from the argument; a file claiming PDF/UA-1 can be checked as PDF/UA-2, and is then not claimed.
+
+<!-- snippet: samples/guides/AccessibilityConformance/Program.cs#pdfua-validate -->
+```csharp
+// Checks a file as it is, without saving it: the level comes from its pdfuaid claim, or pass one.
+using PdfDocument document = PdfDocument.Open("annual-results-pdfua1.pdf");
+PdfUAValidation validation = document.ValidatePdfUA();
+Console.WriteLine($"{validation.Conformance}: claimed {validation.IsClaimed}, {validation.Violations.Count} violations");
+foreach (PdfUARuleViolation violation in validation.Violations)
+{
+    Console.WriteLine($"  rule {violation.Rule} (Matterhorn {violation.Checkpoint}): {violation.Message}");
+}
+
+// Machine checks are necessary, not sufficient: these need a person, and these are not checked yet.
+Console.WriteLine($"For manual review: {string.Join(", ", validation.MachineUncheckable)}");
+Console.WriteLine($"Not checked yet: {string.Join(", ", validation.RulesNotChecked)}");
+```
+<!-- endsnippet -->
+
+Each violation names its veraPDF rule. For PDF/UA-1 it also names its [Matterhorn Protocol 1.1](https://pdfa.org/resource/the-matterhorn-protocol/) checkpoint, such as `13-004` for a figure with no alternate text; PDF/UA-2 rules cite ISO 14289-2 clauses. A structure tree repaired on reading is reported under the rule the damage breaks. Well-Tagged PDF levels the file declares are checked with the PDF/UA-2 rules: `WellTaggedConformant` lists the ones that pass.
+
+Passing is necessary for PDF/UA, not sufficient. `IsConformant` means no rule that was checked fails:
+
+- `MachineUncheckable` lists the Matterhorn failure conditions only a person can judge. Examples: whether alternate text describes its figure, whether the reading order is logical, and whether the title identifies the document.
+- `RulesNotChecked` lists what software could check and this does not yet: Matterhorn checkpoints for PDF/UA-1, ISO 14289-2 clauses for PDF/UA-2.
+
+A full check still needs a person, or a validator such as veraPDF for the rules not covered.
+
 ## Writing PDF/A
 
 A PDF/A save adds what the profile needs (an output intent and XMP metadata with the PDF/A identification) and checks the rest, such as embedded fonts, and identifies the file only when it conforms:
@@ -199,5 +229,25 @@ if (conversion.IsConformant)
 <!-- endsnippet -->
 
 `CreateSaveOptions` returns the save options for the profile the conversion targeted.
+
+## Validating PDF/A
+
+`ValidatePdfA` checks any file against PDF/A without converting or changing it, for files you did not create: archive intake, document management, e-filing. With no argument it checks the level the file claims in its XMP metadata (`pdfaid:part` and `pdfaid:conformance`), and throws when the file claims none, or a level Broadside cannot check; pass a level to check another:
+
+<!-- snippet: samples/guides/AccessibilityConformance/Program.cs#pdfa-validate -->
+```csharp
+using PdfDocument document = PdfDocument.Open("text-standard14-pdfa2b.pdf");
+PdfAValidation validation = document.ValidatePdfA(); // the level the file claims; pass one to check another
+Console.WriteLine($"{validation.Conformance}: claimed {validation.IsClaimed}, conformant {validation.IsConformant}");
+foreach (PdfARuleViolation violation in validation.Violations)
+{
+    Console.WriteLine($"Rule {violation.Rule}: {violation.Message} {violation.Reference}");
+}
+
+Console.WriteLine($"Left to a full validator: {string.Join(", ", validation.RulesNotChecked)}");
+```
+<!-- endsnippet -->
+
+The rules are those a PDF/A save checks, cited by veraPDF rule identifier, and the file is checked as it is: its header and binary comment, its trailer `ID`, encryption, the bytes after `%%EOF`, its output intents and its XMP identification. Every repair the parser made while reading is a violation, so a damaged file is never reported conformant: a wrong stream `Length` breaks rule 6.1.7.1-1, and a repair without a veraPDF rule of its own (a cross-reference table rebuilt by scanning) is reported under the ISO 32000-2 clause it breaks, as `ISO 32000-2 7.5.5-1`. An encrypted file reports the encryption rule and is still checked. `RulesNotChecked` lists the veraPDF rules left to a full validator such as veraPDF, so you know what the result does not cover. Validation is a read: it never throws for a non-conforming file and may run while other threads render the document.
 
 Conformance: [ISO 19005-2 (PDF/A-2)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-19005-2.md), [ISO 19005-3 (PDF/A-3)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-19005-3.md) and [ISO 19005-4 (PDF/A-4)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-19005-4.md), by veraPDF rule.

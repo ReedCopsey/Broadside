@@ -11,9 +11,11 @@ Sample.Start("Accessibility and conformance");
 WriteAccessibleReport();
 ConvertMarkdown();
 TagAnExistingFile();
+ValidateAnExistingFile();
 WriteArchivalFile();
 AttachAnInvoice();
 ConvertToPdfA();
+ValidatePdfA();
 Sample.Finish();
 
 static void WriteAccessibleReport()
@@ -87,6 +89,26 @@ static void TagAnExistingFile()
 
     Sample.Expect(result.IsTagged && conversion.IsConformant, "tagged and converted");
     Sample.Expect(!Problems(document).Any(), $"PDF/UA-1 and PDF/A-2u by the library's check: {string.Join("; ", Problems(document))}");
+}
+
+static void ValidateAnExistingFile()
+{
+    #region pdfua-validate
+    // Checks a file as it is, without saving it: the level comes from its pdfuaid claim, or pass one.
+    using PdfDocument document = PdfDocument.Open("annual-results-pdfua1.pdf");
+    PdfUAValidation validation = document.ValidatePdfUA();
+    Console.WriteLine($"{validation.Conformance}: claimed {validation.IsClaimed}, {validation.Violations.Count} violations");
+    foreach (PdfUARuleViolation violation in validation.Violations)
+    {
+        Console.WriteLine($"  rule {violation.Rule} (Matterhorn {violation.Checkpoint}): {violation.Message}");
+    }
+
+    // Machine checks are necessary, not sufficient: these need a person, and these are not checked yet.
+    Console.WriteLine($"For manual review: {string.Join(", ", validation.MachineUncheckable)}");
+    Console.WriteLine($"Not checked yet: {string.Join(", ", validation.RulesNotChecked)}");
+    #endregion
+
+    Sample.Expect(validation.IsClaimed && validation.IsConformant, $"PDF/UA-1 by validation: {string.Join("; ", validation.Violations.Select(v => v.Message))}");
 }
 
 static void WriteArchivalFile()
@@ -174,6 +196,23 @@ static void ConvertToPdfA()
 
     Sample.Expect(conversion.IsConformant, "the conversion succeeds");
     Sample.Expect(!Problems(document).Any(), $"PDF/A-2b by the library's check: {string.Join("; ", Problems(document))}");
+}
+
+static void ValidatePdfA()
+{
+    #region pdfa-validate
+    using PdfDocument document = PdfDocument.Open("text-standard14-pdfa2b.pdf");
+    PdfAValidation validation = document.ValidatePdfA(); // the level the file claims; pass one to check another
+    Console.WriteLine($"{validation.Conformance}: claimed {validation.IsClaimed}, conformant {validation.IsConformant}");
+    foreach (PdfARuleViolation violation in validation.Violations)
+    {
+        Console.WriteLine($"Rule {violation.Rule}: {violation.Message} {violation.Reference}");
+    }
+
+    Console.WriteLine($"Left to a full validator: {string.Join(", ", validation.RulesNotChecked)}");
+    #endregion
+
+    Sample.Expect(validation.IsClaimed && validation.IsConformant, $"the converted file validates as PDF/A-2b: {string.Join("; ", validation.Violations.Select(v => v.Rule))}");
 }
 
 // What a PDF/A or PDF/UA save reports when the file does not conform.

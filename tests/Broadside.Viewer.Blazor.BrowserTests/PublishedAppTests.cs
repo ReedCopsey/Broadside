@@ -17,7 +17,7 @@ public sealed class PublishedAppTests
     /// <summary>
     /// The budget for the files as they lie on disk (32 MB measured for #221, 38.3 MB for the demo, 40.05 MiB with the edit history of
     /// #638, 40.3 MiB with the side panels of #636, 41.3 MiB with the signing flow, tool modes and page organizer of #742, #746 and
-    /// #747, then 37.2 MiB once the Standard 14 fonts were stored compressed and literal search and the browser's signatures panel
+    /// #747, then 36.8 MiB once the Standard 14 fonts were stored compressed and literal search and the browser's signatures panel
     /// stopped pulling in the regular expression engines and the signature validator; documents excluded): the AOT-compiled runtime
     /// module is two thirds of it.
     /// </summary>

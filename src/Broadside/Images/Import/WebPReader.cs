@@ -114,8 +114,8 @@ internal static class WebPReader
                     byte[] rgba = DecodeFrame(alpha, type, payload, width, height, out string? repair);
                     try
                     {
-        #pragma warning disable CA2000 // The callback takes the image and disposes it.
-                ImportedImage image = ImportCanvas.FromRgba(rgba, width, height);
+#pragma warning disable CA2000 // The callback takes the image and disposes it.
+                        ImportedImage image = ImportCanvas.FromRgba(rgba, width, height);
 #pragma warning restore CA2000
                         image.IccProfile = profile;
                         Report(image, repair);

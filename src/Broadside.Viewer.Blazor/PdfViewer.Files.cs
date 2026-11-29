@@ -74,7 +74,7 @@ public sealed partial class PdfViewer : IDocumentFiles
     }
 
     /// <summary>
-    /// Saves the open document (<see cref="DocumentSession.SaveAsync(Stream, PdfSaveOptions?, CancellationToken)"/>: an incremental
+    /// Saves the open document (<see cref="DocumentSession.SaveAsync(Stream, CancellationToken)"/>: an incremental
     /// update by default, a complete file for a remote document) and hands it to the browser as a download named
     /// <paramref name="fileName"/>, through a <c>Blob</c>. <see cref="DocumentSession.IsModified"/> is <see langword="false"/> after.
     /// </summary>
@@ -94,7 +94,7 @@ public sealed partial class PdfViewer : IDocumentFiles
         try
         {
             using var buffer = new MemoryStream();
-            await session.SaveAsync(buffer, null, cancellationToken).ConfigureAwait(true);
+            await session.SaveAsync(buffer, cancellationToken).ConfigureAwait(true);
             ViewerInterop.Download(buffer.GetBuffer().AsSpan(0, (int)buffer.Length), fileName, "application/pdf");
             return true;
         }

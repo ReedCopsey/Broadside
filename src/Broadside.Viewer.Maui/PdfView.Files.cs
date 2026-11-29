@@ -102,7 +102,7 @@ public sealed partial class PdfView : IDocumentFiles
     }
 
     /// <summary>
-    /// Saves the open document (<see cref="DocumentSession.SaveAsync(string, PdfSaveOptions?, CancellationToken)"/>, an incremental update
+    /// Saves the open document (<see cref="DocumentSession.SaveAsync(string, CancellationToken)"/>, an incremental update
     /// by default) to a file in the app's cache directory and offers it through the platform's share sheet, where the user saves it to
     /// Files, a drive or another app: MAUI has no save picker. <see cref="DocumentSession.IsModified"/> is <see langword="false"/> after.
     /// </summary>
@@ -122,7 +122,7 @@ public sealed partial class PdfView : IDocumentFiles
             string directory = Path.Combine(FileSystem.Current.CacheDirectory, "Broadside", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             string path = Path.Combine(directory, name);
-            await session.SaveAsync(path, null, cancellationToken).ConfigureAwait(true);
+            await session.SaveAsync(path, cancellationToken).ConfigureAwait(true);
             await Share.Default.RequestAsync(new ShareFileRequest(name, new ShareFile(path, "application/pdf"))).ConfigureAwait(true);
             return true;
         }

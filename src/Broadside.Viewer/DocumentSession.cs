@@ -650,7 +650,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
 
     /// <summary>
     /// Gets a value indicating whether the document was edited (<see cref="BeginEdit"/>) since it was opened or last saved with
-    /// <see cref="SaveAsync(Stream, PdfSaveOptions?, CancellationToken)"/>.
+    /// <see cref="SaveAsync(Stream, CancellationToken)"/>.
     /// </summary>
     /// <remarks>
     /// Not a spec feature (issue #664). Every edit made through the session's components counts, an undo or a redo included, so an
@@ -668,7 +668,6 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
     /// for a remote document.
     /// </summary>
     /// <param name="output">Where to write, from its current position; not disposed.</param>
-    /// <param name="options">How to lay the file out, or <see langword="null"/> for the document's <see cref="PdfDocument.DefaultSaveOptions"/> or the default above.</param>
     /// <param name="cancellationToken">Cancels the writes.</param>
     /// <returns>A task that completes, on the caller's context, once the file is written.</returns>
     /// <exception cref="ObjectDisposedException">The session is closed.</exception>
@@ -685,7 +684,54 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
     /// diagnostics already; the save adds or hides none.
     /// </para>
     /// </remarks>
-    public Task SaveAsync(Stream output, PdfSaveOptions? options = null, CancellationToken cancellationToken = default)
+    public Task SaveAsync(Stream output, CancellationToken cancellationToken = default) => SaveToStreamAsync(output, null, cancellationToken);
+
+    /// <summary>Saves the document to a stream as <paramref name="options"/> say (see <see cref="SaveAsync(Stream, CancellationToken)"/>).</summary>
+    /// <param name="output">Where to write, from its current position; not disposed.</param>
+    /// <param name="options">How to lay the file out.</param>
+    /// <param name="cancellationToken">Cancels the writes.</param>
+    /// <returns>A task that completes, on the caller's context, once the file is written.</returns>
+    /// <remarks>ISO 32000-2 §7.5 and §7.5.6. Issue #664.</remarks>
+    public Task SaveAsync(Stream output, PdfSaveOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return SaveToStreamAsync(output, options, cancellationToken);
+    }
+
+    /// <summary>
+    /// Saves the document to a file, replacing it: written to a temporary file beside it and moved over it once complete, as
+    /// <see cref="SaveAsync(Stream, CancellationToken)"/> writes it.
+    /// </summary>
+    /// <param name="path">The file. Not the file the session reads the document from.</param>
+    /// <param name="cancellationToken">Cancels the writes; a canceled save leaves an existing file as it was.</param>
+    /// <returns>A task that completes, on the caller's context, once the file is written.</returns>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or names the file the session reads from.</exception>
+    /// <exception cref="ObjectDisposedException">The session is closed.</exception>
+    /// <remarks>ISO 32000-2 §7.5 and §7.5.6. Issue #664.</remarks>
+    public Task SaveAsync(string path, CancellationToken cancellationToken = default) => SaveToFileAsync(path, null, cancellationToken);
+
+    /// <summary>Saves the document to a file as <paramref name="options"/> say (see <see cref="SaveAsync(string, CancellationToken)"/>).</summary>
+    /// <param name="path">The file. Not the file the session reads the document from.</param>
+    /// <param name="options">How to lay the file out.</param>
+    /// <param name="cancellationToken">Cancels the writes; a canceled save leaves an existing file as it was.</param>
+    /// <returns>A task that completes, on the caller's context, once the file is written.</returns>
+    /// <remarks>ISO 32000-2 §7.5 and §7.5.6. Issue #664.</remarks>
+    public Task SaveAsync(string path, PdfSaveOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return SaveToFileAsync(path, options, cancellationToken);
+    }
+
+    /// <summary>Takes in an <see cref="EditHistory"/> of this session, which a save marks saved.</summary>
+    internal void AttachHistory(EditHistory history)
+    {
+        lock (_gate)
+        {
+            _histories.Add(history);
+        }
+    }
+
+    private Task SaveToStreamAsync(Stream output, PdfSaveOptions? options, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(output);
         return SaveCoreAsync(
@@ -693,18 +739,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
             options);
     }
 
-    /// <summary>
-    /// Saves the document to a file, replacing it: written to a temporary file beside it and moved over it once complete, as
-    /// <see cref="SaveAsync(Stream, PdfSaveOptions?, CancellationToken)"/> writes it.
-    /// </summary>
-    /// <param name="path">The file. Not the file the session reads the document from.</param>
-    /// <param name="options">How to lay the file out, or <see langword="null"/> for the default (see the stream overload).</param>
-    /// <param name="cancellationToken">Cancels the writes; a canceled save leaves an existing file as it was.</param>
-    /// <returns>A task that completes, on the caller's context, once the file is written.</returns>
-    /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or names the file the session reads from.</exception>
-    /// <exception cref="ObjectDisposedException">The session is closed.</exception>
-    /// <remarks>ISO 32000-2 §7.5 and §7.5.6. Issue #664.</remarks>
-    public Task SaveAsync(string path, PdfSaveOptions? options = null, CancellationToken cancellationToken = default)
+    private Task SaveToFileAsync(string path, PdfSaveOptions? options, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         if (_path is { } source && string.Equals(source, Path.GetFullPath(path), OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase))
@@ -715,15 +750,6 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
         return SaveCoreAsync(
             chosen => _remote ? WriteRemoteAsync(chosen, (bytes, token) => File.WriteAllBytesAsync(path, bytes, token), cancellationToken) : Document.SaveAsync(path, chosen, cancellationToken),
             options);
-    }
-
-    /// <summary>Takes in an <see cref="EditHistory"/> of this session, which a save marks saved.</summary>
-    internal void AttachHistory(EditHistory history)
-    {
-        lock (_gate)
-        {
-            _histories.Add(history);
-        }
     }
 
     private async Task SaveCoreAsync(Func<PdfSaveOptions, Task> write, PdfSaveOptions? options)

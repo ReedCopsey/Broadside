@@ -6,8 +6,10 @@ Broadside.Viewer.DocumentClosingEventArgs.IsModified.get -> bool
 Broadside.Viewer.DocumentClosingEventArgs.Session.get -> Broadside.Viewer.DocumentSession!
 Broadside.Viewer.DocumentSession.IsModified.get -> bool
 Broadside.Viewer.DocumentSession.ModifiedChanged -> System.EventHandler?
-Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, Broadside.PdfSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Broadside.Viewer.DocumentSession.SaveAsync(string! path, Broadside.PdfSaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentSession.SaveAsync(string! path, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentSession.SaveAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.IDocumentFiles
 Broadside.Viewer.IDocumentFiles.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.IDocumentFiles.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!

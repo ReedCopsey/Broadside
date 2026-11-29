@@ -112,7 +112,7 @@ public sealed partial class PdfView : IDocumentFiles
 
     /// <summary>
     /// Shows the storage provider's save-file picker and saves the open document there
-    /// (<see cref="DocumentSession.SaveAsync(string, PdfSaveOptions?, CancellationToken)"/>, or through the file's stream when it is not
+    /// (<see cref="DocumentSession.SaveAsync(string, CancellationToken)"/>, or through the file's stream when it is not
     /// local): an incremental update by default, after which <see cref="DocumentSession.IsModified"/> is <see langword="false"/>.
     /// </summary>
     /// <param name="cancellationToken">Cancels the save.</param>
@@ -149,14 +149,14 @@ public sealed partial class PdfView : IDocumentFiles
         {
             if (path is { Length: > 0 })
             {
-                await session.SaveAsync(path, null, cancellationToken).ConfigureAwait(true);
+                await session.SaveAsync(path, cancellationToken).ConfigureAwait(true);
             }
             else
             {
                 Stream output = await file!.OpenWriteAsync().ConfigureAwait(true);
                 await using (output.ConfigureAwait(true))
                 {
-                    await session.SaveAsync(output, null, cancellationToken).ConfigureAwait(true);
+                    await session.SaveAsync(output, cancellationToken).ConfigureAwait(true);
                 }
             }
 

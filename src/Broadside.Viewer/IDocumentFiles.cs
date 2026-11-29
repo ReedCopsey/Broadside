@@ -20,7 +20,7 @@ public interface IDocumentFiles
     Task<bool> OpenFileAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Saves the open document (<see cref="DocumentSession.SaveAsync(Stream, PdfSaveOptions?, CancellationToken)"/>): to a file the user
+    /// Saves the open document (<see cref="DocumentSession.SaveAsync(Stream, CancellationToken)"/>): to a file the user
     /// picks on a desktop or mobile shell, as a browser download in Blazor.
     /// </summary>
     /// <param name="cancellationToken">Cancels the save.</param>

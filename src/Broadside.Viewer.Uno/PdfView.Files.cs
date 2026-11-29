@@ -84,7 +84,7 @@ public sealed partial class PdfView : IDocumentFiles
     }
 
     /// <summary>
-    /// Shows the file save picker and saves the open document there (<see cref="DocumentSession.SaveAsync(string, PdfSaveOptions?, CancellationToken)"/>,
+    /// Shows the file save picker and saves the open document there (<see cref="DocumentSession.SaveAsync(string, CancellationToken)"/>,
     /// or through the file's stream when it has no path): an incremental update by default, after which
     /// <see cref="DocumentSession.IsModified"/> is <see langword="false"/>.
     /// </summary>
@@ -110,13 +110,13 @@ public sealed partial class PdfView : IDocumentFiles
         {
             if (file.Path is { Length: > 0 } path)
             {
-                await session.SaveAsync(path, null, cancellationToken).ConfigureAwait(true);
+                await session.SaveAsync(path, cancellationToken).ConfigureAwait(true);
             }
             else
             {
                 using Stream output = await file.OpenStreamForWriteAsync().ConfigureAwait(true);
                 output.SetLength(0);
-                await session.SaveAsync(output, null, cancellationToken).ConfigureAwait(true);
+                await session.SaveAsync(output, cancellationToken).ConfigureAwait(true);
             }
 
             return true;

@@ -80,7 +80,7 @@ public sealed class PasswordPromptTests
                 args.Cancel = true;
             }));
 
-            await session.SaveAsync(target, cancellationToken: Token);
+            await session.SaveAsync(target, Token);
             Assert.False(session.IsModified);
             using (PdfDocument saved = await new PdfEngine().OpenAsync(await File.ReadAllBytesAsync(target, Token), Token))
             {

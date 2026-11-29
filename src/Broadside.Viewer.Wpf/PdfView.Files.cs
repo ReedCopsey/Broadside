@@ -62,7 +62,7 @@ public sealed partial class PdfView : IDocumentFiles
     }
 
     /// <summary>
-    /// Shows the standard save-file dialog and saves the open document there (<see cref="DocumentSession.SaveAsync(string, PdfSaveOptions?, CancellationToken)"/>):
+    /// Shows the standard save-file dialog and saves the open document there (<see cref="DocumentSession.SaveAsync(string, CancellationToken)"/>):
     /// an incremental update by default, after which <see cref="DocumentSession.IsModified"/> is <see langword="false"/>.
     /// </summary>
     /// <param name="cancellationToken">Cancels the save.</param>
@@ -77,7 +77,7 @@ public sealed partial class PdfView : IDocumentFiles
 
         try
         {
-            await session.SaveAsync(path, null, cancellationToken).ConfigureAwait(true);
+            await session.SaveAsync(path, cancellationToken).ConfigureAwait(true);
             return true;
         }
 #pragma warning disable CA1031 // the host hears why the document was not saved

@@ -4,7 +4,7 @@ namespace Broadside.Viewer;
 
 /// <summary>
 /// Raised by a view (<c>Closing</c>) before it closes or replaces its open document, with whether the document has edits that are not
-/// saved, so an app can offer to save them first (<see cref="DocumentSession.SaveAsync(Stream, PdfSaveOptions?, CancellationToken)"/>).
+/// saved, so an app can offer to save them first (<see cref="DocumentSession.SaveAsync(Stream, CancellationToken)"/>).
 /// </summary>
 /// <remarks>
 /// Not a spec feature (issue #664). <see cref="CancelEventArgs.Cancel"/> keeps the document open when the view itself is about to

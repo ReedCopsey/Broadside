@@ -112,7 +112,7 @@ public sealed partial class DocumentSessionTests
         Assert.Equal(1, changes);
 
         using var saved = new MemoryStream();
-        await session.SaveAsync(saved, cancellationToken: Token);
+        await session.SaveAsync(saved, Token);
 
         Assert.False(session.IsModified);
         Assert.False(history.IsModified);
@@ -134,7 +134,7 @@ public sealed partial class DocumentSessionTests
         }
 
         using var saved = new MemoryStream();
-        await session.SaveAsync(saved, cancellationToken: Token);
+        await session.SaveAsync(saved, Token);
         byte[] file = saved.ToArray();
 
         Assert.True(file.AsSpan().StartsWith(original)); // §7.5.6: the original bytes, then the update
@@ -158,7 +158,7 @@ public sealed partial class DocumentSessionTests
                 session.Document.Pages[0].AddSquareAnnotation(new PdfRectangle(10, 10, 50, 50));
             }
 
-            await Assert.ThrowsAsync<ArgumentException>(() => session.SaveAsync(source, cancellationToken: Token));
+            await Assert.ThrowsAsync<ArgumentException>(() => session.SaveAsync(source, Token));
             Assert.True(session.IsModified);
 
             await session.SaveAsync(copy, new PdfSaveOptions(), Token);
@@ -181,7 +181,7 @@ public sealed partial class DocumentSessionTests
             session.Document.Pages[0].AddSquareAnnotation(new PdfRectangle(10, 10, 50, 50));
         }
 
-        await Assert.ThrowsAsync<IOException>(() => session.SaveAsync(new FailingStream(), cancellationToken: Token));
+        await Assert.ThrowsAsync<IOException>(() => session.SaveAsync(new FailingStream(), Token));
 
         Assert.True(session.IsModified);
     }

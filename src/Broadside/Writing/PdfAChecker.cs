@@ -26,8 +26,8 @@ internal readonly record struct PdfAViolation(string Rule, string Message, CosRe
 /// 6.2.5-4 (transfer functions, halftones), 6.2.8-1 to 6.2.8-3 (image alternates, OPI, interpolation), 6.2.9-1 to 6.2.9-3 (OPI,
 /// PostScript and reference XObjects), 6.2.10-1 (blend modes), 6.2.11.4.1-1 (font programs not embedded), 6.3.1-1, 6.3.2-1,
 /// 6.3.2-2, 6.3.3-1 and 6.3.3-2 (annotation types, flags and appearances), 6.4.1-1 to 6.4.1-3 and 6.4.2-1, 6.4.2-2 (form actions,
-/// NeedAppearances, XFA, NeedsRendering), 6.5.1-1, 6.5.1-2, 6.5.2-1 and 6.5.2-2 (actions), 6.8-5 (embedded files, which PDF/A-2
-/// allows only when they are PDF/A-1 or -2 themselves, which is not verified: each is reported), 6.10-1, 6.10-2 and 6.11-1.
+/// NeedAppearances, XFA, NeedsRendering), 6.5.1-1, 6.5.1-2, 6.5.2-1 and 6.5.2-2 (actions), 6.8-5 (embedded files, in the EmbeddedFiles tree or a
+/// file attachment annotation, which PDF/A-2 allows only when they are PDF/A-1 or -2 themselves, which is not verified: each is reported), 6.10-1, 6.10-2 and 6.11-1.
 /// </para>
 /// <para>
 /// Level U (PDF/A-2u, -3u, issue #202) adds 6.2.11.7.2-1 and -2: every character code a text-showing operator shows in the content
@@ -729,6 +729,10 @@ internal sealed partial class PdfAChecker
             {
                 AddEmbeddedFile(Dictionary(annotation, FS), annotation.GetValueOrDefault(FS) as CosReference);
             }
+        }
+        else if (subtype == "FileAttachment" && Dictionary(annotation, FS) is { } file && Dictionary(file, FileAndLayerNames.EF) is not null)
+        {
+            Report("6.8-5", "a file attachment annotation embeds a file, which PDF/A-2 allows only when it is PDF/A-1 or PDF/A-2 itself (not verified; PDF/A-3 allows any)", reference);
         }
 
         if (!IsAllowedAnnotation(subtype))

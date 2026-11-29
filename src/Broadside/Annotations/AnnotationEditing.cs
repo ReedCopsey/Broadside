@@ -1,6 +1,7 @@
 using System.Globalization;
 using Broadside.Forms;
 using Broadside.Graphics;
+using Broadside.Images;
 using Broadside.Objects;
 using Broadside.Structure;
 using Broadside.Writing;
@@ -108,15 +109,21 @@ internal static class AnnotationEditing
 
     /// <summary>
     /// Creates an annotation of <paramref name="kind"/> on <paramref name="page"/>: the common entries from the options, the
-    /// subtype's own from <paramref name="fill"/>, then its appearance; returns its view.
+    /// subtype's own from <paramref name="fill"/>, then its appearance, generated or drawn by <paramref name="appearance"/>; returns
+    /// its view.
     /// </summary>
-    public static T Add<T>(PdfPage page, PdfAnnotationKind kind, PdfRectangle rect, PdfAnnotationOptions? options, Action<CosDictionary> fill)
+    public static T Add<T>(PdfPage page, PdfAnnotationKind kind, PdfRectangle rect, PdfAnnotationOptions? options, Action<CosDictionary> fill, Action<T>? appearance = null)
         where T : PdfAnnotation
     {
         PdfDocument document = page.Document;
         if (page.Reference is not { } pageReference)
         {
             throw new InvalidOperationException("The page is not an indirect object, so an annotation cannot name it in P (ISO 32000-2 §12.5.2, Table 166).");
+        }
+
+        if (appearance is not null && (!(rect.Width > 0) || !(rect.Height > 0)))
+        {
+            throw new InvalidOperationException("The annotation's rectangle has no area, so it has no appearance to draw (ISO 32000-2 §12.5.5).");
         }
 
         options ??= new PdfAnnotationOptions();
@@ -130,7 +137,7 @@ internal static class AnnotationEditing
             [AnnotationNames.F] = new CosInteger((uint)options.Flags),
         };
         SetColor(dictionary, AnnotationNames.C, options.Color ?? AnnotationAppearances.DefaultColor(kind));
-        if (kind is not (PdfAnnotationKind.Text or PdfAnnotationKind.Link) && markup)
+        if (kind is not (PdfAnnotationKind.Text or PdfAnnotationKind.Link or PdfAnnotationKind.Caret or PdfAnnotationKind.FileAttachment) && markup)
         {
             dictionary[AnnotationNames.BS] = new CosDictionary { [AnnotationNames.W] = Number(options.BorderWidth), [AnnotationNames.S] = Solid };
         }
@@ -171,7 +178,15 @@ internal static class AnnotationEditing
             CosReference reference = document.AddObject(dictionary);
             AddToPage(page, reference);
             var view = (T)document.AnnotationIndex.GetOrCreate(dictionary, reference, page);
-            AnnotationAppearances.Generate(view);
+            if (appearance is null)
+            {
+                AnnotationAppearances.Generate(view);
+            }
+            else
+            {
+                appearance(view);
+            }
+
             return view;
         });
 
@@ -188,12 +203,12 @@ internal static class AnnotationEditing
             document.RequireFeature(VersionedFeatures.AnnotationTypes14);
         }
 
-        if (kind is PdfAnnotationKind.Polygon or PdfAnnotationKind.PolyLine || dictionary.ContainsKey(AnnotationNames.Subj))
+        if (kind is PdfAnnotationKind.Polygon or PdfAnnotationKind.PolyLine or PdfAnnotationKind.Caret || dictionary.ContainsKey(AnnotationNames.Subj))
         {
             document.RequireFeature(VersionedFeatures.AnnotationTypes15);
         }
 
-        if (kind is not (PdfAnnotationKind.Text or PdfAnnotationKind.Link or PdfAnnotationKind.Polygon or PdfAnnotationKind.PolyLine or PdfAnnotationKind.Squiggly))
+        if (kind is not (PdfAnnotationKind.Text or PdfAnnotationKind.Link or PdfAnnotationKind.Polygon or PdfAnnotationKind.PolyLine or PdfAnnotationKind.Squiggly or PdfAnnotationKind.Caret))
         {
             document.RequireFeature(VersionedFeatures.AnnotationTypes13);
         }
@@ -220,6 +235,7 @@ internal static class AnnotationEditing
         PdfAnnotationKind.PolyLine => "PolyLine",
         PdfAnnotationKind.StrikeOut => "StrikeOut",
         PdfAnnotationKind.FreeText => "FreeText",
+        PdfAnnotationKind.FileAttachment => "FileAttachment",
         _ => kind.ToString(),
     };
 
@@ -304,6 +320,128 @@ internal static class AnnotationEditing
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         dictionary[AnnotationNames.Name] = new CosName(name);
+    }
+
+    private static readonly CosName StampImage = new("StampImage");
+    private static readonly CosName ParagraphSymbol = new("P");
+    private static readonly CosName NoSymbol = new("None");
+
+    public static void FillCaret(CosDictionary dictionary, PdfCaretSymbol symbol)
+    {
+        if (!Enum.IsDefined(symbol))
+        {
+            throw new ArgumentOutOfRangeException(nameof(symbol), symbol, "A caret's symbol is None or Paragraph (ISO 32000-2 §12.5.6.11, Table 183).");
+        }
+
+        dictionary[AnnotationNames.Sy] = symbol == PdfCaretSymbol.Paragraph ? ParagraphSymbol : NoSymbol;
+        dictionary[AnnotationNames.RD] = new CosArray([new CosInteger(0), new CosInteger(0), new CosInteger(0), new CosInteger(0)]);
+    }
+
+    /// <summary>
+    /// Sets a new file attachment's <c>FS</c>, copying a file specification of another document into the annotation's, and its
+    /// <c>Contents</c>, when the options gave none, to the file's description or name; then draws its icon.
+    /// </summary>
+    public static void AttachFile(PdfFileAttachmentAnnotation annotation, PdfFileSpecification file)
+    {
+        PdfDocument document = annotation.Document;
+        CosObject value = file.Reference ?? file.Value;
+        if (!ReferenceEquals(file.Document, document))
+        {
+            value = new PdfObjectCopier(file.Document, document).Copy(value);
+            if (value is CosDictionary copied)
+            {
+                // A specification that embeds a file shall be indirect (ISO 32000-2 §7.11.3, Table 43).
+                value = document.AddObject(copied);
+            }
+        }
+
+        annotation.Dictionary[AnnotationNames.FS] = value;
+        if (!annotation.Dictionary.ContainsKey(AnnotationNames.Contents) && (file.Description ?? file.FileName) is { } contents)
+        {
+            SetText(annotation.Dictionary, AnnotationNames.Contents, contents);
+        }
+
+        AnnotationAppearances.Generate(annotation);
+    }
+
+    /// <summary>Writes the intent of a new image stamp: <c>IT</c> <c>StampImage</c> on a PDF 2.0 document, nothing on an earlier one (Table 184).</summary>
+    public static void FillImageStamp(PdfDocument document, CosDictionary dictionary)
+    {
+        if (document.Version >= new PdfVersion(2, 0))
+        {
+            dictionary[AnnotationNames.IT] = StampImage;
+        }
+    }
+
+    public static void CheckImage(PdfImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (image.IsInline || image.Reference is null)
+        {
+            throw new ArgumentException("A stamp's image is an image XObject, an indirect stream (ISO 32000-2 §8.9.5).", nameof(image));
+        }
+
+        if (image.Width < 1 || image.Height < 1)
+        {
+            throw new ArgumentException("The image has no width or height (ISO 32000-2 §8.9.5.1, Table 87).", nameof(image));
+        }
+    }
+
+    /// <summary>
+    /// Draws an image stamp's appearance: a form over the annotation rectangle that paints <paramref name="image"/> as large as fits,
+    /// keeping its aspect ratio, centered; an image mask is painted in the annotation's color.
+    /// </summary>
+    public static void DrawImageStamp(PdfStampAnnotation annotation, PdfImage image)
+    {
+        PdfDocument document = annotation.Document;
+        if (!ReferenceEquals(image.Document, document))
+        {
+            CosObject copy = new PdfObjectCopier(image.Document, document).Copy(image.Reference!);
+            image = PdfImage.Create(document, copy) ?? throw new ArgumentException("The image could not be copied into the annotation's document.", nameof(image));
+        }
+
+        PdfRectangle rect = annotation.Rect;
+        double scale = Math.Min(rect.Width / image.Width, rect.Height / image.Height);
+        double width = image.Width * scale, height = image.Height * scale;
+        PdfFormXObject form = document.CreateFormXObject(rect);
+        using (PdfCanvas canvas = form.CreateCanvas())
+        {
+            if (image.IsImageMask)
+            {
+                canvas.SetFillColor(AnnotationAppearances.ToColor(annotation.Color is { IsTransparent: false } color ? color : new PdfDeviceColor(1, 0, 0)));
+            }
+
+            canvas.DrawImage(image, rect.Left + ((rect.Width - width) / 2), rect.Bottom + ((rect.Height - height) / 2), width, height);
+        }
+
+        annotation.Dictionary[AnnotationNames.AP] = new CosDictionary { [AnnotationNames.N] = form.Reference! };
+    }
+
+    public static void CheckForm(PdfFormXObject appearance)
+    {
+        ArgumentNullException.ThrowIfNull(appearance);
+        if (!appearance.IsForm || appearance.BoundingBox is not { Width: > 0, Height: > 0 })
+        {
+            throw new ArgumentException("An appearance stream is a form XObject with a bounding box of some area (ISO 32000-2 §8.10.2, Table 93; §12.5.5).", nameof(appearance));
+        }
+    }
+
+    /// <summary>Makes <paramref name="appearance"/> the stamp's normal appearance, copied first when it belongs to another document.</summary>
+    public static void SetFormStamp(PdfStampAnnotation annotation, PdfFormXObject appearance)
+    {
+        PdfDocument document = annotation.Document;
+        CosObject value = appearance.Reference ?? (CosObject)appearance.Stream;
+        if (!ReferenceEquals(appearance.Document, document))
+        {
+            value = new PdfObjectCopier(appearance.Document, document).Copy(value);
+        }
+
+        if (value is CosStream stream)
+        {
+            value = document.AddObject(stream);
+        }
+
+        annotation.Dictionary[AnnotationNames.AP] = new CosDictionary { [AnnotationNames.N] = value };
     }
 
     private static CosArray Points(IReadOnlyList<PathPoint> points, int minimum, string parameter)

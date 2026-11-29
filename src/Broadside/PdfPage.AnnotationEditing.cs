@@ -1,5 +1,9 @@
+// RS0026: the overloads of each Add…Annotation differ in a required parameter's type or count (a stamp's name, image or form; a
+// caret's symbol; a file attachment's icon name) and all end in the same defaulted options, so no call is ambiguous.
+#pragma warning disable RS0026
 using Broadside.Annotations;
 using Broadside.Graphics;
+using Broadside.Images;
 
 namespace Broadside;
 
@@ -187,6 +191,104 @@ public sealed partial class PdfPage
     /// <remarks>ISO 32000-2 §12.5.6.12, Table 184 (PDF 1.3).</remarks>
     public PdfStampAnnotation AddStampAnnotation(PdfRectangle rect, string name, PdfAnnotationOptions? options = null) =>
         AnnotationEditing.Add<PdfStampAnnotation>(this, PdfAnnotationKind.Stamp, Checked(rect), options, d => AnnotationEditing.FillStamp(d, name));
+
+    /// <summary>Adds a stamp annotation that shows <paramref name="image"/>, as large as fits <paramref name="rect"/>, keeping its aspect ratio, centered.</summary>
+    /// <param name="rect">The stamp's rectangle in default user space.</param>
+    /// <param name="image">An image XObject: a signature, a seal or a scanned stamp. One of another document is copied into this one.</param>
+    /// <param name="options">Color (an image mask's paint), flags, opacity and markup texts; <see langword="null"/> for the defaults.</param>
+    /// <returns>The annotation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="image"/> is an inline image.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
+    /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.5.6.12, Table 184 (PDF 1.3), and §12.5.5: the normal appearance is a form whose bounding box is the rectangle
+    /// and which paints the image (§8.9.5); an image mask (§8.9.6.2) is painted in the annotation color. On a PDF 2.0 document the
+    /// intent <c>IT</c> is <c>StampImage</c> and <c>Name</c> is omitted, as Table 184 requires; on an earlier one neither is written,
+    /// so the optional PDF 2.0 key does not raise the version. <see cref="PdfAnnotation.RegenerateAppearance"/> keeps the image.
+    /// </remarks>
+    public PdfStampAnnotation AddStampAnnotation(PdfRectangle rect, PdfImage image, PdfAnnotationOptions? options = null)
+    {
+        AnnotationEditing.CheckImage(image);
+        return AnnotationEditing.Add<PdfStampAnnotation>(this, PdfAnnotationKind.Stamp, Checked(rect), options, d => AnnotationEditing.FillImageStamp(Document, d), stamp => AnnotationEditing.DrawImageStamp(stamp, image));
+    }
+
+    /// <summary>Adds a stamp annotation whose normal appearance is <paramref name="appearance"/>, drawn in any coordinate system and fitted to <paramref name="rect"/>.</summary>
+    /// <param name="rect">The stamp's rectangle in default user space.</param>
+    /// <param name="appearance">A form XObject with a bounding box, such as one from <see cref="PdfDocument.CreateFormXObject(PdfRectangle)"/>. One of another document is copied into this one.</param>
+    /// <param name="options">Color, flags, opacity and markup texts; <see langword="null"/> for the defaults.</param>
+    /// <returns>The annotation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="appearance"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="appearance"/> is not a form XObject, or its bounding box has no area.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
+    /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.5.6.12, Table 184 (PDF 1.3), and §12.5.5: the form is the normal appearance (<c>AP</c> <c>N</c>), and the
+    /// appearance algorithm maps its bounding box, transformed by its matrix, onto the rectangle. No <c>Name</c> or <c>IT</c> is
+    /// written. <see cref="PdfAnnotation.RegenerateAppearance"/> keeps the form.
+    /// </remarks>
+    public PdfStampAnnotation AddStampAnnotation(PdfRectangle rect, PdfFormXObject appearance, PdfAnnotationOptions? options = null)
+    {
+        AnnotationEditing.CheckForm(appearance);
+        return AnnotationEditing.Add<PdfStampAnnotation>(this, PdfAnnotationKind.Stamp, Checked(rect), options, _ => { }, stamp => AnnotationEditing.SetFormStamp(stamp, appearance));
+    }
+
+    /// <summary>Adds a caret annotation with no symbol: a filled caret marking where text is to be inserted, filling <paramref name="rect"/>.</summary>
+    /// <param name="rect">The caret's rectangle in default user space.</param>
+    /// <param name="options">Color, flags, opacity and markup texts; <see langword="null"/> for blue.</param>
+    /// <returns>The annotation.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
+    /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
+    /// <remarks>ISO 32000-2 §12.5.6.11, Table 183 (PDF 1.5): <c>Sy</c> <c>None</c> and <c>RD</c> zero.</remarks>
+    public PdfCaretAnnotation AddCaretAnnotation(PdfRectangle rect, PdfAnnotationOptions? options = null) =>
+        AddCaretAnnotation(rect, PdfCaretSymbol.None, options);
+
+    /// <summary>Adds a caret annotation: a filled caret marking where text is to be inserted, followed by a pilcrow (¶) for <see cref="PdfCaretSymbol.Paragraph"/>, filling <paramref name="rect"/>.</summary>
+    /// <param name="rect">The caret's rectangle in default user space.</param>
+    /// <param name="symbol">The symbol (<c>Sy</c>).</param>
+    /// <param name="options">Color, flags, opacity and markup texts; <see langword="null"/> for blue.</param>
+    /// <returns>The annotation.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite, or <paramref name="symbol"/> is not defined.</exception>
+    /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
+    /// <remarks>ISO 32000-2 §12.5.6.11, Table 183 (PDF 1.5): <c>Sy</c> <c>None</c> or <c>P</c>, and <c>RD</c> zero, since the symbol is drawn inside the rectangle.</remarks>
+    public PdfCaretAnnotation AddCaretAnnotation(PdfRectangle rect, PdfCaretSymbol symbol, PdfAnnotationOptions? options = null) =>
+        AnnotationEditing.Add<PdfCaretAnnotation>(this, PdfAnnotationKind.Caret, Checked(rect), options, d => AnnotationEditing.FillCaret(d, symbol));
+
+    /// <summary>Adds a file attachment annotation shown as a push pin: <paramref name="file"/> pinned to a spot on the page.</summary>
+    /// <param name="rect">The icon's rectangle in default user space.</param>
+    /// <param name="file">The file, usually from <see cref="PdfDocument.CreateEmbeddedFile"/>. One of another document is copied into this one.</param>
+    /// <param name="options">Color, flags, opacity, contents and markup texts; <see langword="null"/> for a red icon whose contents are the file's description or name.</param>
+    /// <returns>The annotation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="file"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
+    /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
+    /// <remarks>ISO 32000-2 §12.5.6.15, Table 187 (PDF 1.3), and §7.11.3. As the overload with an icon name, for <c>PushPin</c>.</remarks>
+    public PdfFileAttachmentAnnotation AddFileAttachmentAnnotation(PdfRectangle rect, PdfFileSpecification file, PdfAnnotationOptions? options = null) =>
+        AddFileAttachmentAnnotation(rect, file, "PushPin", options);
+
+    /// <summary>Adds a file attachment annotation: <paramref name="file"/> pinned to a spot on the page, shown as the icon <paramref name="iconName"/>.</summary>
+    /// <param name="rect">The icon's rectangle in default user space; 20 by 20 points draws the icon at its own size.</param>
+    /// <param name="file">The file, usually from <see cref="PdfDocument.CreateEmbeddedFile"/>. One of another document is copied into this one.</param>
+    /// <param name="iconName">The icon (<c>Name</c>): <c>PushPin</c>, <c>Graph</c>, <c>Paperclip</c>, <c>Tag</c>, or another name, which is kept and drawn as the push pin.</param>
+    /// <param name="options">Color, flags, opacity, contents and markup texts; <see langword="null"/> for a red icon whose contents are the file's description or name.</param>
+    /// <returns>The annotation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="file"/> or <paramref name="iconName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="iconName"/> is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A coordinate is not finite.</exception>
+    /// <exception cref="InvalidOperationException">The page is not an indirect object, or the rectangle has no area.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.5.6.15, Table 187 (PDF 1.3), and §7.11.3: <c>FS</c> is the file specification, copied with
+    /// <see cref="PdfObjectCopier"/> when it belongs to another document. <c>Contents</c> is <see cref="PdfAnnotationOptions.Contents"/>,
+    /// else the file's description (<c>Desc</c>), else its name; viewers show it rather than <c>Desc</c>. The normal appearance is a
+    /// 20 by 20 vector icon that §12.5.5 maps onto the rectangle.
+    /// </remarks>
+    public PdfFileAttachmentAnnotation AddFileAttachmentAnnotation(PdfRectangle rect, PdfFileSpecification file, string iconName, PdfAnnotationOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentException.ThrowIfNullOrEmpty(iconName);
+        return AnnotationEditing.Add<PdfFileAttachmentAnnotation>(
+            this, PdfAnnotationKind.FileAttachment, Checked(rect), options, d => d[AnnotationNames.Name] = new Broadside.Objects.CosName(iconName), attachment => AnnotationEditing.AttachFile(attachment, file));
+    }
 
     /// <summary>
     /// Removes an annotation from the page with its pop-up, the replies to it (<c>IRT</c>) on the page and their pop-ups, and the

@@ -300,9 +300,9 @@ internal static class VersionedFeatures
     /// <summary>Gets an annotation's border style dictionary (<c>BS</c>): PDF 1.2.</summary>
     public static VersionedFeature AnnotationBorderStyle { get; } = new("an annotation's border style dictionary (BS)", "ISO 32000-2 §12.5.4, Table 168", Pdf12);
 
-    /// <summary>Gets the annotation types of PDF 1.3: FreeText, Line, Square, Circle, Highlight, Underline, StrikeOut, Stamp, Ink and Popup.</summary>
+    /// <summary>Gets the annotation types of PDF 1.3: FreeText, Line, Square, Circle, Highlight, Underline, StrikeOut, Stamp, Ink, Popup and FileAttachment.</summary>
     public static VersionedFeature AnnotationTypes13 { get; } = new(
-        "a FreeText, Line, Square, Circle, Highlight, Underline, StrikeOut, Stamp, Ink or Popup annotation",
+        "a FreeText, Line, Square, Circle, Highlight, Underline, StrikeOut, Stamp, Ink, Popup or FileAttachment annotation",
         "ISO 32000-2 §12.5.6.1, Table 171",
         new PdfVersion(1, 3));
 
@@ -312,9 +312,9 @@ internal static class VersionedFeatures
         "ISO 32000-2 §12.5.6.1, Table 171; §12.5.2, Table 166; Tables 178, 180 and 181",
         Pdf14);
 
-    /// <summary>Gets the Polygon and PolyLine annotation types and a markup annotation's subject and creation date (<c>Subj</c>, <c>CreationDate</c>): PDF 1.5.</summary>
+    /// <summary>Gets the Polygon, PolyLine and Caret annotation types and a markup annotation's subject and creation date (<c>Subj</c>, <c>CreationDate</c>): PDF 1.5.</summary>
     public static VersionedFeature AnnotationTypes15 { get; } = new(
-        "a Polygon or PolyLine annotation, or a markup annotation's subject or creation date (Subj, CreationDate)",
+        "a Polygon, PolyLine or Caret annotation, or a markup annotation's subject or creation date (Subj, CreationDate)",
         "ISO 32000-2 §12.5.6.1, Table 171; §12.5.6.2, Table 172",
         Pdf15);
 

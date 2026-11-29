@@ -92,7 +92,7 @@
     "Broadside.Benchmarks.ContentLexerBenchmarks.Read(Content: \"path-heavy-1mb\")": 0,
     "Broadside.Benchmarks.ContentRewriteBenchmarks.Interpret": 0,
     "Broadside.Benchmarks.ContentRewriteBenchmarks.Rewrite": 0,
-    "Broadside.Benchmarks.CorpusBenchmarks.ReadAllCorpusFiles": 817280,
+    "Broadside.Benchmarks.CorpusBenchmarks.ReadAllCorpusFiles": 819408,
     "Broadside.Benchmarks.DctBenchmarks.Decode(Vector: \"arithmetic-progressive\")": 0,
     "Broadside.Benchmarks.DctBenchmarks.Decode(Vector: \"gray-2x2\")": 0,
     "Broadside.Benchmarks.DctBenchmarks.Decode(Vector: \"multiscan\")": 0,
@@ -354,6 +354,8 @@
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"collection-portfolio.pdf\")": 48648,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"color-operators.pdf\")": 25416,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"colorspace-families.pdf\")": 40360,
+    "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"compare-new.pdf\")": 22016,
+    "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"compare-old.pdf\")": 22016,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"dct-baseline.pdf\")": 24200,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"dct-cmyk.pdf\")": 25000,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"dct-progressive.pdf\")": 21112,
@@ -732,6 +734,9 @@
     "Broadside.Benchmarks.Type3RenderingBenchmarks.Build(Dpi: 300)": 337832,
     "Broadside.Benchmarks.Type3RenderingBenchmarks.Build(Dpi: 72)": 337832,
     "Broadside.Benchmarks.Type3RenderingBenchmarks.Replay(Dpi: 300)": 0,
-    "Broadside.Benchmarks.Type3RenderingBenchmarks.Replay(Dpi: 72)": 0
+    "Broadside.Benchmarks.Type3RenderingBenchmarks.Replay(Dpi: 72)": 0,
+    "Broadside.Benchmarks.VisualComparisonBenchmarks.CompareRows": 0,
+    "Broadside.Benchmarks.VisualComparisonBenchmarks.Difference": 0,
+    "Broadside.Benchmarks.VisualComparisonBenchmarks.DifferenceScalar": 0
   }
 }

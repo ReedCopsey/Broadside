@@ -19,6 +19,7 @@ public sealed class PdfAValidationTests
     [InlineData(PdfAConformance.PdfA3b)]
     [InlineData(PdfAConformance.PdfA3u)]
     [InlineData(PdfAConformance.PdfA4)]
+    [InlineData(PdfAConformance.PdfA4e)]
     public void A_file_broadside_saved_as_pdf_a_validates_at_the_level_it_claims(PdfAConformance conformance)
     {
         using PdfDocument document = PdfDocument.Open(Written(conformance));
@@ -29,6 +30,37 @@ public sealed class PdfAValidationTests
         Assert.True(validation.IsClaimed);
         Assert.Empty(validation.Violations);
         Assert.True(validation.IsConformant);
+    }
+
+    [Theory]
+    [InlineData(PdfAConformance.PdfA2a)]
+    [InlineData(PdfAConformance.PdfA3a)]
+    public void A_tagged_file_broadside_saved_at_level_A_validates_at_the_level_it_claims(PdfAConformance conformance)
+    {
+        using PdfDocument tagged = PdfALevelAConformanceTests.TaggedDocument();
+        using PdfDocument document = PdfDocument.Open(PdfA2u3bConformanceTests.Save(tagged, conformance));
+
+        PdfAValidation validation = document.ValidatePdfA();
+
+        Assert.Equal(conformance, validation.Conformance);
+        Assert.True(validation.IsClaimed);
+        Assert.Empty(validation.Violations);
+        Assert.True(validation.IsConformant);
+    }
+
+    [Fact]
+    public void An_untagged_level_B_file_validated_at_level_A_reports_the_structure_rules_and_is_not_claimed()
+    {
+        using PdfDocument document = PdfDocument.Open(Written(PdfAConformance.PdfA2b));
+
+        PdfAValidation validation = document.ValidatePdfA(PdfAConformance.PdfA2a);
+
+        Assert.Equal(PdfAConformance.PdfA2a, validation.Conformance);
+        Assert.False(validation.IsClaimed);
+        Assert.False(validation.IsConformant);
+        Assert.Contains(validation.Violations, violation => violation.Rule == "6.7.3.3-1" && violation.Clause == "6.7.3.3");
+        Assert.Contains(validation.Violations, violation => violation.Rule == "6.7.2.2-1");
+        Assert.Empty(document.ValidatePdfA(PdfAConformance.PdfA2b).Violations);
     }
 
     [Fact]

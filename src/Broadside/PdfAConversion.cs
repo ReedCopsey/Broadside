@@ -12,7 +12,10 @@ public readonly record struct PdfARuleViolation(string Rule, string Message) : I
     /// <summary>Gets the indirect object the rule fails on, when known; <see langword="null"/> otherwise (issue #651).</summary>
     public Objects.CosReference? Reference { get; init; }
 
-    /// <summary>Gets the ISO 19005 clause the rule belongs to: <c>6.2.11.4.1</c> for <c>6.2.11.4.1-1</c> (issue #651).</summary>
+    /// <summary>
+    /// Gets the clause the rule belongs to: the ISO 19005 clause, <c>6.2.11.4.1</c> for <c>6.2.11.4.1-1</c> (issue #651); for a level A
+    /// check beyond veraPDF's profile, the ISO 32000-2 clause, <c>ISO 32000-2 14.9.3</c> for <c>ISO 32000-2 14.9.3-1</c> (issue #650).
+    /// </summary>
     public string Clause => Rule is null ? string.Empty : Rule.LastIndexOf('-') is > 0 and var dash ? Rule[..dash] : Rule;
 }
 

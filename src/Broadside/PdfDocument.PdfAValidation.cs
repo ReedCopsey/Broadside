@@ -20,13 +20,15 @@ public sealed partial class PdfDocument
     /// <exception cref="NotSupportedException">No level is given and the file claims one Broadside cannot check (PDF/A-1, for example).</exception>
     /// <remarks>
     /// <para>
-    /// ISO 19005-2, -3 and -4 (veraPDF PDF/A-2B, -2U, -3B, -3U, -4 and -4F validation profiles). The rules are those a PDF/A save
+    /// ISO 19005-2, -3 and -4 (veraPDF PDF/A-2B, -2U, -2A, -3B, -3U, -3A, -4, -4E and -4F validation profiles). The rules are those a PDF/A save
     /// checks (<see cref="PdfSaveOptions.PdfAConformance"/>), and where a save writes something conformant by itself, the file's own is
     /// checked: its header and binary comment (6.1.2-1, 6.1.2-2), its last trailer's <c>ID</c> (6.1.3-1), its encryption (6.1.3-2,
     /// reported while what decrypts is still checked), the bytes after its last <c>%%EOF</c> (6.1.3-3), its output intents (6.2.3-1,
     /// and device colour without a PDF/A output intent, 6.2.4.3-2 to -4), its XMP packet and identification (6.6.2.1, 6.6.4; ISO
     /// 19005-4 6.7.2, 6.7.3), and for PDF/A-4 its document information dictionary and catalog version (6.1.3-4, 6.1.3-5, 6.1.12-1).
-    /// An incremental update is checked as its last revision, as veraPDF does.
+    /// An incremental update is checked as its last revision, as veraPDF does. At level A (PDF/A-2a, PDF/A-3a) the logical structure
+    /// rules of clause 6.7 and 6.2.11.7.3-1 are checked too, with the level A checks Broadside makes beyond veraPDF's profile under
+    /// their ISO 32000-2 identifiers (<c>ISO 32000-2 14.9.3-1</c>, issue #650).
     /// </para>
     /// <para>
     /// Lenient reading never hides non-conformance: every repair the parser made of the file structure or the object syntax is a

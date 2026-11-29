@@ -76,7 +76,7 @@ static void ValidateAnExistingFile()
 
     // Machine checks are necessary, not sufficient: these need a person, and these are not checked yet.
     Console.WriteLine($"For manual review: {string.Join(", ", validation.MachineUncheckable)}");
-    Console.WriteLine($"Not checked yet: {string.Join(", ", validation.CheckpointsNotChecked)}");
+    Console.WriteLine($"Not checked yet: {string.Join(", ", validation.RulesNotChecked)}");
     #endregion
 
     Sample.Expect(validation.IsClaimed && validation.IsConformant, $"PDF/UA-1 by validation: {string.Join("; ", validation.Violations.Select(v => v.Message))}");

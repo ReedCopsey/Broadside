@@ -472,14 +472,21 @@ Broadside.PdfUARuleViolation.Reference.init -> void
 Broadside.PdfUARuleViolation.Rule.get -> string!
 Broadside.PdfUARuleViolation.Rule.init -> void
 Broadside.PdfUAValidation
-Broadside.PdfUAValidation.CheckpointsNotChecked.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Broadside.PdfUAValidation.Conformance.get -> Broadside.PdfUAConformance
-Broadside.PdfUAValidation.IsClaimed.get -> bool
-Broadside.PdfUAValidation.IsConformant.get -> bool
 Broadside.PdfUAValidation.MachineUncheckable.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Broadside.PdfUAValidation.Violations.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfUARuleViolation>!
 Broadside.PdfUAValidation.WellTagged.get -> Broadside.PdfWellTaggedConformance
 Broadside.PdfUAValidation.WellTaggedConformant.get -> Broadside.PdfWellTaggedConformance
+Broadside.IPdfRuleViolation
+Broadside.IPdfRuleViolation.Clause.get -> string!
+Broadside.IPdfRuleViolation.Message.get -> string!
+Broadside.IPdfRuleViolation.Reference.get -> Broadside.Objects.CosReference?
+Broadside.IPdfRuleViolation.Rule.get -> string!
+Broadside.PdfConformanceValidation<TViolation>
+Broadside.PdfConformanceValidation<TViolation>.IsClaimed.get -> bool
+Broadside.PdfConformanceValidation<TViolation>.IsConformant.get -> bool
+Broadside.PdfConformanceValidation<TViolation>.RulesNotChecked.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfConformanceValidation<TViolation>.Violations.get -> System.Collections.Generic.IReadOnlyList<TViolation>!
+Broadside.PdfUARuleViolation.Clause.get -> string!
 static Broadside.Diagnostics.TextDiagnostics.OcrBoundsInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.TextDiagnostics.OcrConfidenceInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.TextDiagnostics.OcrPageSizeInvalid.get -> Broadside.Diagnostics.DiagnosticCode!

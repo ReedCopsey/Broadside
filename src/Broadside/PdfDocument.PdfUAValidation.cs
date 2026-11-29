@@ -20,7 +20,7 @@ public sealed partial class PdfDocument
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Passing is necessary for PDF/UA, not sufficient: <see cref="PdfUAValidation.CheckpointsNotChecked"/> lists what a machine could
+    /// Passing is necessary for PDF/UA, not sufficient: <see cref="PdfConformanceValidation{TViolation}.RulesNotChecked"/> lists what a machine could
     /// check and this does not yet (issue #527), and <see cref="PdfUAValidation.MachineUncheckable"/> what only a person can judge.
     /// A read: safe alongside other reads and renders while nobody changes the document. In strict mode a structure repair throws, as
     /// any read does; a well-formed file that does not conform never throws.

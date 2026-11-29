@@ -24,7 +24,7 @@ public sealed class PdfUAValidationFlowTests
         Assert.Equal(PdfUAConformance.PdfUA1, validation.Conformance);
         Assert.True(validation.IsClaimed);
         Assert.Empty(validation.Violations);
-        Assert.NotEmpty(validation.CheckpointsNotChecked);
+        Assert.NotEmpty(validation.RulesNotChecked);
         Assert.NotEmpty(validation.MachineUncheckable);
     }
 

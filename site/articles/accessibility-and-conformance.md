@@ -85,7 +85,7 @@ foreach (PdfUARuleViolation violation in validation.Violations)
 
 // Machine checks are necessary, not sufficient: these need a person, and these are not checked yet.
 Console.WriteLine($"For manual review: {string.Join(", ", validation.MachineUncheckable)}");
-Console.WriteLine($"Not checked yet: {string.Join(", ", validation.CheckpointsNotChecked)}");
+Console.WriteLine($"Not checked yet: {string.Join(", ", validation.RulesNotChecked)}");
 ```
 <!-- endsnippet -->
 
@@ -94,7 +94,7 @@ Each violation names its veraPDF rule. For PDF/UA-1 it also names its [Matterhor
 Passing is necessary for PDF/UA, not sufficient. `IsConformant` means no rule that was checked fails:
 
 - `MachineUncheckable` lists the Matterhorn failure conditions only a person can judge. Examples: whether alternate text describes its figure, whether the reading order is logical, and whether the title identifies the document.
-- `CheckpointsNotChecked` lists what software could check and this does not yet: Matterhorn checkpoints for PDF/UA-1, ISO 14289-2 clauses for PDF/UA-2.
+- `RulesNotChecked` lists what software could check and this does not yet: Matterhorn checkpoints for PDF/UA-1, ISO 14289-2 clauses for PDF/UA-2.
 
 A full check still needs a person, or a validator such as veraPDF for the rules not covered.
 

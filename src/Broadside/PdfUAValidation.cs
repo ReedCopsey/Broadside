@@ -9,8 +9,15 @@ namespace Broadside;
 /// </param>
 /// <param name="Message">What in the document breaks it.</param>
 /// <remarks>ISO 14289-1 clauses 5 to 7 and ISO 14289-2 clauses 5 to 8 (veraPDF PDF/UA-1 and PDF/UA-2 validation profiles); Matterhorn Protocol 1.1.</remarks>
-public readonly record struct PdfUARuleViolation(string Rule, string Message)
+public readonly record struct PdfUARuleViolation(string Rule, string Message) : IPdfRuleViolation
 {
+    /// <summary>
+    /// Gets the clause the rule belongs to: the rule without its test number (<c>7.3</c>, <c>8.2.5.28.2</c>, <c>5</c>), or
+    /// <c>Table 5</c> for an ISO/TS 32005 containment rule.
+    /// </summary>
+    /// <remarks>ISO 14289-1 clauses 5 to 7; ISO 14289-2 clauses 5 to 8; ISO/TS 32005 Table 5.</remarks>
+    public string Clause => Rule.StartsWith("Table 5.", StringComparison.Ordinal) ? "Table 5" : Rule[..Math.Max(0, Rule.LastIndexOf('-'))];
+
     /// <summary>
     /// Gets the Matterhorn Protocol 1.1 failure condition the violation is, such as <c>13-004</c>, in a PDF/UA-1 validation;
     /// <see langword="null"/> for PDF/UA-2 (cited by <see cref="Rule"/> alone) or a rule with no Matterhorn condition (6.2-1).
@@ -26,6 +33,9 @@ public readonly record struct PdfUARuleViolation(string Rule, string Message)
 /// The outcome of <see cref="PdfDocument.ValidatePdfUA"/>: the PDF/UA rules a document as read does not meet, what it claims, and an
 /// honest account of what was not checked. Passing the machine checks is necessary for PDF/UA, not sufficient: a person still has to
 /// judge the conditions in <see cref="MachineUncheckable"/>, such as whether alternate text describes its figure.
+/// <see cref="PdfConformanceValidation{TViolation}.RulesNotChecked"/> lists what a machine could check and this validation does not
+/// yet (issue #527): for PDF/UA-1 the Matterhorn Protocol 1.1 machine failure conditions not checked, such as <c>20-001</c>; for
+/// PDF/UA-2 the ISO 14289-2 clauses not, or not fully, checked, such as <c>8.7</c>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -36,7 +46,7 @@ public readonly record struct PdfUARuleViolation(string Rule, string Message)
 /// <para>ISO 14289-2 §5, §6.2, §8.1, §8.2, §8.3, §8.4, §8.9, §8.10 and §8.11.</para>
 /// <para>Well-Tagged PDF 1.0 §6.1, §8.2, §8.3, §8.4, §8.9 and §8.11.</para>
 /// </remarks>
-public sealed class PdfUAValidation
+public sealed class PdfUAValidation : PdfConformanceValidation<PdfUARuleViolation>
 {
     internal PdfUAValidation(
         PdfUAConformance conformance,
@@ -46,34 +56,16 @@ public sealed class PdfUAValidation
         PdfWellTaggedConformance wellTaggedConformant,
         IReadOnlyList<string> checkpointsNotChecked,
         IReadOnlyList<string> machineUncheckable)
+        : base(isClaimed, violations, checkpointsNotChecked)
     {
         Conformance = conformance;
-        IsClaimed = isClaimed;
-        Violations = violations;
         WellTagged = wellTagged;
         WellTaggedConformant = wellTaggedConformant;
-        CheckpointsNotChecked = checkpointsNotChecked;
         MachineUncheckable = machineUncheckable;
     }
 
     /// <summary>Gets the level checked: the one asked for, else the one the file claims.</summary>
     public PdfUAConformance Conformance { get; }
-
-    /// <summary>
-    /// Gets whether the file claims <see cref="Conformance"/>: its XMP <c>pdfuaid:part</c> is 1 or 2. A file claiming PDF/UA-1 checked
-    /// as PDF/UA-2 is not claimed.
-    /// </summary>
-    /// <remarks>ISO 14289-1 clause 5; ISO 14289-2 clause 5.</remarks>
-    public bool IsClaimed { get; }
-
-    /// <summary>Gets whether no rule checked fails: <see cref="Violations"/> is empty. Not a verdict on what was not checked.</summary>
-    public bool IsConformant => Violations.Count == 0;
-
-    /// <summary>
-    /// Gets the rules the document does not meet, in document order: catalog and identification first, then the structure tree, then
-    /// each page; structure repairs made on reading last, under the rule each breaks.
-    /// </summary>
-    public IReadOnlyList<PdfUARuleViolation> Violations { get; }
 
     /// <summary>
     /// Gets the Well-Tagged PDF levels the file declares (PDF Declarations in its XMP); <see cref="PdfWellTaggedConformance.None"/>
@@ -89,14 +81,6 @@ public sealed class PdfUAValidation
     /// </summary>
     /// <remarks>WTPDF 1.0 §6.1.2, §6.1.3 and clause 8.</remarks>
     public PdfWellTaggedConformance WellTaggedConformant { get; }
-
-    /// <summary>
-    /// Gets what a machine could check and this validation does not yet (issue #527), so that the result is honest about its coverage.
-    /// PDF/UA-1: the Matterhorn Protocol 1.1 machine failure conditions not checked, such as <c>20-001</c>. PDF/UA-2: the ISO 14289-2
-    /// clauses not, or not fully, checked, such as <c>8.7</c>.
-    /// </summary>
-    /// <remarks>Matterhorn Protocol 1.1; ISO 14289-2 clause 8.</remarks>
-    public IReadOnlyList<string> CheckpointsNotChecked { get; }
 
     /// <summary>
     /// Gets the Matterhorn Protocol 1.1 failure conditions that need human judgment (How: H), such as <c>01-001</c> (an artifact is

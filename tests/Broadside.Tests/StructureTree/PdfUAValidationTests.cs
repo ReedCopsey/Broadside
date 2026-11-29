@@ -205,21 +205,21 @@ public sealed class PdfUAValidationTests
     }
 
     [Fact]
-    public void CheckpointsNotChecked_matches_the_issue_527_list()
+    public void RulesNotChecked_matches_the_issue_527_list()
     {
         using PdfDocument document = PdfDocument.Open(Tagged());
 
         PdfUAValidation part1 = document.ValidatePdfUA(PdfUAConformance.PdfUA1);
         PdfUAValidation part2 = document.ValidatePdfUA(PdfUAConformance.PdfUA2);
 
-        Assert.Equal(MatterhornProtocol.NotChecked, part1.CheckpointsNotChecked);
-        Assert.Equal(45, part1.CheckpointsNotChecked.Count);
-        Assert.All(part1.CheckpointsNotChecked, index =>
+        Assert.Equal(MatterhornProtocol.NotChecked, part1.RulesNotChecked);
+        Assert.Equal(45, part1.RulesNotChecked.Count);
+        Assert.All(part1.RulesNotChecked, index =>
         {
             string clause = MatterhornProtocol.Conditions.Single(condition => condition.Index == index).Clause;
             Assert.Contains(Issue527PdfUA1, issue => clause == issue || clause.StartsWith(issue + ".", StringComparison.Ordinal));
         });
-        Assert.Equal(Issue527PdfUA2, part2.CheckpointsNotChecked);
+        Assert.Equal(Issue527PdfUA2, part2.RulesNotChecked);
         Assert.Equal(MatterhornProtocol.Human, part1.MachineUncheckable);
         Assert.Contains("13-008", part1.MachineUncheckable);
     }

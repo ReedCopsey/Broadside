@@ -326,8 +326,12 @@ public abstract class PdfField
         return null;
     }
 
-    /// <summary>Gets the dictionaries whose <c>Kids</c> may list the field: its parent's and the unnamed levels between them.</summary>
-    internal IEnumerable<CosDictionary> Containers => Parent is null ? _intermediates : [Parent.Dictionary, .. _intermediates];
+    /// <summary>Returns the dictionaries whose <c>Kids</c> may list the field: its parent's and the unnamed levels between them.</summary>
+    /// <remarks>
+    /// A method, not a property: reflection over the views (<c>Type.GetProperties</c>) sizes its working list by every property a type
+    /// declares, internal ones included, so an internal property costs every such call an allocation.
+    /// </remarks>
+    internal IEnumerable<CosDictionary> Containers() => Parent is null ? _intermediates : [Parent.Dictionary, .. _intermediates];
 
     /// <summary>Returns the field's own entry <paramref name="key"/>, resolved; <see langword="null"/> when absent or null.</summary>
     internal CosObject? Own(CosName key) => FieldTree.Get(Document, Dictionary, key);

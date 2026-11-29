@@ -90,7 +90,7 @@ internal static class SignatureRemoval
         AnnotationEditing.RemoveWidgets(document, field.Widgets);
         RemoveFrom(document, field.Form.Dictionary, FormNames.Fields, field.Dictionary);
         RemoveFrom(document, field.Form.Dictionary, FormNames.CO, field.Dictionary);
-        foreach (CosDictionary container in field.Containers)
+        foreach (CosDictionary container in field.Containers())
         {
             RemoveFrom(document, container, FormNames.Kids, field.Dictionary);
         }

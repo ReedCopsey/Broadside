@@ -23,6 +23,9 @@ public sealed class BarcodeRoundTripTests
     private const double Module = 2;
     private const double PixelsPerPoint = 2;
 
+    /// <summary>White paper kept around a symbol cropped out for ZXing, in points.</summary>
+    private const double Margin = 10;
+
     public static readonly string[] KindNames = ["Code128", "Gs1128", "Code39", "Ean13", "UpcA", "QrCode", "DataMatrix"];
 
     public static TheoryData<string> Kinds => [.. KindNames];
@@ -71,7 +74,6 @@ public sealed class BarcodeRoundTripTests
         // The symbol's box and a margin of white paper, cropped out of the page: ZXing's Data Matrix detector searches outward from the
         // middle of the image, so a small symbol in a page corner is never found. Premultiplied BGRA is composited over white and its green
         // channel taken as luminance: the symbol is black on white.
-        const double Margin = 10;
         int left = (int)((box.Left - Margin) * PixelsPerPoint);
         int top = (int)((pageTop - box.Top - Margin) * PixelsPerPoint);
         int width = (int)((box.Width + (2 * Margin)) * PixelsPerPoint);

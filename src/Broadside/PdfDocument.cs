@@ -760,6 +760,9 @@ public sealed partial class PdfDocument : IDisposable
         return _loader.Remove(reference);
     }
 
+    /// <summary>Puts back an object <see cref="RemoveObject"/> removed, under the same reference (issue #654); see <see cref="ObjectLoader.Restore"/>.</summary>
+    internal bool RestoreObject(CosReference reference, CosObject value) => _loader.Restore(reference, value);
+
     /// <summary>
     /// Gets a number that changes every time <see cref="AddObject"/> or <see cref="RemoveObject"/> changes which objects references
     /// resolve to (§7.3.10); live-view caches built from many containers record it with their <c>Version</c>s.

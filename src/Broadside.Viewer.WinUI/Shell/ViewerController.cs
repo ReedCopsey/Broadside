@@ -195,6 +195,7 @@ internal sealed class ViewerController : IDisposable
         }
 
         _session = session;
+        session.PagesChanged += OnPagesChanged; // a page organizer's edits relayout the view (#654)
         _ownsSession = ownsSession;
         if (_colorFilter is { } filter)
         {
@@ -1041,6 +1042,51 @@ internal sealed class ViewerController : IDisposable
         return false;
     }
 
+    /// <summary>
+    /// The document's pages were moved, rotated, inserted or removed (a page organizer's edit, or its undo or redo; issue #654): the
+    /// pages are laid out again with the page in view kept in view wherever it went, and what the view knew per page (links, text,
+    /// accessibility nodes, page sizes) is read again. The session's own components and the tile scheduler have reset themselves.
+    /// </summary>
+    private void OnPagesChanged(object? sender, PagesChangedEventArgs e)
+    {
+        if (_session is not { } session || !ReferenceEquals(sender, session) || _scheduler is null || _zoom is null)
+        {
+            return;
+        }
+
+        int generation = ++_generation;
+        PageMetrics[] previousMetrics = _metrics;
+        var metrics = new PageMetrics[e.PageCount];
+        for (int old = 0; old < previousMetrics.Length && old < e.OldToNew.Count; old++)
+        {
+            if (e.OldToNew[old] is >= 0 and int index && index < metrics.Length)
+            {
+                metrics[index] = previousMetrics[old] with { Index = index };
+            }
+        }
+
+        PageMetrics placeholder = previousMetrics.Length > 0 ? previousMetrics[0] : default;
+        for (int i = 0; i < metrics.Length; i++)
+        {
+            metrics[i] = session.TryGetPageMetrics(i, out PageMetrics known) ? known
+                : metrics[i].CropBox.Width > 0 ? metrics[i]
+                : placeholder with { Index = i };
+        }
+
+        _metrics = metrics;
+        _metricsDirty = false;
+        _requested.Clear();
+        _accessiblePages.Clear();
+        PageLayout previous = _zoom.Layout;
+        PageLayout layout = PageLayout.Create(_metrics, _layoutOptions);
+        _scheduler.SetLayout(layout);
+        _zoom.SetViewport(layout.Anchor(previous, _zoom.Viewport, e.OldToNew));
+        SetState(_state with { PageCount = e.PageCount });
+        _host.AccessibilityChanged(new AccessibilityChange(AccessibilityChangeKind.ChildrenChanged, null));
+        _ = SweepMetricsAsync(session, generation);
+        Wake();
+    }
+
     private void Relayout()
     {
         _metricsDirty = false;
@@ -1165,7 +1211,8 @@ internal sealed class ViewerController : IDisposable
         _accessiblePages.Clear();
         if (_bridge is not null)
         {
-            for (int page = 0; page < _metrics.Length; page++)
+            // The bridge's pages change before this view's metrics do (a page organizer's edit, #654): only pages both know.
+            for (int page = 0; page < Math.Min(_metrics.Length, _session?.PageCount ?? 0); page++)
             {
                 if (_bridge.IsPageLoaded(page))
                 {
@@ -1835,6 +1882,7 @@ internal sealed class ViewerController : IDisposable
             _session.Dispose();
         }
 
+        _session?.PagesChanged -= OnPagesChanged;
         _session = null;
         _host.AccessibilityChanged(new AccessibilityChange(AccessibilityChangeKind.ChildrenChanged, null));
         Wake();

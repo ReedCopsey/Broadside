@@ -55,3 +55,19 @@ Broadside.Viewer.Maui.SignatureDialogResult
 Broadside.Viewer.Maui.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Maui.SignatureDialogResult
 Broadside.Viewer.Maui.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Maui.SignatureDialogResult
 Broadside.Viewer.Maui.SignatureDialogResult.Electronic = 1 -> Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.PdfPageOrganizer
+Broadside.Viewer.Maui.PdfPageOrganizer.Columns.get -> int
+Broadside.Viewer.Maui.PdfPageOrganizer.DeleteSelected() -> bool
+Broadside.Viewer.Maui.PdfPageOrganizer.HandleKey(Broadside.Viewer.InputKey key, Broadside.Viewer.InputModifiers modifiers) -> bool
+Broadside.Viewer.Maui.PdfPageOrganizer.InsertBlank(int atIndex) -> int
+Broadside.Viewer.Maui.PdfPageOrganizer.InsertFromFileAsync(int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Maui.PdfPageOrganizer.OpenRequested -> System.EventHandler<Broadside.Viewer.PageOpenRequestedEventArgs!>?
+Broadside.Viewer.Maui.PdfPageOrganizer.Organizer.get -> Broadside.Viewer.PageOrganizer?
+Broadside.Viewer.Maui.PdfPageOrganizer.PageCount.get -> int
+Broadside.Viewer.Maui.PdfPageOrganizer.PdfPageOrganizer() -> void
+Broadside.Viewer.Maui.PdfPageOrganizer.RenderedCount.get -> int
+Broadside.Viewer.Maui.PdfPageOrganizer.RotateSelected(int quarterTurns) -> bool
+Broadside.Viewer.Maui.PdfPageOrganizer.Select(int pageIndex, Broadside.Viewer.InputModifiers modifiers = Broadside.Viewer.InputModifiers.None) -> void
+Broadside.Viewer.Maui.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Maui.PdfView?
+Broadside.Viewer.Maui.PdfPageOrganizer.Viewer.set -> void
+static readonly Broadside.Viewer.Maui.PdfPageOrganizer.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!

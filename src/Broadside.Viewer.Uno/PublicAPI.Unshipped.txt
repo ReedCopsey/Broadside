@@ -78,3 +78,14 @@ Broadside.Viewer.Uno.SignatureDialogResult
 Broadside.Viewer.Uno.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Uno.SignatureDialogResult
 Broadside.Viewer.Uno.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Uno.SignatureDialogResult
 Broadside.Viewer.Uno.SignatureDialogResult.Electronic = 1 -> Broadside.Viewer.Uno.SignatureDialogResult
+Broadside.Viewer.Uno.PdfPageOrganizer
+Broadside.Viewer.Uno.PdfPageOrganizer.DeleteSelected() -> bool
+Broadside.Viewer.Uno.PdfPageOrganizer.InsertBlank(int atIndex) -> int
+Broadside.Viewer.Uno.PdfPageOrganizer.InsertFromFileAsync(int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Uno.PdfPageOrganizer.OpenRequested -> System.EventHandler<Broadside.Viewer.PageOpenRequestedEventArgs!>?
+Broadside.Viewer.Uno.PdfPageOrganizer.Organizer.get -> Broadside.Viewer.PageOrganizer?
+Broadside.Viewer.Uno.PdfPageOrganizer.PdfPageOrganizer() -> void
+Broadside.Viewer.Uno.PdfPageOrganizer.RotateSelected(int quarterTurns) -> bool
+Broadside.Viewer.Uno.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Uno.PdfView?
+Broadside.Viewer.Uno.PdfPageOrganizer.Viewer.set -> void
+static readonly Broadside.Viewer.Uno.PdfPageOrganizer.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!

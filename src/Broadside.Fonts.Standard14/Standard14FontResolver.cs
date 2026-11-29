@@ -1,6 +1,3 @@
-using System.Buffers.Binary;
-using System.IO.Compression;
-
 namespace Broadside.Fonts.Standard14;
 
 /// <summary>
@@ -19,7 +16,7 @@ namespace Broadside.Fonts.Standard14;
 /// <para>
 /// The programs are the upstream files, byte for byte (Liberation from its 2.1.5 release, SIL Open Font License 1.1; "Liberation"
 /// is a Reserved Font Name, so the files are never modified; Foxit Symbol and Dingbats from PDFium, BSD-3-Clause, bare CFF programs
-/// read by the core's CFF parser). Each is read from the assembly's resources once per process (stored Brotli-compressed, unpacked to the upstream bytes) and shared by every engine. The
+/// read by the core's CFF parser). Each is read from the assembly's resources once per process and shared by every engine. The
 /// Foxit programs carry StandardEncoding as their built-in encoding; the core maps Symbol and ZapfDingbats codes to glyph names with
 /// those fonts' own encodings (Annex D.5, D.6) and selects glyphs by name, so that does not matter.
 /// </para>
@@ -85,17 +82,10 @@ public sealed class Standard14FontResolver : IFontResolver
 
     private static byte[] Load(string file)
     {
-        // Embedded Brotli-compressed (see the project file): the program's length, then the Brotli stream of its bytes.
-        using Stream stream = typeof(Standard14FontResolver).Assembly.GetManifestResourceStream("Broadside.Fonts.Standard14." + file + ".br")
+        using Stream stream = typeof(Standard14FontResolver).Assembly.GetManifestResourceStream("Broadside.Fonts.Standard14." + file)
             ?? throw new InvalidOperationException($"The Standard 14 fonts package is missing its resource {file}.");
-        byte[] packed = new byte[stream.Length];
-        stream.ReadExactly(packed);
-        byte[] data = new byte[BinaryPrimitives.ReadInt32LittleEndian(packed)];
-        if (!BrotliDecoder.TryDecompress(packed.AsSpan(sizeof(int)), data, out int written) || written != data.Length)
-        {
-            throw new InvalidOperationException($"The Standard 14 fonts package's resource {file} is damaged.");
-        }
-
+        byte[] data = new byte[stream.Length];
+        stream.ReadExactly(data);
         return data;
     }
 }

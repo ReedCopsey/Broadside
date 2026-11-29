@@ -11,67 +11,15 @@
     <ProjectReference Include="../Broadside/Broadside.csproj" />
   </ItemGroup>
 
-  <!--
-    The upstream font programs, byte for byte (Liberation is a Reserved Font Name: never modify, subset or convert them). They are
-    embedded Brotli-compressed, a lossless packing the resolver undoes on first use, so the assembly is about 2 MB instead of 4.4 MB
-    (it was the largest file of the published Blazor WebAssembly app after the runtime module). Brotli rather than Deflate: a host
-    that compresses responses gains almost nothing on packed data, so Deflate would have shrunk the files on disk but grown what a
-    browser downloads; Brotli at its highest quality is as small as the host's own compression of the raw fonts. The resolver returns
-    the exact upstream bytes (Standard14PackageTests checks each program's SHA-256). Each resource is the program's length (4 bytes,
-    little-endian) followed by the Brotli stream.
-  -->
-  <ItemGroup>
-    <Standard14FontProgram Include="Fonts/*.ttf;Fonts/*.pfb" />
+  <ItemGroup Label="The upstream font programs, byte for byte (Liberation is a Reserved Font Name: never modify, subset or convert them)">
+    <EmbeddedResource Include="Fonts/*.ttf;Fonts/*.pfb" LogicalName="Broadside.Fonts.Standard14.%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <UsingTask TaskName="BroadsideBrotliFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
-    <ParameterGroup>
-      <Sources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
-      <Destinations ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
-    </ParameterGroup>
-    <Task>
-      <Using Namespace="System.IO" />
-      <Using Namespace="System.IO.Compression" />
-      <Code Type="Fragment" Language="cs"><![CDATA[
-        // BrotliStream is not in the netstandard reference the inline task compiles against, so it is found at run time: MSBuild runs
-        // on .NET, which has it. CompressionLevel.SmallestSize (3) is Brotli's quality 11.
-        Type brotli = Type.GetType("System.IO.Compression.BrotliStream, System.IO.Compression.Brotli", throwOnError: false);
-        if (brotli == null)
-        {
-            Log.LogError("Packing the Standard 14 fonts needs MSBuild on .NET (dotnet build), which has BrotliStream.");
-            return false;
-        }
-
-        for (int index = 0; index < Sources.Length; index++)
-        {
-            byte[] program = File.ReadAllBytes(Sources[index].ItemSpec);
-            string destination = Destinations[index].ItemSpec;
-            Directory.CreateDirectory(Path.GetDirectoryName(destination));
-            using (FileStream output = File.Create(destination))
-            {
-                output.Write(BitConverter.GetBytes(program.Length), 0, 4);
-                using (var packer = (Stream)Activator.CreateInstance(brotli, output, (CompressionLevel)3))
-                {
-                    packer.Write(program, 0, program.Length);
-                }
-            }
-        }
-      ]]></Code>
-    </Task>
-  </UsingTask>
-
-  <Target Name="BroadsideCompressStandard14Fonts"
-          Inputs="@(Standard14FontProgram)" Outputs="@(Standard14FontProgram->'$(IntermediateOutputPath)standard14/%(Filename)%(Extension).br')">
-    <BroadsideBrotliFiles Sources="@(Standard14FontProgram)" Destinations="@(Standard14FontProgram->'$(IntermediateOutputPath)standard14/%(Filename)%(Extension).br')" />
-  </Target>
-
-  <Target Name="BroadsideEmbedStandard14Fonts" BeforeTargets="AssignTargetPaths" DependsOnTargets="BroadsideCompressStandard14Fonts">
-    <ItemGroup>
-      <_Standard14Packed Include="@(Standard14FontProgram->'$(IntermediateOutputPath)standard14/%(Filename)%(Extension).br')" />
-      <EmbeddedResource Include="@(_Standard14Packed)" WithCulture="false" Type="Non-Resx"
-                        LogicalName="Broadside.Fonts.Standard14.%(_Standard14Packed.Filename)%(_Standard14Packed.Extension)" />
-      <FileWrites Include="@(_Standard14Packed)" />
-    </ItemGroup>
-  </Target>
+  <ItemGroup Label="Licences that travel with the fonts">
+    <None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+    <None Include="licenses/liberation/LICENSE" Pack="true" PackagePath="licenses/liberation/" />
+    <None Include="licenses/liberation/AUTHORS" Pack="true" PackagePath="licenses/liberation/" />
+    <None Include="licenses/pdfium/LICENSE" Pack="true" PackagePath="licenses/pdfium/" />
+  </ItemGroup>
 
 </Project>

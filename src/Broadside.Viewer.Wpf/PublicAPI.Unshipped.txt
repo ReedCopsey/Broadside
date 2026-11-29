@@ -9,6 +9,11 @@ Broadside.Viewer.Wpf.PdfToolbar.PdfToolbar() -> void
 Broadside.Viewer.Wpf.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolbar?
 Broadside.Viewer.Wpf.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Wpf.PdfToolbar.Viewer.set -> void
+Broadside.Viewer.Wpf.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.Wpf.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Wpf.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
+Broadside.Viewer.Wpf.PdfView.PasswordPrompt.set -> void
+Broadside.Viewer.Wpf.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 static readonly Broadside.Viewer.Wpf.PdfToolbar.ItemTemplateSelectorProperty -> System.Windows.DependencyProperty!
 static readonly Broadside.Viewer.Wpf.PdfToolbar.OptionsProperty -> System.Windows.DependencyProperty!
 static readonly Broadside.Viewer.Wpf.PdfToolbar.ViewerProperty -> System.Windows.DependencyProperty!

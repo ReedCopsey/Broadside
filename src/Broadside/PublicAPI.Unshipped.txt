@@ -136,6 +136,21 @@ Broadside.Text.TextQuery.WithWholeWord(bool wholeWord = true) -> Broadside.Text.
 override Broadside.Text.TextQuery.ToString() -> string!
 Broadside.Diagnostics.DiagnosticArea.Redaction = 32 -> Broadside.Diagnostics.DiagnosticArea
 Broadside.Diagnostics.RedactionDiagnostics
+Broadside.PdfDocument.EmbedFonts() -> Broadside.PdfFontEmbedding!
+Broadside.PdfDocument.EmbedFonts(Broadside.PdfFontEmbeddingOptions! options) -> Broadside.PdfFontEmbedding!
+Broadside.PdfFontEmbedding
+Broadside.PdfFontEmbedding.Embedded.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfFontEmbedding.IsComplete.get -> bool
+Broadside.PdfFontEmbedding.NotEmbedded.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfFontEmbeddingOptions
+Broadside.PdfFontEmbeddingOptions.IncludeStandard14.get -> bool
+Broadside.PdfFontEmbeddingOptions.IncludeStandard14.set -> void
+Broadside.PdfFontEmbeddingOptions.Pages.get -> System.Range?
+Broadside.PdfFontEmbeddingOptions.Pages.set -> void
+Broadside.PdfFontEmbeddingOptions.PdfFontEmbeddingOptions() -> void
+Broadside.PdfFontEmbeddingOptions.WithPages(System.Range? pages) -> Broadside.PdfFontEmbeddingOptions!
+Broadside.PdfFontEmbeddingOptions.WithStandard14(bool include = true) -> Broadside.PdfFontEmbeddingOptions!
+static Broadside.Diagnostics.FontDiagnostics.FontNotEmbeddable.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfDocument.Redact() -> Broadside.PdfRedactionResult!
 Broadside.PdfDocument.Redact(Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect) -> Broadside.Annotations.PdfRedactAnnotation!

@@ -156,6 +156,9 @@ internal sealed class SharedFontSubset
     public Writing.VersionedFeature Feature =>
         _outlines == EmbeddedOutlines.TrueType ? Writing.VersionedFeatures.EmbeddedTrueTypeFont : Writing.VersionedFeatures.EmbeddedCffFont;
 
+    /// <summary>Gets the outlines of the embedded program, which choose its <c>FontFile</c> entry.</summary>
+    public EmbeddedOutlines Outlines => _outlines;
+
     /// <summary>Gets the reference of the Type 0 font dictionary canvases and appearances name in their <c>Font</c> resources.</summary>
     public CosReference Font { get; }
 
@@ -348,6 +351,23 @@ internal sealed class SharedFontSubset
             SetProgram((CosStream)document.Resolve(_fontFile), _wholeProgram.Program);
             SetMap(document, _wholeProgram);
             _pending = _subsettable;
+        }
+    }
+
+    /// <summary>
+    /// Gives glyphs widths other than the program's in the CIDFont's <c>W</c> (§9.7.4.3): for a subset no other font shares, which
+    /// draws a font's glyphs at the widths its own dictionary gave them (issue #669).
+    /// </summary>
+    public void SetWidths(PdfDocument document, IReadOnlyDictionary<int, double> widths)
+    {
+        foreach ((int glyph, double width) in widths)
+        {
+            _widths[glyph] = Math.Round(width, 3);
+        }
+
+        if (IsIntact(document))
+        {
+            ((CosDictionary)document.Resolve(_cidFont))[CompositeFontNames.W] = WidthArray();
         }
     }
 

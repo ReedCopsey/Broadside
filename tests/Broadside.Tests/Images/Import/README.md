@@ -15,3 +15,16 @@ fuzz targets. All are made by `make_import_images.py` (run `python3 -I make_impo
   scanners and tools write.
 
 The files are committed so the tests need neither Python nor libtiff; regenerate them only when the script changes.
+
+The WebP files, their `.pam` references and `gif-animated.gif` (issue #751) are made by `make_webp_images.py` (run
+`python3 -I make_webp_images.py`; it needs libwebp's `cwebp`, `dwebp`, `img2webp` and `gif2webp` on the `PATH`, version 1.6.0
+was used):
+
+- The script writes the source images as PAM files from the patterns of `make_import_images.py`; `cwebp` encodes them lossless
+  (`webp-lossless-*.webp`: plain, with alpha, 16 and 2 colors, `-z 9` and `-m 0`) and lossy (`webp-lossy-*.webp`: default, high
+  quality with four segments and sharpness, the simple filter, quality 5, and alpha compressed lossless with filtering or raw).
+- `dwebp` decodes each lossy file into the `.pam` of the same name, the reference the tests compare against exactly.
+- `img2webp` makes `webp-animated.webp`, four lossless frames of a moving square that it stores as blended sub-rectangles.
+- `gif-animated.gif` is written by the script (five frames over a global table, each disposal method, transparency), and
+  `gif2webp` turns it into `webp-from-gif.webp`.
+

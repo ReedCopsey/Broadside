@@ -438,7 +438,7 @@ Codes of `ImageDiagnostics`, reported under `DiagnosticArea.Image`.
 | `PlatformImageMismatch` | Warning | ISO 32000-2 §7.4.8 | A platform image decoder's output differs from the managed codec beyond tolerance, or could not be compared with it. The platform output is still used and the difference is recorded. |
 | `InlineImageFilterNotAllowed` | Warning | ISO 32000-2 §8.9.7 | An inline image uses a filter that is not allowed in inline images. The filter is applied anyway. |
 | `ImageOptimizationSkipped` | Information | ISO 32000-2 §8.9.5.3 | The save-time image pass could not decode an image or its mask, or the decoded samples did not match the image dictionary. The image is saved unchanged. |
-| `ImageImportRepaired` | Warning | ISO 32000-2 §8.9.5 | An imported TIFF, GIF or BMP file deviates from its format in a way that was repaired, such as a wrong strip byte count or image data that ends early. The image is created from what could be read. |
+| `ImageImportRepaired` | Warning | ISO 32000-2 §8.9.5 | An imported TIFF, GIF, BMP or WebP file deviates from its format in a way that was repaired, such as a wrong strip byte count or image data that ends early. The image is created from what could be read. |
 
 ### Font
 

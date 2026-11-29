@@ -11,6 +11,9 @@ internal static class ImportTesting
     /// <summary>The directory of the files.</summary>
     public static string Directory { get; } = Path.Combine(Corpus.Directory, "..", "Broadside.Tests", "Images", "Import");
 
+    /// <summary>A baseline JPEG file without a JFIF segment (an Adobe one) from the DCT tests.</summary>
+    public static byte[] JpegFile() => System.IO.File.ReadAllBytes(Path.Combine(Corpus.Directory, "..", "Broadside.Tests", "Filters", "Dct", "rgb.jpg"));
+
     /// <summary>The bytes of a file.</summary>
     public static byte[] File(string name) => System.IO.File.ReadAllBytes(Path.Combine(Directory, name));
 
@@ -94,4 +97,33 @@ internal static class ImportTesting
 
     /// <summary>The palette of an Indexed image as RGB bytes.</summary>
     public static byte[] Lookup(PdfImage image) => ((PdfIndexedColorSpace)image.ColorSpace!).GetLookup().ToArray();
+
+    /// <summary>The RGBA tuples of a PAM file (dwebp's output), with its size.</summary>
+    public static (int Width, int Height, byte[] Rgba) Pam(string name)
+    {
+        byte[] file = File(name);
+        int end = file.AsSpan().IndexOf("ENDHDR\n"u8) + 7;
+        string[] header = System.Text.Encoding.ASCII.GetString(file, 0, end).Split('\n');
+        int width = int.Parse(header.First(l => l.StartsWith("WIDTH", StringComparison.Ordinal))[6..], System.Globalization.CultureInfo.InvariantCulture);
+        int height = int.Parse(header.First(l => l.StartsWith("HEIGHT", StringComparison.Ordinal))[7..], System.Globalization.CultureInfo.InvariantCulture);
+        return (width, height, file[end..]);
+    }
+
+    /// <summary>An imported image's pixels as RGBA bytes: its RGB samples and its soft mask, or 255 where it has none.</summary>
+    public static byte[] Rgba(PdfImage image)
+    {
+        ushort[] color = Samples(image);
+        ushort[]? alpha = image.MaskKind == PdfImageMaskKind.Soft ? Samples(image.Mask!) : null;
+        int count = image.Width * image.Height;
+        byte[] rgba = new byte[count * 4];
+        for (int i = 0; i < count; i++)
+        {
+            rgba[4 * i] = (byte)color[3 * i];
+            rgba[(4 * i) + 1] = (byte)color[(3 * i) + 1];
+            rgba[(4 * i) + 2] = (byte)color[(3 * i) + 2];
+            rgba[(4 * i) + 3] = alpha is null ? (byte)255 : (byte)alpha[i];
+        }
+
+        return rgba;
+    }
 }

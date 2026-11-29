@@ -111,4 +111,115 @@ public sealed class GifImportTests
 
         Assert.Equal([0, 8, 4, 2, 6, 10, 1, 3, 5, 7, 9], rows);
     }
+
+    [Fact]
+    public void Every_frame_is_composited_with_its_disposal_method()
+    {
+        byte[] palette = [.. Enumerable.Range(0, 16).SelectMany(i => new[] { (byte)(i * 16), (byte)(255 - (i * 16)), (byte)(i * 7) })];
+        GifFrame[] frames =
+        [
+            new(0, 0, 12, 8, 1, -1, Fill(12, 8, (x, y) => (x + y) % 16)),
+            new(2, 1, 4, 3, 1, 5, Fill(4, 3, (x, y) => (x + y) % 2 == 0 ? 5 : 9)),
+            new(6, 2, 5, 4, 2, -1, Fill(5, 4, (_, _) => 12)),
+            new(1, 4, 3, 3, 3, 0, Fill(3, 3, (x, y) => x == y ? 0 : 3)),
+            new(7, 4, 5, 4, 0, -1, Fill(5, 4, (_, _) => 14)),
+        ];
+        byte[] gif = ImportSamples.AnimatedGif(12, 8, palette, frames);
+        using PdfDocument document = PdfDocument.Create();
+
+        IReadOnlyList<PdfImage> images = document.CreateImagesFromGif(gif);
+
+        Assert.Equal(frames.Length, images.Count);
+        byte[][] expected = Composite(12, 8, palette, frames);
+        for (int i = 0; i < images.Count; i++)
+        {
+            Assert.Equal((12, 8), (images[i].Width, images[i].Height));
+            Assert.Equal(expected[i], ImportTesting.Rgba(images[i]));
+        }
+
+        Assert.Equal(images.Select(i => i.Stream), document.CreateImages(gif).Select(i => i.Stream));
+        Assert.Empty(document.Diagnostics);
+    }
+
+    [Fact]
+    public void A_single_image_covering_the_screen_is_the_indexed_image()
+    {
+        byte[] gif = ImportTesting.File("gif-256.gif");
+        using PdfDocument document = PdfDocument.Create();
+
+        IReadOnlyList<PdfImage> images = document.CreateImagesFromGif(gif);
+
+        Assert.Same(document.CreateImageFromGif(gif).Stream, Assert.Single(images).Stream);
+    }
+
+    [Fact]
+    public void A_damaged_later_frame_ends_the_animation_and_is_reported()
+    {
+        byte[] gif = ImportTesting.File("gif-animated.gif");
+        byte[] cut = [.. gif[..(gif.Length - 30)], 0x99];
+        using PdfDocument document = PdfDocument.Create();
+
+        IReadOnlyList<PdfImage> images = document.CreateImagesFromGif(cut);
+
+        Assert.InRange(images.Count, 1, 5);
+        Assert.Contains(document.Diagnostics, d => d.Code == ImageDiagnostics.ImageImportRepaired.Name);
+    }
+
+    private static byte[] Fill(int width, int height, Func<int, int, int> index) =>
+        [.. Enumerable.Range(0, width * height).Select(i => (byte)index(i % width, i / width))];
+
+    /// <summary>A reference compositor, written apart from the reader: GIF89a §23 with a transparent background.</summary>
+    private static byte[][] Composite(int width, int height, byte[] palette, GifFrame[] frames)
+    {
+        byte[] canvas = new byte[width * height * 4];
+        var result = new List<byte[]>();
+        foreach (GifFrame frame in frames)
+        {
+            byte[] before = (byte[])canvas.Clone();
+            for (int y = 0; y < frame.Height; y++)
+            {
+                for (int x = 0; x < frame.Width; x++)
+                {
+                    int index = frame.Indices[(y * frame.Width) + x];
+                    if (index == frame.Transparent)
+                    {
+                        continue;
+                    }
+
+                    int at = (((frame.Top + y) * width) + frame.Left + x) * 4;
+                    canvas[at] = palette[3 * index];
+                    canvas[at + 1] = palette[(3 * index) + 1];
+                    canvas[at + 2] = palette[(3 * index) + 2];
+                    canvas[at + 3] = 255;
+                }
+            }
+
+            result.Add((byte[])canvas.Clone());
+            if (frame.Disposal == 2)
+            {
+                for (int y = 0; y < frame.Height; y++)
+                {
+                    Array.Clear(canvas, (((frame.Top + y) * width) + frame.Left) * 4, frame.Width * 4);
+                }
+            }
+            else if (frame.Disposal == 3)
+            {
+                canvas = before;
+            }
+        }
+
+        // Transparent pixels read back as black with alpha 0.
+        foreach (byte[] frame in result)
+        {
+            for (int i = 0; i < frame.Length; i += 4)
+            {
+                if (frame[i + 3] == 0)
+                {
+                    frame.AsSpan(i, 3).Clear();
+                }
+            }
+        }
+
+        return [.. result];
+    }
 }

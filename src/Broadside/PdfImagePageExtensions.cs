@@ -4,7 +4,7 @@ using Broadside.Images;
 
 namespace Broadside;
 
-/// <summary>Turning image files into pages (issue #642): scan-to-PDF in one call.</summary>
+/// <summary>Turning image files into pages (issues #642 and #751): scan-to-PDF in one call.</summary>
 /// <remarks>ISO 32000-2 §7.7.3.3 (page objects) and §8.9.5 (image XObjects).</remarks>
 [SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "C# 14 extension blocks, which the analyzer sees as nested types.")]
 public static class PdfImagePageExtensions
@@ -16,15 +16,17 @@ public static class PdfImagePageExtensions
     extension(PdfDocument document)
     {
         /// <summary>Appends one page per image of an encoded file, each the size of its image at the file's resolution.</summary>
-        /// <param name="encoded">A JPEG, PNG, TIFF, GIF or BMP file; every page of a TIFF file becomes a page.</param>
+        /// <param name="encoded">A JPEG, PNG, TIFF, GIF, BMP or WebP file; every page of a TIFF file and every frame of an animated GIF or WebP file becomes a page.</param>
         /// <exception cref="ArgumentNullException"><paramref name="document"/> is null.</exception>
         /// <exception cref="ArgumentException">As for <see cref="PdfDocument.CreateImages"/>.</exception>
         /// <exception cref="NotSupportedException">As for <see cref="PdfDocument.CreateImages"/>.</exception>
         /// <remarks>
         /// <para>
         /// ISO 32000-2 §7.7.3.3 (page objects), §8.9.4 and §8.9.5. Each page's media box is the image's width and height in points:
-        /// pixels x 72 / pixels per inch, from TIFF's <c>XResolution</c>, <c>YResolution</c> and <c>ResolutionUnit</c> or BMP's pixels
-        /// per metre; 72 pixels per inch when the file states none (GIF, JPEG and PNG are always placed so). The image fills the page.
+        /// pixels x 72 / pixels per inch, from TIFF's <c>XResolution</c>, <c>YResolution</c> and <c>ResolutionUnit</c>, BMP's pixels
+        /// per meter, a JPEG file's JFIF density (dots per inch or per centimeter) or a PNG file's <c>pHYs</c> chunk (pixels per meter);
+        /// 72 pixels per inch when the file states none or only an aspect ratio (GIF and WebP are always placed so). The image fills the
+        /// page.
         /// </para>
         /// <para>
         /// A TIFF <c>Orientation</c> other than 1 is applied by the image's transformation matrix on the page (§8.3.4), not by

@@ -12,6 +12,9 @@ public sealed class ImageImportTests
     [InlineData("multipage.tif", 3)]
     [InlineData("gif-256.gif", 1)]
     [InlineData("bmp-24.bmp", 1)]
+    [InlineData("gif-animated.gif", 5)]
+    [InlineData("webp-lossy.webp", 1)]
+    [InlineData("webp-animated.webp", 4)]
     public void Create_images_reads_each_format_by_its_signature(string file, int count)
     {
         using PdfDocument document = PdfDocument.Create();
@@ -44,6 +47,58 @@ public sealed class ImageImportTests
         Assert.Equal(97 * 72 / 100.0, scan.Height, 6);
         Assert.Equal(45, document.Pages[first + 1].MediaBox.Width, 6);
         Assert.Contains(Invariant(203 * 72 / 200.0) + " 0 0 " + Invariant(97 * 72 / 100.0) + " 0 0 cm", Content(document, first), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(1, 300, 150, 300, 150)]
+    [InlineData(2, 100, 100, 254, 254)]
+    [InlineData(0, 2, 1, 72, 72)]
+    public void Append_image_pages_sizes_jpeg_pages_by_the_jfif_density(int units, int x, int y, double dpiX, double dpiY)
+    {
+        byte[] jpeg = ImportTesting.JpegFile();
+        byte[] jfif = [0xFF, 0xE0, 0, 16, .. "JFIF\0"u8, 1, 2, (byte)units, (byte)(x >> 8), (byte)x, (byte)(y >> 8), (byte)y, 0, 0];
+        byte[] file = [.. jpeg[..2], .. jfif, .. jpeg[2..]];
+        using PdfDocument document = PdfDocument.Create();
+        int first = document.Pages.Count;
+
+        document.AppendImagePages(file);
+
+        PdfImage image = document.CreateImageFromJpeg(file);
+        Assert.Equal(image.Width * 72 / dpiX, document.Pages[first].MediaBox.Width, 6);
+        Assert.Equal(image.Height * 72 / dpiY, document.Pages[first].MediaBox.Height, 6);
+    }
+
+    [Theory]
+    [InlineData(1, 11811, 5906, 11811 * 0.0254, 5906 * 0.0254)]
+    [InlineData(0, 3, 1, 72, 72)]
+    public void Append_image_pages_sizes_png_pages_by_the_phys_chunk(byte unit, uint x, uint y, double dpiX, double dpiY)
+    {
+        byte[] body = new byte[9];
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(body, x);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(body.AsSpan(4), y);
+        body[8] = unit;
+        byte[] png = PngSamples.WithChunk(PngSamples.Rgb(30, 20, alpha: false, interlaced: false), "pHYs", body);
+        using PdfDocument document = PdfDocument.Create();
+        int first = document.Pages.Count;
+
+        document.AppendImagePages(png);
+
+        Assert.Equal(30 * 72 / dpiX, document.Pages[first].MediaBox.Width, 6);
+        Assert.Equal(20 * 72 / dpiY, document.Pages[first].MediaBox.Height, 6);
+    }
+
+    [Fact]
+    public void Append_image_pages_makes_a_page_per_animation_frame()
+    {
+        using PdfDocument document = PdfDocument.Create();
+        int first = document.Pages.Count;
+
+        document.AppendImagePages(ImportTesting.File("webp-animated.webp"));
+        document.AppendImagePages(ImportTesting.File("gif-animated.gif"));
+
+        Assert.Equal(first + 9, document.Pages.Count);
+        Assert.Equal(64, document.Pages[first].MediaBox.Width, 6);
+        Assert.Equal(32, document.Pages[first + 4].MediaBox.Width, 6);
     }
 
     [Fact]

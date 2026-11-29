@@ -69,6 +69,60 @@ internal static class ImageImportTarget
         {
             throw new InvalidOperationException("The same GIF made a second image.");
         }
+
+        // Every frame composited (issue #751): each the logical screen's size, the same images when made again.
+        IReadOnlyList<PdfImage> frames;
+        try
+        {
+            frames = document.CreateImagesFromGif(gif);
+        }
+        catch (Exception e) when (Refused(e))
+        {
+            return;
+        }
+
+        foreach (PdfImage frame in frames)
+        {
+            Check(frame);
+        }
+
+        if (!frames.Select(i => i.Stream).SequenceEqual(document.CreateImagesFromGif(gif).Select(i => i.Stream)))
+        {
+            throw new InvalidOperationException("The same GIF made other frames.");
+        }
+    }
+
+    /// <summary>
+    /// The <c>webp</c> target (issue #751): an input that starts with <c>RIFF</c> is imported as it is; any other input is wrapped
+    /// as a valid container whose bitstream is the fuzzer's bytes (byte 0 picks lossless, lossy, lossy with lossless or raw alpha,
+    /// or a two-frame animation; bytes 1 and 2 the size, 1 to 64), so that the VP8 and VP8L decoders see the data past their
+    /// headers. Every frame must decode to its size and be the same image when made again.
+    /// </summary>
+    /// <remarks>RFC 9649 §2 and §3; RFC 6386 §9 to §15; ISO 32000-2 §8.9.5, §11.6.5.2.</remarks>
+    public static void WebP(ReadOnlySpan<byte> data)
+    {
+        byte[] webp = data.StartsWith("RIFF"u8) ? data.ToArray() : SynthesizeWebP(data);
+        using PdfDocument document = PdfDocument.Create(Options);
+        IReadOnlyList<PdfImage> frames;
+        try
+        {
+            frames = document.CreateImagesFromWebP(webp);
+        }
+        catch (Exception e) when (Refused(e))
+        {
+            return;
+        }
+
+        foreach (PdfImage frame in frames)
+        {
+            Check(frame);
+        }
+
+        if (!ReferenceEquals(frames[0].Stream, document.CreateImageFromWebP(webp).Stream)
+            || !frames.Select(i => i.Stream).SequenceEqual(document.CreateImagesFromWebP(webp).Select(i => i.Stream)))
+        {
+            throw new InvalidOperationException("The same WebP made other images.");
+        }
     }
 
     public static void Bmp(ReadOnlySpan<byte> data)
@@ -170,6 +224,44 @@ internal static class ImageImportTarget
         byte[] palette = [.. Enumerable.Range(0, 3 << bits).Select(i => (byte)(i * 37))];
         return ImportSamples.Gif(width, height, indices, palette, interlaced: (data[3] & 1) != 0, transparent: (data[3] & 2) != 0 ? data[3] >> 4 : -1, local: (data[3] & 4) != 0);
     }
+
+    private static byte[] SynthesizeWebP(ReadOnlySpan<byte> data)
+    {
+        if (data.Length < 4)
+        {
+            return [];
+        }
+
+        int width = 1 + (data[1] % 64);
+        int height = 1 + (data[2] % 64);
+        ReadOnlySpan<byte> rest = data[3..];
+        byte[] lossless = [0x2F, (byte)(width - 1), (byte)(((width - 1) >> 8) | ((height - 1) << 6)), (byte)((height - 1) >> 2), (byte)(((height - 1) >> 10) | 0x10), .. rest];
+        int first = rest.Length / 2;
+        int tag = (first << 5) | 0x10;
+        byte[] lossy = [(byte)tag, (byte)(tag >> 8), (byte)(tag >> 16), 0x9D, 0x01, 0x2A, (byte)width, (byte)(width >> 8), (byte)height, (byte)(height >> 8), .. rest];
+        byte[] vp8x = [0x10, 0, 0, 0, (byte)(width - 1), 0, 0, (byte)(height - 1), 0, 0];
+        return (data[0] % 5) switch
+        {
+            0 => Riff(Chunk("VP8L", lossless)),
+            1 => Riff(Chunk("VP8 ", lossy)),
+            2 => Riff(Chunk("VP8X", vp8x), Chunk("ALPH", [0x05, .. lossless[5..]]), Chunk("VP8 ", lossy)),
+            3 => Riff(Chunk("VP8X", vp8x), Chunk("ALPH", [(byte)(data[3] & 0x0C), .. rest]), Chunk("VP8 ", lossy)),
+            _ => Riff(
+                Chunk("VP8X", [0x12, 0, 0, 0, (byte)(width - 1), 0, 0, (byte)(height - 1), 0, 0]),
+                Chunk("ANIM", [0, 0, 0, 0, 0, 0]),
+                Chunk("ANMF", [0, 0, 0, 0, 0, 0, (byte)(width - 1), 0, 0, (byte)(height - 1), 0, 0, 0, 0, 0, 1, .. Chunk("VP8L", lossless)]),
+                Chunk("ANMF", [0, 0, 0, 0, 0, 0, (byte)(width - 1), 0, 0, (byte)(height - 1), 0, 0, 0, 0, 0, 0, .. Chunk("VP8 ", lossy)])),
+        };
+    }
+
+    private static byte[] Riff(params byte[][] chunks)
+    {
+        byte[] body = [.. "WEBP"u8, .. chunks.SelectMany(c => c)];
+        return [.. "RIFF"u8, (byte)body.Length, (byte)(body.Length >> 8), (byte)(body.Length >> 16), (byte)(body.Length >> 24), .. body];
+    }
+
+    private static byte[] Chunk(string type, byte[] payload) =>
+        [.. System.Text.Encoding.ASCII.GetBytes(type), (byte)payload.Length, (byte)(payload.Length >> 8), (byte)(payload.Length >> 16), (byte)(payload.Length >> 24), .. payload, .. (payload.Length % 2 == 1 ? new byte[] { 0 } : [])];
 
     private static byte[] SynthesizeBmp(ReadOnlySpan<byte> data)
     {

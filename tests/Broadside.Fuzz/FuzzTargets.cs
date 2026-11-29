@@ -82,6 +82,7 @@ internal static class FuzzTargets
         ["tiff"] = ImageImportTarget.Tiff,
         ["gif"] = ImageImportTarget.Gif,
         ["bmp"] = ImageImportTarget.Bmp,
+        ["webp"] = ImageImportTarget.WebP,
         ["jpeg-reader"] = JpegReaderTarget.Target,
         ["platform-image-eligibility"] = PlatformImageEligibilityTarget.Target,
         ["filter-ccitt"] = CcittTarget.Target,

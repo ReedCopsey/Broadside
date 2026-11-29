@@ -88,6 +88,44 @@ internal sealed class ToUnicodeMap
         return Create(file, parent);
     }
 
+    /// <summary>
+    /// Lists the codes this map, or the one it uses, has an entry for under any code length, up to <paramref name="max"/>; a code
+    /// may be listed more than once. An identity map lists every code up to <paramref name="max"/> and 0xFFFF.
+    /// </summary>
+    /// <param name="max">The largest code listed.</param>
+    /// <returns>The codes, each of which <see cref="TryMap"/> may map.</returns>
+    public IEnumerable<uint> ListCodes(uint max)
+    {
+        for (ToUnicodeMap? map = this; map is not null; map = map.Parent)
+        {
+            if (map._identity)
+            {
+                for (uint code = 0; code <= Math.Min(max, 0xFFFFu); code++)
+                {
+                    yield return code;
+                }
+
+                continue;
+            }
+
+            foreach (IntervalTable table in map._tables)
+            {
+                for (int index = 0; index < table.Count; index++)
+                {
+                    (uint low, uint high) = table.GetInterval(index);
+                    for (uint code = low; code <= Math.Min(high, max); code++)
+                    {
+                        yield return code;
+                        if (code == uint.MaxValue)
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>Maps a character code to its Unicode text.</summary>
     /// <param name="code">The code's value.</param>
     /// <param name="length">The code's length in bytes, 1 to 4.</param>

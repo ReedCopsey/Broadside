@@ -71,6 +71,16 @@ public static class SavingDiagnostics
     public static DiagnosticCode DuplicateObjectsMerged { get; } = new(nameof(DuplicateObjectsMerged), DiagnosticArea.Saving, DiagnosticSeverity.Information, "ISO 32000-2 §7.3.10, §7.5.3",
         "The save found objects identical to another object it writes and wrote each of them once, with every reference to a duplicate written as a reference to the object kept. This records how many objects merged and the stream data saved.");
 
+    /// <summary>Gets the <c>FontSubsetsMerged</c> code.</summary>
+    /// <remarks>ISO 32000-2 §9.9.2</remarks>
+    public static DiagnosticCode FontSubsetsMerged { get; } = new(nameof(FontSubsetsMerged), DiagnosticArea.Saving, DiagnosticSeverity.Information, "ISO 32000-2 §9.9.2",
+        "The save found several subsets of one font program and wrote each such set as one subset holding the glyphs of all of them, with every reference to another font of the set written as a reference to the font kept. This records how many fonts merged and the program bytes before and after.");
+
+    /// <summary>Gets the <c>FontSubsetNotMerged</c> code.</summary>
+    /// <remarks>ISO 32000-2 §9.9.2</remarks>
+    public static DiagnosticCode FontSubsetNotMerged { get; } = new(nameof(FontSubsetNotMerged), DiagnosticArea.Saving, DiagnosticSeverity.Information, "ISO 32000-2 §9.9.2",
+        "A save that merges font subsets left a subset as it is, although another font has the same name: its kind is not merged, its objects are shared, or its program, encoding, widths or ToUnicode text conflict with the others. The message says why.");
+
     /// <summary>Gets every code of this area, in declaration order.</summary>
     internal static DiagnosticCode[] Codes { get; } =
     [
@@ -87,5 +97,7 @@ public static class SavingDiagnostics
         ConformanceOverridden,
         InvoiceNotPdfA3,
         DuplicateObjectsMerged,
+        FontSubsetsMerged,
+        FontSubsetNotMerged,
     ];
 }

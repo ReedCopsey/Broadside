@@ -577,13 +577,15 @@ def _checksum(data: bytes) -> int:
     return sum(struct.unpack(">%dI" % (len(data) // 4), data)) & 0xFFFFFFFF
 
 
-def minimal_truetype() -> tuple[bytes, dict[int, int]]:
+def minimal_truetype(keep: list[int] | None = None) -> tuple[bytes, dict[int, int]]:
     """Builds a TrueType font with .notdef, 'H' and 'I' drawn from rectangles.
 
     Returns the font program and a map of character code to advance width
     (1000 units per em). Only the tables FreeType, Windows and macOS need to
     load a bare TrueType are present: head, hhea, maxp, OS/2, hmtx, cmap, loca,
-    glyf, name, post.
+    glyf, name, post. With ``keep`` (glyph ids, .notdef first), a subset as a
+    CIDFontType2 embeds it (9.9.2): only those glyphs, renumbered in that order,
+    and no cmap (9.7.4.2).
     """
     upem = 1000
     glyphs = [
@@ -594,6 +596,10 @@ def minimal_truetype() -> tuple[bytes, dict[int, int]]:
     ]
     advances = [500, 800, 400]
     chars = {0x48: 1, 0x49: 2}
+    if keep is not None:
+        glyphs = [glyphs[g] for g in keep]
+        advances = [advances[g] for g in keep]
+        chars = {c: keep.index(g) for c, g in chars.items() if g in keep}
 
     glyf = bytearray()
     loca = []
@@ -642,6 +648,8 @@ def minimal_truetype() -> tuple[bytes, dict[int, int]]:
 
     tables = {b"OS/2": os2, b"cmap": cmap, b"glyf": bytes(glyf), b"head": head, b"hhea": hhea,
               b"hmtx": hmtx, b"loca": loca_tbl, b"maxp": maxp, b"name": name, b"post": post}
+    if keep is not None:
+        del tables[b"cmap"]
     tags = sorted(tables)
     n = len(tags)
     es = n.bit_length() - 1
@@ -8112,6 +8120,44 @@ def gen_duplicate_images() -> bytes:
     ], binary=True)
 
 
+def gen_duplicate_font_subsets() -> bytes:
+    """9.9.2, 9.7.4.2, 9.7.6, 9.10.3 (issue #731): three pages, as a merge of three documents leaves them, each showing text in its
+    own subset of ``minimal_truetype()`` as a Type 0 font (Identity-H) over a CIDFontType2 whose CIDs are the program's glyph ids.
+    Page 1: ``ABCDEF+BroadsideMinimal`` shows "H" (CID 1) from a subset of .notdef and H, CIDToGIDMap stream CID 1 -> 1. Page 2:
+    ``GHIJKL+BroadsideMinimal`` shows "I" (CID 2) from a subset of .notdef and I, CIDToGIDMap stream CID 2 -> 1. Page 3:
+    ``MNOPQR+BroadsideMinimal`` shows "HI" from the whole program with CIDToGIDMap /Identity. Every font has W and a ToUnicode
+    CMap. A save that merges font subsets writes one font for the three pages."""
+    codespace = b"1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n"
+    fonts = [
+        (b"ABCDEF", [0, 1], b"\x00\x00\x00\x01", b"<0001>", b"1 [800]", b"1 beginbfchar\n<0001> <0048>\nendbfchar\n"),
+        (b"GHIJKL", [0, 2], b"\x00\x00\x00\x00\x00\x01", b"<0002>", b"2 [400]", b"1 beginbfchar\n<0002> <0049>\nendbfchar\n"),
+        (b"MNOPQR", None, None, b"<00010002>", b"1 [800 400]", b"2 beginbfchar\n<0001> <0048>\n<0002> <0049>\nendbfchar\n"),
+    ]
+    kids = [3 + 10 * index for index in range(len(fonts))]
+    objects = [(1, catalog()), (2, pages(kids))]
+    for index, (tag, keep, cid_map, shown, widths, mappings) in enumerate(fonts):
+        n = 3 + 10 * index
+        name = tag + b"+BroadsideMinimal"
+        program, _ = minimal_truetype(keep)
+        map_entry = b"/CIDToGIDMap %d 0 R" % (n + 7) if cid_map is not None else b"/CIDToGIDMap /Identity"
+        objects += [
+            (n, page(contents=n + 1, font=n + 2)),
+            (n + 1, stream(b"", b"BT /F1 24 Tf 72 700 Td %s Tj ET" % shown)),
+            (n + 2, b"<< /Type /Font /Subtype /Type0 /BaseFont /%s /Encoding /Identity-H /DescendantFonts [%d 0 R] "
+                    b"/ToUnicode %d 0 R >>" % (name, n + 3, n + 6)),
+            (n + 3, b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /%s "
+                    b"/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor %d 0 R "
+                    b"/W [%s] %s >>" % (name, n + 4, widths, map_entry)),
+            (n + 4, b"<< /Type /FontDescriptor /FontName /%s /Flags 4 /FontBBox [0 0 700 700] /ItalicAngle 0 "
+                    b"/Ascent 800 /Descent -200 /CapHeight 700 /StemV 200 /FontFile2 %d 0 R >>" % (name, n + 5)),
+            (n + 5, stream(b"/Length1 %d" % len(program), program)),
+            (n + 6, to_unicode(codespace, mappings)),
+        ]
+        if cid_map is not None:
+            objects.append((n + 7, stream(b"", cid_map)))
+    return simple_file(objects, binary=True)
+
+
 def gen_redact_pii() -> bytes:
     """Personal data for search and redact (issue #633): an email address, a US Social Security number and a card number split
     across kerned TJ elements (9.4.3 Table 107), a card number broken across two lines, and an email address and a number in an
@@ -8394,6 +8440,7 @@ FILES = {
     "clipping-paths.pdf": gen_clipping_paths,
     "clip-before-path.pdf": gen_clip_before_path,
     "duplicate-images.pdf": gen_duplicate_images,
+    "duplicate-font-subsets.pdf": gen_duplicate_font_subsets,
     "redact-pii.pdf": gen_redact_pii,
     "text-replace.pdf": gen_text_replace,
     "pdfa4e-3d.pdf": gen_pdfa4e_3d,

@@ -37,6 +37,7 @@
   declarations.pdf,
   default-colorspaces.pdf,
   destinations-all.pdf,
+  duplicate-font-subsets.pdf,
   duplicate-images.pdf,
   embedded-files.pdf,
   empty-page.pdf,

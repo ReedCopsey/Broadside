@@ -584,6 +584,23 @@ Broadside.PdfDocument.AddBatesNumbers(Broadside.PdfBatesNumbering! numbering, Sy
 Broadside.PdfARuleViolation.Reference.get -> Broadside.Objects.CosReference?
 Broadside.PdfARuleViolation.Reference.init -> void
 Broadside.PdfAValidation
+Broadside.PdfDocument.ValidatePdfUA(Broadside.PdfUAConformance? conformance = null) -> Broadside.PdfUAValidation!
+Broadside.PdfUARuleViolation
+Broadside.PdfUARuleViolation.Checkpoint.get -> string?
+Broadside.PdfUARuleViolation.Checkpoint.init -> void
+Broadside.PdfUARuleViolation.Message.get -> string!
+Broadside.PdfUARuleViolation.Message.init -> void
+Broadside.PdfUARuleViolation.PdfUARuleViolation() -> void
+Broadside.PdfUARuleViolation.PdfUARuleViolation(string! Rule, string! Message) -> void
+Broadside.PdfUARuleViolation.Reference.get -> Broadside.Objects.CosReference?
+Broadside.PdfUARuleViolation.Reference.init -> void
+Broadside.PdfUARuleViolation.Rule.get -> string!
+Broadside.PdfUARuleViolation.Rule.init -> void
+Broadside.PdfUAValidation
+Broadside.PdfUAValidation.Conformance.get -> Broadside.PdfUAConformance
+Broadside.PdfUAValidation.MachineUncheckable.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfUAValidation.WellTagged.get -> Broadside.PdfWellTaggedConformance
+Broadside.PdfUAValidation.WellTaggedConformant.get -> Broadside.PdfWellTaggedConformance
 Broadside.IPdfRuleViolation
 Broadside.IPdfRuleViolation.Clause.get -> string!
 Broadside.IPdfRuleViolation.Message.get -> string!
@@ -597,6 +614,7 @@ Broadside.PdfConformanceValidation<TViolation>.RulesNotChecked.get -> System.Col
 Broadside.PdfConformanceValidation<TViolation>.Violations.get -> System.Collections.Generic.IReadOnlyList<TViolation>!
 Broadside.PdfAValidation.Conformance.get -> Broadside.PdfAConformance
 Broadside.PdfDocument.ValidatePdfA(Broadside.PdfAConformance? conformance = null) -> Broadside.PdfAValidation!
+Broadside.PdfUARuleViolation.Clause.get -> string!
 static Broadside.Diagnostics.TextDiagnostics.OcrBoundsInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.TextDiagnostics.OcrConfidenceInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.TextDiagnostics.OcrPageSizeInvalid.get -> Broadside.Diagnostics.DiagnosticCode!

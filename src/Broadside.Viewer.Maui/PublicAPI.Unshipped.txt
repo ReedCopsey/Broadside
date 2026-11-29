@@ -40,3 +40,4 @@ static readonly Broadside.Viewer.Maui.PdfAttachmentsPanel.ViewerProperty -> Micr
 static readonly Broadside.Viewer.Maui.PdfLayersPanel.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Broadside.Viewer.Maui.PdfSidebar.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!
 Broadside.Viewer.Maui.PdfSidebar.AttachmentOpening -> System.EventHandler<Broadside.Viewer.AttachmentOpeningEventArgs!>?
+Broadside.Viewer.Maui.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?

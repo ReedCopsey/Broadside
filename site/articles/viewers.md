@@ -187,3 +187,21 @@ using (history.BeginGroup("Stamp pages"))
 ```
 
 A step restores what it captured: the entries of the annotation and field dictionaries the edit changed, written back into the same live dictionaries, with appearance streams kept by reference rather than copied. The history knows only the edits it is told of. An edit made around the layer, such as `PdfPage.AddTextAnnotation` called directly, is not undoable. If such an edit changed what a step restores, undoing that step returns false, reports a `ViewerEditHistoryRestoreFailed` warning in `PdfDocument.Diagnostics`, and clears the redo stack. A step whose page was removed is dropped with every older step, and closing the session clears the history. `EditHistoryOptions` sets the step limit (100 by default; the oldest steps drop) and the merge window in which value edits of one field merge into one step (one second by default).
+
+## Annotation tools
+
+Every view has `Tools`, an `AnnotationTools` over its annotation layer and text selection. Set `Active` and the next pointer gesture draws instead of panning or selecting: `Ink` and `Highlighter` draw freehand strokes, `Line`, `Arrow`, `Rectangle` and `Ellipse` follow a rubber band from press to release, `Polygon` and `PolyLine` take a vertex per tap and finish on a double tap or Enter, `Highlight`, `Underline`, `StrikeOut` and `Squiggly` mark the selected text (at once when text is already selected, otherwise the text you drag over), `Note`, `FreeText` and `Stamp` are placed with a tap, and `Eraser` removes what it touches. A pen's eraser end (or barrel button, where the platform reports one) erases whatever the tool. Escape abandons the gesture in progress.
+
+```csharp
+AnnotationTools tools = view.Tools!;
+tools.Active = AnnotationToolKind.Ink;
+tools.Style = tools.Style with { Color = new PdfDeviceColor(0.8, 0, 0), Width = 3 };
+tools.IsSticky = true;               // stay in a shape tool after one annotation (the pen, highlighter and eraser always stay)
+tools.UserNameAsAuthor = true;       // opt in: write Environment.UserName as each annotation's author (T); off by default
+tools.StampName = "Draft";           // one of AnnotationTools.StandardStampNames
+tools.Changed += (_, _) => status.Text = tools.LastError ?? "";
+```
+
+Each tool remembers its own style (`GetToolStyle`, `SetToolStyle`). Shift constrains a rectangle to a square, an ellipse to a circle and a line or polygon edge to 45°. While you draw, the view shows the stroke or rubber band as an overlay over the page; the finished annotation reaches the screen through the annotation layer, redrawing only the overlay tiles it covers. Ink strokes drawn within 1.5 seconds of each other on one page join one ink annotation and undo as one step, a drag of the eraser undoes as one step, and every other tool's annotation is one step in the view's `EditHistory`. Strokes are simplified to within half a pixel at the current zoom; a stroke that never moves is dropped, a second finger during a stroke cancels it, and a drag that leaves the page is clamped to its crop box. On a document whose permissions withhold annotating, or whose certification signature does not permit annotations (DocMDP `P` below 3), `IsReadOnly` is true and the tools add nothing.
+
+Free text is placed empty, at a default size on a tap or the size you drag; type its text through `Annotations.Edit(target, a => a.Contents = text)`. Pressure, custom stamp images and measurement tools are not part of this release.

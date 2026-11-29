@@ -59,6 +59,8 @@ internal sealed class ViewerController : IAsyncDisposable
     private TextSelection? _selection;
     private DocumentSearch? _search;
     private AnnotationLayer? _annotations;
+    private AnnotationTools? _tools;
+    private int _toolPointer = -1;
     private AccessibilityBridge? _bridge;
     private FormFilling? _filling;
     private AnnotationTarget? _editorTarget;
@@ -91,6 +93,7 @@ internal sealed class ViewerController : IAsyncDisposable
         Pan,
         Select,
         Annotation,
+        Tool,
     }
 
     /// <summary>Gets the id the JavaScript side knows this viewer by.</summary>
@@ -207,6 +210,9 @@ internal sealed class ViewerController : IAsyncDisposable
         _annotations.History = new EditHistory(session); // Ctrl+Z and Ctrl+Y undo and redo the view's edits (#638)
         _annotations.ActionRequested += OnActionRequested;
         _annotations.Changed += (_, _) => Wake();
+        _tools = new AnnotationTools(_annotations, _selection);
+        _tools.PreviewChanged += (_, _) => Wake(); // the preview is an overlay over the frame (ADR 0006)
+        _tools.Changed += (_, _) => Wake();
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };
         _annotations.Accessibility = _bridge;
         _annotations.XfaFormDetected += (_, e) => _owner.RaiseXfaForm(e);
@@ -313,6 +319,9 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>Gets the annotation layer of the open document.</summary>
     public AnnotationLayer? Annotations => _annotations;
 
+    /// <summary>The annotation tools of the open document (#637): pointer input goes to them first while one is active.</summary>
+    public AnnotationTools? Tools => _tools;
+
     /// <summary>Gets the form filling of the open document.</summary>
     public FormFilling? Forms => _filling;
 
@@ -384,7 +393,7 @@ internal sealed class ViewerController : IAsyncDisposable
         Wake();
     }
 
-    public void PointerDown(int pointerId, PointerKind kind, double x, double y, int clicks, InputModifiers modifiers)
+    public void PointerDown(int pointerId, PointerKind kind, double x, double y, int clicks, InputModifiers modifiers, bool eraser = false)
     {
         if (_input is null)
         {
@@ -392,6 +401,30 @@ internal sealed class ViewerController : IAsyncDisposable
         }
 
         _touched = kind != PointerKind.Mouse; // a finger leaves no hover behind: only a mouse's hover is drawn
+
+        if (_mode == PointerMode.Tool)
+        {
+            // A second finger during a stroke: the stroke is abandoned (#637).
+            _tools?.PointerCancel();
+            _mode = PointerMode.None;
+            _toolPointer = -1;
+            Wake();
+            return;
+        }
+
+        if (_mode == PointerMode.None && _tools is { } tools && (tools.Active != AnnotationToolKind.None || eraser) && TryGetPagePoint(x, y, out PagePoint toolPoint))
+        {
+            // The annotation tools take the press before the annotation layer, the text selection and the input model (#637).
+            tools.Zoom = _input.Viewport.Zoom;
+            tools.Constrain = (modifiers & InputModifiers.Shift) != 0;
+            if (tools.PointerDown(toolPoint, kind, eraser: eraser))
+            {
+                _toolPointer = pointerId;
+                _mode = PointerMode.Tool;
+                Wake();
+                return;
+            }
+        }
 
         if (_mode == PointerMode.Pan)
         {
@@ -475,6 +508,14 @@ internal sealed class ViewerController : IAsyncDisposable
                 }
 
                 return 1;
+            case PointerMode.Tool:
+            case PointerMode.None when _tools?.GesturePage is not null: // a polygon's next edge follows the pointer between taps
+                if (_tools?.GesturePage is int toolPage && (pointerId == _toolPointer || _mode == PointerMode.None))
+                {
+                    _tools.PointerMove(ToolPoint(toolPage, x, y));
+                }
+
+                return 0;
         }
 
         if (!TryGetPagePoint(x, y, out PagePoint point))
@@ -502,6 +543,17 @@ internal sealed class ViewerController : IAsyncDisposable
         _mode = mode == PointerMode.Pan && --_panPointers > 0 ? PointerMode.Pan : PointerMode.None;
         switch (mode)
         {
+            case PointerMode.Tool when pointerId == _toolPointer:
+                _toolPointer = -1;
+                if (_tools?.GesturePage is int toolPage)
+                {
+                    _tools.PointerUp(ToolPoint(toolPage, x, y));
+                }
+
+                break;
+            case PointerMode.Tool:
+                _mode = PointerMode.Tool; // another pointer's release: the tool's own press is still down
+                break;
             case PointerMode.Annotation:
                 if (TryGetPagePoint(x, y, out PagePoint point))
                 {
@@ -532,7 +584,17 @@ internal sealed class ViewerController : IAsyncDisposable
 
     public void PointerCancel(int pointerId)
     {
-        if (_mode == PointerMode.Annotation)
+        if (_mode == PointerMode.Tool && pointerId != _toolPointer)
+        {
+            return;
+        }
+
+        if (_mode == PointerMode.Tool)
+        {
+            _tools?.PointerCancel();
+            _toolPointer = -1;
+        }
+        else if (_mode == PointerMode.Annotation)
         {
             _annotations?.PointerCancel();
         }
@@ -633,6 +695,12 @@ internal sealed class ViewerController : IAsyncDisposable
         {
             case "Enter" when _annotations!.Focused is { } focused:
                 _annotations.Activate(focused);
+                return true;
+            case "Enter" when _tools is { Active: AnnotationToolKind.Polygon or AnnotationToolKind.PolyLine, GesturePage: not null } tools:
+                tools.Finish();
+                return true;
+            case "Escape" when _tools is { GesturePage: not null } tools:
+                tools.PointerCancel();
                 return true;
             case "Escape":
                 _selection!.Clear();
@@ -1219,6 +1287,23 @@ internal sealed class ViewerController : IAsyncDisposable
             }
         }
 
+        // The annotation tools' stroke or rubber band in progress (#637): op 9 sets its color (0xAARRGGBB), op 10 fills a segment's quad.
+        if (_tools?.Preview is { } preview)
+        {
+            int strokes = preview.GetStrokeQuads(layout, viewport, _quads);
+            if (strokes > _quads.Length)
+            {
+                _quads = new Quad[strokes * 2];
+                strokes = preview.GetStrokeQuads(layout, viewport, _quads);
+            }
+
+            Add(ref records, 9, preview.Argb);
+            foreach (Quad quad in _quads.AsSpan(0, strokes))
+            {
+                Add(ref records, 10, quad.BottomLeft.X, quad.BottomLeft.Y, quad.BottomRight.X, quad.BottomRight.Y, quad.TopRight.X, quad.TopRight.Y, quad.TopLeft.X, quad.TopLeft.Y);
+            }
+        }
+
         // Links and fields show they are live: pressed while a pointer holds them, hovered under a mouse (#350).
         AnnotationLayer annotations = _annotations!;
         if (annotations.Pressed is { } pressed && annotations.GetRole(pressed) != AnnotationRole.Annotation)
@@ -1290,6 +1375,10 @@ internal sealed class ViewerController : IAsyncDisposable
         records++;
     }
 
+    /// <summary>A view point on the page of the tools' gesture, on or off the page (the tools clamp it to the crop box).</summary>
+    private PagePoint ToolPoint(int page, double x, double y) =>
+        _zoom is not null && _input is not null ? _zoom.Layout.ViewportToPage(_input.Viewport, page, x * _ratio, y * _ratio) : new PagePoint(page, double.NaN, double.NaN);
+
     private bool TryGetPagePoint(double x, double y, out PagePoint point)
     {
         if (_zoom is null || _input is null)
@@ -1326,6 +1415,8 @@ internal sealed class ViewerController : IAsyncDisposable
         _search?.Dispose();
         _search = null;
         _annotations?.ActionRequested -= OnActionRequested;
+        _tools?.PointerCancel();
+        _tools = null;
         _annotations = null;
         _filling?.Changed -= OnFillingChanged;
         _filling = null;

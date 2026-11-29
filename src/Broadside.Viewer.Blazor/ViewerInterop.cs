@@ -112,8 +112,8 @@ internal static partial class ViewerInterop
         Get(id)?.Resize(width, height, pixelRatio);
 
     [JSExport]
-    internal static void OnPointerDown(int id, int pointerId, int kind, double x, double y, int clicks, int modifiers) =>
-        Get(id)?.PointerDown(pointerId, (PointerKind)kind, x, y, clicks, (InputModifiers)modifiers);
+    internal static void OnPointerDown(int id, int pointerId, int kind, double x, double y, int clicks, int modifiers, bool eraser) =>
+        Get(id)?.PointerDown(pointerId, (PointerKind)kind, x, y, clicks, (InputModifiers)modifiers, eraser);
 
     [JSExport]
     internal static int OnPointerMove(int id, int pointerId, double x, double y) => Get(id)?.PointerMove(pointerId, x, y) ?? 0;

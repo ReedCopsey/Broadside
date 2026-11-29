@@ -191,6 +191,12 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     public AnnotationLayer? Annotations => _controller.Annotations;
 
     /// <summary>
+    /// Gets the annotation tools of the open document, or null: set <see cref="AnnotationTools.Active"/> to draw ink, shapes and
+    /// markups, place notes and stamps, or erase; a pen's eraser end or barrel button erases (#637).
+    /// </summary>
+    public AnnotationTools? Tools => _controller.Tools;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one
     /// commit per edit through the form API (filling through the view saves the same file as filling through the API).
     /// </summary>
@@ -323,7 +329,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
         PointerKind kind = Kind(point.PointerDeviceType);
         bool primary = kind != PointerKind.Mouse || point.Properties.IsLeftButtonPressed;
         Focus(FocusState.Pointer);
-        if (_controller.PointerPressed(e.Pointer.PointerId, kind, point.Position.X, point.Position.Y, KeyNames.Modifiers(e.KeyModifiers), primary))
+        if (_controller.PointerPressed(e.Pointer.PointerId, kind, point.Position.X, point.Position.Y, KeyNames.Modifiers(e.KeyModifiers), primary, point.Properties.IsEraser || point.Properties.IsBarrelButtonPressed))
         {
             _surface.CapturePointer(e.Pointer);
             e.Handled = true;

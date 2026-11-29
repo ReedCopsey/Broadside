@@ -183,6 +183,12 @@ public sealed class PdfView : FrameworkElement, IViewerHost, IDocumentViewer, ID
     public AnnotationLayer? Annotations => Controller.Annotations;
 
     /// <summary>
+    /// Gets the annotation tools of the open document, or null: set <see cref="AnnotationTools.Active"/> to draw ink, shapes and
+    /// markups, place notes and stamps, or erase; a pen's eraser end (an inverted stylus) erases (#637).
+    /// </summary>
+    public AnnotationTools? Tools => Controller.Tools;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one
     /// commit per edit through the form API (filling through the view saves the same file as filling through the API).
     /// </summary>
@@ -467,7 +473,7 @@ public sealed class PdfView : FrameworkElement, IViewerHost, IDocumentViewer, ID
         Focus();
         Point p = e.GetPosition(this);
         e.StylusDevice.Capture(this);
-        Controller.PointerDown(PenPointers + e.StylusDevice.Id, PointerKind.Pen, p.X, p.Y, 1, KeyNames.Modifiers(Keyboard.Modifiers));
+        Controller.PointerDown(PenPointers + e.StylusDevice.Id, PointerKind.Pen, p.X, p.Y, 1, KeyNames.Modifiers(Keyboard.Modifiers), e.StylusDevice.Inverted);
         e.Handled = true;
     }
 

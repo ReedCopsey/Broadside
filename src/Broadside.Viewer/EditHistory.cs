@@ -102,6 +102,37 @@ public sealed class EditHistory
 
     private IEditStep? Top => _undo.Count > 0 ? _undo[^1] : null;
 
+    /// <summary>Gets the step on top of the undo stack, or <see langword="null"/> (also while a group is open).</summary>
+    internal IEditStep? LastStep => _group is null ? Top : null;
+
+    /// <summary>
+    /// Joins the latest step to <paramref name="earlier"/>, the one under it, as one group named <paramref name="name"/> (a set of ink
+    /// strokes drawn one after another, #637): an earlier group of that name takes the step in. Nothing changes, and the result is
+    /// <see langword="null"/>, when a group is open or the two are not the top two steps, or the saved state lies between them.
+    /// </summary>
+    internal IEditStep? JoinLast(IEditStep earlier, string name)
+    {
+        if (_group is not null || _undo.Count < 2 || !ReferenceEquals(_undo[^2], earlier) || ReferenceEquals(earlier, _savedTop))
+        {
+            return null;
+        }
+
+        IEditStep later = _undo[^1];
+        IEditStep[] steps = earlier is GroupEditStep { } group && string.Equals(group.Name, name, StringComparison.Ordinal)
+            ? [.. group.Steps, later]
+            : [earlier, later];
+        var joined = new GroupEditStep(name, steps);
+        if (ReferenceEquals(later, _savedTop))
+        {
+            _savedTop = joined;
+        }
+
+        _undo.RemoveRange(_undo.Count - 2, 2);
+        _undo.Add(joined);
+        Changed?.Invoke(this, EventArgs.Empty);
+        return joined;
+    }
+
     /// <summary>Reverts the latest step.</summary>
     /// <returns>
     /// Whether a step was undone: <see langword="false"/> when there was none, a group is open, the session is closed, or the step could

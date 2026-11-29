@@ -195,6 +195,12 @@ public sealed class PdfView : ContentView, IViewerHost, IDocumentViewer, IDispos
     public AnnotationLayer? Annotations => _controller.Annotations;
 
     /// <summary>
+    /// Gets the annotation tools of the open document, or null: set <see cref="AnnotationTools.Active"/> to draw ink, shapes and
+    /// markups, place notes and stamps, or erase (#637).
+    /// </summary>
+    public AnnotationTools? Tools => _controller.Tools;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one
     /// commit per edit through the form API (filling through the view saves the same file as filling through the API).
     /// </summary>

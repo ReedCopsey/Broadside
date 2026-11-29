@@ -72,3 +72,4 @@ Broadside.Viewer.Avalonia.PdfSidebar.AttachmentOpening -> System.EventHandler<Br
 Broadside.Viewer.Avalonia.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.Avalonia.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.Avalonia.PdfSidebar.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!
+Broadside.Viewer.Avalonia.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?

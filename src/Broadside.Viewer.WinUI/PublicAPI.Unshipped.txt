@@ -72,3 +72,4 @@ Broadside.Viewer.WinUI.PdfSidebar.AttachmentOpening -> System.EventHandler<Broad
 Broadside.Viewer.WinUI.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.WinUI.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.WinUI.PdfSidebar.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
+Broadside.Viewer.WinUI.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?

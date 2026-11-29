@@ -263,6 +263,15 @@ External OCR output (issue #649), for `HocrParserTests` and `AltoParserTests` an
 | `ocr-page.hocr` | hOCR in the shape Tesseract 5 writes: XHTML 1.0 with the `ocr-system` and `ocr-capabilities` metas, one `ocr_page` (`bbox 0 0 2480 3508`), an `ocr_carea` and an `ocr_par` with `lang='eng'`, two `ocr_line` elements (`baseline`, `x_size`; the second `textangle 90`) and four `ocrx_word` elements with `bbox` and `x_wconf`, one wrapped in `<strong>` and one holding `&amp;`. | hOCR 1.2 (`ocr_page`, `ocr_line`, `ocrx_word`, `bbox`, `x_wconf`, `textangle`) | `xmllint --noout`: well-formed | One page of two lines: `Invoice`, `No.`, `A&B`; `vertical` at 90 degrees; language `en` |
 | `ocr-page.alto.xml` | ALTO 2 in the shape ABBYY FineReader writes, pixel units: `Description` with `MeasurementUnit` and `OCRProcessing`, `Styles`, a `Page` 2550 by 3300 with `TopMargin` and `PrintSpace`, one `TextBlock` (`LANG="de"`) of two `TextLine` elements (the second `LANG="en"`) whose `String` elements carry `HPOS`, `VPOS`, `WIDTH`, `HEIGHT`, `CONTENT` and `WC`, with `SP` and `HYP` between them. | ALTO 2.0 (`Page`, `TextBlock`, `TextLine`, `String`, `WC`, `LANG`) | `xmllint --noout`: well-formed | One page of two lines: `Rechnung`, `Nr.`, `17&4` (de); `Invoice` (en) |
 
+
+## SVG files
+
+SVG images for the SVG importer (issue #643), for `SvgImportTests` and as the seeds of the `svg` and `svg-css` fuzz targets. They are not PDF files, so `Corpus.cs` and the PDF theories leave them out (they list `*.pdf` only); `generate.py` writes them with the rest.
+
+| File | Feature | Clauses | How to verify | Result |
+|---|---|---|---|---|
+| `svg-features.svg` | Every supported element group: a linear gradient with `spreadMethod="reflect"` and a translucent stop, a radial gradient inheriting its stops through `href` with a focal point, a user-space tiling `pattern`, a `clipPath` in `objectBoundingBox` units, a luminance `mask`, a group with `opacity` and a transform list, path data with `Q`, `T` and `A`, a dashed stroke, `mix-blend-mode: multiply`, `use` of a `symbol` with a view box, and `text` with a bold `tspan`. | SVG 1.1 §5.6, §7.6, §8.3, §11.4, §13.2, §13.3, §14.3, §14.4; ISO 32000-2 §8.7.3, §8.7.4.5, §11.6.5, §11.6.6 | `xmllint --noout`: well-formed; renders in a browser | Imports with no diagnostic |
+| `svg-styled.svg` | A `<style>` sheet in CDATA: type, class, id, attribute (`[data-state="on"]`), descendant and child selectors, `:first-child`, `!important` winning over the `style` attribute, the `font` shorthand, and an `@media` block. | SVG 1.1 §6.3, §6.4; CSS 2.1 §6.4; Selectors Level 3 §9 | `xmllint --noout`: well-formed | Imports with one `SvgStyleInvalid` diagnostic (the skipped `@media` block) |
 ## Adding a file
 
 Add a `gen_<name>` function to `generate.py`, register it in `FILES`, run the script, verify with the tools above, and add a row here with the clause(s) it exercises and what the external tools report. Keep each file to one feature; if a test needs two features combined, that is a new file.

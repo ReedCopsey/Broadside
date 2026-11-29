@@ -623,3 +623,12 @@ Redaction	RedactionFormRemovedWhole	Warning	ISO 32000-2 §8.10.1
 Redaction	RedactionFormCopied	Information	ISO 32000-2 §8.10.1
 Redaction	RedactionInvalidatesSignatures	Information	ISO 32000-2 §12.8
 Redaction	RedactionMatchNotLocated	Warning	ISO 32000-2 §9.4.3
+Svg	SvgSizeMissing	Warning	SVG 1.1 §7.2
+Svg	SvgFeatureUnsupported	Warning	SVG 1.1 §15
+Svg	SvgValueInvalid	Warning	SVG 1.1 Appendix F.2
+Svg	SvgReferenceMissing	Warning	SVG 1.1 §5.3.1
+Svg	SvgReferenceCycle	Warning	SVG 1.1 §5.6
+Svg	SvgStyleInvalid	Warning	SVG 1.1 §6.3
+Svg	SvgImageInvalid	Warning	SVG 1.1 §5.7
+Svg	SvgFontNotFound	Warning	ISO 32000-2 §9.6.2
+Svg	SvgTextNotEncodable	Warning	ISO 32000-2 §9.4.3

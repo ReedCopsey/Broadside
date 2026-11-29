@@ -31,7 +31,7 @@ Broadside.AssociatedFileReader                          document
 Broadside.Structure.KidReader                           structure-tree
 Broadside.Structure.AttributeReader                     structure-tree
 Broadside.XmpPacketReader                               xmp
-Broadside.XmpXmlReader                                  xmp-xml xmp xfdf-import
+Broadside.XmpXmlReader                                  xmp-xml xmp xfdf-import svg
 Broadside.Forms.FormData.FdfReader                      fdf-import
 Broadside.Forms.FormData.XfdfReader                     xfdf-import
 Broadside.Text.HocrReader                               hocr
@@ -109,3 +109,11 @@ Broadside.Signatures.TimestampProtocol                  timestamp-response
 Broadside.Signatures.PdfPreparedSignature              prepared-signature-state
 Broadside.Signatures.Validation.OcspResponse            ocsp-response cms
 Broadside.Signatures.Validation.RevocationList          crl cms
+
+# SVG import (issue #643)
+Broadside.Graphics.Svg.SvgPathParser                    svg
+Broadside.Graphics.Svg.SvgTransformParser               svg svg-css
+Broadside.Graphics.Svg.SvgColorParser                   svg svg-css
+Broadside.Graphics.Svg.SvgDocument                      svg
+Broadside.Css.CssStyleSheet                             svg-css svg
+Broadside.Css.CssSelector                               svg-css svg

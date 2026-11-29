@@ -18,7 +18,7 @@
 
   <ItemGroup>
     <Compile Include="../Broadside.Tests/Document/TestPdf.cs" Link="Shared/TestPdf.cs" />
-    <None Include="../Corpus/layout-two-column-untagged.pdf;../Corpus/layout-two-column-tagged.pdf;../Corpus/tagged-structure.pdf" LinkBase="Corpus" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Corpus/layout-two-column-untagged.pdf;../Corpus/layout-two-column-tagged.pdf;../Corpus/tagged-structure.pdf;../Corpus/encrypted-user-password.pdf" LinkBase="Corpus" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -20,7 +20,11 @@ const STYLE = `
 .bs-a11y [data-bs-box]{position:absolute}
 .bs-a11y :focus{outline:none}
 .bs-a11y :focus-visible{outline:2px solid #1a73e8;outline-offset:0}
-.bs-viewer>.bs-field{position:absolute;display:none;box-sizing:border-box;margin:0;padding:0 2px;border:1px solid #1a73e8;background:#fff;color:#000;font-family:Helvetica,Arial,sans-serif;resize:none;outline:none;user-select:text;-webkit-user-select:text;touch-action:auto}`;
+.bs-viewer>.bs-field{position:absolute;display:none;box-sizing:border-box;margin:0;padding:0 2px;border:1px solid #1a73e8;background:#fff;color:#000;font-family:Helvetica,Arial,sans-serif;resize:none;outline:none;user-select:text;-webkit-user-select:text;touch-action:auto}
+.bs-viewer>.bs-password{position:absolute;inset:0;margin:auto;max-width:360px;height:fit-content;box-sizing:border-box;padding:16px;background:#fff;color:#000;border:1px solid #888;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:11;font:14px system-ui,sans-serif;user-select:text;-webkit-user-select:text;touch-action:auto}
+.bs-password>p{margin:0 0 8px}
+.bs-password>input{display:block;box-sizing:border-box;width:100%;margin:0 0 12px;padding:4px}
+.bs-password>div{display:flex;justify-content:flex-end;gap:8px}`;
 
 async function exportsOf() {
   if (interop === null) {
@@ -78,8 +82,9 @@ export async function attach(id, elementId) {
   };
 
   const inEditor = (e) => v.editor && v.editor.contains(e.target);
+  const inDialog = (e) => e.target instanceof Element && e.target.closest(".bs-dialog") !== null; // the password box (#664)
   host.addEventListener("pointerdown", (e) => {
-    if (inEditor(e)) return; // the field editor places its own caret (#218)
+    if (inEditor(e) || inDialog(e)) return; // the field editor places its own caret (#218)
     if (e.pointerType === "mouse" && e.button !== 0) return;
     host.setPointerCapture(e.pointerId);
     host.focus({ preventScroll: true });
@@ -108,7 +113,7 @@ export async function attach(id, elementId) {
     e.preventDefault();
   }, { signal, passive: false });
   host.addEventListener("keydown", (e) => {
-    if (inEditor(e)) return; // handled by the field editor's own listener
+    if (inEditor(e) || inDialog(e)) return; // handled by the field editor's (or the dialog's) own listener
     if (x.OnKeyDown(id, e.key, modifiers(e))) e.preventDefault();
   }, { signal });
   host.addEventListener("copy", (e) => {
@@ -443,6 +448,39 @@ export function focusNode(id, elementId, follow) {
   if (active && active !== document.body && v && !v.host.contains(active)) return true;
   if (active !== element) element.focus({ preventScroll: true });
   return true;
+}
+
+// Issue #664: "Open file" clicks the viewer's hidden <input type=file> (Blazor's InputFile reads the file); resolves to whether one
+// was picked, false when the picker was dismissed.
+export function pickFile(elementId) {
+  const input = document.getElementById(elementId)?.querySelector("input.bs-file-input");
+  if (!input) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const done = (picked) => {
+      input.removeEventListener("change", changed);
+      input.removeEventListener("cancel", canceled);
+      resolve(picked);
+    };
+    const changed = () => done(input.files !== null && input.files.length > 0);
+    const canceled = () => done(false);
+    input.addEventListener("change", changed);
+    input.addEventListener("cancel", canceled);
+    input.value = "";
+    input.click();
+  });
+}
+
+// Issue #664: downloads a saved document. The bytes are a view over the WebAssembly heap, valid during the call only: slice() copies them.
+export function download(bytes, fileName, mimeType) {
+  const url = URL.createObjectURL(new Blob([bytes.slice()], { type: mimeType }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
 export function writeClipboard(text) {

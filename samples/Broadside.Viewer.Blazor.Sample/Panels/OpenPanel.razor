@@ -9,6 +9,13 @@
   <p class="hint">The file stays in your browser: Broadside reads and renders it in WebAssembly, nothing is uploaded.</p>
 </section>
 
+<section class="panel-section" data-section="file-commands">
+  <h3>Viewer file commands</h3>
+  <PdfToolbar Viewer="Demo.Viewer" Options="FileCommands" />
+  <p class="hint">The viewer's own <code>file.open</code> and <code>file.download</code> commands: an encrypted file asks for its password
+    over the viewer, and a download is saved as an incremental update with your edits.</p>
+</section>
+
 <section class="panel-section">
   <h3>From a URL</h3>
   <form class="row" @onsubmit="OpenAddressAsync">
@@ -37,6 +44,7 @@
 
 @code {
   private const long MaxFileSize = 256L * 1024 * 1024;
+  private static readonly ViewerToolbarOptions FileCommands = new ViewerToolbarOptions().WithItems(ViewerCommandIds.FileOpen, ViewerCommandIds.FileDownload);
   private string _address = "";
 
   private async Task OpenFileAsync(InputFileChangeEventArgs e)

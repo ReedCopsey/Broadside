@@ -86,6 +86,15 @@ internal static partial class ViewerInterop
     [JSImport("writeClipboard", Module)]
     public static partial void WriteClipboard(string text);
 
+    /// <summary>Clicks the viewer's hidden file input; resolves to whether a file was picked (issue #664).</summary>
+    [JSImport("pickFile", Module)]
+    [return: JSMarshalAs<JSType.Promise<JSType.Boolean>>]
+    public static partial Task<bool> PickFile(string elementId);
+
+    /// <summary>Hands the browser a file to download, through a <c>Blob</c>: the bytes are copied before the call returns (issue #664).</summary>
+    [JSImport("download", Module)]
+    public static partial void Download([JSMarshalAs<JSType.MemoryView>] Span<byte> bytes, string fileName, string mimeType);
+
     [JSImport("openEditor", Module)]
     public static partial void OpenEditor(int id, int kind, string value, int maxLength, [JSMarshalAs<JSType.Array<JSType.String>>] string[] options, string selected, string label, bool required);
 

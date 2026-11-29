@@ -107,6 +107,22 @@ public sealed class ContentRunTests
     }
 
     [Fact]
+    public void A_form_every_processor_of_a_composite_skips_leaves_the_operators_after_it_reported()
+    {
+        // An editor runs behind a composite (with its operator recorder); both skip forms, and the operators after the Do still arrive.
+        byte[] file = Broadside.TestSupport.ContentSamples.OnePage(
+            "/Fm0 Do 0 0 m 1 1 l S"u8.ToArray(),
+            "/XObject << /Fm0 5 0 R >>",
+            Broadside.TestSupport.ContentSamples.Stream("0 0 1 1 re f", "/Type /XObject /Subtype /Form /BBox [0 0 1 1]"));
+        using PdfDocument document = PdfDocument.Open(file);
+        var editor = new FormSkippingEditor();
+
+        document.Pages[0].RewriteContent(editor);
+
+        Assert.Equal(["0 PaintXObject", "1 MoveTo", "2 LineTo", "3 Stroke"], editor.Seen);
+    }
+
+    [Fact]
     public void A_processor_can_run_another_page_from_inside_a_callback()
     {
         using PdfDocument document = PdfDocument.Open(ContentPdf.Build("0 0 m 1 1 l S 2 2 m 3 3 l S"));
@@ -134,6 +150,17 @@ public sealed class ContentRunTests
 }
 
 /// <summary>Records what the context says at the start of a run.</summary>
+internal sealed class FormSkippingEditor : ContentEditor
+{
+    public List<string> Seen { get; } = [];
+
+    public override ContentEvents Events => ContentEvents.Operators | ContentEvents.Forms;
+
+    public override ContentVisit BeginForm(in FormEvent form, ContentContext context) => ContentVisit.Skip;
+
+    public override void VisitOperator(in ContentOperator op, ContentContext context) => Seen.Add($"{CurrentOperator} {op.Code}");
+}
+
 internal sealed class ContextProbe : ContentProcessor
 {
     public PdfDocument? Document { get; private set; }

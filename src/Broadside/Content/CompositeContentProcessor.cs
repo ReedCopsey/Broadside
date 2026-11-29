@@ -209,6 +209,12 @@ public sealed class CompositeContentProcessor : ContentProcessor
             }
         }
 
+        if (!anyEnters)
+        {
+            // The interpreter sends no end event for a nested stream the composite skips, so undo the level counted above.
+            UndoSkip();
+        }
+
         return anyEnters ? ContentVisit.Enter : ContentVisit.Skip;
     }
 
@@ -246,6 +252,12 @@ public sealed class CompositeContentProcessor : ContentProcessor
             {
                 anyEnters = true;
             }
+        }
+
+        if (!anyEnters)
+        {
+            // The interpreter sends no end event for a nested stream the composite skips, so undo the level counted above.
+            UndoSkip();
         }
 
         return anyEnters ? ContentVisit.Enter : ContentVisit.Skip;
@@ -300,6 +312,14 @@ public sealed class CompositeContentProcessor : ContentProcessor
             {
                 _processors[index].MarkedContentPoint(mc, context);
             }
+        }
+    }
+
+    private void UndoSkip()
+    {
+        for (int index = 0; index < _skipDepth.Length; index++)
+        {
+            _skipDepth[index]--;
         }
     }
 

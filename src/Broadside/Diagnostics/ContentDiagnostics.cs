@@ -46,6 +46,11 @@ public static class ContentDiagnostics
     public static DiagnosticCode ContentFormCycle { get; } = new(nameof(ContentFormCycle), DiagnosticArea.Content, DiagnosticSeverity.Warning, "ISO 32000-2 §8.8, §8.10",
         "A form XObject, glyph description or soft-mask group would run inside itself; it is not run again, which breaks the cycle.");
 
+    /// <summary>Gets the <c>ContentFormCopied</c> code: a form XObject was copied so that an edit inside it leaves its other uses as they were.</summary>
+    /// <remarks>ISO 32000-2 §8.10.1</remarks>
+    public static DiagnosticCode ContentFormCopied { get; } = new(nameof(ContentFormCopied), DiagnosticArea.Content, DiagnosticSeverity.Information, "ISO 32000-2 §8.10.1",
+        "Content inside a form XObject was edited (an image replaced or removed). The form is copied and the copy edited, so whatever else paints the original keeps it; the file grows by the copy.");
+
     /// <summary>Gets the <c>ContentInlineImageLengthMissing</c> code.</summary>
     /// <remarks>ISO 32000-2 §8.9.7</remarks>
     public static DiagnosticCode ContentInlineImageLengthMissing { get; } = new(nameof(ContentInlineImageLengthMissing), DiagnosticArea.Content, DiagnosticSeverity.Information, "ISO 32000-2 §8.9.7",
@@ -162,6 +167,7 @@ public static class ContentDiagnostics
         ContentPostScriptXObject,
         ContentFormInvalid,
         ContentFormCycle,
+        ContentFormCopied,
         ContentInlineImageLengthMissing,
         ContentPropertiesMissing,
         ContentMarkedContentUnbalanced,

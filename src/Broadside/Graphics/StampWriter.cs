@@ -74,7 +74,8 @@ internal static class StampWriter
     /// <summary>
     /// Draws the text stamp <paramref name="stamp"/> on <paramref name="texts"/>.Length pages from <paramref name="first"/>, page
     /// <c>first + i</c> showing <paramref name="texts"/>[i] as given (no tokens), attached to <paramref name="edges"/>. Every text is
-    /// laid out before any page changes, so a text the font cannot show changes nothing (issue #646).
+    /// laid out before any page changes, so a text the font cannot show changes nothing (issue #646). Each artifact carries its
+    /// text as <c>ActualText</c> (ISO 32000-2 §14.9.4), so assistive technology reads the number, not the glyphs (issue #733).
     /// </summary>
     public static void StampTexts(PdfDocument document, PdfStamp stamp, int first, string[] texts, PdfArtifactEdges edges, string parameter)
     {
@@ -88,7 +89,7 @@ internal static class StampWriter
 
         for (int index = 0; index < texts.Length; index++)
         {
-            Draw(document, document.Pages[first + index], stamp, blocks[index], form: null, edges);
+            Draw(document, document.Pages[first + index], stamp, blocks[index], form: null, edges, texts[index]);
         }
     }
 
@@ -159,7 +160,7 @@ internal static class StampWriter
         }
     }
 
-    private static void Draw(PdfDocument document, PdfPage page, PdfStamp stamp, TextBlock? text, PdfFormXObject? form, PdfArtifactEdges edges = PdfArtifactEdges.None)
+    private static void Draw(PdfDocument document, PdfPage page, PdfStamp stamp, TextBlock? text, PdfFormXObject? form, PdfArtifactEdges edges = PdfArtifactEdges.None, string? actualText = null)
     {
         Frame frame = Frame.Of(page, stamp.Boundary, stamp.FollowPageRotation);
         (double width, double height, Matrix content) = stamp.Kind switch
@@ -195,7 +196,7 @@ internal static class StampWriter
             canvas.BeginOptionalContent(group);
         }
 
-        canvas.BeginArtifact(stamp.ArtifactType, stamp.ArtifactSubtype, edges, Bounds(placement, width, height));
+        canvas.BeginArtifact(stamp.ArtifactType, stamp.ArtifactSubtype, edges, Bounds(placement, width, height), actualText);
         canvas.SaveState();
         if (stamp.Opacity < 1)
         {

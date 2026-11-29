@@ -1,6 +1,7 @@
 using Broadside.Fonts;
 using Broadside.Graphics;
 using Broadside.Objects;
+using Broadside.Structure;
 using Broadside.TestSupport;
 using Broadside.Text;
 
@@ -87,6 +88,21 @@ public sealed class BatesNumberingTests
         Assert.Contains("100", refused.Message, StringComparison.Ordinal);
         Assert.Equal(98, bates.NextNumber);
         Assert.All(document.Pages, page => Assert.False(page.Dictionary.ContainsKey(KnownNames.Contents)));
+    }
+
+    [Fact]
+    public void Each_number_is_the_actual_text_of_its_artifact()
+    {
+        using PdfDocument document = PdfDocument.Create();
+        document.Pages.Add(new PdfRectangle(0, 0, 612, 792));
+        var bates = new PdfBatesNumbering(document.GetStandard14Font(Standard14Font.Helvetica), 9).WithPrefix("ACME").WithSuffix("-\u00DC").WithNextNumber(7);
+
+        document.AddBatesNumbers(bates);
+
+        using PdfDocument reopened = PdfDocument.Open(CanvasTests.Saved(document));
+        string?[] actualTexts = [.. reopened.Pages.Select(page => new PdfPropertyList(new CosName("Artifact"), Assert.Single(HeaderFooterStampTests.Artifacts(page)), reopened).ActualText)];
+        Assert.Equal(["ACME000007-\u00DC", "ACME000008-\u00DC"], actualTexts);
+        Assert.Empty(reopened.Diagnostics);
     }
 
     [Fact]

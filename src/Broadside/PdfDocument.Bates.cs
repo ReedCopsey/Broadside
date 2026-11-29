@@ -20,7 +20,7 @@ public sealed partial class PdfDocument
     /// ISO 32000-2 §14.8.2.2.2 (Table 363): each number is drawn as a <see cref="PdfStamp"/> text that follows the page rotation, wrapped
     /// in a <c>Pagination</c> artifact with its bounding box, attached to the top or bottom edge it is aligned to. The subtype is the
     /// PDF 2.0 <c>Bates</c> when <see cref="Version"/> is 2.0 or later and <c>Footer</c> otherwise, so numbering never raises
-    /// the version. One font resource serves every page. A mutation of this document; <paramref name="numbering"/> is not thread-safe.
+    /// the version. The artifact's <c>ActualText</c> (§14.9.4) is the formatted number. One font resource serves every page. A mutation of this document; <paramref name="numbering"/> is not thread-safe.
     /// </remarks>
     public PdfBatesRange AddBatesNumbers(PdfBatesNumbering numbering, Range? pages = null)
     {

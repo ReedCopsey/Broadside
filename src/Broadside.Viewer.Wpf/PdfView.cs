@@ -32,7 +32,7 @@ namespace Broadside.Viewer.Wpf;
 /// </para>
 /// <para>ISO 32000-2 §12.3.2 (destinations), §12.5.6.5 (link annotations), §12.7 (interactive forms), §14.8, §14.9.3 and §14.11.2.</para>
 /// </remarks>
-public sealed class PdfView : FrameworkElement, IViewerHost, IDocumentViewer, IDisposable
+public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentViewer, IDisposable
 {
     /// <summary>Identifies the <see cref="Source"/> property: a file path or an http(s) address of the document to show.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(
@@ -76,6 +76,7 @@ public sealed class PdfView : FrameworkElement, IViewerHost, IDocumentViewer, ID
     public PdfView()
     {
         Controller = new ViewerController(this, FrameRenderer.CreateImage);
+        InitializeSigning();
         Focusable = true;
         FocusVisualStyle = null;
         ClipToBounds = true;

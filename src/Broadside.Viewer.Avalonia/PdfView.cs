@@ -36,7 +36,7 @@ namespace Broadside.Viewer.Avalonia;
 /// </para>
 /// <para>ISO 32000-2 §12.3.2 (destinations), §12.5.6.5 (link annotations), §12.7 (interactive forms), §14.8 and §14.11.2.</para>
 /// </remarks>
-public sealed class PdfView : Control, IDocumentViewer, IDisposable
+public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
 {
     /// <summary>The <see cref="Source"/> property: a file path or an http(s) address of the document to show.</summary>
     public static readonly StyledProperty<string?> SourceProperty = AvaloniaProperty.Register<PdfView, string?>(nameof(Source));
@@ -85,6 +85,7 @@ public sealed class PdfView : Control, IDocumentViewer, IDisposable
     internal PdfView(TimeProvider? time)
     {
         Controller = new ViewerController(new Host(this), time);
+        InitializeSigning();
         AddHandler(PointerTouchPadGestureMagnifyEvent, OnMagnify, RoutingStrategies.Bubble);
     }
 

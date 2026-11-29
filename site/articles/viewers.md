@@ -205,3 +205,42 @@ tools.Changed += (_, _) => status.Text = tools.LastError ?? "";
 Each tool remembers its own style (`GetToolStyle`, `SetToolStyle`). Shift constrains a rectangle to a square, an ellipse to a circle and a line or polygon edge to 45°. While you draw, the view shows the stroke or rubber band as an overlay over the page; the finished annotation reaches the screen through the annotation layer, redrawing only the overlay tiles it covers. Ink strokes drawn within 1.5 seconds of each other on one page join one ink annotation and undo as one step, a drag of the eraser undoes as one step, and every other tool's annotation is one step in the view's `EditHistory`. Strokes are simplified to within half a pixel at the current zoom; a stroke that never moves is dropped, a second finger during a stroke cancels it, and a drag that leaves the page is clamped to its crop box. On a document whose permissions withhold annotating, or whose certification signature does not permit annotations (DocMDP `P` below 3), `IsReadOnly` is true and the tools add nothing.
 
 Free text is placed empty, at a default size on a tap or the size you drag; type its text through `Annotations.Edit(target, a => a.Contents = text)`. Pressure, custom stamp images and measurement tools are not part of this release.
+
+## Signing
+
+Every view can sign the open document in two ways, labeled apart in its signature dialog so users do not confuse them:
+
+- **Add signature image** places an *electronic signature*: a drawn signature as an ink annotation, a typed name as a stamp drawn in a script font, or a PNG image as a stamp. It is an annotation like any other: undoable with Ctrl+Z, movable, and saved with the document.
+- **Sign with certificate** makes a *digital signature*: a new incremental revision signed with a certificate, into an unsigned signature field or a new visible area, whose appearance shows the drawn, typed or image signature (or, with none, the signer's name and the date).
+
+Clicking or tapping an unsigned signature field opens the dialog (`SignatureDialog`) for that field; handle `SignatureRequested` (`OnSignatureRequested` in Blazor) to open your own instead. `ShowSignatureDialog` (`ShowSignatureDialogAsync` in MAUI, Avalonia, WinUI and Uno) opens it with no field; the user then clicks the page to place a signature of the default size, or drags out its area. Escape abandons the placement.
+
+The views never read a certificate store and never see a private key. Before a digital signature, the view raises `CertificateRequested` (`OnCertificateRequested`); the app supplies an `IPdfSigner`, such as a `PdfCertificateSigner` for a certificate the user picked, or leaves it unset to cancel:
+
+```csharp
+view.CertificateRequested += (_, e) =>
+{
+    // Samples only: let the user pick from the personal store on Windows.
+    using var store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
+    store.Open(OpenFlags.ReadOnly);
+    X509Certificate2? certificate = PickCertificate(store.Certificates); // the app's own picker
+    e.Signer = certificate is null ? null : new PdfCertificateSigner(certificate);
+};
+```
+
+An app that asks asynchronously sets `PendingSigner` instead. The view signs off the UI thread, writes the signed file to memory and opens it in place at the same page and zoom; a signer that throws or a refused signature is reported through `Error` (`OnError`) and leaves the document as it was. Apps call `view.SignAsync(signer, request)` to sign without the dialog.
+
+The framework-free pieces are in `Broadside.Viewer`, for custom UIs and headless use: `SignaturePad` captures strokes (simplified as they finish) or holds a typed name (`SignaturePad.FromText`), `SigningFlow` places and signs (`PlaceInk`, `PlaceImage`, `SignAsync`) and lists the unsigned fields (`Fields`), and `SignatureDialogModel` is the dialog's state. `SigningFlow.ConfigureOptions` adjusts every signature's `PdfSignatureOptions`, for example to add a time-stamp server with `WithTimestampClient`. For a key that lives outside the process, `SigningFlow.PrepareSignature` writes the prepared file and returns what the remote signer signs (see [deferred signing](signatures.md)).
+
+```csharp
+var flow = new SigningFlow(view.Annotations!);
+var pad = new SignaturePad(400, 150);
+pad.PointerDown(20, 100); pad.PointerMove(380, 40); pad.PointerUp();
+flow.PlaceInk(0, new PdfRectangle(320, 80, 520, 150), pad, new PdfDeviceColor(0, 0, 0.45));
+
+using var output = new MemoryStream();
+await flow.SignAsync(output, new PdfCertificateSigner(certificate),
+    new SigningRequest("Approver", 0, default, pad, null, "Approved", "Lab"));
+```
+
+The document's permissions are enforced: a field locked by an earlier signature's field lock is listed with `IsLocked` and refused, a document certified with no changes permitted refuses both kinds, and one certified for form filling only refuses electronic signatures (an annotation would invalidate the certification). Problems with signatures already in the document do not block signing; they stay visible in the signatures panel. A document read through range requests is not signed in place: download it and open it locally first.

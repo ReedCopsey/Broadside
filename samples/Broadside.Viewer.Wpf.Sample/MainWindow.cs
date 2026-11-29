@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Security.Cryptography.X509Certificates;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -7,6 +8,7 @@ using System.Windows.Input;
 using Broadside.Fonts.Cmaps;
 using Broadside.Fonts.Standard14;
 using Broadside.Rendering;
+using Broadside.Signatures;
 using Microsoft.Win32;
 
 namespace Broadside.Viewer.Wpf.Sample;
@@ -44,6 +46,7 @@ internal sealed class MainWindow : Window
         AutomationProperties.SetName(_view, "Document");
         _view.StateChanged += (_, e) => ShowState(e.State);
         _view.Error += (_, e) => _message.Text = "Error: " + e.Exception.Message;
+        _view.CertificateRequested += (_, e) => e.Signer = PickSigner(); // the view never reads a certificate store (#639)
         _view.ActionRequested += (_, e) =>
         {
             // A link to a web page or another file is shown, never followed by the view; the user can open it from here.
@@ -98,6 +101,7 @@ internal sealed class MainWindow : Window
         toolbar.Children.Add(Button("↑", "PreviousMatch", () => Step(-1), "Previous match"));
         toolbar.Children.Add(Button("↓", "NextMatch", () => Step(1), "Next match"));
         toolbar.Children.Add(darkMode);
+        toolbar.Children.Add(Button("Sign…", "Sign", () => _view.ShowSignatureDialog(), "Add a signature"));
 
         var status = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4) };
         foreach (TextBlock block in new[] { _pageStatus, _zoomStatus, _selectionStatus, _searchStatus, _message })
@@ -230,6 +234,26 @@ internal sealed class MainWindow : Window
         _searchStatus.Text = search.Query.Length == 0
             ? string.Empty
             : string.Create(CultureInfo.InvariantCulture, $"{search.CurrentIndex + 1} of {search.MatchCount}{(search.IsSearchComplete ? string.Empty : "+")}");
+    }
+
+    // The sample's certificate picker: the user's personal store, through the Windows certificate selection dialog. Only certificates
+    // with a private key can sign; the key stays in the store, and the signer asks it for each signature.
+    private PdfCertificateSigner? PickSigner()
+    {
+        using var store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
+        store.Open(OpenFlags.ReadOnly);
+        var signing = new X509Certificate2Collection();
+        foreach (X509Certificate2 certificate in store.Certificates)
+        {
+            if (certificate.HasPrivateKey)
+            {
+                signing.Add(certificate);
+            }
+        }
+
+        X509Certificate2Collection picked = X509Certificate2UI.SelectFromCollection(
+            signing, "Sign with certificate", "Choose the certificate to sign the document with.", X509SelectionFlag.SingleSelection, new System.Windows.Interop.WindowInteropHelper(this).Handle);
+        return picked.Count == 1 ? new PdfCertificateSigner(picked[0]) : null;
     }
 
     private static Button Button(string text, string automationId, Action click, string? name = null)

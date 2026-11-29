@@ -134,6 +134,9 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <summary>Raised before the history undoes or redoes a step (the form filling abandons its uncommitted edit).</summary>
     internal event Action? HistoryRestoring;
 
+    /// <summary>Raised when a widget is activated (a click or Enter): a <see cref="SigningFlow"/> opens the dialog of an unsigned signature field (#639).</summary>
+    internal event Action<AnnotationTarget, PdfWidgetAnnotation>? WidgetActivated;
+
     /// <summary>Raised after the history undid or redid a step and the layer re-read the pages it touched.</summary>
     internal event Action? HistoryRestored;
 
@@ -592,6 +595,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
                     RaiseActions(widget, widgetAction);
                 }
 
+                WidgetActivated?.Invoke(target, widget);
                 break;
             default:
                 Select(target);

@@ -388,3 +388,132 @@ static Broadside.Viewer.AnnotationTools.StandardStampNames.get -> System.Collect
 static readonly Broadside.Viewer.AnnotationTools.InkJoinWindow -> System.TimeSpan
 Broadside.Viewer.AnnotationToolPreview.Argb.get -> uint
 Broadside.Viewer.AnnotationToolPreview.GetStrokeQuads(Broadside.Viewer.PageLayout! layout, in Broadside.Viewer.Viewport viewport, System.Span<Broadside.Graphics.Quad> destination) -> int
+Broadside.Viewer.SignatureFieldItem
+Broadside.Viewer.SignatureFieldItem.IsLocked.get -> bool
+Broadside.Viewer.SignatureFieldItem.IsLocked.init -> void
+Broadside.Viewer.SignatureFieldItem.Name.get -> string!
+Broadside.Viewer.SignatureFieldItem.Name.init -> void
+Broadside.Viewer.SignatureFieldItem.PageIndex.get -> int
+Broadside.Viewer.SignatureFieldItem.PageIndex.init -> void
+Broadside.Viewer.SignatureFieldItem.Rectangle.get -> Broadside.PdfRectangle
+Broadside.Viewer.SignatureFieldItem.Rectangle.init -> void
+Broadside.Viewer.SignatureFieldItem.SignatureFieldItem(string! Name, int PageIndex, Broadside.PdfRectangle Rectangle, bool IsLocked) -> void
+Broadside.Viewer.SignaturePad
+Broadside.Viewer.SignaturePad.Changed -> System.EventHandler?
+Broadside.Viewer.SignaturePad.Clear() -> void
+Broadside.Viewer.SignaturePad.Font.get -> Broadside.Fonts.PdfCanvasFont?
+Broadside.Viewer.SignaturePad.FontSize.get -> double
+Broadside.Viewer.SignaturePad.Height.get -> double
+Broadside.Viewer.SignaturePad.IsDrawing.get -> bool
+Broadside.Viewer.SignaturePad.IsEmpty.get -> bool
+Broadside.Viewer.SignaturePad.PointerDown(double x, double y, double pressure = 0.5) -> void
+Broadside.Viewer.SignaturePad.PointerMove(double x, double y, double pressure = 0.5) -> void
+Broadside.Viewer.SignaturePad.PointerUp() -> void
+Broadside.Viewer.SignaturePad.SignaturePad(double width, double height) -> void
+Broadside.Viewer.SignaturePad.StrokeWidth.get -> double
+Broadside.Viewer.SignaturePad.StrokeWidth.set -> void
+Broadside.Viewer.SignaturePad.Strokes.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<Broadside.Graphics.PathPoint>!>!
+Broadside.Viewer.SignaturePad.Text.get -> string?
+Broadside.Viewer.SignaturePad.TextOrigin.get -> Broadside.Graphics.PathPoint
+Broadside.Viewer.SignaturePad.ToPng(double scale, Broadside.Graphics.PdfColor color) -> byte[]!
+Broadside.Viewer.SignaturePad.Width.get -> double
+Broadside.Viewer.SignaturePlacement
+Broadside.Viewer.SignaturePlacement.Area.get -> Broadside.PdfRectangle
+Broadside.Viewer.SignaturePlacement.Area.init -> void
+Broadside.Viewer.SignaturePlacement.FieldName.get -> string?
+Broadside.Viewer.SignaturePlacement.FieldName.init -> void
+Broadside.Viewer.SignaturePlacement.PageIndex.get -> int
+Broadside.Viewer.SignaturePlacement.PageIndex.init -> void
+Broadside.Viewer.SignaturePlacement.SignaturePlacement(int PageIndex, Broadside.PdfRectangle Area, string? FieldName) -> void
+Broadside.Viewer.SignaturePlacementEventArgs
+Broadside.Viewer.SignaturePlacementEventArgs.Field.get -> Broadside.Viewer.SignatureFieldItem?
+Broadside.Viewer.SignaturePlacementEventArgs.Placement.get -> Broadside.Viewer.SignaturePlacement!
+Broadside.Viewer.SigningFlow
+Broadside.Viewer.SigningFlow.BeginPlacement() -> void
+Broadside.Viewer.SigningFlow.CanPlaceElectronic.get -> bool
+Broadside.Viewer.SigningFlow.CanSign.get -> bool
+Broadside.Viewer.SigningFlow.CancelPlacement() -> void
+Broadside.Viewer.SigningFlow.Changed -> System.EventHandler?
+Broadside.Viewer.SigningFlow.ConfigureOptions.get -> System.Action<Broadside.Signatures.PdfSignatureOptions!>?
+Broadside.Viewer.SigningFlow.ConfigureOptions.set -> void
+Broadside.Viewer.SigningFlow.FieldRequested -> System.EventHandler<Broadside.Viewer.SignaturePlacementEventArgs!>?
+Broadside.Viewer.SigningFlow.Fields.get -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.SignatureFieldItem!>!
+Broadside.Viewer.SigningFlow.History.get -> Broadside.Viewer.EditHistory?
+Broadside.Viewer.SigningFlow.IsPlacing.get -> bool
+Broadside.Viewer.SigningFlow.IsSigning.get -> bool
+Broadside.Viewer.SigningFlow.Layer.get -> Broadside.Viewer.AnnotationLayer!
+Broadside.Viewer.SigningFlow.PlaceImage(int pageIndex, Broadside.PdfRectangle area, System.ReadOnlyMemory<byte> png) -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.SigningFlow.PlaceInk(int pageIndex, Broadside.PdfRectangle area, Broadside.Viewer.SignaturePad! pad, Broadside.Annotations.PdfDeviceColor! color) -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.SigningFlow.Placed -> System.EventHandler<Broadside.Viewer.SignaturePlacementEventArgs!>?
+Broadside.Viewer.SigningFlow.PlacementPointerDown(in Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.SigningFlow.PlacementPointerUp(in Broadside.Viewer.PagePoint point) -> Broadside.Viewer.SignaturePlacement?
+Broadside.Viewer.SigningFlow.PrepareSignature(System.IO.Stream! output, System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, Broadside.Viewer.SigningRequest! request, System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>? chain = null) -> Broadside.Signatures.PdfPreparedSignature!
+Broadside.Viewer.SigningFlow.Session.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.SigningFlow.SignAsync(System.IO.Stream! output, Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.SigningFlow.SigningFlow(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.EditHistory? history = null) -> void
+Broadside.Viewer.SigningRequest
+Broadside.Viewer.SigningRequest.Area.get -> Broadside.PdfRectangle
+Broadside.Viewer.SigningRequest.Area.init -> void
+Broadside.Viewer.SigningRequest.Certify.get -> bool
+Broadside.Viewer.SigningRequest.Certify.init -> void
+Broadside.Viewer.SigningRequest.FieldName.get -> string?
+Broadside.Viewer.SigningRequest.FieldName.init -> void
+Broadside.Viewer.SigningRequest.Image.get -> System.ReadOnlyMemory<byte>?
+Broadside.Viewer.SigningRequest.Image.init -> void
+Broadside.Viewer.SigningRequest.Location.get -> string?
+Broadside.Viewer.SigningRequest.Location.init -> void
+Broadside.Viewer.SigningRequest.Pad.get -> Broadside.Viewer.SignaturePad?
+Broadside.Viewer.SigningRequest.Pad.init -> void
+Broadside.Viewer.SigningRequest.PageIndex.get -> int
+Broadside.Viewer.SigningRequest.PageIndex.init -> void
+Broadside.Viewer.SigningRequest.Reason.get -> string?
+Broadside.Viewer.SigningRequest.Reason.init -> void
+Broadside.Viewer.SigningRequest.SigningRequest(string? FieldName, int PageIndex, Broadside.PdfRectangle Area, Broadside.Viewer.SignaturePad? Pad, System.ReadOnlyMemory<byte>? Image, string? Reason, string? Location, bool Certify = false) -> void
+const Broadside.Viewer.SignaturePad.MinimumSpacing = 0.75 -> double
+const Broadside.Viewer.SignaturePad.SimplificationTolerance = 0.35 -> double
+const Broadside.Viewer.SigningFlow.DefaultHeight = 60 -> double
+const Broadside.Viewer.SigningFlow.DefaultWidth = 180 -> double
+const Broadside.Viewer.SigningFlow.DragThreshold = 4 -> double
+static Broadside.Viewer.SignaturePad.FromText(string! name, Broadside.Fonts.PdfCanvasFont! font, double width, double height) -> Broadside.Viewer.SignaturePad!
+Broadside.Viewer.CertificateRequestedEventArgs
+Broadside.Viewer.CertificateRequestedEventArgs.CertificateRequestedEventArgs(Broadside.Viewer.SigningRequest! request) -> void
+Broadside.Viewer.CertificateRequestedEventArgs.PendingSigner.get -> System.Threading.Tasks.Task<Broadside.Signatures.IPdfSigner?>?
+Broadside.Viewer.CertificateRequestedEventArgs.PendingSigner.set -> void
+Broadside.Viewer.CertificateRequestedEventArgs.Request.get -> Broadside.Viewer.SigningRequest!
+Broadside.Viewer.CertificateRequestedEventArgs.Request.set -> void
+Broadside.Viewer.CertificateRequestedEventArgs.Signer.get -> Broadside.Signatures.IPdfSigner?
+Broadside.Viewer.CertificateRequestedEventArgs.Signer.set -> void
+Broadside.Viewer.SignatureDialogModel
+Broadside.Viewer.SignatureDialogModel.AddElectronic() -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.SignatureDialogModel.CanAddElectronic.get -> bool
+Broadside.Viewer.SignatureDialogModel.CanSignDigitally.get -> bool
+Broadside.Viewer.SignatureDialogModel.Changed -> System.EventHandler?
+Broadside.Viewer.SignatureDialogModel.Clear() -> void
+Broadside.Viewer.SignatureDialogModel.Color.get -> Broadside.Annotations.PdfDeviceColor!
+Broadside.Viewer.SignatureDialogModel.Color.set -> void
+Broadside.Viewer.SignatureDialogModel.CreateRequest() -> Broadside.Viewer.SigningRequest!
+Broadside.Viewer.SignatureDialogModel.Field.get -> Broadside.Viewer.SignatureFieldItem?
+Broadside.Viewer.SignatureDialogModel.Flow.get -> Broadside.Viewer.SigningFlow!
+Broadside.Viewer.SignatureDialogModel.HasSignature.get -> bool
+Broadside.Viewer.SignatureDialogModel.Image.get -> System.ReadOnlyMemory<byte>?
+Broadside.Viewer.SignatureDialogModel.Image.set -> void
+Broadside.Viewer.SignatureDialogModel.Kind.get -> Broadside.Viewer.SignatureInputKind
+Broadside.Viewer.SignatureDialogModel.Kind.set -> void
+Broadside.Viewer.SignatureDialogModel.Location.get -> string?
+Broadside.Viewer.SignatureDialogModel.Location.set -> void
+Broadside.Viewer.SignatureDialogModel.Pad.get -> Broadside.Viewer.SignaturePad!
+Broadside.Viewer.SignatureDialogModel.Placement.get -> Broadside.Viewer.SignaturePlacement?
+Broadside.Viewer.SignatureDialogModel.Placement.set -> void
+Broadside.Viewer.SignatureDialogModel.Reason.get -> string?
+Broadside.Viewer.SignatureDialogModel.Reason.set -> void
+Broadside.Viewer.SignatureDialogModel.SignatureDialogModel(Broadside.Viewer.SigningFlow! flow, Broadside.Viewer.SignaturePlacement? placement = null, double padWidth = 400, double padHeight = 150) -> void
+Broadside.Viewer.SignatureDialogModel.TypedFont.get -> System.Func<Broadside.PdfDocument!, Broadside.Fonts.PdfCanvasFont!>?
+Broadside.Viewer.SignatureDialogModel.TypedFont.set -> void
+Broadside.Viewer.SignatureDialogModel.TypedName.get -> string!
+Broadside.Viewer.SignatureDialogModel.TypedName.set -> void
+Broadside.Viewer.SignatureInputKind
+Broadside.Viewer.SignatureInputKind.Draw = 0 -> Broadside.Viewer.SignatureInputKind
+Broadside.Viewer.SignatureInputKind.Image = 2 -> Broadside.Viewer.SignatureInputKind
+Broadside.Viewer.SignatureInputKind.Type = 1 -> Broadside.Viewer.SignatureInputKind
+const Broadside.Viewer.SignatureDialogModel.DigitalLabel = "Sign with certificate" -> string!
+const Broadside.Viewer.SignatureDialogModel.ElectronicLabel = "Add signature image" -> string!

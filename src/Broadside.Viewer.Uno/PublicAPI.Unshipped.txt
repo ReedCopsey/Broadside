@@ -65,3 +65,16 @@ Broadside.Viewer.Uno.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPan
 Broadside.Viewer.Uno.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.Uno.PdfSidebar.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
 Broadside.Viewer.Uno.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Uno.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
+Broadside.Viewer.Uno.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Uno.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Uno.PdfView.SignatureRequested -> System.EventHandler<Broadside.Viewer.SignaturePlacementEventArgs!>?
+Broadside.Viewer.Uno.PdfView.Signing.get -> Broadside.Viewer.SigningFlow?
+Broadside.Viewer.Uno.SignatureDialog
+Broadside.Viewer.Uno.SignatureDialog.Model.get -> Broadside.Viewer.SignatureDialogModel!
+Broadside.Viewer.Uno.SignatureDialog.Result.get -> Broadside.Viewer.Uno.SignatureDialogResult
+Broadside.Viewer.Uno.SignatureDialog.SignatureDialog(Broadside.Viewer.SignatureDialogModel! model) -> void
+Broadside.Viewer.Uno.SignatureDialogResult
+Broadside.Viewer.Uno.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Uno.SignatureDialogResult
+Broadside.Viewer.Uno.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Uno.SignatureDialogResult
+Broadside.Viewer.Uno.SignatureDialogResult.Electronic = 1 -> Broadside.Viewer.Uno.SignatureDialogResult

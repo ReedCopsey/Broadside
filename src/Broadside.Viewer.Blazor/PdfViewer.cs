@@ -35,7 +35,7 @@ namespace Broadside.Viewer.Blazor;
 /// <para>Runs in the browser only (it imports a small JavaScript module from <c>_content/Broadside.Viewer.Blazor</c>).</para>
 /// </remarks>
 [SupportedOSPlatform("browser")]
-public sealed class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
+public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
 {
     private bool _dirty = true;
     private string? _renderedClass;
@@ -263,7 +263,11 @@ public sealed class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
     }
 
     /// <inheritdoc/>
-    protected override void OnInitialized() => _controller = new ViewerController(this);
+    protected override void OnInitialized()
+    {
+        _controller = new ViewerController(this);
+        InitializeSigning(_controller);
+    }
 
     /// <inheritdoc/>
     protected override async Task OnParametersSetAsync()
@@ -371,6 +375,7 @@ public sealed class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
         }
 
         builder.CloseElement();
+        RenderSignatureDialog(builder);
         builder.CloseElement();
     }
 

@@ -73,3 +73,17 @@ Broadside.Viewer.Avalonia.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.Sideb
 Broadside.Viewer.Avalonia.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.Avalonia.PdfSidebar.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!
 Broadside.Viewer.Avalonia.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Avalonia.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
+Broadside.Viewer.Avalonia.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Avalonia.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Avalonia.PdfView.SignatureRequested -> System.EventHandler<Broadside.Viewer.SignaturePlacementEventArgs!>?
+Broadside.Viewer.Avalonia.PdfView.Signing.get -> Broadside.Viewer.SigningFlow?
+Broadside.Viewer.Avalonia.SignatureDialog
+Broadside.Viewer.Avalonia.SignatureDialog.Completed -> System.EventHandler?
+Broadside.Viewer.Avalonia.SignatureDialog.Model.get -> Broadside.Viewer.SignatureDialogModel!
+Broadside.Viewer.Avalonia.SignatureDialog.Result.get -> Broadside.Viewer.Avalonia.SignatureDialogResult
+Broadside.Viewer.Avalonia.SignatureDialog.SignatureDialog(Broadside.Viewer.SignatureDialogModel! model) -> void
+Broadside.Viewer.Avalonia.SignatureDialogResult
+Broadside.Viewer.Avalonia.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Avalonia.SignatureDialogResult
+Broadside.Viewer.Avalonia.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Avalonia.SignatureDialogResult
+Broadside.Viewer.Avalonia.SignatureDialogResult.Electronic = 1 -> Broadside.Viewer.Avalonia.SignatureDialogResult

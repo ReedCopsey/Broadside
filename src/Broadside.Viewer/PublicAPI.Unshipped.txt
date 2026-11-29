@@ -1,4 +1,18 @@
 #nullable enable
+Broadside.Viewer.DocumentClosingEventArgs
+Broadside.Viewer.DocumentClosingEventArgs.CanCancel.get -> bool
+Broadside.Viewer.DocumentClosingEventArgs.DocumentClosingEventArgs(Broadside.Viewer.DocumentSession! session, bool canCancel) -> void
+Broadside.Viewer.DocumentClosingEventArgs.IsModified.get -> bool
+Broadside.Viewer.DocumentClosingEventArgs.Session.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.DocumentSession.IsModified.get -> bool
+Broadside.Viewer.DocumentSession.ModifiedChanged -> System.EventHandler?
+Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentSession.SaveAsync(string! path, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentSession.SaveAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.IDocumentFiles
+Broadside.Viewer.IDocumentFiles.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.IDocumentFiles.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.IDocumentViewer
 Broadside.Viewer.IDocumentViewer.Annotations.get -> Broadside.Viewer.AnnotationLayer?
 Broadside.Viewer.IDocumentViewer.ColorFilter.get -> Broadside.Rendering.ColorFilter?
@@ -20,6 +34,8 @@ Broadside.Viewer.IDocumentViewer.ViewChanged -> System.EventHandler?
 Broadside.Viewer.IDocumentViewer.Zoom.get -> double
 Broadside.Viewer.IDocumentViewer.ZoomBy(double factor) -> void
 Broadside.Viewer.IDocumentViewer.ZoomTo(Broadside.Viewer.ZoomMode mode) -> void
+Broadside.Viewer.IPasswordPrompt
+Broadside.Viewer.IPasswordPrompt.RequestAsync(string? documentName, Broadside.Security.PdfPasswordFailure failure, int attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 Broadside.Viewer.ViewerButtonCommand
 Broadside.Viewer.ViewerButtonCommand.CanExecuteChanged -> System.EventHandler?
 Broadside.Viewer.ViewerButtonCommand.Execute() -> void
@@ -50,6 +66,12 @@ Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Hidden = 2 -> Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Overflow = 1 -> Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Primary = 0 -> Broadside.Viewer.ViewerCommandPlacement
+Broadside.Viewer.ViewerOptions.MaxPasswordAttempts.get -> int
+Broadside.Viewer.ViewerOptions.MaxPasswordAttempts.set -> void
+Broadside.Viewer.ViewerOptions.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
+Broadside.Viewer.ViewerOptions.PasswordPrompt.set -> void
+Broadside.Viewer.ViewerOptions.UsePasswordPrompt(Broadside.Viewer.IPasswordPrompt! prompt) -> Broadside.Viewer.ViewerOptions!
+Broadside.Viewer.ViewerOptions.WithMaxPasswordAttempts(int attempts) -> Broadside.Viewer.ViewerOptions!
 Broadside.Viewer.ViewerPageCommand
 Broadside.Viewer.ViewerPageCommand.PageCount.get -> int
 Broadside.Viewer.ViewerPageCommand.Text.get -> string!
@@ -89,6 +111,9 @@ Broadside.Viewer.ViewerToolbarOptions.WithItems(params string![]! ids) -> Broads
 Broadside.Viewer.ViewerToolbarOptions.WithZoomPresets(params double[]! zooms) -> Broadside.Viewer.ViewerToolbarOptions!
 Broadside.Viewer.ViewerToolbarOptions.ZoomPresets.get -> System.Collections.Generic.IReadOnlyList<double>!
 const Broadside.Viewer.ViewerCommandIds.DarkMode = "darkMode" -> string!
+const Broadside.Viewer.ViewerCommandIds.FileDownload = "file.download" -> string!
+const Broadside.Viewer.ViewerCommandIds.FileOpen = "file.open" -> string!
+const Broadside.Viewer.ViewerCommandIds.FileSave = "file.save" -> string!
 const Broadside.Viewer.ViewerCommandIds.LayoutMode = "layout.mode" -> string!
 const Broadside.Viewer.ViewerCommandIds.PageNext = "page.next" -> string!
 const Broadside.Viewer.ViewerCommandIds.PageNumber = "page.number" -> string!
@@ -98,7 +123,10 @@ const Broadside.Viewer.ViewerCommandIds.Search = "search" -> string!
 const Broadside.Viewer.ViewerCommandIds.ZoomIn = "zoom.in" -> string!
 const Broadside.Viewer.ViewerCommandIds.ZoomMode = "zoom.mode" -> string!
 const Broadside.Viewer.ViewerCommandIds.ZoomOut = "zoom.out" -> string!
+const Broadside.Viewer.ViewerOptions.DefaultMaxPasswordAttempts = 3 -> int
+static Broadside.Viewer.DocumentSession.OpenAsync(string! path, Broadside.Viewer.ViewerOptions? options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Broadside.Viewer.DocumentSession!>!
 static Broadside.Viewer.ViewerCommandIds.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Broadside.Viewer.ViewerCommandIds.File.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Broadside.Viewer.ViewerToolbarOptions.DefaultZoomPresets.get -> System.Collections.Generic.IReadOnlyList<double>!
 Broadside.Viewer.AnnotationList
 Broadside.Viewer.AnnotationList.AnnotationList(Broadside.Viewer.AnnotationLayer! layer) -> void

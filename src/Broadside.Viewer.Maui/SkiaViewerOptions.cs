@@ -33,11 +33,13 @@ internal static class SkiaViewerOptions
             ScaledImageDecode = scaled,
             ImageSamplesPerPixel = samplesPerPixel,
             Yield = options?.Yield,
+            PasswordPrompt = options?.PasswordPrompt,
         };
         if (options is not null)
         {
             copy.SliceBudget = options.SliceBudget;
             copy.MaxConcurrency = options.MaxConcurrency;
+            copy.MaxPasswordAttempts = options.MaxPasswordAttempts;
         }
 
         return copy;

@@ -89,6 +89,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     {
         _controller = new ViewerController(this);
         InitializeSigning();
+        PasswordPrompt = new DialogPrompt(this);
         _root.Background = _background;
         _root.Children.Add(_frameView.Root);
         _root.Children.Add(_editorLayer);
@@ -652,11 +653,14 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
         _viewChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private async void Reopen()
+    private void Reopen() => _opening = ReloadAsync();
+
+    private async Task ReloadAsync()
     {
         int generation = ++_openGeneration;
         DocumentSession? session = Session;
         string? source = Source;
+        AnnounceClosing(canCancel: false); // issue #664
         try
         {
             if (session is not null)
@@ -665,7 +669,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             }
             else if (!string.IsNullOrEmpty(source))
             {
-                ViewerOptions options = Options ?? new ViewerOptions();
+                ViewerOptions options = FileFlows.WithPasswordPrompt(Options, PasswordPrompt) ?? new ViewerOptions();
                 await _controller.OpenAsync(token => OpenSourceAsync(source, options, token), ownsSession: true, LayoutOptions).ConfigureAwait(true);
             }
             else
@@ -688,13 +692,8 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             return await DocumentSession.OpenAsync(SharedHttp.Value, uri, options, cancellationToken).ConfigureAwait(true);
         }
 
-        // Opening reads the trailer and the page tree: off the UI thread where there are threads.
-        if (OperatingSystem.IsBrowser())
-        {
-            return DocumentSession.Open(source, options);
-        }
-
-        return await Task.Run(() => DocumentSession.Open(source, options), cancellationToken).ConfigureAwait(true);
+        // Opening reads the trailer and the page tree: off the UI thread where there are threads; a password is prompted for on it.
+        return await DocumentSession.OpenAsync(source, options, cancellationToken).ConfigureAwait(true);
     }
 
     // ---- Form-field editors ----

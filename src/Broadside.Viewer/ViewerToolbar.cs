@@ -210,6 +210,23 @@ public sealed class ViewerToolbar : IDisposable
             ToolTip = "Redo",
             Shortcut = "Ctrl+Y",
         },
+        ViewerCommandIds.FileOpen => new ViewerButtonCommand(id, "Open", () => _ = Files?.OpenFileAsync(), () => Files is not null)
+        {
+            Glyph = "↑",
+            ToolTip = "Open a file",
+            Shortcut = "Ctrl+O",
+        },
+        ViewerCommandIds.FileSave => new ViewerButtonCommand(id, "Save as", () => _ = Files?.SaveAsAsync(), () => Files is not null && Viewer.Session is not null)
+        {
+            Glyph = "⇩",
+            ToolTip = "Save a copy of the document",
+            Shortcut = "Ctrl+S",
+        },
+        ViewerCommandIds.FileDownload => new ViewerButtonCommand(id, "Download", () => _ = Files?.SaveAsAsync(), () => Files is not null && Viewer.Session is not null)
+        {
+            Glyph = "↓",
+            ToolTip = "Download the document",
+        },
         _ => throw new ArgumentException($"\"{id}\" is not a built-in toolbar command.", nameof(id)),
     };
 
@@ -285,6 +302,8 @@ public sealed class ViewerToolbar : IDisposable
     private bool HasPages => Viewer.Session is not null && Viewer.PageCount > 0;
 
     private EditHistory? History => Viewer.Annotations?.History;
+
+    private IDocumentFiles? Files => Viewer as IDocumentFiles;
 
     private void OnHistoryChanged(object? sender, EventArgs e) => Refresh();
 

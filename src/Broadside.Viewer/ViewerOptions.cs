@@ -11,12 +11,16 @@ namespace Broadside.Viewer;
 /// </remarks>
 public sealed class ViewerOptions
 {
+    /// <summary>The default <see cref="MaxPasswordAttempts"/>: 3.</summary>
+    public const int DefaultMaxPasswordAttempts = 3;
+
     /// <summary>The default <see cref="SliceBudget"/>: 8 ms, half a 60 Hz frame.</summary>
     public static readonly TimeSpan DefaultSliceBudget = TimeSpan.FromMilliseconds(8);
 
     private TimeSpan _sliceBudget = DefaultSliceBudget;
     private double _imageSamplesPerPixel = RenderOptions.DefaultImageSamplesPerPixel;
     private int _maxConcurrency = Math.Max(1, Environment.ProcessorCount - 1); // one core stays with the UI thread (#357)
+    private int _maxPasswordAttempts = DefaultMaxPasswordAttempts;
 
     /// <summary>Gets or sets the engine that opens the document; <see langword="null"/> (the default) builds one from <see cref="DocumentOptions"/>.</summary>
     public PdfEngine? Engine { get; set; }
@@ -100,6 +104,49 @@ public sealed class ViewerOptions
     {
         ArgumentNullException.ThrowIfNull(credentials);
         Credentials = credentials;
+        return this;
+    }
+
+    /// <summary>
+    /// Gets or sets what asks the user for the password of an encrypted document when the open fails without one, or with a wrong one;
+    /// <see langword="null"/> (the default) asks nothing, and the open fails with <see cref="PdfPasswordException"/> as before. A view
+    /// sets its own default prompt on options without one.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §7.6.4.1. See <see cref="IPasswordPrompt"/>. Issue #664.</remarks>
+    public IPasswordPrompt? PasswordPrompt { get; set; }
+
+    /// <summary>Gets or sets how many times <see cref="PasswordPrompt"/> is asked before the open fails (<see cref="DefaultMaxPasswordAttempts"/> by default).</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is less than 1.</exception>
+    /// <remarks>ISO 32000-2 §7.6.4.1. Issue #664.</remarks>
+    public int MaxPasswordAttempts
+    {
+        get => _maxPasswordAttempts;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+            _maxPasswordAttempts = value;
+        }
+    }
+
+    /// <summary>Selects <see cref="PasswordPrompt"/>.</summary>
+    /// <param name="prompt">The prompt.</param>
+    /// <returns>These options.</returns>
+    /// <remarks>ISO 32000-2 §7.6.4.1. Issue #664.</remarks>
+    public ViewerOptions UsePasswordPrompt(IPasswordPrompt prompt)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        PasswordPrompt = prompt;
+        return this;
+    }
+
+    /// <summary>Sets <see cref="MaxPasswordAttempts"/>.</summary>
+    /// <param name="attempts">How many times the prompt is asked, at least 1.</param>
+    /// <returns>These options.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="attempts"/> is less than 1.</exception>
+    /// <remarks>ISO 32000-2 §7.6.4.1. Issue #664.</remarks>
+    public ViewerOptions WithMaxPasswordAttempts(int attempts)
+    {
+        MaxPasswordAttempts = attempts;
         return this;
     }
 

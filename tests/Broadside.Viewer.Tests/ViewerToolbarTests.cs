@@ -455,6 +455,29 @@ public sealed class ViewerToolbarTests
         Assert.True(undo.IsEnabled);
     }
 
+    [Fact]
+    public async Task The_file_commands_open_and_save_through_the_views_file_picker()
+    {
+        Assert.DoesNotContain(ViewerCommandIds.FileOpen, ViewerCommandIds.All);
+        Assert.Throws<ArgumentException>(() => new ViewerToolbarOptions().WithItems(ViewerCommandIds.FileOpen, ViewerCommandIds.FileOpen));
+        var viewer = new FakeViewer();
+        using var toolbar = new ViewerToolbar(viewer, new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.File]));
+        var open = (ViewerButtonCommand)toolbar.Find(ViewerCommandIds.FileOpen)!;
+        var save = (ViewerButtonCommand)toolbar.Find(ViewerCommandIds.FileSave)!;
+        var download = (ViewerButtonCommand)toolbar.Find(ViewerCommandIds.FileDownload)!;
+        Assert.True(open.IsEnabled);
+        Assert.False(save.IsEnabled || download.IsEnabled); // nothing to save yet
+
+        open.Execute();
+        await using DocumentSession session = Open(AnnotationSamples.Grid(1, 1));
+        viewer.Open(session);
+        Assert.True(save.IsEnabled && download.IsEnabled);
+        save.Execute();
+        download.Execute();
+
+        Assert.Equal(["open-file", "save-as", "save-as"], viewer.Calls.Where(call => call is "open-file" or "save-as"));
+    }
+
     private static DocumentSession Open(byte[] bytes, ViewerThreading threading = ViewerThreading.Cooperative) =>
         DocumentSession.Open(bytes, new ViewerOptions().WithDocumentOptions(new PdfOptions().UseStandard14Fonts()).WithThreading(threading));
 
@@ -494,7 +517,7 @@ public sealed class ViewerToolbarTests
     }
 
     /// <summary>A viewer without a view: it records the calls and moves as the toolbar asks.</summary>
-    private sealed class FakeViewer : IDocumentViewer
+    private sealed class FakeViewer : IDocumentViewer, IDocumentFiles
     {
         private ColorFilter? _colorFilter;
 
@@ -534,6 +557,18 @@ public sealed class ViewerToolbarTests
         }
 
         public List<string> Calls { get; } = [];
+
+        public Task<bool> OpenFileAsync(CancellationToken cancellationToken = default)
+        {
+            Calls.Add("open-file");
+            return Task.FromResult(true);
+        }
+
+        public Task<bool> SaveAsAsync(CancellationToken cancellationToken = default)
+        {
+            Calls.Add("save-as");
+            return Task.FromResult(true);
+        }
 
         public List<(int PageIndex, PdfRectangle Area)> Revealed { get; } = [];
 

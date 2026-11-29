@@ -267,6 +267,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
     {
         _controller = new ViewerController(this);
         InitializeSigning(_controller);
+        _overlayPrompt = new OverlayPrompt(this);
     }
 
     /// <inheritdoc/>
@@ -313,6 +314,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
     /// <inheritdoc/>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await FocusPasswordAsync().ConfigureAwait(true); // issue #664
         if (firstRender && _controller is not null)
         {
             await _controller.AttachAsync().ConfigureAwait(true);
@@ -376,6 +378,9 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
 
         builder.CloseElement();
         RenderSignatureDialog(builder);
+        RenderFileInput(builder); // issue #664
+        RenderPasswordPrompt(builder);
+        RenderRedactionConfirmation(builder);
         builder.CloseElement();
     }
 
@@ -426,6 +431,21 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
         }
     }
 
+    /// <summary>The options a document opens with: the app's, with the browser's image decoder and the view's password prompt.</summary>
+    private async Task<ViewerOptions> OpenOptionsAsync()
+    {
+        ViewerOptions options = FileFlows.WithPasswordPrompt(Options, PasswordPrompt ?? _overlayPrompt) ?? new ViewerOptions();
+        if (options.Engine is null)
+        {
+            // The browser's own image decoder is on by default (#373); the options can turn it off by name or all platform
+            // decoding off, and an engine the app gives is used as it is.
+            (options.DocumentOptions ??= new PdfOptions()).UseBrowserImageDecoder();
+            await BrowserImageDecoder.InitializeAsync().ConfigureAwait(true);
+        }
+
+        return options;
+    }
+
     private async Task OpenIfChangedAsync()
     {
         if (ReferenceEquals(Session, _openedSession) && Equals(Source, _openedSource))
@@ -433,8 +453,10 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
             return;
         }
 
+        await AnnounceClosingAsync(canCancel: false).ConfigureAwait(true); // issue #664
         _openedSession = Session;
         _openedSource = Source;
+        _pickedName = null;
         _error = null;
         try
         {
@@ -446,15 +468,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
             {
                 Uri address = source.IsAbsoluteUri ? source : new Uri(new Uri(Navigation.BaseUri), source);
                 HttpClient client = HttpClient ?? (_ownedClient ??= new HttpClient());
-                ViewerOptions options = Options ?? new ViewerOptions();
-                if (options.Engine is null)
-                {
-                    // The browser's own image decoder is on by default (#373); the options can turn it off by name or all platform
-                    // decoding off, and an engine the app gives is used as it is.
-                    (options.DocumentOptions ??= new PdfOptions()).UseBrowserImageDecoder();
-                    await BrowserImageDecoder.InitializeAsync().ConfigureAwait(true);
-                }
-
+                ViewerOptions options = await OpenOptionsAsync().ConfigureAwait(true);
                 await _controller!.OpenAsync(token => DocumentSession.OpenAsync(client, address, options, token), ownsSession: true, LayoutOptions)
                     .ConfigureAwait(true);
             }

@@ -135,6 +135,9 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <summary>Raised before the history undoes or redoes a step (the form filling abandons its uncommitted edit).</summary>
     internal event Action? HistoryRestoring;
 
+    /// <summary>Gets or sets the redaction session over this layer (#653): the last one made, shared by the tools and the sidebar's search.</summary>
+    internal RedactionSession? Redaction { get; set; }
+
     /// <summary>Raised when a widget is activated (a click or Enter): a <see cref="SigningFlow"/> opens the dialog of an unsigned signature field (#639).</summary>
     internal event Action<AnnotationTarget, PdfWidgetAnnotation>? WidgetActivated;
 
@@ -1240,6 +1243,10 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     }
 
     /// <summary>Re-reads a loaded page's annotation list after an undo or redo changed it (the targets' indexes may shift).</summary>
+    /// <summary>Redraws layers of a page (a whole page when <paramref name="area"/> is null), as an edit does: a redaction preview or an apply (#653).</summary>
+    internal void InvalidatePage(int pageIndex, PdfRectangle? area, DisplayLayers layers) =>
+        Invalidate(new PageInvalidatedEventArgs(pageIndex, area, layers));
+
     internal void ReloadPage(int pageIndex)
     {
         if ((uint)pageIndex < (uint)_pages.Length && _pages[pageIndex] is not null)

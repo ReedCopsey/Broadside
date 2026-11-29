@@ -70,4 +70,12 @@ public enum AnnotationToolKind
     /// <summary>Removes the annotation tapped or dragged over; on an ink annotation, only the stroke touched.</summary>
     /// <remarks>ISO 32000-2 §12.5.6.13 (an ink annotation's <c>InkList</c>, one stroke at a time).</remarks>
     Eraser,
+
+    /// <summary>
+    /// Marks content for redaction (#653): a drag marks its rectangle, and choosing the tool while text is selected marks the selection,
+    /// each as a Redact annotation in the <see cref="AnnotationTools.Redaction"/> style. Nothing is removed until the marks are applied
+    /// (<see cref="RedactionSession.ApplyAsync"/>).
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.23.</remarks>
+    Redact,
 }

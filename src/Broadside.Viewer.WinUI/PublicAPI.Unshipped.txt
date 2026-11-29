@@ -9,6 +9,11 @@ Broadside.Viewer.WinUI.PdfToolbar.PdfToolbar() -> void
 Broadside.Viewer.WinUI.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolbar?
 Broadside.Viewer.WinUI.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.WinUI.PdfToolbar.Viewer.set -> void
+Broadside.Viewer.WinUI.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.WinUI.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.WinUI.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
+Broadside.Viewer.WinUI.PdfView.PasswordPrompt.set -> void
+Broadside.Viewer.WinUI.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 static readonly Broadside.Viewer.WinUI.PdfToolbar.ItemTemplateSelectorProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly Broadside.Viewer.WinUI.PdfToolbar.OptionsProperty -> Microsoft.UI.Xaml.DependencyProperty!
 static readonly Broadside.Viewer.WinUI.PdfToolbar.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
@@ -72,6 +77,9 @@ Broadside.Viewer.WinUI.PdfSidebar.AttachmentOpening -> System.EventHandler<Broad
 Broadside.Viewer.WinUI.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.WinUI.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.WinUI.PdfSidebar.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
+Broadside.Viewer.WinUI.PdfView.ApplyRedactionsAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.RedactionResult?>!
+Broadside.Viewer.WinUI.PdfView.Redaction.get -> Broadside.Viewer.RedactionSession?
+Broadside.Viewer.WinUI.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
 Broadside.Viewer.WinUI.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
 Broadside.Viewer.WinUI.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.WinUI.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

@@ -76,6 +76,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     {
         _controller = new ViewerController(new Host(this), new WriteableTileImageFactory());
         InitializeSigning();
+        PasswordPrompt = new DialogPrompt(this);
         _surface.Background = _lightBackground;
         _surface.Clip = _clip;
         _layers = new FrameLayers(_surface);
@@ -466,11 +467,14 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
 
     // ---- Documents ----
 
-    private async void Reopen()
+    private void Reopen() => _opening = ReloadAsync();
+
+    private async Task ReloadAsync()
     {
         int generation = ++_openGeneration;
         DocumentSession? session = _session;
         string? source = Source;
+        AnnounceClosing(canCancel: false); // issue #664
         try
         {
             if (session is not null)
@@ -479,7 +483,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
             }
             else if (!string.IsNullOrEmpty(source))
             {
-                ViewerOptions options = Options ?? new ViewerOptions();
+                ViewerOptions options = FileFlows.WithPasswordPrompt(Options, PasswordPrompt) ?? new ViewerOptions();
                 await _controller.OpenAsync(token => OpenSourceAsync(source, options, token), ownsSession: true, _layoutOptions).ConfigureAwait(true);
             }
             else
@@ -502,7 +506,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
             return await DocumentSession.OpenAsync(SharedHttp.Value, uri, options, cancellationToken).ConfigureAwait(true);
         }
 
-        return await Task.Run(() => DocumentSession.Open(source, options), cancellationToken).ConfigureAwait(true);
+        return await DocumentSession.OpenAsync(source, options, cancellationToken).ConfigureAwait(true); // prompts for a password on this thread
     }
 
     private static void SetClipboardText(string text)

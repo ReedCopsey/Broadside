@@ -66,6 +66,8 @@ document.Save("contract-compact.pdf", options);
 
 Merged and generated documents often carry the same logo, font program or form XObject once per source page. `WithMergeDuplicateObjects(true)` writes each such object once: streams that are byte for byte identical (same filters, same `DecodeParms`, same data; `Length` aside), and identical arrays, fonts, font descriptors, encodings, graphics states, shadings and functions, with every reference to a duplicate written as a reference to the copy with the lowest object number. Merging repeats until nothing more merges, so two font dictionaries merge once their font programs have. Pages, annotations, the catalog and other objects whose identity matters are never merged, and the document itself does not change, only what is written. The save records one `DuplicateObjectsMerged` information diagnostic with the counts. It needs a full save: with `IncrementalUpdate`, `Save` throws an `InvalidOperationException`.
 
+Merged and stamped documents also carry one subset of the same font per source document, each holding a few glyphs (`ABCDEF+Calibri`, `GHIJKL+Calibri`). `WithMergeFontSubsets(true)` writes each such set as one subset that holds the glyphs of all of them: Type 0 fonts over embedded TrueType programs (CIDFontType2) with the same name after the subset tag, the same encoding and a ToUnicode CMap are joined by CID, so content streams do not change. Fonts merge only when every CID two of them show has the same outline, width and ToUnicode text in both; a font left alone although another shares its name (a simple, Type 3 or CFF font, an embedded CMap, shared objects, or a conflict) is named in a `FontSubsetNotMerged` information diagnostic with the reason, and a save that merged anything records one `FontSubsetsMerged` diagnostic. Combined with `WithMergeDuplicateObjects(true)`, subsets merge first. It needs a full save as well.
+
 Conformance: [ISO 32000-2 §7.5 (file structure, incremental updates §7.5.6, cross-reference streams §7.5.8)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
 ## Reducing file size
@@ -330,7 +332,7 @@ Conformance: [ISO 32000-2 §12.7 (forms)](https://github.com/michaelstonis/Broad
 
 ## Annotations
 
-Each page has `Add*Annotation` methods for the standard types: text notes, free text, lines, squares and circles, polygons, ink, text markup (highlight, underline, squiggly, strike-out), stamps and links. Each draws its normal appearance stream, so readers that do not generate appearances show it the same way:
+Each page has `Add*Annotation` methods for the standard types: text notes, free text, lines, squares and circles, polygons, ink, text markup (highlight, underline, squiggly, strike-out), carets, file attachments, stamps and links. Each draws its normal appearance stream, so readers that do not generate appearances show it the same way:
 
 <!-- snippet: samples/guides/Editing/Program.cs#annotations -->
 ```csharp
@@ -348,6 +350,8 @@ document.Save("contract-annotated.pdf");
 <!-- endsnippet -->
 
 `PdfPage.Annotations` lists a page's annotations, and `RemoveAnnotation` removes one.
+
+A caret (`AddCaretAnnotation`, PDF 1.5) marks an insertion point, with a pilcrow for `PdfCaretSymbol.Paragraph`. A file attachment (`AddFileAttachmentAnnotation`) pins a file from `CreateEmbeddedFile` to the page as a `PushPin`, `Graph`, `Paperclip` or `Tag` icon; a file specification of another document is copied, and the annotation's `Contents` defaults to the file's description, then its name. A stamp (`AddStampAnnotation`) shows its icon name in a frame. `AddImageStampAnnotation` fits an image (a signature, a scanned seal) into its rectangle, and `AddFormStampAnnotation` takes a form XObject you drew in any coordinate system, which the appearance algorithm maps onto the rectangle. On a PDF 2.0 document an image stamp is marked `IT /StampImage`.
 
 Markup annotations travel the same way, as XFDF (how viewers exchange review comments) or FDF: `WithAnnotations()` adds them to `SaveFormData`, with replies and pop-ups kept together. On import an annotation whose name (`NM`) is already on its page replaces that one in place, so syncing comments twice does not duplicate them; the others are added, and those without an appearance get one:
 

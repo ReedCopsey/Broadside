@@ -44,6 +44,25 @@ public static class ViewerCommandIds
     /// <summary>Redoes the latest undone edit of the view's <see cref="EditHistory"/> (a <see cref="ViewerButtonCommand"/>). Not in <see cref="All"/>.</summary>
     public const string EditRedo = "edit.redo";
 
+    /// <summary>
+    /// Opens a file the user picks (<see cref="IDocumentFiles.OpenFileAsync"/>; a <see cref="ViewerButtonCommand"/>). Not in
+    /// <see cref="All"/>: an app that opens files adds it (<see cref="File"/>). Enabled when the view implements <see cref="IDocumentFiles"/>.
+    /// </summary>
+    public const string FileOpen = "file.open";
+
+    /// <summary>
+    /// Saves the open document to a file the user picks (<see cref="IDocumentFiles.SaveAsAsync"/>; a <see cref="ViewerButtonCommand"/>).
+    /// Not in <see cref="All"/>.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §7.5.6: an incremental update by default.</remarks>
+    public const string FileSave = "file.save";
+
+    /// <summary>
+    /// Downloads the open document: the browser's download in Blazor, the same save as <see cref="FileSave"/> elsewhere
+    /// (<see cref="IDocumentFiles.SaveAsAsync"/>; a <see cref="ViewerButtonCommand"/>). Not in <see cref="All"/>.
+    /// </summary>
+    public const string FileDownload = "file.download";
+
     /// <summary>Gets every built-in identifier of the default toolbar, in the default order.</summary>
     public static IReadOnlyList<string> All { get; } =
         [PagePrevious, PageNext, PageNumber, ZoomOut, ZoomIn, ZoomMode, LayoutMode, Rotate, Search, DarkMode];
@@ -54,4 +73,11 @@ public static class ViewerCommandIds
     /// <see cref="ViewerToolbar.CreateBuiltIn"/>.
     /// </summary>
     public static IReadOnlyList<string> Editing { get; } = [EditUndo, EditRedo];
+
+    /// <summary>
+    /// Gets the built-in file commands, <see cref="FileOpen"/>, <see cref="FileSave"/> and <see cref="FileDownload"/>: left out of the
+    /// default toolbar, and accepted by <see cref="ViewerToolbarOptions.WithItems"/> and <see cref="ViewerToolbar.CreateBuiltIn"/>.
+    /// </summary>
+    /// <remarks>Issue #664.</remarks>
+    public static IReadOnlyList<string> File { get; } = [FileOpen, FileSave, FileDownload];
 }

@@ -86,6 +86,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     {
         Controller = new ViewerController(new Host(this), time);
         InitializeSigning();
+        PasswordPrompt = new DialogPrompt(this);
         AddHandler(PointerTouchPadGestureMagnifyEvent, OnMagnify, RoutingStrategies.Bubble);
     }
 
@@ -614,11 +615,14 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
 
     // ---- Documents ----
 
-    private async void Reopen()
+    private void Reopen() => _opening = ReloadAsync();
+
+    private async Task ReloadAsync()
     {
         int generation = ++_openGeneration;
         DocumentSession? session = Session;
         string? source = Source;
+        AnnounceClosing(canCancel: false); // issue #664
         try
         {
             if (session is not null)
@@ -627,7 +631,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
             }
             else if (!string.IsNullOrEmpty(source))
             {
-                ViewerOptions? options = Options;
+                ViewerOptions? options = FileFlows.WithPasswordPrompt(Options, PasswordPrompt);
                 await Controller.OpenAsync(token => OpenSourceAsync(source, options, token), ownsSession: true, LayoutOptions).ConfigureAwait(true);
             }
             else
@@ -650,7 +654,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
             return await DocumentSession.OpenAsync(SharedHttp.Value, uri, options, cancellationToken).ConfigureAwait(true);
         }
 
-        return await Task.Run(() => DocumentSession.Open(source, options), cancellationToken).ConfigureAwait(true);
+        return await DocumentSession.OpenAsync(source, options, cancellationToken).ConfigureAwait(true); // prompts for a password on this thread
     }
 
     // ---- Form-field editors ----

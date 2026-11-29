@@ -182,6 +182,15 @@ internal sealed partial class DisplayListBuilder
                 }
             }
 
+            if (options.RedactionPreview && annotation is PdfRedactAnnotation redact)
+            {
+                // Display only (issue #653): the mark is drawn as applying it would draw its overlay, the document unchanged.
+                using (CosMutation.Quiet())
+                {
+                    appearance = Redaction.RedactionPreviewAppearance.Create(redact) ?? appearance;
+                }
+            }
+
             if (appearance is null)
             {
                 ReportNoAppearance(annotation);

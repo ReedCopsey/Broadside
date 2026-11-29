@@ -1,4 +1,7 @@
 #nullable enable
+Broadside.Content.ContentOptions.RedactionPreview.get -> bool
+Broadside.Content.ContentOptions.RedactionPreview.set -> void
+Broadside.Content.ContentOptions.WithRedactionPreview(bool preview) -> Broadside.Content.ContentOptions!
 Broadside.PdfDocument.CreateFormXObject(Broadside.PdfPage! page) -> Broadside.Graphics.PdfFormXObject!
 Broadside.PdfDocument.CreateFormXObject(Broadside.PdfPage! page, Broadside.PdfPageFormOptions! options) -> Broadside.Graphics.PdfFormXObject!
 Broadside.PdfPageFormOptions
@@ -138,6 +141,16 @@ Broadside.Diagnostics.DiagnosticArea.Redaction = 32 -> Broadside.Diagnostics.Dia
 Broadside.Diagnostics.RedactionDiagnostics
 Broadside.PdfDocument.Redact() -> Broadside.PdfRedactionResult!
 Broadside.PdfDocument.Redact(Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
+Broadside.PdfPage.AddCaretAnnotation(Broadside.PdfRectangle rect) -> Broadside.Annotations.PdfCaretAnnotation!
+Broadside.PdfPage.AddCaretAnnotation(Broadside.PdfRectangle rect, Broadside.Annotations.PdfCaretSymbol symbol) -> Broadside.Annotations.PdfCaretAnnotation!
+Broadside.PdfPage.AddCaretAnnotation(Broadside.PdfRectangle rect, Broadside.Annotations.PdfCaretSymbol symbol, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfCaretAnnotation!
+Broadside.PdfPage.AddFileAttachmentAnnotation(Broadside.PdfRectangle rect, Broadside.PdfFileSpecification! file) -> Broadside.Annotations.PdfFileAttachmentAnnotation!
+Broadside.PdfPage.AddFileAttachmentAnnotation(Broadside.PdfRectangle rect, Broadside.PdfFileSpecification! file, string! iconName) -> Broadside.Annotations.PdfFileAttachmentAnnotation!
+Broadside.PdfPage.AddFileAttachmentAnnotation(Broadside.PdfRectangle rect, Broadside.PdfFileSpecification! file, string! iconName, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfFileAttachmentAnnotation!
+Broadside.PdfPage.AddFormStampAnnotation(Broadside.PdfRectangle rect, Broadside.Graphics.PdfFormXObject! appearance) -> Broadside.Annotations.PdfStampAnnotation!
+Broadside.PdfPage.AddFormStampAnnotation(Broadside.PdfRectangle rect, Broadside.Graphics.PdfFormXObject! appearance, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfStampAnnotation!
+Broadside.PdfPage.AddImageStampAnnotation(Broadside.PdfRectangle rect, Broadside.Images.PdfImage! image) -> Broadside.Annotations.PdfStampAnnotation!
+Broadside.PdfPage.AddImageStampAnnotation(Broadside.PdfRectangle rect, Broadside.Images.PdfImage! image, Broadside.Annotations.PdfAnnotationOptions? options) -> Broadside.Annotations.PdfStampAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect, Broadside.PdfRedactionOptions! options) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfQuadrilateral>! quadrilaterals) -> Broadside.Annotations.PdfRedactAnnotation!
@@ -205,7 +218,10 @@ Broadside.PdfDocument.ImportFormData(System.IO.Stream! stream, Broadside.Forms.P
 Broadside.PdfDocument.SaveFormData(System.IO.Stream! stream, Broadside.Forms.PdfFormDataOptions? options = null) -> void
 Broadside.PdfSaveOptions.MergeDuplicateObjects.get -> bool
 Broadside.PdfSaveOptions.MergeDuplicateObjects.set -> void
+Broadside.PdfSaveOptions.MergeFontSubsets.get -> bool
+Broadside.PdfSaveOptions.MergeFontSubsets.set -> void
 Broadside.PdfSaveOptions.WithMergeDuplicateObjects(bool merge) -> Broadside.PdfSaveOptions!
+Broadside.PdfSaveOptions.WithMergeFontSubsets(bool merge) -> Broadside.PdfSaveOptions!
 Broadside.Layout.LayoutJsonOptions
 Broadside.Layout.LayoutJsonOptions.IncludeBounds.get -> bool
 Broadside.Layout.LayoutJsonOptions.Indented.get -> bool
@@ -289,6 +305,8 @@ static Broadside.Diagnostics.RedactionDiagnostics.RedactionImageRemovedWhole.get
 static Broadside.Diagnostics.RedactionDiagnostics.RedactionInvalidatesSignatures.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.RedactionDiagnostics.RedactionTextRemovedWhole.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.SavingDiagnostics.DuplicateObjectsMerged.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SavingDiagnostics.FontSubsetNotMerged.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SavingDiagnostics.FontSubsetsMerged.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.PdfStamp.FromForm(Broadside.Graphics.PdfFormXObject! form) -> Broadside.PdfStamp!
 static Broadside.PdfStamp.FromImage(Broadside.Images.PdfImage! image) -> Broadside.PdfStamp!
 static Broadside.PdfStamp.FromPage(Broadside.PdfPage! page) -> Broadside.PdfStamp!
@@ -431,6 +449,7 @@ static Broadside.Diagnostics.SvgDiagnostics.SvgSizeMissing.get -> Broadside.Diag
 static Broadside.Diagnostics.SvgDiagnostics.SvgStyleInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.SvgDiagnostics.SvgTextNotEncodable.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.SvgDiagnostics.SvgValueInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.Graphics.PdfCanvas.BeginArtifact(Broadside.Structure.PdfArtifactType type, string? subtype, Broadside.Structure.PdfArtifactEdges attached, Broadside.PdfRectangle? boundingBox, string? actualText) -> void
 Broadside.Graphics.SvgImportOptions
 Broadside.Graphics.SvgImportOptions.DefaultFont.get -> Broadside.Fonts.FontQuery?
 Broadside.Graphics.SvgImportOptions.Height.get -> double?

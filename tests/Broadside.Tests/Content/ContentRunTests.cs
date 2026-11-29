@@ -107,6 +107,45 @@ public sealed class ContentRunTests
     }
 
     [Fact]
+    public void A_composite_whose_processors_all_skip_a_Type_3_glyph_still_reports_what_follows()
+    {
+        // Issue #748: the composite counted the skipped glyph as entered and, with no end event to come, dropped every later event.
+        var first = new RecordingProcessor();
+        var second = new RecordingProcessor();
+        using PdfDocument document = PdfDocument.Open(ContentPdf.BuildWith(
+            "/Font << /T3 5 0 R >>",
+            "BT /T3 12 Tf (aa) Tj [(a)] TJ ET 0 0 m 1 1 l S",
+            "<< /Type /Font /Subtype /Type3 /FontBBox [0 0 1000 1000] /FontMatrix [0.001 0 0 0.001 0 0] /CharProcs << /a 6 0 R >> "
+                + "/Encoding << /Type /Encoding /Differences [97 /a] >> /FirstChar 97 /LastChar 97 /Widths [1000] >>",
+            ContentPdf.Stream("1000 0 0 0 1000 1000 d1 0 0 1000 1000 re f")));
+
+        document.Pages[0].ProcessContent(new CompositeContentProcessor(first, second));
+
+        foreach (RecordingProcessor processor in (RecordingProcessor[])[first, second])
+        {
+            Assert.Equal(3, processor.Count("ShowGlyph"));
+            Assert.Equal(1, processor.Count("PaintPath"));
+            Assert.Contains("ET", processor.Body);
+        }
+    }
+
+    [Fact]
+    public void A_composite_whose_processors_all_skip_a_form_still_reports_what_follows()
+    {
+        var first = new FormSkipper();
+        var second = new FormSkipper();
+        using PdfDocument document = PdfDocument.Open(ContentPdf.BuildWith(
+            "/XObject << /Fm 5 0 R >>",
+            "/Fm Do 0 0 m 1 1 l S /Fm Do 2 2 m 3 3 l S",
+            ContentPdf.Stream("0 0 10 10 re f", "/Type /XObject /Subtype /Form /BBox [0 0 100 100]")));
+
+        document.Pages[0].ProcessContent(new CompositeContentProcessor(first, second));
+
+        Assert.Equal((2, 2), (first.Forms, first.Paints));
+        Assert.Equal((2, 2), (second.Forms, second.Paints));
+    }
+
+    [Fact]
     public void A_processor_can_run_another_page_from_inside_a_callback()
     {
         using PdfDocument document = PdfDocument.Open(ContentPdf.Build("0 0 m 1 1 l S 2 2 m 3 3 l S"));
@@ -175,4 +214,22 @@ internal sealed class ReentrantProcessor(PdfPage page, ContentProcessor inner) :
         page.ProcessContent(inner);
         Assert.Equal(2, path.Path.Verbs.Length);
     }
+}
+
+/// <summary>Counts forms, which it skips, and the paths painted outside them.</summary>
+internal sealed class FormSkipper : ContentProcessor
+{
+    public int Forms { get; private set; }
+
+    public int Paints { get; private set; }
+
+    public override ContentEvents Events => ContentEvents.Forms | ContentEvents.Paths;
+
+    public override ContentVisit BeginForm(in FormEvent form, ContentContext context)
+    {
+        Forms++;
+        return ContentVisit.Skip;
+    }
+
+    public override void PaintPath(in PathEvent path, ContentContext context) => Paints++;
 }

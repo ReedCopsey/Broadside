@@ -9,6 +9,11 @@ Broadside.Viewer.Avalonia.PdfToolbar.PdfToolbar() -> void
 Broadside.Viewer.Avalonia.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolbar?
 Broadside.Viewer.Avalonia.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Avalonia.PdfToolbar.Viewer.set -> void
+Broadside.Viewer.Avalonia.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.Avalonia.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Avalonia.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
+Broadside.Viewer.Avalonia.PdfView.PasswordPrompt.set -> void
+Broadside.Viewer.Avalonia.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.ItemTemplateProperty -> Avalonia.StyledProperty<Avalonia.Controls.Templates.IDataTemplate?>!
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.OptionsProperty -> Avalonia.StyledProperty<Broadside.Viewer.ViewerToolbarOptions?>!
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!
@@ -72,6 +77,9 @@ Broadside.Viewer.Avalonia.PdfSidebar.AttachmentOpening -> System.EventHandler<Br
 Broadside.Viewer.Avalonia.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.Avalonia.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.Avalonia.PdfSidebar.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!
+Broadside.Viewer.Avalonia.PdfView.ApplyRedactionsAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.RedactionResult?>!
+Broadside.Viewer.Avalonia.PdfView.Redaction.get -> Broadside.Viewer.RedactionSession?
+Broadside.Viewer.Avalonia.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
 Broadside.Viewer.Avalonia.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
 Broadside.Viewer.Avalonia.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.Avalonia.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

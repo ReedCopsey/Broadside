@@ -62,6 +62,7 @@ public sealed class EditHistory
         _limit = options.Limit;
         _mergeWindow = options.MergeWindow;
         _time = options.TimeProvider;
+        session.AttachHistory(this); // a save marks it saved (issue #664)
     }
 
     /// <summary>Raised after a step was recorded, undone or redone, or the history was cleared or marked saved: update the Undo and Redo commands.</summary>

@@ -5,9 +5,10 @@ namespace Broadside.Content;
 /// content. Each processor receives only the events it asks for, in the order the processors were given.
 /// </summary>
 /// <remarks>
-/// ISO 32000-2 §7.8.2. <see cref="Events"/> is the union of the processors' events. A processor that answers
+/// ISO 32000-2 §7.8.2 and §9.6.4. <see cref="Events"/> is the union of the processors' events. A processor that answers
 /// <see cref="ContentVisit.Skip"/> to a nested stream (a form, a Type 3 glyph) receives none of its events and not its end event,
-/// while the others still do; the composite skips a nested stream only when every processor skips it.
+/// while the others still do; the composite skips a nested stream only when every processor skips it, and then every processor
+/// goes on receiving the events that follow it.
 /// </remarks>
 public sealed class CompositeContentProcessor : ContentProcessor
 {
@@ -209,7 +210,7 @@ public sealed class CompositeContentProcessor : ContentProcessor
             }
         }
 
-        return anyEnters ? ContentVisit.Enter : ContentVisit.Skip;
+        return anyEnters ? ContentVisit.Enter : SkipAll();
     }
 
     /// <inheritdoc/>
@@ -248,7 +249,7 @@ public sealed class CompositeContentProcessor : ContentProcessor
             }
         }
 
-        return anyEnters ? ContentVisit.Enter : ContentVisit.Skip;
+        return anyEnters ? ContentVisit.Enter : SkipAll();
     }
 
     /// <inheritdoc/>
@@ -301,6 +302,20 @@ public sealed class CompositeContentProcessor : ContentProcessor
                 _processors[index].MarkedContentPoint(mc, context);
             }
         }
+    }
+
+    /// <summary>
+    /// Undoes the skip depths a nested stream's begin event counted when every processor skips it: the run then sends no end event
+    /// to the composite, so nothing would count them back and every later event would be dropped (issue #748).
+    /// </summary>
+    private ContentVisit SkipAll()
+    {
+        for (int index = 0; index < _skipDepth.Length; index++)
+        {
+            _skipDepth[index]--;
+        }
+
+        return ContentVisit.Skip;
     }
 
     private bool Wants(int index, ContentEvents events) => _skipDepth[index] == 0 && (_events[index] & events) != 0;

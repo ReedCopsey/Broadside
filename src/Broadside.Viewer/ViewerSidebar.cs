@@ -234,6 +234,31 @@ public sealed class ViewerSidebar : IDisposable
     /// <param name="item">A result of <see cref="SearchResults"/>.</param>
     public void Show(SearchResultItem item) => SearchResults?.Show(item, Viewer);
 
+    /// <summary>
+    /// Gets whether <see cref="MarkSearchResultsForRedactionAsync"/> can mark anything: the search has matches, and the viewer has an
+    /// annotation layer and a text selection.
+    /// </summary>
+    public bool CanMarkSearchResults => SearchResults is { Count: > 0 } && Viewer.Annotations is not null && Viewer.Selection is not null;
+
+    /// <summary>
+    /// The search panel's "Mark all results": marks every match of the search for redaction, through the layer's
+    /// <see cref="RedactionSession"/> (one undoable step). Nothing is removed until the marks are applied.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the page loads.</param>
+    /// <returns>The number of marks made.</returns>
+    /// <remarks>ISO 32000-2 §12.5.6.23.</remarks>
+    public async Task<int> MarkSearchResultsForRedactionAsync(CancellationToken cancellationToken = default)
+    {
+        if (!CanMarkSearchResults || Viewer.Annotations is not { } layer || Viewer.Selection is not { } selection || !ReferenceEquals(selection.Session, layer.Session))
+        {
+            return 0;
+        }
+
+        RedactionSession redaction = layer.Redaction ?? new RedactionSession(layer, selection);
+        IReadOnlyList<AnnotationTarget> marks = await redaction.MarkMatchesAsync([.. SearchResults!.Search.Matches], cancellationToken).ConfigureAwait(true);
+        return marks.Count;
+    }
+
     /// <summary>Selects an annotation and shows it.</summary>
     /// <param name="item">An item of <see cref="Annotations"/>.</param>
     public void Reveal(AnnotationListItem item) => Annotations?.Reveal(item, Viewer);

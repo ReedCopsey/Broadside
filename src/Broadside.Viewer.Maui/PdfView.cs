@@ -83,6 +83,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     {
         _controller = new ViewerController(this);
         InitializeSigning();
+        PasswordPrompt = new SheetPrompt(this);
         _canvas = CreateCanvas();
         _root.Add(_canvas);
         _root.Add(_semantics);
@@ -624,11 +625,14 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
 
     // ---- Documents ----
 
-    private async void Reopen()
+    private void Reopen() => _opening = ReloadAsync();
+
+    private async Task ReloadAsync()
     {
         int generation = ++_openGeneration;
         DocumentSession? session = Session;
         string? source = Source;
+        AnnounceClosing(canCancel: false); // issue #664
         try
         {
             if (session is not null)
@@ -637,7 +641,8 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
             }
             else if (!string.IsNullOrEmpty(source))
             {
-                ViewerOptions options = SkiaViewerOptions.For(Options);
+                ViewerOptions options = SkiaViewerOptions.For(Options); // a copy: the view's prompt goes on it, not on the app's options
+                options.PasswordPrompt ??= PasswordPrompt;
                 await _controller.OpenAsync(token => OpenSourceAsync(source, options, token), ownsSession: true, LayoutOptions).ConfigureAwait(true);
             }
             else
@@ -666,7 +671,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
             return await DocumentSession.OpenAsync(SharedHttp.Value, uri, options, cancellationToken).ConfigureAwait(true);
         }
 
-        return await Task.Run(() => DocumentSession.Open(source, options), cancellationToken).ConfigureAwait(true);
+        return await DocumentSession.OpenAsync(source, options, cancellationToken).ConfigureAwait(true); // prompts for a password on this thread
     }
 
     // ---- Form-field editors ----

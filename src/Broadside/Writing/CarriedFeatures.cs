@@ -289,13 +289,13 @@ internal static class CarriedFeatures
 
         switch (subtype)
         {
-            case "FreeText" or "Line" or "Square" or "Circle" or "Highlight" or "Underline" or "StrikeOut" or "Stamp" or "Ink" or "Popup":
+            case "FreeText" or "Line" or "Square" or "Circle" or "Highlight" or "Underline" or "StrikeOut" or "Stamp" or "Ink" or "Popup" or "FileAttachment":
                 found(VersionedFeatures.AnnotationTypes13);
                 break;
             case "Squiggly":
                 found(VersionedFeatures.AnnotationTypes14);
                 break;
-            case "Polygon" or "PolyLine":
+            case "Polygon" or "PolyLine" or "Caret":
                 found(VersionedFeatures.AnnotationTypes15);
                 break;
         }

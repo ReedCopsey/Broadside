@@ -19,7 +19,7 @@ public sealed class WellFormedCorpusTests
             "page-tree-inherited.pdf" or "linearized.pdf" or "linearized-xref-stream.pdf" or "linearized-flate-hints.pdf" or "acroform-fields.pdf" or "annotations-nozoom.pdf" or "transparency-groups.pdf" or "text-tagged-spanning.pdf" or "text-tagged-spanning-image.pdf" or "output-intent-cmyk.pdf" or "layout-figures.pdf" or "text-replace.pdf" => 2,
             "number-tree-deep.pdf" or "page-labels.pdf" => 12,
             "page-rotation.pdf" => 4,
-            "optional-content-pages.pdf" or "layout-three-column.pdf" or "layout-tables.pdf" => 3,
+            "optional-content-pages.pdf" or "layout-three-column.pdf" or "layout-tables.pdf" or "duplicate-font-subsets.pdf" => 3,
             "text-render-modes.pdf" => 5,
             _ => 1,
         };

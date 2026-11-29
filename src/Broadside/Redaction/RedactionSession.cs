@@ -305,7 +305,8 @@ internal sealed class RedactionSession
 
     private static bool Finite(PathPoint point) => double.IsFinite(point.X) && double.IsFinite(point.Y);
 
-    private static double Luminance(PdfDeviceColor color)
+    /// <summary>The luminance of a device color, 0 (black) to 1 (white).</summary>
+    internal static double Luminance(PdfDeviceColor color)
     {
         IReadOnlyList<double> c = color.Components;
         return c.Count switch

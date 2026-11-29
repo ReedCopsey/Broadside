@@ -93,7 +93,7 @@ public sealed class PdfPropertyList
     public string? AlternateDescription => TextEntry(StructureNames.Alt);
 
     /// <summary>Gets the replacement text (<c>ActualText</c>), or <see langword="null"/>.</summary>
-    /// <remarks>ISO 32000-2 §14.9.4, Table 352a (<c>Span</c>, PDF 1.4).</remarks>
+    /// <remarks>ISO 32000-2 §14.9.4, Table 352a (<c>Span</c>, PDF 1.4); also an entry of an artifact's property list (§14.8.2.2.2).</remarks>
     public string? ActualText => TextEntry(StructureNames.ActualText);
 
     /// <summary>Gets the expansion of an abbreviation (<c>E</c>), or <see langword="null"/>.</summary>

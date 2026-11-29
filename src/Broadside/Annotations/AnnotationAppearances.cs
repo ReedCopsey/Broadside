@@ -19,7 +19,9 @@ namespace Broadside.Annotations;
 /// stand-in when Helvetica cannot encode it) from the size and colour of <c>DA</c>, aligned by <c>Q</c>; lines, polygons,
 /// polylines, ink paths, squares and circles stroked in <c>C</c> at the border width, filled in <c>IC</c>; highlights filled in
 /// <c>C</c> under the Multiply blend mode; underlines, strike-outs and squiggles along each quadrilateral, taking its points
-/// in the order most writers use (top left, top right, bottom left, bottom right); stamps as their name in a rounded frame.
+/// in the order most writers use (top left, top right, bottom left, bottom right); stamps as their name in a rounded frame
+/// (a stamp whose appearance is its own, an image or a form, is kept); carets as a filled wedge, with a pilcrow for <c>Sy</c>
+/// <c>P</c>; file attachments as a 20 by 20 icon for <c>Name</c> (push pin, graph, paperclip or tag) in a form space of its own.
 /// Line endings (<c>LE</c>), border styles other than solid and border effects are not drawn.
 /// </para>
 /// <para>
@@ -39,12 +41,18 @@ internal static class AnnotationAppearances
         or PdfAnnotationKind.FreeText or PdfAnnotationKind.Line or PdfAnnotationKind.Square or PdfAnnotationKind.Circle
         or PdfAnnotationKind.Polygon or PdfAnnotationKind.PolyLine or PdfAnnotationKind.Ink or PdfAnnotationKind.Highlight
         or PdfAnnotationKind.Underline or PdfAnnotationKind.Squiggly or PdfAnnotationKind.StrikeOut or PdfAnnotationKind.Stamp
-        or PdfAnnotationKind.Redact;
+        or PdfAnnotationKind.Redact or PdfAnnotationKind.Caret or PdfAnnotationKind.FileAttachment;
+
+    /// <summary>The form space of a file attachment's icon: 20 by 20 units, which §12.5.5 maps onto the annotation rectangle.</summary>
+    private static readonly PdfRectangle IconBox = new(0, 0, 20, 20);
+
+    private static readonly PdfDeviceColor Blue = new(0, 0, 1);
 
     /// <summary>The colour a new annotation of <paramref name="kind"/> is given when the caller chooses none.</summary>
     public static PdfDeviceColor? DefaultColor(PdfAnnotationKind kind) => kind switch
     {
         PdfAnnotationKind.Text or PdfAnnotationKind.Highlight => Yellow,
+        PdfAnnotationKind.Caret => Blue,
         PdfAnnotationKind.Link or PdfAnnotationKind.FreeText => null,
         _ => Red,
     };
@@ -56,7 +64,7 @@ internal static class AnnotationAppearances
     /// <returns><see langword="false"/> when the subtype has no generator; the annotation is then unchanged.</returns>
     public static bool Generate(PdfAnnotation annotation)
     {
-        if (!CanGenerate(annotation.Kind))
+        if (!CanGenerate(annotation.Kind) || (annotation is PdfStampAnnotation stamp && HasOwnAppearance(stamp)))
         {
             return false;
         }
@@ -74,16 +82,26 @@ internal static class AnnotationAppearances
             throw new InvalidOperationException("The annotation's rectangle has no area, so it has no appearance to draw (ISO 32000-2 §12.5.5).");
         }
 
-        PdfFormXObject form = document.CreateFormXObject(rect);
+        // A file attachment's icon is drawn in its own 20 by 20 space; the other subtypes in default user space.
+        PdfRectangle box = annotation.Kind == PdfAnnotationKind.FileAttachment ? IconBox : rect;
+        PdfFormXObject form = document.CreateFormXObject(box);
         using (PdfCanvas canvas = form.CreateCanvas())
         {
-            Draw(annotation, canvas, rect, width);
+            Draw(annotation, canvas, box, width);
         }
 
         annotation.Dictionary[AnnotationNames.AP] = new CosDictionary { [AnnotationNames.N] = form.Reference! };
         annotation.Dictionary.Remove(AnnotationNames.AS);
         return true;
     }
+
+    /// <summary>
+    /// Whether a stamp's appearance is its author's own drawing rather than an icon: its intent is present and not <c>Stamp</c>
+    /// (<c>StampImage</c>, <c>StampSnapshot</c>, Table 184), or it has an appearance and no <c>Name</c>, as the image and form stamps
+    /// Broadside creates have. Such a stamp is not redrawn as its icon name.
+    /// </summary>
+    private static bool HasOwnAppearance(PdfStampAnnotation stamp) =>
+        stamp.IconName is null || (!stamp.Dictionary.ContainsKey(AnnotationNames.Name) && stamp.Dictionary.ContainsKey(AnnotationNames.AP));
 
     /// <summary>The rectangle that bounds a geometric annotation's points and strokes; null for the subtypes whose rectangle the caller gives.</summary>
     private static PdfRectangle? FittedRectangle(PdfAnnotation annotation, double width)
@@ -171,7 +189,13 @@ internal static class AnnotationAppearances
                 DrawMarkup(canvas, markup, stroke);
                 break;
             case PdfStampAnnotation stamp:
-                DrawStamp(annotation.Document, canvas, rect, Math.Max(width, 1), stroke ?? Red, stamp.Name);
+                DrawStamp(annotation.Document, canvas, rect, Math.Max(width, 1), stroke ?? Red, stamp.IconName);
+                break;
+            case PdfCaretAnnotation caret:
+                DrawCaret(canvas, rect, stroke ?? Blue, caret.Symbol);
+                break;
+            case PdfFileAttachmentAnnotation attachment:
+                DrawAttachmentIcon(canvas, stroke ?? Red, attachment.IconName);
                 break;
             case PdfRedactAnnotation redact:
                 DrawRedact(canvas, redact, rect, width, stroke);
@@ -234,6 +258,140 @@ internal static class AnnotationAppearances
         }
 
         canvas.Stroke();
+    }
+
+    /// <summary>
+    /// A caret (§12.5.6.11): a filled wedge across the rectangle's width, rising from its foot to its top, with a notch in its foot;
+    /// with the paragraph symbol (<c>Sy</c> <c>P</c>), the wedge takes the left half and a filled pilcrow (¶) the right.
+    /// </summary>
+    private static void DrawCaret(PdfCanvas canvas, PdfRectangle rect, PdfDeviceColor color, PdfCaretSymbol symbol)
+    {
+        canvas.SetFillColor(ToColor(color));
+        double left = rect.Left, bottom = rect.Bottom, height = rect.Height;
+        double wedge = symbol == PdfCaretSymbol.Paragraph ? rect.Width / 2 : rect.Width;
+        canvas.MoveTo(left, bottom);
+        canvas.LineTo(left + (wedge / 2), rect.Top);
+        canvas.LineTo(left + wedge, bottom);
+        canvas.LineTo(left + (wedge / 2), bottom + (height * 0.3));
+        canvas.ClosePath();
+        canvas.Fill();
+        if (symbol != PdfCaretSymbol.Paragraph)
+        {
+            return;
+        }
+
+        // The pilcrow: a bowl on the left of two stems joined at the top, each shape filled on its own so none cancels another. The
+        // stems lie whole units from the rectangle's edges when it is wide enough, so on a whole-unit rectangle they cover whole
+        // pixels at 72 dpi.
+        double x = left + wedge + (rect.Width * 0.05), width = rect.Right - x, top = rect.Top;
+        double stem = width >= 7 ? Math.Round(width * 0.14) : Math.Max(width * 0.14, 0.5);
+        double first = width >= 7 ? rect.Right - Math.Round(rect.Right - (x + (width * 0.5))) : x + (width * 0.5), second = rect.Right - stem;
+        canvas.Rectangle(first, bottom, stem, height);
+        canvas.Fill();
+        canvas.Rectangle(second, bottom, stem, height);
+        canvas.Fill();
+        canvas.Rectangle(first, top - stem, rect.Right - first, stem);
+        canvas.Fill();
+        double rx = first + stem - x, ry = height / 4, cx = first + stem, cy = top - ry;
+        canvas.MoveTo(cx, cy - ry);
+        canvas.CurveTo(cx - (rx * Kappa), cy - ry, cx - rx, cy - (ry * Kappa), cx - rx, cy);
+        canvas.CurveTo(cx - rx, cy + (ry * Kappa), cx - (rx * Kappa), cy + ry, cx, cy + ry);
+        canvas.ClosePath();
+        canvas.Fill();
+    }
+
+    /// <summary>
+    /// A file attachment's icon in its 20 by 20 space (§12.5.6.15, Table 187): <c>Graph</c> a chart, <c>Paperclip</c> a clip,
+    /// <c>Tag</c> a label, and <c>PushPin</c> and every other name a pin; filled in the annotation's color with a black outline.
+    /// </summary>
+    private static void DrawAttachmentIcon(PdfCanvas canvas, PdfDeviceColor color, string name)
+    {
+        PdfColor ink = ToColor(color);
+        canvas.SetFillColor(ink);
+        canvas.SetStrokeColor(PdfColor.FromGray(0));
+        canvas.SetLineWidth(1);
+        switch (name)
+        {
+            case "Graph":
+                canvas.Rectangle(1.5, 1.5, 17, 17);
+                canvas.FillAndStroke();
+                canvas.SetFillColor(PdfColor.FromGray(0));
+                canvas.Rectangle(4, 4, 3, 6);
+                canvas.Rectangle(8.5, 4, 3, 11);
+                canvas.Rectangle(13, 4, 3, 8);
+                canvas.Fill();
+                break;
+            case "Paperclip":
+                canvas.SetStrokeColor(ink);
+                canvas.SetLineWidth(1.5);
+                canvas.SetLineCap(LineCap.Round);
+                canvas.MoveTo(11.5, 7);
+                canvas.LineTo(11.5, 14);
+                HalfCircle(canvas, 10, 14, 1.5, upper: true);
+                canvas.LineTo(8.5, 5);
+                HalfCircle(canvas, 11.25, 5, 2.75, upper: false);
+                canvas.LineTo(14, 15);
+                HalfCircle(canvas, 10, 15, 4, upper: true);
+                canvas.LineTo(6, 8);
+                canvas.Stroke();
+                break;
+            case "Tag":
+                canvas.MoveTo(1.5, 10);
+                canvas.LineTo(6.5, 15.5);
+                canvas.LineTo(18.5, 15.5);
+                canvas.LineTo(18.5, 4.5);
+                canvas.LineTo(6.5, 4.5);
+                canvas.ClosePath();
+                canvas.FillAndStroke();
+                canvas.SetFillColor(PdfColor.FromGray(1));
+                Circle(canvas, 6, 10, 1.5);
+                canvas.FillAndStroke();
+                canvas.MoveTo(9.5, 12.5);
+                canvas.LineTo(16, 12.5);
+                canvas.MoveTo(9.5, 10);
+                canvas.LineTo(16, 10);
+                canvas.MoveTo(9.5, 7.5);
+                canvas.LineTo(14, 7.5);
+                canvas.Stroke();
+                break;
+            default:
+                // PushPin: a needle from the foot left and a round head above it.
+                canvas.SetLineWidth(1.5);
+                canvas.SetLineCap(LineCap.Round);
+                canvas.MoveTo(2.5, 2.5);
+                canvas.LineTo(9.5, 9.5);
+                canvas.Stroke();
+                canvas.SetLineWidth(1);
+                Circle(canvas, 12.5, 12.5, 5.5);
+                canvas.FillAndStroke();
+                break;
+        }
+    }
+
+    /// <summary>A half circle continuing the current path: from the right of the center over the top to its left, or from the left under the foot to its right.</summary>
+    private static void HalfCircle(PdfCanvas canvas, double cx, double cy, double r, bool upper)
+    {
+        double k = r * Kappa;
+        if (upper)
+        {
+            canvas.CurveTo(cx + r, cy + k, cx + k, cy + r, cx, cy + r);
+            canvas.CurveTo(cx - k, cy + r, cx - r, cy + k, cx - r, cy);
+        }
+        else
+        {
+            canvas.CurveTo(cx - r, cy - k, cx - k, cy - r, cx, cy - r);
+            canvas.CurveTo(cx + k, cy - r, cx + r, cy - k, cx + r, cy);
+        }
+    }
+
+    private static void Circle(PdfCanvas canvas, double cx, double cy, double r)
+    {
+        canvas.MoveTo(cx + r, cy);
+        HalfCircle(canvas, cx, cy, r, upper: true);
+        double k = r * Kappa;
+        canvas.CurveTo(cx - r, cy - k, cx - k, cy - r, cx, cy - r);
+        canvas.CurveTo(cx + k, cy - r, cx + r, cy - k, cx + r, cy);
+        canvas.ClosePath();
     }
 
     /// <summary>A rectangle or ellipse inset by half the border width, so the border stays inside the rectangle (§12.5.6.8).</summary>

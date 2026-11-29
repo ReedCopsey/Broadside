@@ -31,6 +31,8 @@ public sealed class AnnotationEditingTests
         ["Squiggly"] = (page => page.AddSquigglyAnnotation([Shifted(Words, -80)]), typeof(PdfSquigglyAnnotation)),
         ["StrikeOut"] = (page => page.AddStrikeOutAnnotation([Shifted(Words, -120)]), typeof(PdfStrikeOutAnnotation)),
         ["Stamp"] = (page => page.AddStampAnnotation(new PdfRectangle(300, 250, 500, 300), "NotApproved"), typeof(PdfStampAnnotation)),
+        ["Caret"] = (page => page.AddCaretAnnotation(new PdfRectangle(230, 500, 250, 520), PdfCaretSymbol.Paragraph), typeof(PdfCaretAnnotation)),
+        ["FileAttachment"] = (page => page.AddFileAttachmentAnnotation(new PdfRectangle(50, 300, 70, 320), page.Document.CreateEmbeddedFile("notes.txt", "notes"u8), "Paperclip"), typeof(PdfFileAttachmentAnnotation)),
     };
 
     [Theory]
@@ -137,10 +139,10 @@ public sealed class AnnotationEditingTests
     public void An_annotation_of_a_subtype_without_a_generator_is_not_regenerated()
     {
         using PdfDocument document = PdfDocument.Open(Corpus.Path("annotations-subtypes.pdf"));
-        PdfAnnotation caret = document.Pages[0].Annotations.Single(annotation => annotation.Kind == PdfAnnotationKind.Caret);
-        CosObject? before = caret.Dictionary.TryGetValue(new CosName("AP"), out CosObject? value) ? value : null;
-        Assert.False(caret.RegenerateAppearance());
-        Assert.Same(before, caret.Dictionary.TryGetValue(new CosName("AP"), out CosObject? after) ? after : null);
+        PdfAnnotation sound = document.Pages[0].Annotations.Single(annotation => annotation.Kind == PdfAnnotationKind.Sound);
+        CosObject? before = sound.Dictionary.TryGetValue(new CosName("AP"), out CosObject? value) ? value : null;
+        Assert.False(sound.RegenerateAppearance());
+        Assert.Same(before, sound.Dictionary.TryGetValue(new CosName("AP"), out CosObject? after) ? after : null);
     }
 
     [Fact]

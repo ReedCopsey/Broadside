@@ -64,7 +64,8 @@ public sealed class DisplayListBuild : IDisposable
     /// <exception cref="InvalidOperationException">The build is not complete.</exception>
     public DisplayList Result => _result ?? throw new InvalidOperationException("The display list is not built yet; continue the build until it completes.");
 
-    private DisplayListKey Key => new(_page.Dictionary, _layers, _intent, _options.MaxOperands, _options.MaxSaveDepth, _options.MaxNestingDepth);
+    private DisplayListKey Key => new(_page.Dictionary, _layers, _intent, _options.MaxOperands, _options.MaxSaveDepth, _options.MaxNestingDepth,
+        RedactionPreview: _options.RedactionPreview && (_layers & DisplayLayers.Annotations) != 0);
 
     /// <summary>
     /// Builds from where the last slice stopped until the list is complete or, after at least one operator, <paramref name="budget"/>

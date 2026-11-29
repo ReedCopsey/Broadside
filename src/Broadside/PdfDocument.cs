@@ -1610,8 +1610,11 @@ public sealed partial class PdfDocument : IDisposable
     /// </summary>
     private void ReportBeforeSave() => RemovedPageReport.Report(this, _diagnostics);
 
-    /// <summary>Refuses <see cref="PdfSaveOptions.MergeDuplicateObjects"/> on an incremental update (§7.5.6), which cannot change earlier revisions.</summary>
-    /// <exception cref="InvalidOperationException">The options ask for both.</exception>
+    /// <summary>
+    /// Refuses <see cref="PdfSaveOptions.MergeDuplicateObjects"/> and <see cref="PdfSaveOptions.MergeFontSubsets"/> on an incremental
+    /// update (§7.5.6), which cannot change earlier revisions.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The options ask for an incremental update and a merge.</exception>
     private static void CheckDuplicateMerge(PdfSaveOptions options)
     {
         if (options.IncrementalUpdate && options.MergeDuplicateObjects)
@@ -1619,12 +1622,19 @@ public sealed partial class PdfDocument : IDisposable
             throw new InvalidOperationException(
                 "An incremental update cannot merge duplicate objects: the objects earlier revisions hold stay as written (ISO 32000-2 §7.5.6). Save without IncrementalUpdate to merge them.");
         }
+
+        if (options.IncrementalUpdate && options.MergeFontSubsets)
+        {
+            throw new InvalidOperationException(
+                "An incremental update cannot merge font subsets: the objects earlier revisions hold stay as written (ISO 32000-2 §7.5.6). Save without IncrementalUpdate to merge them.");
+        }
     }
 
     /// <summary>Records what the planned save merged (issue #634): one <c>DuplicateObjectsMerged</c> diagnostic, when anything merged.</summary>
     private void ReportDuplicateMerge(FileWriter writer)
     {
-        if (writer.Merged is not { Aliases.Count: > 0 } merged)
+        ReportFontSubsetMerge(writer);
+        if (writer.Merged is not { Duplicates: > 0 } merged)
         {
             return;
         }
@@ -1632,7 +1642,36 @@ public sealed partial class PdfDocument : IDisposable
         _diagnostics.Report(
             SavingDiagnostics.DuplicateObjectsMerged,
             DiagnosticSeverity.Information,
-            string.Create(CultureInfo.InvariantCulture, $"The save wrote {merged.Aliases.Count} duplicate object(s) once each, as references to identical objects it keeps, in {merged.Rounds} round(s), leaving out {merged.StreamBytes} bytes of stream data (ISO 32000-2 §7.3.10)."));
+            string.Create(CultureInfo.InvariantCulture, $"The save wrote {merged.Duplicates} duplicate object(s) once each, as references to identical objects it keeps, in {merged.Rounds} round(s), leaving out {merged.StreamBytes} bytes of stream data (ISO 32000-2 §7.3.10)."));
+    }
+
+    /// <summary>
+    /// Records what the planned save merged of font subsets (issue #731): one <c>FontSubsetsMerged</c> diagnostic when any set
+    /// merged, and one <c>FontSubsetNotMerged</c> diagnostic for each font left alone that shares its name with another.
+    /// </summary>
+    private void ReportFontSubsetMerge(FileWriter writer)
+    {
+        if (writer.FontsMerged is not { } fonts)
+        {
+            return;
+        }
+
+        if (fonts.Sets > 0)
+        {
+            _diagnostics.Report(
+                SavingDiagnostics.FontSubsetsMerged,
+                DiagnosticSeverity.Information,
+                string.Create(CultureInfo.InvariantCulture, $"The save merged {fonts.Aliases.Count + fonts.Sets} font subset(s) into {fonts.Sets} font(s), leaving out {fonts.Removed} object(s); their programs held {fonts.ProgramBytesBefore} bytes, the merged programs {fonts.ProgramBytesAfter} bytes before compression (ISO 32000-2 §9.9.2)."));
+        }
+
+        foreach (FontSubsetRefusal refusal in fonts.Refusals)
+        {
+            _diagnostics.Report(
+                SavingDiagnostics.FontSubsetNotMerged,
+                DiagnosticSeverity.Information,
+                $"The font subset of {refusal.Name} is written as it is, not merged with the other subsets of that font: {refusal.Reason} (ISO 32000-2 §9.9.2).",
+                objectReference: refusal.Font);
+        }
     }
 
     /// <summary>

@@ -281,7 +281,7 @@ public sealed partial class PdfDocument
             ReportNonConformance(options, violation);
         }
 
-        return new PdfAConversion(conformance, changed, unfixed, [.. violations.Select(violation => new PdfARuleViolation(violation.Rule, violation.Message))], Security is not null);
+        return new PdfAConversion(conformance, changed, unfixed, [.. violations.Select(violation => new PdfARuleViolation(violation.Rule, violation.Message) { Reference = violation.Reference })], Security is not null);
     }
 
     /// <summary>

@@ -581,6 +581,22 @@ Broadside.PdfBatesRange.Last.init -> void
 Broadside.PdfBatesRange.LastNumber.get -> long
 Broadside.PdfBatesRange.LastNumber.init -> void
 Broadside.PdfDocument.AddBatesNumbers(Broadside.PdfBatesNumbering! numbering, System.Range? pages = null) -> Broadside.PdfBatesRange
+Broadside.PdfARuleViolation.Reference.get -> Broadside.Objects.CosReference?
+Broadside.PdfARuleViolation.Reference.init -> void
+Broadside.PdfAValidation
+Broadside.IPdfRuleViolation
+Broadside.IPdfRuleViolation.Clause.get -> string!
+Broadside.IPdfRuleViolation.Message.get -> string!
+Broadside.IPdfRuleViolation.Reference.get -> Broadside.Objects.CosReference?
+Broadside.IPdfRuleViolation.Rule.get -> string!
+Broadside.PdfARuleViolation.Clause.get -> string!
+Broadside.PdfConformanceValidation<TViolation>
+Broadside.PdfConformanceValidation<TViolation>.IsClaimed.get -> bool
+Broadside.PdfConformanceValidation<TViolation>.IsConformant.get -> bool
+Broadside.PdfConformanceValidation<TViolation>.RulesNotChecked.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfConformanceValidation<TViolation>.Violations.get -> System.Collections.Generic.IReadOnlyList<TViolation>!
+Broadside.PdfAValidation.Conformance.get -> Broadside.PdfAConformance
+Broadside.PdfDocument.ValidatePdfA(Broadside.PdfAConformance? conformance = null) -> Broadside.PdfAValidation!
 static Broadside.Diagnostics.TextDiagnostics.OcrBoundsInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.TextDiagnostics.OcrConfidenceInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.TextDiagnostics.OcrPageSizeInvalid.get -> Broadside.Diagnostics.DiagnosticCode!

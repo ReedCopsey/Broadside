@@ -88,6 +88,59 @@ public sealed class AutoTaggingTests
     }
 
     [Fact]
+    public void A_TJ_after_a_Tj_in_a_Type_3_font_is_tagged_too()
+    {
+        // Issue #748: each Type 3 glyph runs a glyph description, and the rewrite lost every operator after the first one.
+        byte[] original = File.ReadAllBytes(Corpus.Path("layout-type3-shows.pdf"));
+        using PdfDocument document = PdfDocument.Open(original);
+        string text = ContentText(document.Pages[0].ExtractText());
+
+        document.AutoTag();
+        byte[] tagged = Save(document, new PdfSaveOptions().WithIncrementalUpdate(true));
+
+        using PdfDocument reread = PdfDocument.Open(tagged);
+        var recorder = new UntaggedShowRecorder();
+        reread.Pages[0].ProcessContent(recorder);
+        Assert.Equal(2, recorder.Shows);
+        Assert.Empty(recorder.Untagged);
+        Assert.Equal(text, ContentText(reread.Pages[0].ExtractText()));
+        Assert.Equal(Render(original, 1), Render(tagged, 1));
+        AssertQpdfPasses(tagged);
+    }
+
+    [Fact]
+    public void An_auto_tagged_Type_3_show_sequence_passes_the_PDF_UA_1_save_check()
+    {
+        using PdfDocument document = PdfDocument.Open(Corpus.Path("layout-type3-shows.pdf"));
+        document.AutoTag(new AutoTaggingOptions().WithLanguage("en-US"));
+        document.Properties.Title = "Type 3 shows";
+
+        byte[] saved = Save(document, new PdfSaveOptions().WithPdfUAConformance(PdfUAConformance.PdfUA1));
+
+        Assert.DoesNotContain(document.Diagnostics, static diagnostic => diagnostic.Code is "PdfUANonConformant" or "PdfUANotIdentified");
+        using PdfDocument reopened = PdfDocument.Open(saved);
+        Assert.Equal(1, reopened.Metadata!.Packet!.PdfUAPart);
+    }
+
+    [Theory]
+    [InlineData(PdfAConformance.PdfA2a)]
+    [InlineData(PdfAConformance.PdfA3a)]
+    public void A_Type_3_show_sequence_converts_to_PDF_A_level_A(PdfAConformance conformance)
+    {
+        using PdfDocument document = PdfDocument.Open(Corpus.Path("layout-type3-shows.pdf"));
+        document.Properties.Title = "Type 3 shows";
+        document.Catalog[new CosName("Lang")] = new CosString("en-US"u8.ToArray());
+
+        PdfAConversion conversion = document.ConvertToPdfA(conformance);
+        byte[] saved = Save(document, conversion.CreateSaveOptions());
+
+        Assert.True(conversion.IsConformant, string.Join("; ", conversion.Violations.Select(static violation => $"{violation.Rule}: {violation.Message}")));
+        Assert.DoesNotContain(document.Diagnostics, static diagnostic => diagnostic.Code is "PdfANonConformant" or "PdfANotIdentified");
+        using PdfDocument reopened = PdfDocument.Open(saved);
+        Assert.Contains("<pdfaid:conformance>A</pdfaid:conformance>", PdfA4ConformanceTests.Packet(reopened), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Running_headers_and_footers_become_pagination_artifacts()
     {
         using PdfDocument document = PdfDocument.Open(Corpus.Path("layout-three-column.pdf"));
@@ -220,6 +273,40 @@ public sealed class AutoTaggingTests
         (int exitCode, byte[] image, string error) = ExternalTool.RunBinary("pdftoppm", file, "-r", "72", "-f", number, "-l", number);
         Assert.True(exitCode == 0, error);
         return image;
+    }
+
+    /// <summary>Counts the page-level text-showing operators and records those outside any marked-content sequence.</summary>
+    private sealed class UntaggedShowRecorder : ContentProcessor
+    {
+        private int _depth;
+
+        public int Shows { get; private set; }
+
+        public List<ContentOperatorCode> Untagged { get; } = [];
+
+        public override ContentEvents Events => ContentEvents.Operators;
+
+        public override void VisitOperator(in ContentOperator op, ContentContext context)
+        {
+            switch (op.Code)
+            {
+                case ContentOperatorCode.BeginMarkedContent or ContentOperatorCode.BeginMarkedContentWithProperties:
+                    _depth++;
+                    break;
+                case ContentOperatorCode.EndMarkedContent:
+                    _depth--;
+                    break;
+                case ContentOperatorCode.ShowText or ContentOperatorCode.ShowTextAdjusted or ContentOperatorCode.NextLineShowText
+                    or ContentOperatorCode.NextLineShowTextWithSpacing:
+                    Shows++;
+                    if (_depth == 0)
+                    {
+                        Untagged.Add(op.Code);
+                    }
+
+                    break;
+            }
+        }
     }
 
     /// <summary>Records each page-level artifact sequence as <c>Type/Subtype</c>.</summary>

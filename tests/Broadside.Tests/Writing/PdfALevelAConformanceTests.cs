@@ -239,7 +239,6 @@ public sealed class PdfALevelAConformanceTests
         using PdfDocument document = PdfDocument.Create();
         document.Properties.Title = "Converted";
         PdfA2u3bConformanceTests.DrawType3Text(document, "g1", toUnicode: "<41> <0041>");
-        SetContent(document, "BT /T3 24 Tf 72 700 Td (AA) Tj ET");
         document.Catalog[new CosName("Lang")] = new CosString("en-US"u8.ToArray());
 
         PdfAConversion conversion = document.ConvertToPdfA(PdfAConformance.PdfA2a);

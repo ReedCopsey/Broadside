@@ -97,6 +97,7 @@
   layout-three-column.pdf,
   layout-two-column-tagged.pdf,
   layout-two-column-untagged.pdf,
+  layout-type3-shows.pdf,
   linearized-flate-hints.pdf,
   linearized-xref-stream.pdf,
   linearized.pdf,

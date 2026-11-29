@@ -178,6 +178,7 @@ public static class Corpus
         "duplicate-images.pdf",
         "redact-pii.pdf",
         "text-replace.pdf",
+        "pdfa4e-3d.pdf",
     ];
 
     private static readonly string[] Malformed =

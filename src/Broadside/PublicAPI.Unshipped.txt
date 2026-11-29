@@ -655,3 +655,6 @@ Broadside.PdfTextReplaceOptions.UpdateReplacementText.set -> void
 Broadside.PdfTextReplaceOptions.WithFallbackFont(Broadside.Fonts.PdfCanvasFont? font) -> Broadside.PdfTextReplaceOptions!
 Broadside.PdfTextReplaceOptions.WithFit(Broadside.PdfTextFit fit) -> Broadside.PdfTextReplaceOptions!
 Broadside.PdfTextReplaceOptions.WithUpdateReplacementText(bool update = true) -> Broadside.PdfTextReplaceOptions!
+Broadside.PdfAConformance.PdfA2a = 7 -> Broadside.PdfAConformance
+Broadside.PdfAConformance.PdfA3a = 8 -> Broadside.PdfAConformance
+Broadside.PdfAConformance.PdfA4e = 9 -> Broadside.PdfAConformance

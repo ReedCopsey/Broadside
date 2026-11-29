@@ -14,7 +14,7 @@ namespace Broadside.Images.Editing;
 /// through <see cref="DocumentObjectWalker"/>. Each call changes the document under one change log, so a failure leaves it as it was.
 /// </summary>
 /// <remarks>
-/// ISO 32000-2 §7.8.3, §8.8, §8.9.1, §8.9.4, §8.9.5, §8.9.7, §8.10.1 and §14.7.5. ADR 0004: resource entries are retargeted and content
+/// ISO 32000-2 §7.8.3, §8.8, §8.9.1, §8.9.4, §8.9.5, §8.9.7, §8.10.1 and §14.7.5. Document-model views never become stale: resource entries are retargeted and content
 /// is rewritten; the old image stream is never written into, so <see cref="PdfImage"/> views of it stay valid.
 /// </remarks>
 internal static class ImageEditing

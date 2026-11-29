@@ -32,7 +32,7 @@ public sealed partial class PdfPage
     /// paints the original keeps it; each copy is recorded as <see cref="Diagnostics.ContentDiagnostics.ContentFormCopied"/>. The
     /// replacement keeps its own soft mask; the old image's <c>Alternates</c>, <c>OC</c> and <c>StructParent</c> do not carry over.
     /// Replacing an image mask (stencil) with a color image changes what is painted from the fill color to the image's colors. The
-    /// old image stream is not changed (ADR 0004). A mutation.
+    /// old image stream is not changed, so views of it stay valid. A mutation.
     /// </para>
     /// </remarks>
     public void ReplaceImage(in ExtractedImage placement, PdfImage replacement, PdfImageFit fit = PdfImageFit.Stretch)

@@ -17,7 +17,7 @@ public sealed partial class PdfDocument
     /// <exception cref="ArgumentException"><paramref name="image"/> is from another document, or either image is an inline image.</exception>
     /// <remarks>
     /// ISO 32000-2 §7.8.3 and §8.9.5. The image is painted under the same CTMs, so the replacement fills the same unit squares. The old
-    /// image stream is not changed, so existing <see cref="PdfImage"/> views of it stay valid (ADR 0004); nothing refers to it any more
+    /// image stream is not changed, so existing <see cref="PdfImage"/> views of it stay valid; nothing refers to it any more
     /// once no other object does, and a save with <see cref="PdfSaveOptions.WithRemoveUnreachableObjects"/> drops it. An image used as
     /// another's soft mask or alternate is not a resource entry and is not retargeted. A mutation.
     /// </remarks>

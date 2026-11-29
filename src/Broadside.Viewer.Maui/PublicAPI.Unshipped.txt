@@ -45,6 +45,9 @@ static readonly Broadside.Viewer.Maui.PdfAttachmentsPanel.ViewerProperty -> Micr
 static readonly Broadside.Viewer.Maui.PdfLayersPanel.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Broadside.Viewer.Maui.PdfSidebar.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!
 Broadside.Viewer.Maui.PdfSidebar.AttachmentOpening -> System.EventHandler<Broadside.Viewer.AttachmentOpeningEventArgs!>?
+Broadside.Viewer.Maui.PdfView.ApplyRedactionsAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.RedactionResult?>!
+Broadside.Viewer.Maui.PdfView.Redaction.get -> Broadside.Viewer.RedactionSession?
+Broadside.Viewer.Maui.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
 Broadside.Viewer.Maui.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
 Broadside.Viewer.Maui.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.Maui.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

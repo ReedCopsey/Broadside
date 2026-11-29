@@ -256,6 +256,12 @@ internal sealed class SearchCore : SidebarPanelCore
             : results.Count > 0
                 ? string.Create(CultureInfo.InvariantCulture, $"{search.CurrentIndex + 1} of {results.Count}{(search.IsSearchComplete ? string.Empty : "+")}")
                 : search.IsSearchComplete ? "No matches." : string.Create(CultureInfo.InvariantCulture, $"Searching… {search.SearchedPageCount} of {sidebar.PageCount} pages"));
+        if (sidebar.CanMarkSearchResults && search.IsSearchComplete)
+        {
+            // Mark all results (#653): one Redact annotation per match, one undoable step; nothing is removed until applied.
+            _results.Add(SidebarKit.Button("Mark all results for redaction", "search-mark-redaction", () => _ = sidebar.MarkSearchResultsForRedactionAsync()));
+        }
+
         foreach (SearchResultGroup group in results.Pages)
         {
             if (ResultCount >= MaxResults)

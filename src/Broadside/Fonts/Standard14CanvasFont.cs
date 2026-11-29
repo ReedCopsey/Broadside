@@ -64,6 +64,22 @@ internal sealed class Standard14CanvasFont : PdfCanvasFont
         return new Standard14CanvasFont(document, reference, font);
     }
 
+    /// <summary>
+    /// The code and width (in thousandths of an em) of a character in a font's built-in or WinAnsi encoding, without a font object of
+    /// any document: for display-only content such as a redaction preview (issue #653).
+    /// </summary>
+    internal static bool TryEncode(Standard14Font font, int scalar, out byte code, out short width)
+    {
+        BuiltInEncoding encoding = EncodingOf(font);
+        width = -1;
+        if (Codes(encoding).TryGetValue(scalar, out code))
+        {
+            width = Standard14Data.WidthOf(font, GlyphNameTable.Table(encoding)[code]);
+        }
+
+        return width >= 0;
+    }
+
     /// <inheritdoc/>
     internal override bool TryGetGlyph(int scalar, out CanvasGlyph glyph)
     {

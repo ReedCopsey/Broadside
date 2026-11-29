@@ -133,6 +133,29 @@ public sealed class ContentOptions
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether a display list's annotation layer draws each Redact annotation as it will look once
+    /// applied: its overlay form (<c>RO</c>), or its interior color (<c>IC</c>) over each marked area with its overlay text, in place of
+    /// its appearance. Display only: the preview is built for this list and never written to the document, and the content under the
+    /// marks is not removed. Default <see langword="false"/>: Redact annotations are drawn with their own appearance (the outline).
+    /// </summary>
+    /// <remarks>
+    /// ISO 32000-2 §12.5.6.23 (Table 195: <c>RO</c>, <c>IC</c>, <c>OverlayText</c>, <c>Repeat</c>, <c>DA</c>, <c>Q</c>). The overlay text is
+    /// drawn in Helvetica without embedding a font; a character Helvetica cannot show is drawn as a question mark. Lists built with and
+    /// without the option are cached apart.
+    /// </remarks>
+    public bool RedactionPreview { get; set; }
+
+    /// <summary>Sets <see cref="RedactionPreview"/>.</summary>
+    /// <param name="preview">Whether Redact annotations are drawn as they will look once applied.</param>
+    /// <returns>These options.</returns>
+    /// <remarks>ISO 32000-2 §12.5.6.23.</remarks>
+    public ContentOptions WithRedactionPreview(bool preview)
+    {
+        RedactionPreview = preview;
+        return this;
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the run is for printing: an image XObject without <c>OC</c> is then painted as its
     /// alternate marked <c>DefaultForPrinting</c> (ISO 32000-2 §8.9.5.4 rule d). Set by display-list builds for
     /// <see cref="Rendering.DisplayIntent.Print"/> on their own copy of the caller's options.

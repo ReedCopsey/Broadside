@@ -89,6 +89,10 @@ Broadside.Viewer.Blazor.PdfViewer.OpenFileAsync(System.Threading.CancellationTok
 Broadside.Viewer.Blazor.PdfViewer.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Blazor.PdfViewer.PasswordPrompt.set -> void
 Broadside.Viewer.Blazor.PdfViewer.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Blazor.PdfViewer.ApplyRedactionsAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.RedactionResult?>!
+Broadside.Viewer.Blazor.PdfViewer.OnRedactionConfirmationRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.RedactionConfirmationEventArgs!>
+Broadside.Viewer.Blazor.PdfViewer.OnRedactionConfirmationRequested.set -> void
+Broadside.Viewer.Blazor.PdfViewer.Redaction.get -> Broadside.Viewer.RedactionSession?
 Broadside.Viewer.Blazor.PdfViewer.Tools.get -> Broadside.Viewer.AnnotationTools?
 Broadside.Viewer.Blazor.PdfViewer.OnCertificateRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.CertificateRequestedEventArgs!>
 Broadside.Viewer.Blazor.PdfViewer.OnCertificateRequested.set -> void

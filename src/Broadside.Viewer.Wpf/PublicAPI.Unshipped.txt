@@ -77,6 +77,9 @@ Broadside.Viewer.Wpf.PdfSidebar.AttachmentOpening -> System.EventHandler<Broadsi
 Broadside.Viewer.Wpf.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.Wpf.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.Wpf.PdfSidebar.ViewerProperty -> System.Windows.DependencyProperty!
+Broadside.Viewer.Wpf.PdfView.ApplyRedactionsAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.RedactionResult?>!
+Broadside.Viewer.Wpf.PdfView.Redaction.get -> Broadside.Viewer.RedactionSession?
+Broadside.Viewer.Wpf.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
 Broadside.Viewer.Wpf.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
 Broadside.Viewer.Wpf.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.Wpf.PdfView.ShowSignatureDialog(Broadside.Viewer.SignaturePlacement? placement = null) -> void

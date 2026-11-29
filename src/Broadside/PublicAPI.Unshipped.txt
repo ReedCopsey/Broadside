@@ -1,4 +1,7 @@
 #nullable enable
+Broadside.Content.ContentOptions.RedactionPreview.get -> bool
+Broadside.Content.ContentOptions.RedactionPreview.set -> void
+Broadside.Content.ContentOptions.WithRedactionPreview(bool preview) -> Broadside.Content.ContentOptions!
 Broadside.PdfDocument.CreateFormXObject(Broadside.PdfPage! page) -> Broadside.Graphics.PdfFormXObject!
 Broadside.PdfDocument.CreateFormXObject(Broadside.PdfPage! page, Broadside.PdfPageFormOptions! options) -> Broadside.Graphics.PdfFormXObject!
 Broadside.PdfPageFormOptions

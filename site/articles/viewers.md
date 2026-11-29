@@ -242,6 +242,34 @@ Each tool remembers its own style (`GetToolStyle`, `SetToolStyle`). Shift constr
 
 Free text is placed empty, at a default size on a tap or the size you drag; type its text through `Annotations.Edit(target, a => a.Contents = text)`. Pressure, custom stamp images and measurement tools are not part of this release.
 
+## Redaction
+
+Every view has a redaction mode: mark content, review the marks, then apply them so the content underneath is really removed. Marks are ordinary Redact annotations, so they undo and redo with Ctrl+Z and Ctrl+Y, move, resize and delete like any other annotation, and survive an ordinary save, so a review can span sessions.
+
+- The `AnnotationToolKind.Redact` tool marks the rectangle you drag. Choosing it while text is selected marks the selection instead (one mark per page).
+- The search panel's **Mark all results for redaction** marks every match of the search, one mark per match, as one undoable step.
+- `view.Redaction` (a `RedactionSession`) lists the marks (`Marks`), sets the overlay new marks get (`Style`: the fill, overlay text and whether it repeats), and toggles `IsPreviewing`. The preview draws each mark as it will look once applied, filled with its overlay instead of outlined. It changes nothing in the document.
+
+```csharp
+RedactionSession redaction = view.Redaction!;
+redaction.Style = new RedactionStyle(new PdfDeviceColor(0), "REDACTED", RepeatOverlayText: false);
+view.Tools!.Active = AnnotationToolKind.Redact;
+redaction.IsPreviewing = true;
+
+await using FileStream output = File.Create(path); // never the file the document was opened from
+RedactionResult? result = await view.ApplyRedactionsAsync(output);
+status.Text = result?.Summary ?? "Not applied";    // "3 pages redacted"
+```
+
+`ApplyRedactionsAsync` first asks for confirmation. The view's own dialog says that applying cannot be undone, gives the number of marks and pages, and warns when a mark covers a form field (its value is cleared) or the document is signed (its signatures no longer verify). Handle `RedactionConfirmationRequested` (`OnRedactionConfirmationRequested` in Blazor) to ask with your own UI: set `Confirmed`, or `PendingConfirmation` for an answer that takes time. Once confirmed, the view applies every mark off the UI thread, writes the redacted document to `output`, and opens it in place at the same page and zoom. The edit history is cleared, because applying cannot be undone.
+
+> [!WARNING]
+> The output is always a full save, never an incremental update. An incremental update appends to the original bytes, so the earlier revision would still hold everything the redaction removed. Do not save the original session over the file afterwards with an incremental save, and do not keep the original file if the redacted content must be gone.
+
+`RedactionResult` reports what was removed (glyphs, images changed, paths, annotations and field values) and the redaction's `Diagnostics`: content that could only be removed coarsely, such as an inline image in a filter that cannot be decoded and is removed whole. The output is still written. In strict mode (`PdfOptions.UseStrict`) such content throws instead and nothing is written. An encrypted document keeps its encryption. A document read through range requests must be downloaded and opened from its bytes before marks can be applied.
+
+The framework-free `RedactionSession` (`MarkArea`, `MarkSelection`, `MarkMatchesAsync`, `GetConfirmation`, `ApplyAsync`) serves custom UIs and headless use. The preview is `ContentOptions.RedactionPreview`, available to any display list.
+
 ## Signing
 
 Every view can sign the open document in two ways, labeled apart in its signature dialog so users do not confuse them:

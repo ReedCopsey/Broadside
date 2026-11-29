@@ -380,6 +380,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
         RenderSignatureDialog(builder);
         RenderFileInput(builder); // issue #664
         RenderPasswordPrompt(builder);
+        RenderRedactionConfirmation(builder);
         builder.CloseElement();
     }
 

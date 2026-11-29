@@ -34,6 +34,11 @@ internal sealed class IntervalTable
     /// <summary>Gets the number of intervals.</summary>
     public int Count => _low.Length;
 
+    /// <summary>Gets the keys one interval covers.</summary>
+    /// <param name="index">The interval, 0 to <see cref="Count"/> - 1, in ascending order of keys.</param>
+    /// <returns>Its first and last key, inclusive.</returns>
+    public (uint Low, uint High) GetInterval(int index) => (_low[index], _high[index]);
+
     /// <summary>Looks up the value of a key.</summary>
     /// <param name="key">The key.</param>
     /// <param name="value">The value; 0 when not found.</param>

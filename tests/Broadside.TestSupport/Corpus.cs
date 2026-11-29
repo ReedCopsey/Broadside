@@ -176,6 +176,7 @@ public static class Corpus
         "paths-strokes.pdf",
         "clipping-paths.pdf",
         "duplicate-images.pdf",
+        "duplicate-font-subsets.pdf",
         "redact-pii.pdf",
         "text-replace.pdf",
         "pdfa4e-3d.pdf",

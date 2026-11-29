@@ -198,6 +198,12 @@ internal sealed partial class FileWriter
     public DuplicateMergeResult? Merged { get; init; }
 
     /// <summary>
+    /// Gets what the save merged of font subsets (<see cref="PdfSaveOptions.MergeFontSubsets"/>, issue #731), or <see langword="null"/>
+    /// when it did not look for them.
+    /// </summary>
+    public FontSubsetMergeResult? FontsMerged { get; init; }
+
+    /// <summary>
     /// Gets or sets the signature dictionary of a signed revision the writer writes, whose signature carries the PDF MAC token as an
     /// unsigned attribute (ISO/TS 32004 §6.5.2): the trailer's <c>AuthCode</c> is then <c>MACLocation</c> <c>AttachedToSig</c> with
     /// <c>SigObjRef</c> (Table 6), and the signer composes the token. <see langword="null"/> writes a standalone token.

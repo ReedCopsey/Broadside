@@ -47,8 +47,12 @@ internal static class DuplicateMerge
     /// </summary>
     /// <param name="kept">The objects the save writes, in ascending object number; the duplicates are removed.</param>
     /// <param name="excluded">Whether an object must keep its own definition: a stream whose data could not be decrypted.</param>
+    /// <param name="seed">
+    /// Objects already left out, each mapped to the object written in its place (the fonts <see cref="FontSubsetMerge"/> merged), or
+    /// <see langword="null"/>: references to them compare as references to that object, and they are part of the result.
+    /// </param>
     /// <returns>What was merged: each removed object's reference mapped to the reference of the object kept in its place.</returns>
-    public static DuplicateMergeResult Apply(List<(CosReference Reference, CosObject Value)> kept, Func<CosObject, bool> excluded)
+    public static DuplicateMergeResult Apply(List<(CosReference Reference, CosObject Value)> kept, Func<CosObject, bool> excluded, IReadOnlyDictionary<CosReference, CosReference>? seed = null)
     {
         var candidates = new List<Candidate>();
         foreach ((CosReference reference, CosObject value) in kept)
@@ -59,7 +63,8 @@ internal static class DuplicateMerge
             }
         }
 
-        var aliases = new Dictionary<CosReference, CosReference>();
+        var aliases = seed is null ? new Dictionary<CosReference, CosReference>() : new Dictionary<CosReference, CosReference>(seed);
+        int seeded = aliases.Count;
         long bytes = 0;
         int rounds = 0;
         while (rounds < MaxRounds)
@@ -102,7 +107,7 @@ internal static class DuplicateMerge
 
         if (aliases.Count == 0)
         {
-            return new DuplicateMergeResult(aliases, 0, rounds);
+            return new DuplicateMergeResult(aliases, 0, rounds, 0);
         }
 
         // A keeper of an early round may merge into a lower-numbered object later: every alias names the object finally kept.
@@ -112,7 +117,7 @@ internal static class DuplicateMerge
         }
 
         kept.RemoveAll(item => aliases.ContainsKey(item.Reference));
-        return new DuplicateMergeResult(aliases, bytes, rounds);
+        return new DuplicateMergeResult(aliases, bytes, rounds, aliases.Count - seeded);
     }
 
     /// <summary>The object kept for <paramref name="reference"/>: itself, or the object its merges lead to.</summary>
@@ -276,4 +281,5 @@ internal static class DuplicateMerge
 /// <param name="Aliases">Each object left out, mapped to the object written in its place.</param>
 /// <param name="StreamBytes">The encoded stream data the objects left out held.</param>
 /// <param name="Rounds">The rounds that merged something, at most <see cref="DuplicateMerge.MaxRounds"/>.</param>
-internal sealed record DuplicateMergeResult(IReadOnlyDictionary<CosReference, CosReference> Aliases, long StreamBytes, int Rounds);
+/// <param name="Duplicates">The objects left out as duplicates, the seed's not counted.</param>
+internal sealed record DuplicateMergeResult(IReadOnlyDictionary<CosReference, CosReference> Aliases, long StreamBytes, int Rounds, int Duplicates);

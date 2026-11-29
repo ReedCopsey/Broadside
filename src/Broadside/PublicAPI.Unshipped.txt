@@ -205,7 +205,10 @@ Broadside.PdfDocument.ImportFormData(System.IO.Stream! stream, Broadside.Forms.P
 Broadside.PdfDocument.SaveFormData(System.IO.Stream! stream, Broadside.Forms.PdfFormDataOptions? options = null) -> void
 Broadside.PdfSaveOptions.MergeDuplicateObjects.get -> bool
 Broadside.PdfSaveOptions.MergeDuplicateObjects.set -> void
+Broadside.PdfSaveOptions.MergeFontSubsets.get -> bool
+Broadside.PdfSaveOptions.MergeFontSubsets.set -> void
 Broadside.PdfSaveOptions.WithMergeDuplicateObjects(bool merge) -> Broadside.PdfSaveOptions!
+Broadside.PdfSaveOptions.WithMergeFontSubsets(bool merge) -> Broadside.PdfSaveOptions!
 Broadside.Layout.LayoutJsonOptions
 Broadside.Layout.LayoutJsonOptions.IncludeBounds.get -> bool
 Broadside.Layout.LayoutJsonOptions.Indented.get -> bool
@@ -289,6 +292,8 @@ static Broadside.Diagnostics.RedactionDiagnostics.RedactionImageRemovedWhole.get
 static Broadside.Diagnostics.RedactionDiagnostics.RedactionInvalidatesSignatures.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.RedactionDiagnostics.RedactionTextRemovedWhole.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.SavingDiagnostics.DuplicateObjectsMerged.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SavingDiagnostics.FontSubsetNotMerged.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SavingDiagnostics.FontSubsetsMerged.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.PdfStamp.FromForm(Broadside.Graphics.PdfFormXObject! form) -> Broadside.PdfStamp!
 static Broadside.PdfStamp.FromImage(Broadside.Images.PdfImage! image) -> Broadside.PdfStamp!
 static Broadside.PdfStamp.FromPage(Broadside.PdfPage! page) -> Broadside.PdfStamp!

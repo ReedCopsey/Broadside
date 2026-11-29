@@ -89,6 +89,7 @@ internal static class SavePlan
     /// The document's diagnostics: a numbering the save renumbers although the options keep it, because a number passes
     /// <see cref="MaxObjectNumber"/>, is recorded as <c>ObjectNumberOutOfRange</c> (Information), or refused in strict mode.
     /// </param>
+    /// <param name="decode">Decodes a stream's data through its filters: the font programs and CMaps that <see cref="PdfSaveOptions.MergeFontSubsets"/> reads.</param>
     /// <returns>The writer.</returns>
     /// <exception cref="NotSupportedException">
     /// What <see cref="EncryptionPlan"/> refuses, or a linearized save of a document without a catalog or a page, whose page tree
@@ -103,7 +104,8 @@ internal static class SavePlan
         StreamEncoderRegistry encoders,
         PdfSecurity? security,
         ICollection<VersionedFeature> features,
-        DiagnosticSink diagnostics)
+        DiagnosticSink diagnostics,
+        Func<CosStream, ReadOnlyMemory<byte>> decode)
     {
         CrossReference crossReference = loader.CrossReference;
         CosDictionary sourceTrailer = crossReference.Trailer;
@@ -167,9 +169,14 @@ internal static class SavePlan
             freeGenerations.Remove(oldEncryption.ObjectNumber);
         }
 
-        // Issue #634: duplicates are left out of what is written, and every reference to one is written as one to the object kept.
-        DuplicateMergeResult? merged = options.MergeDuplicateObjects ? DuplicateMerge.Apply(kept, encryption.HoldsLockedData) : null;
-        IReadOnlyDictionary<CosReference, CosReference>? aliases = merged is { Aliases.Count: > 0 } ? merged.Aliases : null;
+        // Issue #731: subsets of one font program are written as one subset, every reference to another font of a set written as
+        // one to the font kept. Then issue #634: duplicates are left out of what is written, and every reference to one is written
+        // as one to the object kept, the fonts merged first counted as merged.
+        FontSubsetMergeResult? fonts = options.MergeFontSubsets ? FontSubsetMerge.Apply(kept, trailer, encryption.HoldsLockedData, decode) : null;
+        IReadOnlyDictionary<CosReference, CosReference>? fontAliases = fonts is { Aliases.Count: > 0 } ? fonts.Aliases : null;
+        IReadOnlySet<CosReference>? replaced = fonts is { Replaced.Count: > 0 } ? fonts.Replaced : null;
+        DuplicateMergeResult? merged = options.MergeDuplicateObjects ? DuplicateMerge.Apply(kept, encryption.HoldsLockedData, fontAliases) : null;
+        IReadOnlyDictionary<CosReference, CosReference>? aliases = merged is { Aliases.Count: > 0 } ? merged.Aliases : fontAliases;
 
         bool exhausted = false;
         if (encryption.NewDictionary is { } dictionary)
@@ -255,9 +262,11 @@ internal static class SavePlan
             // Source bytes of an encrypted file are ciphertext under the old key and number; an encrypted or decrypted file
             // serializes every object. A PDF/A save serializes every object too: copied bytes keep the source's stream keyword
             // line ends and Length (ISO 19005-2 6.1.7.1, veraPDF rules 6.1.7.1-1 and -2) and other file-syntax deviations (issue #229).
+            bool merges = replaced is not null && replaced.Contains(reference);
             ObjectSourceBytes? bytes = encryption.Encryptor is null
                 && options.PdfAConformance == PdfAConformance.None
                 && !value.IsDirty
+                && !merges
                 && (linearized is null || CopiesIntoLinearized(linearized, reference, value))
                 && loader.TryGetSourceBytes(reference, out ObjectSourceBytes found)
                 && (references is null || KeepsReferences(value, references))
@@ -266,7 +275,7 @@ internal static class SavePlan
             bool compress = options.StreamCompression switch
             {
                 PdfStreamCompression.AllStreams => IsCompressible(value),
-                PdfStreamCompression.ChangedStreams => (value.IsDirty || loader.AddedObjects.ContainsKey(reference.ObjectNumber)) && IsCompressible(value),
+                PdfStreamCompression.ChangedStreams => (value.IsDirty || merges || loader.AddedObjects.ContainsKey(reference.ObjectNumber)) && IsCompressible(value),
                 _ => false,
             };
             objects.Add(new WriterObject(references is null ? reference : references[reference], value, bytes, compress));
@@ -312,6 +321,7 @@ internal static class SavePlan
             CompressHintStream = options.StreamCompression != PdfStreamCompression.None,
             Integrity = encryption.Integrity,
             Merged = merged,
+            FontsMerged = fonts,
         };
     }
 

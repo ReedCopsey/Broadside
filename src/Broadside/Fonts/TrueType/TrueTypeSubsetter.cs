@@ -37,22 +37,12 @@ internal static class TrueTypeSubsetter
     /// <returns>The subset, or <see langword="null"/> when the program has no usable <c>head</c>, <c>hhea</c>, <c>maxp</c>, <c>loca</c> and <c>glyf</c>.</returns>
     public static SubsetProgram? Subset(SfntFile font, IEnumerable<int> glyphs)
     {
-        if (!font.TryGetTable(SfntFile.Tag("head"), out ReadOnlyMemory<byte> headTable) || headTable.Length < 54
-            || !font.TryGetTable(SfntFile.Tag("hhea"), out ReadOnlyMemory<byte> hheaTable) || hheaTable.Length < 36
-            || !font.TryGetTable(SfntFile.Tag("maxp"), out ReadOnlyMemory<byte> maxpTable) || maxpTable.Length < 6
-            || !font.TryGetTable(SfntFile.Tag("loca"), out ReadOnlyMemory<byte> loca)
-            || !font.TryGetTable(SfntFile.Tag("glyf"), out ReadOnlyMemory<byte> glyf))
+        if (TrueTypeGlyphTable.Open(font) is not { } table)
         {
             return null;
         }
 
-        int glyphCount = BinaryPrimitives.ReadUInt16BigEndian(maxpTable.Span[4..]);
-        bool longOffsets = BinaryPrimitives.ReadInt16BigEndian(headTable.Span[50..]) != 0;
-        if (glyphCount == 0 || loca.Length < (glyphCount + 1) * (longOffsets ? 4 : 2))
-        {
-            return null;
-        }
-
+        int glyphCount = table.Count;
         var kept = new SortedSet<int> { 0 };
         var pending = new Stack<int>();
         foreach (int glyph in glyphs)
@@ -65,7 +55,7 @@ internal static class TrueTypeSubsetter
 
         while (pending.TryPop(out int glyph))
         {
-            foreach (int component in Components(GlyphData(glyf.Span, loca.Span, longOffsets, glyph)))
+            foreach (int component in Components(table.Data(glyph)))
             {
                 if ((uint)component < (uint)glyphCount && kept.Add(component))
                 {
@@ -75,18 +65,45 @@ internal static class TrueTypeSubsetter
         }
 
         int[] order = [.. kept];
-        int count = order.Length;
+        var written = new List<TrueTypeGlyph>(order.Length);
+        foreach (int glyph in order)
+        {
+            byte[] data = table.Data(glyph).ToArray();
+            Renumber(data, order);
+            (ushort advance, short bearing) = table.Metrics(glyph);
+            written.Add(new TrueTypeGlyph(data, advance, bearing));
+        }
 
-        // glyf and loca (32-bit offsets): each kept glyph copied in its new order, components renumbered, padded to four bytes.
+        return new SubsetProgram(Assemble(table, written), order);
+    }
+
+    /// <summary>
+    /// Writes a TrueType program whose glyphs are <paramref name="glyphs"/>, in order, with the other tables of
+    /// <paramref name="template"/>: <c>head</c>, <c>hhea</c> and <c>maxp</c> for the new glyph count, <c>OS/2</c>, <c>cvt </c>,
+    /// <c>fpgm</c>, <c>name</c> and <c>prep</c> copied, and <c>post</c> as format 3.
+    /// </summary>
+    /// <param name="template">The program whose other tables the output carries.</param>
+    /// <param name="glyphs">Each glyph's description (components already numbered in the output) and horizontal metrics.</param>
+    /// <returns>The program.</returns>
+    internal static byte[] Assemble(TrueTypeGlyphTable template, IReadOnlyList<TrueTypeGlyph> glyphs)
+    {
+        int count = glyphs.Count;
+        SfntFile font = template.Font;
+
+        // glyf and loca (32-bit offsets): each glyph copied in its new order, padded to four bytes.
         using var newGlyf = new MemoryStream();
         byte[] newLoca = new byte[(count + 1) * 4];
+        byte[] newHmtx = new byte[count * 4];
         for (int index = 0; index < count; index++)
         {
             BinaryPrimitives.WriteUInt32BigEndian(newLoca.AsSpan(index * 4), (uint)newGlyf.Length);
-            byte[] data = GlyphData(glyf.Span, loca.Span, longOffsets, order[index]).ToArray();
-            Renumber(data, order);
+            byte[] data = glyphs[index].Data;
             newGlyf.Write(data);
             newGlyf.Write(new byte[(4 - (data.Length % 4)) % 4]);
+
+            // hmtx: one long metric per new glyph.
+            BinaryPrimitives.WriteUInt16BigEndian(newHmtx.AsSpan(index * 4), glyphs[index].Advance);
+            BinaryPrimitives.WriteInt16BigEndian(newHmtx.AsSpan((index * 4) + 2), glyphs[index].Bearing);
         }
 
         BinaryPrimitives.WriteUInt32BigEndian(newLoca.AsSpan(count * 4), (uint)newGlyf.Length);
@@ -96,30 +113,15 @@ internal static class TrueTypeSubsetter
             newGlyf.Write(new byte[4]);
         }
 
-        // hmtx: one long metric per new glyph, from the original's long metrics or its trailing left side bearings.
-        font.TryGetTable(SfntFile.Tag("hmtx"), out ReadOnlyMemory<byte> hmtxTable);
-        ReadOnlySpan<byte> hmtx = hmtxTable.Span;
-        int longMetrics = Math.Clamp((int)BinaryPrimitives.ReadUInt16BigEndian(hheaTable.Span[34..]), 1, glyphCount);
-        byte[] newHmtx = new byte[count * 4];
-        for (int index = 0; index < count; index++)
-        {
-            int glyph = order[index];
-            int advanceAt = Math.Min(glyph, longMetrics - 1) * 4;
-            int bearingAt = glyph < longMetrics ? (glyph * 4) + 2 : (longMetrics * 4) + ((glyph - longMetrics) * 2);
-            ushort advance = advanceAt + 2 <= hmtx.Length ? BinaryPrimitives.ReadUInt16BigEndian(hmtx[advanceAt..]) : (ushort)0;
-            short bearing = bearingAt + 2 <= hmtx.Length ? BinaryPrimitives.ReadInt16BigEndian(hmtx[bearingAt..]) : (short)0;
-            BinaryPrimitives.WriteUInt16BigEndian(newHmtx.AsSpan(index * 4), advance);
-            BinaryPrimitives.WriteInt16BigEndian(newHmtx.AsSpan((index * 4) + 2), bearing);
-        }
-
         // head, hhea and maxp are written with valid versions (and the head magic number), whatever the original held: a reader that
         // finds a table by its recognizable start (SfntFile's one-byte offset recovery) then reads each where the directory puts it.
-        byte[] head = headTable.ToArray();
+        ReadOnlyMemory<byte> maxpTable = template.MaxpTable;
+        byte[] head = template.HeadTable.ToArray();
         BinaryPrimitives.WriteUInt32BigEndian(head, 0x00010000);
         BinaryPrimitives.WriteUInt32BigEndian(head.AsSpan(8), 0);
         BinaryPrimitives.WriteUInt32BigEndian(head.AsSpan(12), 0x5F0F3CF5);
         BinaryPrimitives.WriteInt16BigEndian(head.AsSpan(50), 1);
-        byte[] hhea = hheaTable.ToArray();
+        byte[] hhea = template.HheaTable.ToArray();
         BinaryPrimitives.WriteUInt32BigEndian(hhea, 0x00010000);
         BinaryPrimitives.WriteUInt16BigEndian(hhea.AsSpan(34), (ushort)count);
         byte[] maxp = maxpTable[..(maxpTable.Length >= 32 ? 32 : 6)].ToArray();
@@ -151,11 +153,11 @@ internal static class TrueTypeSubsetter
             tables.Add((SfntFile.Tag("post"), header));
         }
 
-        return new SubsetProgram(Write(tables), order);
+        return Write(tables);
     }
 
     /// <summary>The bytes of one glyph description; empty when the glyph has no outline or its offsets are out of range.</summary>
-    private static ReadOnlySpan<byte> GlyphData(ReadOnlySpan<byte> glyf, ReadOnlySpan<byte> loca, bool longOffsets, int glyph)
+    internal static ReadOnlySpan<byte> GlyphData(ReadOnlySpan<byte> glyf, ReadOnlySpan<byte> loca, bool longOffsets, int glyph)
     {
         long start = longOffsets ? BinaryPrimitives.ReadUInt32BigEndian(loca[(glyph * 4)..]) : BinaryPrimitives.ReadUInt16BigEndian(loca[(glyph * 2)..]) * 2L;
         long end = longOffsets ? BinaryPrimitives.ReadUInt32BigEndian(loca[((glyph + 1) * 4)..]) : BinaryPrimitives.ReadUInt16BigEndian(loca[((glyph + 1) * 2)..]) * 2L;
@@ -163,7 +165,7 @@ internal static class TrueTypeSubsetter
     }
 
     /// <summary>The glyph ids a composite glyph description is built from; none for a simple glyph.</summary>
-    private static List<int> Components(ReadOnlySpan<byte> glyph)
+    internal static List<int> Components(ReadOnlySpan<byte> glyph)
     {
         var components = new List<int>();
         foreach (int offset in ComponentOffsets(glyph))
@@ -185,7 +187,7 @@ internal static class TrueTypeSubsetter
     }
 
     /// <summary>The offset of each component's glyph index in a composite glyph description; none for a simple glyph.</summary>
-    private static List<int> ComponentOffsets(ReadOnlySpan<byte> glyph)
+    internal static List<int> ComponentOffsets(ReadOnlySpan<byte> glyph)
     {
         var offsets = new List<int>();
         if (glyph.Length < 10 || BinaryPrimitives.ReadInt16BigEndian(glyph) >= 0)

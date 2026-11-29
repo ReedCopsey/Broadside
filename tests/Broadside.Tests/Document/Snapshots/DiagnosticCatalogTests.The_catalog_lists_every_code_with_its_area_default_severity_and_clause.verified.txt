@@ -152,6 +152,8 @@ Saving	WellTaggedNotDeclared	Information	Well-Tagged PDF 1.0; veraPDF validation
 Saving	ConformanceOverridden	Information	ISO 19005 (PDF/A); ISO 14289 (PDF/UA)
 Saving	InvoiceNotPdfA3	Warning	ISO 19005-3 §6.8; Factur-X 1.0 and ZUGFeRD 2.x
 Saving	DuplicateObjectsMerged	Information	ISO 32000-2 §7.3.10, §7.5.3
+Saving	FontSubsetsMerged	Information	ISO 32000-2 §9.9.2
+Saving	FontSubsetNotMerged	Information	ISO 32000-2 §9.9.2
 Navigation	NameDictionaryInvalid	Warning	ISO 32000-2 §7.7.4
 Navigation	NameTreeNodeInvalid	Warning	ISO 32000-2 §7.9.6 Table 36
 Navigation	NameTreeLimitsInvalid	Warning	ISO 32000-2 §7.9.6 Table 36

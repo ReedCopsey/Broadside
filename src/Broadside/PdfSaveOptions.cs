@@ -114,6 +114,42 @@ public sealed class PdfSaveOptions
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether subsets of one font program are written as one subset that holds the glyphs of all of
+    /// them, every reference to another font of such a set written as a reference to the one kept. The default is <see langword="false"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// ISO 32000-2 §9.9.2. Merged and stamped documents often carry one subset of the same font per source document, each with its
+    /// own subset tag (<c>ABCDEF+Name</c>). The fonts merged are Type 0 fonts (§9.7.6) over a CIDFontType2 with an embedded TrueType
+    /// program (<c>FontFile2</c>) and a ToUnicode CMap stream, with the same name after the tag and the same encoding. Their glyphs
+    /// are joined by CID and subset once, and the font kept gets the merged program, <c>CIDToGIDMap</c>, <c>W</c> widths,
+    /// ToUnicode CMap and <c>CIDSet</c>; content streams are not changed.
+    /// </para>
+    /// <para>
+    /// Fonts merge only when every CID two of them show has the same outline, width and ToUnicode text in both, so every page draws
+    /// and extracts as before. A font left alone although another has its name (a simple or Type 3 font, CFF outlines, an embedded
+    /// CMap, shared objects, or a conflict) is named in a <c>FontSubsetNotMerged</c> diagnostic (Information) with the reason; a save
+    /// that merged anything records one <c>FontSubsetsMerged</c> diagnostic (Information) with the counts. The document itself does
+    /// not change: only what is written does. With <see cref="MergeDuplicateObjects"/> as well, subsets merge first.
+    /// </para>
+    /// <para>
+    /// A full save only: an incremental update (<see cref="IncrementalUpdate"/>) cannot change the objects earlier revisions hold,
+    /// and refuses this option.
+    /// </para>
+    /// </remarks>
+    public bool MergeFontSubsets { get; set; }
+
+    /// <summary>Sets <see cref="MergeFontSubsets"/>.</summary>
+    /// <param name="merge">Whether subsets of one font program are written as one subset.</param>
+    /// <returns>These options.</returns>
+    /// <remarks>ISO 32000-2 §9.9.2.</remarks>
+    public PdfSaveOptions WithMergeFontSubsets(bool merge)
+    {
+        MergeFontSubsets = merge;
+        return this;
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the save appends an incremental update to the document's file instead of writing a
     /// complete new one. The default is <see langword="false"/>.
     /// </summary>

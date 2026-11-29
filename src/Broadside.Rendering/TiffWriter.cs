@@ -160,12 +160,14 @@ public sealed class TiffWriter : IDisposable
             throw new InvalidOperationException("The page would end the TIFF file past 4 GB, the most its 32-bit offsets reach; BigTIFF is not written.");
         }
 
-        _stream.Write(_data.WrittenSpan);
         if (pad != 0)
         {
-            _stream.WriteByte(0);
+            // The IFD starts on a word boundary (TIFF 6.0 §2). The pad byte goes through the page buffer, not Stream.WriteByte, whose
+            // base implementation allocates a one-byte array on every call for a stream that does not override it.
+            _data.WriteByte(0);
         }
 
+        _stream.Write(_data.WrittenSpan);
         _stream.Write(_directory.WrittenSpan);
         long end = _stream.Position;
         Span<byte> offset = stackalloc byte[4];

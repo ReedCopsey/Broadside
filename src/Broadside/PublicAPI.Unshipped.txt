@@ -531,6 +531,8 @@ Broadside.PdfSanitizeOptions.WithRemoveMetadata(bool remove) -> Broadside.PdfSan
 Broadside.PdfSanitizeOptions.WithRemoveThumbnails(bool remove) -> Broadside.PdfSanitizeOptions!
 Broadside.PdfSanitizeOptions.WithRemoveXfa(bool remove) -> Broadside.PdfSanitizeOptions!
 Broadside.PdfSanitizeActions.All = Broadside.PdfSanitizeActions.Uri | Broadside.PdfSanitizeActions.Default -> Broadside.PdfSanitizeActions
+static Broadside.Diagnostics.LayoutDiagnostics.MarkdownHtmlIgnored.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.LayoutDiagnostics.MarkdownImageNotFound.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfBatesNumbering
 Broadside.PdfBatesNumbering.PdfBatesNumbering(Broadside.Fonts.PdfCanvasFont! font, double fontSize) -> void
 Broadside.PdfBatesNumbering.Boundary.get -> Broadside.PdfPageBoundary

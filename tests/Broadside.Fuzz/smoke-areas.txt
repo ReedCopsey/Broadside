@@ -75,3 +75,4 @@ rasterize                   ^src/Broadside\.Rendering/|^src/Broadside/(Rendering
 rasterize-page              ^src/Broadside\.Rendering/|^src/Broadside/(Rendering|Graphics|Content|Fonts|Images)/
 svg                         ^src/Broadside/(Graphics/Svg|Css)/|^src/Broadside/PdfDocument\.SvgImport\.cs$|^src/Broadside/[^/]*Xmp[^/]*\.cs$
 svg-css                     ^src/Broadside/(Css|Graphics/Svg)/
+markdown                    ^src/Broadside\.Layout/(Markdown[^/]*|ContainerBuilder|DocumentAssembler|DocumentBuilderNodes|PdfDocumentMarkdownExtensions)\.cs$

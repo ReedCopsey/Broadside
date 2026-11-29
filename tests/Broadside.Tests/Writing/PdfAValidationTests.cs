@@ -301,14 +301,17 @@ public sealed class PdfAValidationTests
         document.Catalog.Remove(OutputIntents);
 
         PdfConformanceValidation<PdfARuleViolation> validation = document.ValidatePdfA();
-        IPdfRuleViolation violation = Assert.Single(validation.Violations, violation => violation.Rule == "6.2.4.3-2");
+        PdfARuleViolation violation = Assert.Single(validation.Violations, violation => violation.Rule == "6.2.4.3-2");
 
         Assert.False(validation.IsConformant);
         Assert.True(validation.IsClaimed);
         Assert.NotEmpty(validation.RulesNotChecked);
-        Assert.Equal("6.2.4.3", violation.Clause);
+        Assert.Equal("6.2.4.3", ClauseOf(violation));
         Assert.Equal("ISO 32000-2 7.5.5", new PdfARuleViolation("ISO 32000-2 7.5.5-1", "repaired").Clause);
     }
+
+    private static string ClauseOf<TViolation>(TViolation violation)
+        where TViolation : IPdfRuleViolation => violation.Clause;
 
     internal static byte[] Written(PdfAConformance conformance)
     {

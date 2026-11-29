@@ -11,7 +11,8 @@ namespace Broadside;
 /// <remarks>
 /// <para>
 /// ISO 32000-2 §14.8.2.2.2 (Table 363, NOTE 3): each number is a <c>Pagination</c> artifact with the PDF 2.0 <c>Bates</c> subtype in a
-/// PDF 2.0 document and the <c>Footer</c> subtype otherwise, so numbering never raises a document's version by itself.
+/// PDF 2.0 document and the <c>Footer</c> subtype otherwise, so numbering never raises a document's version by itself. The artifact's
+/// <c>ActualText</c> is the formatted number (§14.9.4), so assistive technology and text extraction read the number itself.
 /// Placement is that of a <see cref="PdfStamp"/> with <see cref="PdfStamp.FollowPageRotation"/>, aligned in <see cref="Boundary"/>
 /// (§14.11.2) and inset by <see cref="Margin"/> from the edges it is aligned to.
 /// </para>

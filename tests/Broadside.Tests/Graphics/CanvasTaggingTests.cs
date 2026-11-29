@@ -96,6 +96,32 @@ public sealed class CanvasTaggingTests
     }
 
     [Fact]
+    public void An_artifact_re_reads_with_its_actual_text_and_none_when_not_given()
+    {
+        using PdfDocument document = PdfDocument.Create();
+        PdfCanvasFont font = document.GetStandard14Font(Standard14Font.Helvetica);
+        using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
+        {
+            canvas.BeginArtifact(PdfArtifactType.Pagination, "Footer", PdfArtifactEdges.Bottom, null, "ACME000001");
+            Show(canvas, font, "ACME000001", 36);
+            canvas.EndMarkedContent();
+            canvas.BeginArtifact(PdfArtifactType.Pagination, null, PdfArtifactEdges.None, null, "\u2116 7");
+            canvas.EndMarkedContent();
+            canvas.BeginArtifact(PdfArtifactType.Pagination, "Footer", PdfArtifactEdges.Bottom, null);
+            canvas.EndMarkedContent();
+        }
+
+        byte[] saved = Saved(document);
+        AssertQpdfPasses(saved);
+        using PdfDocument reopened = PdfDocument.Open(saved);
+        var recorder = new PropertyListRecorder(reopened);
+        reopened.Pages[0].ProcessContent(recorder);
+        Assert.Equal(["ACME000001", "\u2116 7", null], recorder.Lists.Select(list => list.ActualText));
+        Assert.Equal("Footer", recorder.Lists[0].ArtifactSubtype);
+        Assert.Equal(["Bottom"], recorder.Lists[0].ArtifactAttachments);
+    }
+
+    [Fact]
     public void Attached_edges_on_a_layout_artifact_or_an_empty_subtype_are_refused()
     {
         using PdfDocument document = PdfDocument.Create();

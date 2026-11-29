@@ -431,6 +431,7 @@ static Broadside.Diagnostics.SvgDiagnostics.SvgSizeMissing.get -> Broadside.Diag
 static Broadside.Diagnostics.SvgDiagnostics.SvgStyleInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.SvgDiagnostics.SvgTextNotEncodable.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.SvgDiagnostics.SvgValueInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.Graphics.PdfCanvas.BeginArtifact(Broadside.Structure.PdfArtifactType type, string? subtype, Broadside.Structure.PdfArtifactEdges attached, Broadside.PdfRectangle? boundingBox, string? actualText) -> void
 Broadside.Graphics.SvgImportOptions
 Broadside.Graphics.SvgImportOptions.DefaultFont.get -> Broadside.Fonts.FontQuery?
 Broadside.Graphics.SvgImportOptions.Height.get -> double?

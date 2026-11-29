@@ -123,7 +123,26 @@ public sealed partial class PdfCanvas
     /// ISO 32000-2 §14.8.2.2.2, Table 363. A subtype records PDF 1.7, and the PDF 2.0 subtypes PDF 2.0, as the version the document
     /// needs. End the sequence with <see cref="EndMarkedContent"/>.
     /// </remarks>
-    public void BeginArtifact(PdfArtifactType type, string? subtype, PdfArtifactEdges attached, PdfRectangle? boundingBox)
+    public void BeginArtifact(PdfArtifactType type, string? subtype, PdfArtifactEdges attached, PdfRectangle? boundingBox) =>
+        BeginArtifact(type, subtype, attached, boundingBox, actualText: null);
+
+    /// <summary>Begins an artifact of <paramref name="type"/> with its subtype, attached edges, bounding box and replacement text.</summary>
+    /// <param name="type">The artifact's type.</param>
+    /// <param name="subtype">The subtype, as for <see cref="BeginArtifact(PdfArtifactType, string?, PdfArtifactEdges, PdfRectangle?)"/>, or <see langword="null"/> for none.</param>
+    /// <param name="attached">The page edges the artifact is attached to: pagination and background artifacts only.</param>
+    /// <param name="boundingBox">The artifact's bounding box in default user space, or <see langword="null"/>.</param>
+    /// <param name="actualText">
+    /// The replacement text (<c>ActualText</c>): what a person reads in the artifact, such as a Bates number drawn as glyphs; written as
+    /// a text string in the property list. <see langword="null"/> for none; an empty string says the content reads as nothing.
+    /// </param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="type"/> is not defined.</exception>
+    /// <exception cref="ArgumentException"><paramref name="subtype"/> is empty, or <paramref name="attached"/> names edges of a layout or page artifact.</exception>
+    /// <exception cref="InvalidOperationException">A path is being built, or the canvas is disposed.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §14.8.2.2.2 (Table 363 and the paragraph after it: <c>Alt</c>, <c>ActualText</c>, <c>E</c> and <c>Lang</c> may be
+    /// entries of an artifact's property list) and §14.9.4 (replacement text). End the sequence with <see cref="EndMarkedContent"/>.
+    /// </remarks>
+    public void BeginArtifact(PdfArtifactType type, string? subtype, PdfArtifactEdges attached, PdfRectangle? boundingBox, string? actualText)
     {
         ThrowIfUndefined(type);
         if (subtype is { Length: 0 })
@@ -168,6 +187,11 @@ public sealed partial class PdfCanvas
             _document.RequireFeature(Pdf20ArtifactSubtypes.Contains(subtype, StringComparer.Ordinal)
                 ? VersionedFeatures.ArtifactSubtypes20
                 : VersionedFeatures.ArtifactSubtype);
+        }
+
+        if (actualText is not null)
+        {
+            list[StructureNames.ActualText] = StructureWriter.Text(actualText);
         }
 
         BeginMarked(ArtifactTag.Value, list);

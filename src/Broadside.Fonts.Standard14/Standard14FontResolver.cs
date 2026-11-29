@@ -1,3 +1,6 @@
+using System.Buffers.Binary;
+using System.IO.Compression;
+
 namespace Broadside.Fonts.Standard14;
 
 /// <summary>
@@ -16,7 +19,7 @@ namespace Broadside.Fonts.Standard14;
 /// <para>
 /// The programs are the upstream files, byte for byte (Liberation from its 2.1.5 release, SIL Open Font License 1.1; "Liberation"
 /// is a Reserved Font Name, so the files are never modified; Foxit Symbol and Dingbats from PDFium, BSD-3-Clause, bare CFF programs
-/// read by the core's CFF parser). Each is read from the assembly's resources once per process and shared by every engine. The
+/// read by the core's CFF parser). Each is read from the assembly's resources once per process (stored Deflate-compressed, unpacked to the upstream bytes) and shared by every engine. The
 /// Foxit programs carry StandardEncoding as their built-in encoding; the core maps Symbol and ZapfDingbats codes to glyph names with
 /// those fonts' own encodings (Annex D.5, D.6) and selects glyphs by name, so that does not matter.
 /// </para>
@@ -82,10 +85,14 @@ public sealed class Standard14FontResolver : IFontResolver
 
     private static byte[] Load(string file)
     {
-        using Stream stream = typeof(Standard14FontResolver).Assembly.GetManifestResourceStream("Broadside.Fonts.Standard14." + file)
+        // Embedded Deflate-compressed (see the project file): the program's length, then the raw Deflate stream of its bytes.
+        using Stream stream = typeof(Standard14FontResolver).Assembly.GetManifestResourceStream("Broadside.Fonts.Standard14." + file + ".deflate")
             ?? throw new InvalidOperationException($"The Standard 14 fonts package is missing its resource {file}.");
-        byte[] data = new byte[stream.Length];
-        stream.ReadExactly(data);
+        Span<byte> header = stackalloc byte[sizeof(int)];
+        stream.ReadExactly(header);
+        byte[] data = new byte[BinaryPrimitives.ReadInt32LittleEndian(header)];
+        using var deflate = new DeflateStream(stream, CompressionMode.Decompress);
+        deflate.ReadExactly(data);
         return data;
     }
 }

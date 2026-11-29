@@ -79,6 +79,8 @@ else
 }
 
 @code {
+  private const string NoX509 = "Signature validation needs X.509 certificate support, which .NET on WebAssembly does not have; run the same code on a server or desktop to validate. The signed fields are listed below.";
+
   private IReadOnlyList<PdfSignatureValidation> _results = [];
   private int _version = -1;
   private bool _running;
@@ -101,7 +103,21 @@ else
     _running = true;
     try
     {
-      _results = await document.ValidateSignaturesAsync(cancellationToken: Demo.WorkToken);
+      if (OperatingSystem.IsBrowser())
+      {
+        // .NET on WebAssembly has no X.509 support (X509Certificate2 throws), and the validation result carries the certificates, so
+        // validating a signed field always ends in PlatformNotSupportedException here. The signed fields are listed instead without
+        // that round trip, which also lets the trimmer leave the validation engine out of the published app.
+        ReadDictionaries(document);
+        if (_fields.Count > 0)
+        {
+          _error = NoX509;
+        }
+      }
+      else
+      {
+        _results = await document.ValidateSignaturesAsync(cancellationToken: Demo.WorkToken);
+      }
     }
     catch (PdfRangeNotLoadedException)
     {
@@ -113,7 +129,7 @@ else
     catch (PlatformNotSupportedException)
     {
       // .NET on WebAssembly has no X.509 support (X509Certificate2 throws), and the validation result carries the certificates.
-      _error = "Signature validation needs X.509 certificate support, which .NET on WebAssembly does not have; run the same code on a server or desktop to validate. The signed fields are listed below.";
+      _error = NoX509;
       ReadDictionaries(document);
     }
 #pragma warning disable CA1031 // shown to the user

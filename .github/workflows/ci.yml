@@ -576,6 +576,55 @@ jobs:
       - name: Validate the guide samples' PDF/A and PDF/UA output with veraPDF
         run: samples/guides/run-samples.sh -c Release --verapdf
 
+  # Validates the Factur-X and ZUGFeRD 2.x e-invoices Broadside writes with the Mustang validator (issue #732): every test in the
+  # Mustang trait saves one hybrid invoice per profile (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED, XRECHNUNG) as PDF/A-3 and
+  # asserts that Mustang reports no error, for the PDF, the XMP fx properties, the embedded file and the CII XML against the
+  # profile's schema and Schematron. Mustang is a Java tool used here only, never by the library or as a package (ADR 0001): its
+  # CLI jar is pinned to a release and checked against that release's SHA-256 before it runs, and BROADSIDE_REQUIRE_MUSTANG makes
+  # a test fail rather than skip if the jar is missing. It runs when the verapdf job does (the same projects write PDF/A output).
+  mustang:
+    name: mustang
+    needs: plan
+    if: needs.plan.outputs.verapdf == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.CHECKOUT_REF }}
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download Mustang
+        # The command-line validator from the project's GitHub release, checked against the digest GitHub records for the asset.
+        env:
+          MUSTANG_VERSION: 2.26.0
+          MUSTANG_SHA256: 42d7868cb68264874a7b8cab4c3587b03b23ccc7cd72373da917f66758bb9736
+        run: |
+          mkdir -p "$RUNNER_TEMP/mustang"
+          jar="$RUNNER_TEMP/mustang/Mustang-CLI-${MUSTANG_VERSION}.jar"
+          curl -fsSL -o "$jar" "https://github.com/ZUGFeRD/mustangproject/releases/download/core-${MUSTANG_VERSION}/Mustang-CLI-${MUSTANG_VERSION}.jar"
+          echo "${MUSTANG_SHA256}  $jar" | sha256sum -c -
+          echo "BROADSIDE_MUSTANG_JAR=$jar" >> "$GITHUB_ENV"
+
+      - name: Build the tests
+        run: dotnet build tests/Broadside.Tests -c Release -warnaserror
+
+      - name: Validate Factur-X and ZUGFeRD output with Mustang
+        env:
+          BROADSIDE_REQUIRE_MUSTANG: '1'
+        run: dotnet test --project tests/Broadside.Tests -c Release --no-build -- --filter-trait "Category=Mustang"
+
   # Shows the public API diff of the PR in the job summary for human review. It never fails: the
   # PublicApiAnalyzers (RS0016/RS0017) already fail the build when the API files and the code disagree.
   api-surface:
@@ -1102,7 +1151,7 @@ jobs:
   # skipped because the pull request does not affect it. A single required check for branch protection, whatever the plan skips.
   ci:
     name: ci
-    needs: [plan, build-test, aot-smoke, size-probes, verapdf, api-surface, conformance-map, format, fuzz-build, fuzz-smoke, bench-dry, blazor-wasm, uno, maui, winui, avalonia]
+    needs: [plan, build-test, aot-smoke, size-probes, verapdf, mustang, api-surface, conformance-map, format, fuzz-build, fuzz-smoke, bench-dry, blazor-wasm, uno, maui, winui, avalonia]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

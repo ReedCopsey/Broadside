@@ -3,7 +3,7 @@ using Broadside.Objects;
 namespace Broadside;
 
 /// <summary>
-/// A rule of a conformance standard that a document does not meet: one finding of a validation (<see cref="PdfAValidation"/>).
+/// A rule of a conformance standard that a document does not meet: one finding of a validation (the PDF/A and PDF/UA validation results).
 /// </summary>
 /// <remarks>
 /// ISO 19005 (PDF/A) and ISO 14289 (PDF/UA), cited by the identifiers of the reference validator's profile (veraPDF): the

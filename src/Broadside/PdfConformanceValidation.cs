@@ -2,7 +2,7 @@ namespace Broadside;
 
 /// <summary>
 /// The outcome of validating a document against a conformance standard without changing it: whether the file claims the level
-/// checked, the rules it breaks, and the rules the check leaves to a full validator. <see cref="PdfAValidation"/> derives from it.
+/// checked, the rules it breaks, and the rules the check leaves to a full validator. The PDF/A and PDF/UA validation results derive from it.
 /// </summary>
 /// <typeparam name="TViolation">The standard's finding.</typeparam>
 /// <remarks>

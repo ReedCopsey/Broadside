@@ -188,6 +188,42 @@ using (history.BeginGroup("Stamp pages"))
 
 A step restores what it captured: the entries of the annotation and field dictionaries the edit changed, written back into the same live dictionaries, with appearance streams kept by reference rather than copied. The history knows only the edits it is told of. An edit made around the layer, such as `PdfPage.AddTextAnnotation` called directly, is not undoable. If such an edit changed what a step restores, undoing that step returns false, reports a `ViewerEditHistoryRestoreFailed` warning in `PdfDocument.Diagnostics`, and clears the redo stack. A step whose page was removed is dropped with every older step, and closing the session clears the history. `EditHistoryOptions` sets the step limit (100 by default; the oldest steps drop) and the merge window in which value edits of one field merge into one step (one second by default).
 
+## Saving, opening and passwords
+
+A session knows whether its document has edits that are not saved. `IsModified` turns true at the first edit made through the session (any `BeginEdit` scope: annotations, form fields, undo and redo, page organizer changes) and false after a save. `ModifiedChanged` reports both moments. `SaveAsync` writes the live document inside the session's edit gate, so no worker reads it while appearances are generated:
+
+```csharp
+DocumentSession session = view.CurrentSession!;
+session.ModifiedChanged += (_, _) => title.Text = session.IsModified ? "report.pdf *" : "report.pdf";
+await session.SaveAsync("report-signed.pdf");            // an incremental update after the original bytes
+await session.SaveAsync(stream, new PdfSaveOptions());   // or any save options: here a complete file
+```
+
+By default a save is an incremental update (ISO 32000-2 §7.5.6), so existing signatures stay valid. It falls back to a complete file when an update cannot be written, such as for a file whose cross-reference table had to be rebuilt. A remote document is saved complete, after the bytes the writer needs are fetched. A save marks every `EditHistory` of the session saved (`MarkSaved`). A save that fails leaves `IsModified` true. A session never overwrites the file it reads from: save to another path.
+
+Every view implements `IDocumentFiles`. `OpenFileAsync` shows the platform's file picker (`OpenFileDialog` in WPF, `FileOpenPicker` in WinUI and Uno, the `StorageProvider` in Avalonia, `FilePicker` in MAUI, a hidden `InputFile` in Blazor) and opens the chosen file. `SaveAsAsync` saves to a file the user picks. MAUI has no save picker, so it saves to the cache directory and offers the file through the share sheet. Blazor downloads it instead; call `DownloadAsync("name.pdf")` to choose the name. A toolbar gets Open, Save as and Download buttons from `ViewerCommandIds.File`:
+
+```csharp
+toolbar.Options = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.All, .. ViewerCommandIds.File]);
+```
+
+Before a view closes or replaces its document it raises `Closing` (`OnClosing` in Blazor) with `IsModified`. When `OpenFileAsync` is about to show its picker, setting `Cancel` keeps the document open, for example while you ask whether to save. When the app itself replaces the document by setting `Source` or `Session`, the event only reports what is lost, and `Cancel` is ignored.
+
+A file encrypted with only an owner password opens without asking; its permissions are reported, not enforced. When a file has a user password, the session asks the options' `IPasswordPrompt` and opens again with the answer, up to `MaxPasswordAttempts` times (3 by default). The prompt is told whether the password is `Required` or was `Incorrect`, and runs on the thread that started the open. Each view sets its own prompt when the options have none: a modal password box in WPF, WinUI, Uno and Avalonia, a page sheet in MAUI, and an overlay over the viewer in Blazor. Set the view's `PasswordPrompt` to replace it. Outside Blazor, `null` asks nothing:
+
+```csharp
+var options = new ViewerOptions().UsePasswordPrompt(new MyPrompt()).WithMaxPasswordAttempts(5);
+await using DocumentSession session = await DocumentSession.OpenAsync("locked.pdf", options, cancellationToken);
+
+sealed class MyPrompt : IPasswordPrompt
+{
+    public ValueTask<string?> RequestAsync(string? name, PdfPasswordFailure failure, int attempt, CancellationToken token) =>
+        ShowMyDialogAsync(name, failure == PdfPasswordFailure.Incorrect); // null cancels the open
+}
+```
+
+A canceled prompt fails the open with the `PdfPasswordException` it failed with, which a view raises as `Error`. The session never logs, caches or keeps the password: it builds a `PdfPassword` for one attempt and drops it, and the views clear their password boxes once they are read. A document encrypted for certificate recipients is never prompted for. A remote document is prompted for only when the options name no engine, because the password goes into the engine built from `DocumentOptions`.
+
 ## Annotation tools
 
 Every view has `Tools`, an `AnnotationTools` over its annotation layer and text selection. Set `Active` and the next pointer gesture draws instead of panning or selecting: `Ink` and `Highlighter` draw freehand strokes, `Line`, `Arrow`, `Rectangle` and `Ellipse` follow a rubber band from press to release, `Polygon` and `PolyLine` take a vertex per tap and finish on a double tap or Enter, `Highlight`, `Underline`, `StrikeOut` and `Squiggly` mark the selected text (at once when text is already selected, otherwise the text you drag over), `Note`, `FreeText` and `Stamp` are placed with a tap, and `Eraser` removes what it touches. A pen's eraser end (or barrel button, where the platform reports one) erases whatever the tool. Escape abandons the gesture in progress.

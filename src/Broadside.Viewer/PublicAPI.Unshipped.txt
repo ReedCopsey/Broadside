@@ -267,6 +267,8 @@ Broadside.Viewer.ViewerSidebar.Show(Broadside.Viewer.SearchResultItem! item) -> 
 Broadside.Viewer.ViewerSidebar.Toggle(Broadside.Viewer.OutlineEntry! entry) -> void
 Broadside.Viewer.ViewerSidebar.Viewer.get -> Broadside.Viewer.IDocumentViewer!
 Broadside.Viewer.ViewerSidebar.ViewerSidebar(Broadside.Viewer.IDocumentViewer! viewer, Broadside.Viewer.SidebarPanels panels = Broadside.Viewer.SidebarPanels.All, Broadside.Viewer.ThumbnailOptions? thumbnailOptions = null) -> void
+Broadside.Viewer.ViewerSidebar.CanMarkSearchResults.get -> bool
+Broadside.Viewer.ViewerSidebar.MarkSearchResultsForRedactionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Broadside.Viewer.AnnotationLayer.History.get -> Broadside.Viewer.EditHistory?
 Broadside.Viewer.AnnotationLayer.History.set -> void
 Broadside.Viewer.EditHistory

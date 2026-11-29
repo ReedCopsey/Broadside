@@ -582,6 +582,17 @@ internal static class SidebarMarkup
             builder.CloseElement();
         }
 
+        if (sidebar.CanMarkSearchResults && search.IsSearchComplete)
+        {
+            // Mark all results (#653): one Redact annotation per match, one undoable step; nothing is removed until applied.
+            builder.OpenElement(34, "button");
+            builder.AddAttribute(35, "type", "button");
+            builder.AddAttribute(36, "data-search-mark-redaction", true);
+            builder.AddAttribute(37, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.MarkSearchResultsForRedactionAsync()));
+            builder.AddContent(38, "Mark all results for redaction");
+            builder.CloseElement();
+        }
+
         int shown = 0;
         foreach (SearchResultGroup group in results.Pages)
         {

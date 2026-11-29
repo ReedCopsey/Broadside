@@ -294,6 +294,36 @@ internal sealed class ViewerController : IAsyncDisposable
         }
     }
 
+    /// <summary>The redaction mode of the open document (#653): the tools' Redact tool and the search panel mark through it.</summary>
+    public RedactionSession? Redaction => _tools?.Redaction;
+
+    /// <summary>
+    /// Applies the redaction marks, writes the redacted file to <paramref name="output"/> (a full save, never an incremental update) and
+    /// opens it in place of the document, at the same page and zoom (#653). A failure is thrown with nothing opened.
+    /// </summary>
+    public async Task<RedactionResult> ApplyRedactionsAsync(System.IO.Stream output, ViewerOptions? options, CancellationToken cancellationToken)
+    {
+        RedactionSession redaction = Redaction ?? throw new InvalidOperationException("No document is open.");
+        (int page, double zoom) = (_state.PageIndex, _state.Zoom);
+        byte[] redacted;
+        RedactionResult result;
+        using (var file = new System.IO.MemoryStream())
+        {
+            result = await redaction.ApplyAsync(file, cancellationToken).ConfigureAwait(true);
+            redacted = file.ToArray();
+        }
+
+        await output.WriteAsync(redacted, cancellationToken).ConfigureAwait(true);
+        await OpenAsync(_ => Task.FromResult(DocumentSession.Open(redacted, options ?? new ViewerOptions())), ownsSession: true, _layoutOptions).ConfigureAwait(true);
+        GoToPage(page);
+        if (zoom > 0 && _state.Zoom > 0 && Math.Abs(zoom - _state.Zoom) > 1e-9)
+        {
+            ZoomBy(zoom / _state.Zoom);
+        }
+
+        return result;
+    }
+
     public void GoToPage(int pageIndex)
     {
         _input?.GoToPage(pageIndex);

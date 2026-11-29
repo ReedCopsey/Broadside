@@ -24,6 +24,7 @@ public sealed class PdfSearchPanel : ContentView
     private readonly CheckBox _diacritics = new() { AutomationId = "search-diacritics" };
     private readonly Label _status = PanelKit.Hint(string.Empty, "search-status");
     private readonly CollectionView _results = new() { SelectionMode = SelectionMode.Single, AutomationId = "search-results" };
+    private readonly Button _markAll;
     private DocumentSearch? _search;
     private SearchResults? _model;
     private int _updatePosted;
@@ -52,6 +53,8 @@ public sealed class PdfSearchPanel : ContentView
             }
         };
 
+        _markAll = PanelKit.Button("Mark all results for redaction", "search-mark-redaction", () => _ = MarkAllForRedactionAsync());
+        _markAll.IsVisible = false;
         var header = new VerticalStackLayout
         {
             Spacing = 4,
@@ -75,6 +78,7 @@ public sealed class PdfSearchPanel : ContentView
                         Column(PanelKit.Button("›", "search-next", () => Reveal(_search?.Next()), "Next match"), 2),
                     },
                 },
+                _markAll,
             },
         };
         _status.VerticalTextAlignment = TextAlignment.Center;
@@ -177,6 +181,7 @@ public sealed class PdfSearchPanel : ContentView
 
     private void Update()
     {
+        _markAll.IsVisible = _search is { IsSearchComplete: true, MatchCount: > 0 } && _follower.View?.Redaction is not null;
         if (_search is not { Query.Length: > 0 } search)
         {
             _status.Text = _search is null ? "Open a document to search it." : "Matches are highlighted over the pages while the rest of the document is indexed in the background.";
@@ -219,6 +224,18 @@ public sealed class PdfSearchPanel : ContentView
 
             _results.ItemsSource = rows;
         }
+    }
+
+    /// <summary>Mark all results (#653): one Redact annotation per match, one undoable step; nothing is removed until applied.</summary>
+    internal async Task<int> MarkAllForRedactionAsync()
+    {
+        if (_search is not { IsSearchComplete: true, MatchCount: > 0 } search || _follower.View?.Redaction is not { } redaction)
+        {
+            return 0;
+        }
+
+        IReadOnlyList<AnnotationTarget> marks = await redaction.MarkMatchesAsync([.. search.Matches]).ConfigureAwait(true);
+        return marks.Count;
     }
 
     private void Reveal(SearchMatch? match)

@@ -1,1 +1,55 @@
 #nullable enable
+Broadside.Rendering.Binarization
+Broadside.Rendering.Binarization.FloydSteinberg = 1 -> Broadside.Rendering.Binarization
+Broadside.Rendering.Binarization.Threshold = 0 -> Broadside.Rendering.Binarization
+Broadside.Rendering.Bitmap.SaveBmp(string! path) -> void
+Broadside.Rendering.Bitmap.SaveBmp(System.IO.Stream! stream) -> void
+Broadside.Rendering.Bitmap.SaveGif(string! path) -> void
+Broadside.Rendering.Bitmap.SaveGif(System.IO.Stream! stream) -> void
+Broadside.Rendering.Bitmap.SaveTiff(string! path) -> void
+Broadside.Rendering.Bitmap.SaveTiff(string! path, Broadside.Rendering.TiffOptions? options) -> void
+Broadside.Rendering.Bitmap.SaveTiff(System.IO.Stream! stream) -> void
+Broadside.Rendering.Bitmap.SaveTiff(System.IO.Stream! stream, Broadside.Rendering.TiffOptions? options) -> void
+Broadside.Rendering.PdfDocumentTiffExtensions
+Broadside.Rendering.PdfDocumentTiffExtensions.extension(Broadside.PdfDocument!)
+Broadside.Rendering.PdfDocumentTiffExtensions.extension(Broadside.PdfDocument!).SaveTiff(System.IO.Stream! stream, Broadside.Rendering.RenderOptions? render = null, Broadside.Rendering.TiffOptions? tiff = null) -> void
+Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffColor.Bitonal = 2 -> Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffColor.Gray = 1 -> Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffColor.Rgb = 0 -> Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.CcittGroup4 = 4 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.Deflate = 2 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.Jpeg = 5 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.Lzw = 1 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.None = 0 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.PackBits = 3 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffOptions
+Broadside.Rendering.TiffOptions.Alpha.get -> bool
+Broadside.Rendering.TiffOptions.Alpha.set -> void
+Broadside.Rendering.TiffOptions.Binarization.get -> Broadside.Rendering.Binarization
+Broadside.Rendering.TiffOptions.Binarization.set -> void
+Broadside.Rendering.TiffOptions.Color.get -> Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffOptions.Color.set -> void
+Broadside.Rendering.TiffOptions.Compression.get -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffOptions.Compression.set -> void
+Broadside.Rendering.TiffOptions.Dpi.get -> double
+Broadside.Rendering.TiffOptions.Dpi.set -> void
+Broadside.Rendering.TiffOptions.Threshold.get -> byte
+Broadside.Rendering.TiffOptions.Threshold.set -> void
+Broadside.Rendering.TiffOptions.TiffOptions() -> void
+Broadside.Rendering.TiffOptions.WithAlpha(bool alpha) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithBinarization(Broadside.Rendering.Binarization method) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithColor(Broadside.Rendering.TiffColor color) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithCompression(Broadside.Rendering.TiffCompression compression) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithDpi(double dpi) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithThreshold(byte threshold) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffWriter
+Broadside.Rendering.TiffWriter.AddPage(Broadside.Rendering.Bitmap! bitmap) -> void
+Broadside.Rendering.TiffWriter.Complete() -> void
+Broadside.Rendering.TiffWriter.Dispose() -> void
+Broadside.Rendering.TiffWriter.PageCount.get -> int
+Broadside.Rendering.TiffWriter.TiffWriter(System.IO.Stream! stream, Broadside.Rendering.TiffOptions? options = null) -> void
+const Broadside.Rendering.TiffOptions.DefaultDpi = 72 -> double
+const Broadside.Rendering.TiffOptions.DefaultThreshold = 128 -> byte
+const Broadside.Rendering.TiffOptions.MaxDpi = 1000000 -> double

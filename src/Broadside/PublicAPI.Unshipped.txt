@@ -506,3 +506,9 @@ Broadside.Text.TextLayerOptions.WithTagging(bool tag) -> Broadside.Text.TextLaye
 Broadside.Text.TextLayerOptions.WithTarget(Broadside.PdfRectangle area) -> Broadside.Text.TextLayerOptions!
 static Broadside.Text.OcrPage.FromAlto(System.IO.Stream! alto) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.OcrPage!>!
 static Broadside.Text.OcrPage.FromHocr(System.IO.Stream! hocr) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.OcrPage!>!
+Broadside.Filters.CcittFaxEncoder
+Broadside.Filters.CcittFaxEncoder.BlackIs1.get -> bool
+Broadside.Filters.CcittFaxEncoder.CcittFaxEncoder(int columns, bool blackIs1 = false) -> void
+Broadside.Filters.CcittFaxEncoder.Columns.get -> int
+Broadside.Filters.CcittFaxEncoder.Encode(System.ReadOnlySpan<byte> data, System.Buffers.IBufferWriter<byte>! output, Broadside.Filters.StreamEncoderContext! context) -> void
+Broadside.Filters.CcittFaxEncoder.Name.get -> Broadside.Objects.CosName!

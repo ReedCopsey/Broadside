@@ -77,6 +77,9 @@
     { "symbol": "Broadside.Rendering.ProgressiveRender", "reason": "Engine: time-sliced rendering of a page." },
     { "symbol": "Broadside.Rendering.HitTestItem", "reason": "Engine: a match of a hit-test query over rendered content." },
     { "symbol": "Broadside.Rendering.HitTestMatches", "reason": "Engine: the matches of a hit-test query over rendered content." },
+    { "symbol": "Broadside.Rendering.TiffOptions", "reason": "Raster export: options of the TIFF writer, whose format (TIFF 6.0) is not a citable document here; the writer cites ITU-T T.6 for Group 4." },
+    { "symbol": "Broadside.Rendering.TiffColor", "reason": "Raster export: the TIFF photometric interpretation written (TIFF 6.0), not a PDF concept." },
+    { "symbol": "Broadside.Rendering.Binarization", "reason": "Raster export: how a rendered page is reduced to bilevel pixels for TIFF output, a library policy." },
     { "symbol": "Microsoft.Extensions.DependencyInjection.*", "reason": "Hosting: registration with a dependency-injection container." }
   ]
 }

@@ -60,6 +60,24 @@ public sealed class CcittAllocationTests
         Assert.Equal(0, allocated);
     }
 
+    [Fact]
+    public void Group_4_encoding_of_a_page_allocates_nothing()
+    {
+        byte[] page = CcittEncoder.Pack(CcittEncoder.SampleBitmap(1728, 400));
+        var encoder = new CcittFaxEncoder(1728);
+        var context = new StreamEncoderContext();
+        var output = new ArrayBufferWriter<byte>(64 * 1024);
+
+        long allocated = Allocations.Measure(() =>
+        {
+            output.ResetWrittenCount();
+            encoder.Encode(page, output, context);
+        });
+
+        Assert.NotEqual(0, output.WrittenCount);
+        Assert.Equal(0, allocated);
+    }
+
     private static long ImageAllocation(int rows)
     {
         byte[] encoded = CcittEncoder.Encode(CcittEncoder.SampleBitmap(300, rows), new CcittEncoding(K: -1));

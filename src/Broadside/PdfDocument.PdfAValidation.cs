@@ -36,7 +36,7 @@ public sealed partial class PdfDocument
     /// </para>
     /// <para>
     /// A read: validation never throws for a non-conforming file and may run while other threads render the document (it uses the
-    /// same loaders). <see cref="PdfAValidation.RulesNotChecked"/> lists the veraPDF rules left to veraPDF (issue #533).
+    /// same loaders). <see cref="PdfConformanceValidation{TViolation}.RulesNotChecked"/> lists the veraPDF rules left to veraPDF (issue #533).
     /// </para>
     /// </remarks>
     public PdfAValidation ValidatePdfA(PdfAConformance? conformance = null)

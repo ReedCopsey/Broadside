@@ -13,7 +13,7 @@ namespace Broadside.Tests.Writing;
 /// profile rule's (a <c>6-2-4-3-t04</c> file can fail rule 6.2.4.3-2), so verdicts are compared per clause. Each file is validated
 /// at the level its folder holds (<c>PDF_A-2b</c>, <c>PDF_A-4</c>, ...), or the level it claims within that part. A clause counts as
 /// checked by Broadside when it reports one of its rules on at least one file of the folder and holds none of the rules left to
-/// veraPDF (<see cref="PdfAValidation.RulesNotChecked"/>); then for each file that tests it,
+/// veraPDF (<see cref="PdfConformanceValidation{TViolation}.RulesNotChecked"/>); then for each file that tests it,
 /// Broadside must report a rule of the clause exactly when veraPDF fails the file. A file veraPDF passes is compliant, so any rule
 /// Broadside reports on it is a disagreement too. The disagreements are a snapshot, to be driven to zero by issue #533; skips when the
 /// corpus is not fetched.
@@ -113,7 +113,7 @@ public sealed partial class PdfAValidationVeraPdfAgreementTests(ITestOutputHelpe
     private static string Clause(string rule) => rule[..rule.LastIndexOf('-')];
 
     /// <summary>
-    /// Whether a clause holds a rule the check leaves to veraPDF (<see cref="PdfAValidation.RulesNotChecked"/>: a rule or a clause),
+    /// Whether a clause holds a rule the check leaves to veraPDF (<see cref="PdfConformanceValidation{TViolation}.RulesNotChecked"/>: a rule or a clause),
     /// so a verdict on the clause is not Broadside's to give.
     /// </summary>
     private static bool Overlaps(string clause, string notChecked) =>

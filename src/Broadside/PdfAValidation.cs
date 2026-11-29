@@ -16,34 +16,11 @@ namespace Broadside;
 /// §6.7, §6.9, §6.10, §6.11 and §6.12.
 /// </para>
 /// </remarks>
-public sealed class PdfAValidation
+public sealed class PdfAValidation : PdfConformanceValidation<PdfARuleViolation>
 {
     internal PdfAValidation(PdfAConformance conformance, bool isClaimed, IReadOnlyList<PdfARuleViolation> violations, IReadOnlyList<string> rulesNotChecked)
-    {
-        Conformance = conformance;
-        IsClaimed = isClaimed;
-        Violations = violations;
-        RulesNotChecked = rulesNotChecked;
-    }
+        : base(isClaimed, violations, rulesNotChecked) => Conformance = conformance;
 
     /// <summary>Gets the level checked: the one asked for, or the one the file claims.</summary>
     public PdfAConformance Conformance { get; }
-
-    /// <summary>Gets whether the file's XMP identification (<c>pdfaid:part</c>, <c>pdfaid:conformance</c>) claims <see cref="Conformance"/>.</summary>
-    public bool IsClaimed { get; }
-
-    /// <summary>
-    /// Gets whether the file breaks none of the rules checked. It may still break one of <see cref="RulesNotChecked"/>, which a full
-    /// validator such as veraPDF checks.
-    /// </summary>
-    public bool IsConformant => Violations.Count == 0;
-
-    /// <summary>Gets the rules the file breaks, one entry per finding, with the object it was found on when known.</summary>
-    public IReadOnlyList<PdfARuleViolation> Violations { get; }
-
-    /// <summary>
-    /// Gets the veraPDF rules of the level's profile the check does not cover, or covers only in part: a rule identifier
-    /// (<c>6.2.5-5</c>) or a clause, for every rule under it (<c>6.2.11.2</c>).
-    /// </summary>
-    public IReadOnlyList<string> RulesNotChecked { get; }
 }

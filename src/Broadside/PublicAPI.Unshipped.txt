@@ -408,9 +408,16 @@ Broadside.PdfDocument.AddBatesNumbers(Broadside.PdfBatesNumbering! numbering, Sy
 Broadside.PdfARuleViolation.Reference.get -> Broadside.Objects.CosReference?
 Broadside.PdfARuleViolation.Reference.init -> void
 Broadside.PdfAValidation
+Broadside.IPdfRuleViolation
+Broadside.IPdfRuleViolation.Clause.get -> string!
+Broadside.IPdfRuleViolation.Message.get -> string!
+Broadside.IPdfRuleViolation.Reference.get -> Broadside.Objects.CosReference?
+Broadside.IPdfRuleViolation.Rule.get -> string!
+Broadside.PdfARuleViolation.Clause.get -> string!
+Broadside.PdfConformanceValidation<TViolation>
+Broadside.PdfConformanceValidation<TViolation>.IsClaimed.get -> bool
+Broadside.PdfConformanceValidation<TViolation>.IsConformant.get -> bool
+Broadside.PdfConformanceValidation<TViolation>.RulesNotChecked.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfConformanceValidation<TViolation>.Violations.get -> System.Collections.Generic.IReadOnlyList<TViolation>!
 Broadside.PdfAValidation.Conformance.get -> Broadside.PdfAConformance
-Broadside.PdfAValidation.IsClaimed.get -> bool
-Broadside.PdfAValidation.IsConformant.get -> bool
-Broadside.PdfAValidation.RulesNotChecked.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Broadside.PdfAValidation.Violations.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfARuleViolation>!
 Broadside.PdfDocument.ValidatePdfA(Broadside.PdfAConformance? conformance = null) -> Broadside.PdfAValidation!

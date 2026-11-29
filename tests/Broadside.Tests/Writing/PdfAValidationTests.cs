@@ -294,6 +294,22 @@ public sealed class PdfAValidationTests
         Assert.All(results, result => Assert.Empty(result.Violations));
     }
 
+    [Fact]
+    public void A_validation_is_read_through_the_shared_conformance_shape()
+    {
+        using PdfDocument document = PdfDocument.Open(Written(PdfAConformance.PdfA2b));
+        document.Catalog.Remove(OutputIntents);
+
+        PdfConformanceValidation<PdfARuleViolation> validation = document.ValidatePdfA();
+        IPdfRuleViolation violation = Assert.Single(validation.Violations, violation => violation.Rule == "6.2.4.3-2");
+
+        Assert.False(validation.IsConformant);
+        Assert.True(validation.IsClaimed);
+        Assert.NotEmpty(validation.RulesNotChecked);
+        Assert.Equal("6.2.4.3", violation.Clause);
+        Assert.Equal("ISO 32000-2 7.5.5", new PdfARuleViolation("ISO 32000-2 7.5.5-1", "repaired").Clause);
+    }
+
     internal static byte[] Written(PdfAConformance conformance)
     {
         using PdfDocument document = PdfDocument.Create();

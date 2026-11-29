@@ -35,11 +35,22 @@ internal static class FuzzTargets
         ["xfdf-import"] = "*.xfdf",
         ["hocr"] = "*.hocr",
         ["alto"] = "*.alto.xml",
+        ["svg"] = "*.svg",
+        ["svg-css"] = "*.svg",
     };
 
+    /// <summary>The targets whose committed seeds (<c>Seeds/&lt;target&gt;/</c>) are also mutated, as no corpus file is of their format (Markdown, issue #645).</summary>
+    public static IReadOnlySet<string> MutatedCommittedSeeds { get; } = new HashSet<string>(StringComparer.Ordinal) { "markdown" };
+
     /// <summary>The corpus files that seed <paramref name="target"/>: every PDF file, then the files of its own format.</summary>
-    public static string[] SeedFiles(string target) =>
-        ExtraSeedPatterns.TryGetValue(target, out string? pattern) ? [.. CorpusLocator.CorpusFiles(), .. CorpusLocator.CorpusFiles(pattern)] : CorpusLocator.CorpusFiles();
+    public static string[] SeedFiles(string target)
+    {
+        string[] files = ExtraSeedPatterns.TryGetValue(target, out string? pattern) ? [.. CorpusLocator.CorpusFiles(), .. CorpusLocator.CorpusFiles(pattern)] : CorpusLocator.CorpusFiles();
+        string committed = Path.Combine(CorpusLocator.RepositoryRoot, "tests", "Broadside.Fuzz", "Seeds", target);
+        return MutatedCommittedSeeds.Contains(target) && Directory.Exists(committed)
+            ? [.. files, .. Directory.GetFiles(committed).Order(StringComparer.Ordinal)]
+            : files;
+    }
 
     /// <summary>Every registered target. Names are the stable identifiers used on the command line and in CI.</summary>
     public static IReadOnlyDictionary<string, ReadOnlySpanAction> All { get; } = new Dictionary<string, ReadOnlySpanAction>(StringComparer.Ordinal)
@@ -68,9 +79,13 @@ internal static class FuzzTargets
         ["filter-dct"] = DctTarget.Target,
         ["filter-dct-encode"] = DctEncodeTarget.Target,
         ["png-reader"] = PngTarget.Target,
+        ["tiff"] = ImageImportTarget.Tiff,
+        ["gif"] = ImageImportTarget.Gif,
+        ["bmp"] = ImageImportTarget.Bmp,
         ["jpeg-reader"] = JpegReaderTarget.Target,
         ["platform-image-eligibility"] = PlatformImageEligibilityTarget.Target,
         ["filter-ccitt"] = CcittTarget.Target,
+        ["filter-ccitt-encode"] = CcittEncodeTarget.Target,
         ["filter-jpx"] = Jpx,
         ["filter-jbig2"] = Jbig2Target.Target,
         ["encrypted-document"] = EncryptedDocument,
@@ -81,6 +96,8 @@ internal static class FuzzTargets
         ["public-key"] = PublicKey.Target,
         ["xmp"] = Xmp,
         ["xmp-xml"] = XmpXmlTarget.Target,
+        ["svg"] = SvgTargets.Svg,
+        ["svg-css"] = SvgTargets.Css,
         ["fdf-import"] = FormDataTarget.Fdf,
         ["xfdf-import"] = FormDataTarget.Xfdf,
         ["hocr"] = OcrTarget.Hocr,
@@ -118,6 +135,8 @@ internal static class FuzzTargets
         ["display-list"] = DisplayListTarget.Target,
         ["content-rewrite"] = ContentRewriteTarget.Target,
         ["redact"] = RedactTarget.Target,
+        ["sanitize"] = SanitizeTarget.Target,
+        ["text-replace"] = TextReplaceTarget.Target,
         ["icc-profile"] = IccProfileTarget.Target,
         ["rasterize"] = RasterizeTarget.Target,
         ["rasterize-page"] = RasterizePageTarget.Target,
@@ -125,6 +144,7 @@ internal static class FuzzTargets
         ["cms"] = SignatureValidationTarget.Cms,
         ["ocsp-response"] = SignatureValidationTarget.OcspResponse,
         ["crl"] = SignatureValidationTarget.Crl,
+        ["markdown"] = MarkdownTarget.Target,
     };
 
     /// <summary>

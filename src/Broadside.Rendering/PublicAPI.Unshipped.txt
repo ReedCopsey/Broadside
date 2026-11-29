@@ -1,1 +1,141 @@
 #nullable enable
+Broadside.Rendering.Binarization
+Broadside.Rendering.Binarization.FloydSteinberg = 1 -> Broadside.Rendering.Binarization
+Broadside.Rendering.Binarization.Threshold = 0 -> Broadside.Rendering.Binarization
+Broadside.Rendering.Bitmap.SaveBmp(string! path) -> void
+Broadside.Rendering.Bitmap.SaveBmp(System.IO.Stream! stream) -> void
+Broadside.Rendering.Bitmap.SaveGif(string! path) -> void
+Broadside.Rendering.Bitmap.SaveGif(System.IO.Stream! stream) -> void
+Broadside.Rendering.Bitmap.SaveTiff(string! path) -> void
+Broadside.Rendering.Bitmap.SaveTiff(string! path, Broadside.Rendering.TiffOptions? options) -> void
+Broadside.Rendering.Bitmap.SaveTiff(System.IO.Stream! stream) -> void
+Broadside.Rendering.Bitmap.SaveTiff(System.IO.Stream! stream, Broadside.Rendering.TiffOptions? options) -> void
+Broadside.Rendering.PdfDocumentTiffExtensions
+Broadside.Rendering.PdfDocumentTiffExtensions.extension(Broadside.PdfDocument!)
+Broadside.Rendering.PdfDocumentTiffExtensions.extension(Broadside.PdfDocument!).SaveTiff(System.IO.Stream! stream, Broadside.Rendering.RenderOptions? render = null, Broadside.Rendering.TiffOptions? tiff = null) -> void
+Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffColor.Bitonal = 2 -> Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffColor.Gray = 1 -> Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffColor.Rgb = 0 -> Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.CcittGroup4 = 4 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.Deflate = 2 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.Jpeg = 5 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.Lzw = 1 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.None = 0 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffCompression.PackBits = 3 -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffOptions
+Broadside.Rendering.TiffOptions.Alpha.get -> bool
+Broadside.Rendering.TiffOptions.Alpha.set -> void
+Broadside.Rendering.TiffOptions.Binarization.get -> Broadside.Rendering.Binarization
+Broadside.Rendering.TiffOptions.Binarization.set -> void
+Broadside.Rendering.TiffOptions.Color.get -> Broadside.Rendering.TiffColor
+Broadside.Rendering.TiffOptions.Color.set -> void
+Broadside.Rendering.TiffOptions.Compression.get -> Broadside.Rendering.TiffCompression
+Broadside.Rendering.TiffOptions.Compression.set -> void
+Broadside.Rendering.TiffOptions.Dpi.get -> double
+Broadside.Rendering.TiffOptions.Dpi.set -> void
+Broadside.Rendering.TiffOptions.Threshold.get -> byte
+Broadside.Rendering.TiffOptions.Threshold.set -> void
+Broadside.Rendering.TiffOptions.TiffOptions() -> void
+Broadside.Rendering.TiffOptions.WithAlpha(bool alpha) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithBinarization(Broadside.Rendering.Binarization method) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithColor(Broadside.Rendering.TiffColor color) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithCompression(Broadside.Rendering.TiffCompression compression) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithDpi(double dpi) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffOptions.WithThreshold(byte threshold) -> Broadside.Rendering.TiffOptions!
+Broadside.Rendering.TiffWriter
+Broadside.Rendering.TiffWriter.AddPage(Broadside.Rendering.Bitmap! bitmap) -> void
+Broadside.Rendering.TiffWriter.Complete() -> void
+Broadside.Rendering.TiffWriter.Dispose() -> void
+Broadside.Rendering.TiffWriter.PageCount.get -> int
+Broadside.Rendering.TiffWriter.TiffWriter(System.IO.Stream! stream, Broadside.Rendering.TiffOptions? options = null) -> void
+const Broadside.Rendering.TiffOptions.DefaultDpi = 72 -> double
+const Broadside.Rendering.TiffOptions.DefaultThreshold = 128 -> byte
+const Broadside.Rendering.TiffOptions.MaxDpi = 1000000 -> double
+const Broadside.Rendering.SvgBackend.RasterFallbackCode = "SvgRasterFallback" -> string!
+const Broadside.Rendering.SvgOptions.DefaultPrecision = 3 -> int
+const Broadside.Rendering.SvgOptions.DefaultRasterDpi = 144 -> double
+Broadside.Rendering.PdfPageSvgExtensions
+Broadside.Rendering.PdfPageSvgExtensions.extension(Broadside.PdfPage!)
+Broadside.Rendering.PdfPageSvgExtensions.extension(Broadside.PdfPage!).SaveSvg(string! path) -> void
+Broadside.Rendering.PdfPageSvgExtensions.extension(Broadside.PdfPage!).SaveSvg(string! path, Broadside.Rendering.SvgOptions? options) -> void
+Broadside.Rendering.PdfPageSvgExtensions.extension(Broadside.PdfPage!).SaveSvg(System.IO.Stream! stream) -> void
+Broadside.Rendering.PdfPageSvgExtensions.extension(Broadside.PdfPage!).SaveSvg(System.IO.Stream! stream, Broadside.Rendering.SvgOptions? options) -> void
+Broadside.Rendering.SvgBackend
+Broadside.Rendering.SvgBackend.BeginAnnotation(in Broadside.Rendering.DisplayAnnotation annotation) -> void
+Broadside.Rendering.SvgBackend.Complete() -> void
+Broadside.Rendering.SvgBackend.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.Rendering.SvgBackend.Dispose() -> void
+Broadside.Rendering.SvgBackend.DrawGlyphs(in Broadside.Rendering.GlyphRun run) -> void
+Broadside.Rendering.SvgBackend.DrawGroup(in Broadside.Rendering.DisplayGroup group) -> void
+Broadside.Rendering.SvgBackend.DrawImage(Broadside.Rendering.DisplayImage! image, Broadside.Graphics.PdfDefaultColorSpaces! defaultColorSpaces, Broadside.Graphics.ColorConversion conversion) -> void
+Broadside.Rendering.SvgBackend.DrawShading(in Broadside.Rendering.DisplayShading shading) -> void
+Broadside.Rendering.SvgBackend.EndAnnotation() -> void
+Broadside.Rendering.SvgBackend.FillImageMask(Broadside.Rendering.DisplayImageMask! mask, in Broadside.Rendering.DisplayColor color) -> void
+Broadside.Rendering.SvgBackend.FillPath(Broadside.Graphics.PathView path, Broadside.Graphics.FillRule rule, in Broadside.Rendering.DisplayColor color) -> void
+Broadside.Rendering.SvgBackend.FillPathWithShading(Broadside.Graphics.PathView path, Broadside.Graphics.FillRule rule, in Broadside.Rendering.DisplayShading shading) -> void
+Broadside.Rendering.SvgBackend.FillPathWithTilingPattern(Broadside.Graphics.PathView path, Broadside.Graphics.FillRule rule, in Broadside.Rendering.DisplayTilingPattern pattern) -> void
+Broadside.Rendering.SvgBackend.IntersectClip(Broadside.Graphics.PathView path, Broadside.Graphics.FillRule rule) -> void
+Broadside.Rendering.SvgBackend.RestoreState() -> void
+Broadside.Rendering.SvgBackend.SaveState() -> void
+Broadside.Rendering.SvgBackend.SetCompositing(double strokeAlpha, double fillAlpha, Broadside.Graphics.BlendMode blendMode) -> void
+Broadside.Rendering.SvgBackend.SetDeviceParameters(in Broadside.Rendering.DisplayDeviceParameters parameters) -> void
+Broadside.Rendering.SvgBackend.SetSoftMask(in Broadside.Rendering.DisplaySoftMask mask) -> void
+Broadside.Rendering.SvgBackend.SetTransform(in Broadside.Graphics.Matrix transform) -> void
+Broadside.Rendering.SvgBackend.StrokePath(Broadside.Graphics.PathView path, in Broadside.Rendering.StrokeStyle style, in Broadside.Rendering.DisplayColor color) -> void
+Broadside.Rendering.SvgBackend.StrokePathWithShading(Broadside.Graphics.PathView path, in Broadside.Rendering.StrokeStyle style, in Broadside.Rendering.DisplayShading shading) -> void
+Broadside.Rendering.SvgBackend.StrokePathWithTilingPattern(Broadside.Graphics.PathView path, in Broadside.Rendering.StrokeStyle style, in Broadside.Rendering.DisplayTilingPattern pattern) -> void
+Broadside.Rendering.SvgBackend.SvgBackend(System.IO.TextWriter! writer, Broadside.PdfDocument! document, Broadside.PdfRectangle pageBox, Broadside.Rendering.SvgOptions? options = null) -> void
+Broadside.Rendering.SvgBackend.WriteSelectableText(Broadside.Rendering.HitTestIndex! text) -> void
+Broadside.Rendering.SvgOptions
+Broadside.Rendering.SvgOptions.EmbedImages.get -> bool
+Broadside.Rendering.SvgOptions.ImageHref.get -> System.Func<int, string!, string!>?
+Broadside.Rendering.SvgOptions.ImageSink.get -> System.Func<int, string!, System.IO.Stream!>?
+Broadside.Rendering.SvgOptions.Intent.get -> Broadside.Rendering.DisplayIntent
+Broadside.Rendering.SvgOptions.Layers.get -> Broadside.Rendering.DisplayLayers
+Broadside.Rendering.SvgOptions.Precision.get -> int
+Broadside.Rendering.SvgOptions.RasterDpi.get -> double
+Broadside.Rendering.SvgOptions.SvgOptions() -> void
+Broadside.Rendering.SvgOptions.Text.get -> Broadside.Rendering.SvgTextMode
+Broadside.Rendering.SvgOptions.TransparentBackground.get -> bool
+Broadside.Rendering.SvgOptions.WithEmbeddedImages(bool embed) -> Broadside.Rendering.SvgOptions!
+Broadside.Rendering.SvgOptions.WithImageSink(System.Func<int, string!, System.IO.Stream!>! sink, System.Func<int, string!, string!>? href = null) -> Broadside.Rendering.SvgOptions!
+Broadside.Rendering.SvgOptions.WithIntent(Broadside.Rendering.DisplayIntent intent) -> Broadside.Rendering.SvgOptions!
+Broadside.Rendering.SvgOptions.WithLayers(Broadside.Rendering.DisplayLayers layers) -> Broadside.Rendering.SvgOptions!
+Broadside.Rendering.SvgOptions.WithPrecision(int decimals) -> Broadside.Rendering.SvgOptions!
+Broadside.Rendering.SvgOptions.WithRasterDpi(double dpi) -> Broadside.Rendering.SvgOptions!
+Broadside.Rendering.SvgOptions.WithText(Broadside.Rendering.SvgTextMode mode) -> Broadside.Rendering.SvgOptions!
+Broadside.Rendering.SvgOptions.WithTransparentBackground(bool transparent) -> Broadside.Rendering.SvgOptions!
+Broadside.Rendering.SvgTextMode
+Broadside.Rendering.SvgTextMode.Paths = 0 -> Broadside.Rendering.SvgTextMode
+Broadside.Rendering.SvgTextMode.PathsWithSelectableText = 1 -> Broadside.Rendering.SvgTextMode
+Broadside.Rendering.VisualAlignment
+Broadside.Rendering.VisualAlignment.Center = 1 -> Broadside.Rendering.VisualAlignment
+Broadside.Rendering.VisualAlignment.TopLeft = 0 -> Broadside.Rendering.VisualAlignment
+Broadside.Rendering.VisualComparison
+Broadside.Rendering.VisualComparison.ChangedFraction.get -> double
+Broadside.Rendering.VisualComparison.ChangedRegions.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfRectangle>!
+Broadside.Rendering.VisualComparison.Difference.get -> Broadside.Rendering.Bitmap!
+Broadside.Rendering.VisualComparison.Dispose() -> void
+Broadside.Rendering.VisualComparison.Overlay.get -> Broadside.Rendering.Bitmap!
+Broadside.Rendering.VisualComparisonOptions
+Broadside.Rendering.VisualComparisonOptions.Alignment.get -> Broadside.Rendering.VisualAlignment
+Broadside.Rendering.VisualComparisonOptions.Alignment.set -> void
+Broadside.Rendering.VisualComparisonOptions.Dpi.get -> double
+Broadside.Rendering.VisualComparisonOptions.Dpi.set -> void
+Broadside.Rendering.VisualComparisonOptions.MinRegionArea.get -> int
+Broadside.Rendering.VisualComparisonOptions.MinRegionArea.set -> void
+Broadside.Rendering.VisualComparisonOptions.Tolerance.get -> int
+Broadside.Rendering.VisualComparisonOptions.Tolerance.set -> void
+Broadside.Rendering.VisualComparisonOptions.VisualComparisonOptions() -> void
+Broadside.Rendering.VisualComparisonOptions.WithAlignment(Broadside.Rendering.VisualAlignment alignment) -> Broadside.Rendering.VisualComparisonOptions!
+Broadside.Rendering.VisualComparisonOptions.WithDpi(double dpi) -> Broadside.Rendering.VisualComparisonOptions!
+Broadside.Rendering.VisualComparisonOptions.WithMinRegionArea(int pixels) -> Broadside.Rendering.VisualComparisonOptions!
+Broadside.Rendering.VisualComparisonOptions.WithTolerance(int levels) -> Broadside.Rendering.VisualComparisonOptions!
+const Broadside.Rendering.VisualComparisonOptions.DefaultDpi = 96 -> double
+const Broadside.Rendering.VisualComparisonOptions.DefaultMinRegionArea = 16 -> int
+const Broadside.Rendering.VisualComparisonOptions.DefaultTolerance = 16 -> int
+static Broadside.Rendering.VisualComparison.Compare(Broadside.PdfPage! oldPage, Broadside.PdfPage! newPage, Broadside.Rendering.VisualComparisonOptions? options = null) -> Broadside.Rendering.VisualComparison!
+Broadside.Rendering.HtmlRenderingExtensions
+static Broadside.Rendering.HtmlRenderingExtensions.UseFigureRasterizer(this Broadside.Layout.HtmlSaveOptions! options) -> Broadside.Layout.HtmlSaveOptions!

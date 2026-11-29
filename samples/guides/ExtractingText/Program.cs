@@ -10,9 +10,12 @@ ExtractWordsWithPositions();
 ChooseTheReadingOrder();
 WalkTheLayoutTree();
 FindTables();
+ExportTablesToCsv();
 WriteMarkdownAndJson();
+WriteHtml();
 SearchText();
 SearchWithARegularExpression();
+CompareDocuments();
 Sample.Finish();
 
 static void ExtractPlainText()
@@ -107,6 +110,25 @@ static void FindTables()
     Sample.Expect(Descendants(layout.Root).OfType<LayoutTable>().Any(), "a table detected");
 }
 
+static void ExportTablesToCsv()
+{
+    #region tables-csv
+    // One CSV per logical table: a table continued on the next page is written once, its repeated header dropped.
+    using PdfDocument document = PdfDocument.Open("layout-tables.pdf");
+    LayoutTree layout = document.ExtractLayout();
+    for (int index = 0; index < layout.Tables.Count; index++)
+    {
+        using var writer = new StreamWriter($"table-{index + 1}.csv");
+        layout.Tables[index].SaveCsv(writer, new CsvSaveOptions().WithSpans(CsvSpanMode.Repeat));
+    }
+
+    IReadOnlyList<IReadOnlyList<string>> grid = layout.Tables[^1].ToGrid();
+    Console.WriteLine($"The last table: {grid.Count} rows of {grid[0].Count} columns, starting {string.Join(", ", grid[0])}");
+    #endregion
+
+    Sample.Expect(layout.Tables.Count == 3 && grid.Count == 17, $"three tables, the split one joined (found {layout.Tables.Count}, {grid.Count} rows)");
+}
+
 static void WriteMarkdownAndJson()
 {
     #region markdown-json
@@ -152,4 +174,40 @@ static void SearchWithARegularExpression()
 
     string[] words = [.. document.Pages[0].FindText(query).Select(match => match.Text)];
     Sample.Expect(words.SequenceEqual(["Ninety", "Thirty"]), $"the words ending in \"ty\" (found {string.Join(", ", words)})");
+}
+
+static void CompareDocuments()
+{
+    #region compare
+    using PdfDocument old = PdfDocument.Open("compare-old.pdf");
+    using PdfDocument @new = PdfDocument.Open("compare-new.pdf");
+    TextComparison comparison = old.CompareText(@new);
+    foreach (TextChange change in comparison.Changes)
+    {
+        // Inserted, Deleted or Changed, with each side's page, text and one quad per line (-1, "" and none on a side without words).
+        Console.WriteLine($"{change.Kind}: \"{change.OldText}\" -> \"{change.NewText}\"");
+    }
+
+    // Strike the old words out on the old version and highlight the new ones on the new version, then save both.
+    old.AddComparisonMarkup(comparison, isNewSide: false);
+    @new.AddComparisonMarkup(comparison, isNewSide: true);
+    #endregion
+
+    string[] kinds = [.. comparison.Changes.Select(change => $"{change.Kind} {change.OldText}|{change.NewText}")];
+    Sample.Expect(
+        kinds.SequenceEqual(["Changed brown|red", "Deleted very|", "Inserted |exactly"]),
+        $"one change, one deletion and one insertion (found {string.Join(", ", kinds)})");
+}
+
+static void WriteHtml()
+{
+    #region html
+    // Semantic HTML: headings, lists, tables and figures a browser reflows and a screen reader navigates.
+    using PdfDocument document = PdfDocument.Open("layout-tagged.pdf");
+    string html = document.ExtractHtml(new HtmlSaveOptions().WithPageAnchors(true));
+    File.WriteAllText("layout-tagged.html", html);
+    Console.WriteLine($"{html.Length} characters of HTML");
+    #endregion
+
+    Sample.Expect(html.Contains("<table>", StringComparison.Ordinal) && html.Contains("<figure>", StringComparison.Ordinal), "a table and a figure written");
 }

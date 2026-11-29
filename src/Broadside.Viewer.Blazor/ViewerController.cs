@@ -59,6 +59,10 @@ internal sealed class ViewerController : IAsyncDisposable
     private TextSelection? _selection;
     private DocumentSearch? _search;
     private AnnotationLayer? _annotations;
+    private AnnotationTools? _tools;
+    private int _toolPointer = -1;
+    private SigningFlow? _signing;
+    private long? _placementPointer;
     private AccessibilityBridge? _bridge;
     private FormFilling? _filling;
     private AnnotationTarget? _editorTarget;
@@ -91,6 +95,7 @@ internal sealed class ViewerController : IAsyncDisposable
         Pan,
         Select,
         Annotation,
+        Tool,
     }
 
     /// <summary>Gets the id the JavaScript side knows this viewer by.</summary>
@@ -144,6 +149,7 @@ internal sealed class ViewerController : IAsyncDisposable
         }
 
         _session = session;
+        session.PagesChanged += OnPagesChanged; // a page organizer's edits relayout the view (#654)
         _ownsSession = ownsSession;
         if (_colorFilter is { } filter)
         {
@@ -205,8 +211,14 @@ internal sealed class ViewerController : IAsyncDisposable
         _search.Changed += (_, _) => Wake();
         _annotations = new AnnotationLayer(session, _scheduler);
         _annotations.History = new EditHistory(session); // Ctrl+Z and Ctrl+Y undo and redo the view's edits (#638)
+        _signing = new SigningFlow(_annotations); // electronic and digital signatures (#639)
+        _signing.FieldRequested += (_, e) => SignatureFieldRequested?.Invoke(this, e);
+        _signing.Placed += (_, e) => SignaturePlaced?.Invoke(this, e);
         _annotations.ActionRequested += OnActionRequested;
         _annotations.Changed += (_, _) => Wake();
+        _tools = new AnnotationTools(_annotations, _selection);
+        _tools.PreviewChanged += (_, _) => Wake(); // the preview is an overlay over the frame (ADR 0006)
+        _tools.Changed += (_, _) => Wake();
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };
         _annotations.Accessibility = _bridge;
         _annotations.XfaFormDetected += (_, e) => _owner.RaiseXfaForm(e);
@@ -257,6 +269,29 @@ internal sealed class ViewerController : IAsyncDisposable
         _showAnnotations = show;
         _scheduler?.SetLayers(show ? AllLayers : DisplayLayers.Content);
         Wake();
+    }
+
+    /// <summary>
+    /// Signs the open document digitally and opens the signed file in its place, at the same page and zoom (#639). A failure (the
+    /// signer's, or a refusal) is thrown with the document unchanged; the view reports it through its Error event.
+    /// </summary>
+    public async Task SignAsync(Broadside.Signatures.IPdfSigner signer, SigningRequest request, ViewerOptions? options, CancellationToken cancellationToken)
+    {
+        SigningFlow signing = _signing ?? throw new InvalidOperationException("No document is open.");
+        (int page, double zoom) = (_state.PageIndex, _state.Zoom);
+        byte[] signed;
+        using (var output = new System.IO.MemoryStream())
+        {
+            await signing.SignAsync(output, signer, request, cancellationToken).ConfigureAwait(true);
+            signed = output.ToArray();
+        }
+
+        await OpenAsync(_ => Task.FromResult(DocumentSession.Open(signed, options ?? new ViewerOptions())), ownsSession: true, _layoutOptions).ConfigureAwait(true);
+        GoToPage(page);
+        if (zoom > 0 && _state.Zoom > 0 && Math.Abs(zoom - _state.Zoom) > 1e-9)
+        {
+            ZoomBy(zoom / _state.Zoom);
+        }
     }
 
     public void GoToPage(int pageIndex)
@@ -312,6 +347,18 @@ internal sealed class ViewerController : IAsyncDisposable
 
     /// <summary>Gets the annotation layer of the open document.</summary>
     public AnnotationLayer? Annotations => _annotations;
+
+    /// <summary>The annotation tools of the open document (#637): pointer input goes to them first while one is active.</summary>
+    public AnnotationTools? Tools => _tools;
+
+    /// <summary>Gets the signing flow of the open document (#639), or null.</summary>
+    public SigningFlow? Signing => _signing;
+
+    /// <summary>Raised when the user activates an unsigned signature field: the view opens its signature dialog (#639).</summary>
+    public event EventHandler<SignaturePlacementEventArgs>? SignatureFieldRequested;
+
+    /// <summary>Raised when a placement the signature dialog started ends on a page (#639).</summary>
+    public event EventHandler<SignaturePlacementEventArgs>? SignaturePlaced;
 
     /// <summary>Gets the form filling of the open document.</summary>
     public FormFilling? Forms => _filling;
@@ -384,14 +431,45 @@ internal sealed class ViewerController : IAsyncDisposable
         Wake();
     }
 
-    public void PointerDown(int pointerId, PointerKind kind, double x, double y, int clicks, InputModifiers modifiers)
+    public void PointerDown(int pointerId, PointerKind kind, double x, double y, int clicks, InputModifiers modifiers, bool eraser = false)
     {
+        // A placement the signature dialog started takes the next press on a page (#639).
+        if (_signing is { IsPlacing: true } placing && TryGetPagePoint(x, y, out PagePoint placed) && placing.PlacementPointerDown(placed))
+        {
+            _placementPointer = pointerId;
+            return;
+        }
+
         if (_input is null)
         {
             return;
         }
 
         _touched = kind != PointerKind.Mouse; // a finger leaves no hover behind: only a mouse's hover is drawn
+
+        if (_mode == PointerMode.Tool)
+        {
+            // A second finger during a stroke: the stroke is abandoned (#637).
+            _tools?.PointerCancel();
+            _mode = PointerMode.None;
+            _toolPointer = -1;
+            Wake();
+            return;
+        }
+
+        if (_mode == PointerMode.None && _tools is { } tools && (tools.Active != AnnotationToolKind.None || eraser) && TryGetPagePoint(x, y, out PagePoint toolPoint))
+        {
+            // The annotation tools take the press before the annotation layer, the text selection and the input model (#637).
+            tools.Zoom = _input.Viewport.Zoom;
+            tools.Constrain = (modifiers & InputModifiers.Shift) != 0;
+            if (tools.PointerDown(toolPoint, kind, eraser: eraser))
+            {
+                _toolPointer = pointerId;
+                _mode = PointerMode.Tool;
+                Wake();
+                return;
+            }
+        }
 
         if (_mode == PointerMode.Pan)
         {
@@ -450,6 +528,11 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>A move; returns the cursor: 0 default, 1 pointer (link or field), 2 text, 3 grabbing.</summary>
     public int PointerMove(int pointerId, double x, double y)
     {
+        if (pointerId == _placementPointer)
+        {
+            return 0;
+        }
+
         if (_input is null)
         {
             return 0;
@@ -475,6 +558,14 @@ internal sealed class ViewerController : IAsyncDisposable
                 }
 
                 return 1;
+            case PointerMode.Tool:
+            case PointerMode.None when _tools?.GesturePage is not null: // a polygon's next edge follows the pointer between taps
+                if (_tools?.GesturePage is int toolPage && (pointerId == _toolPointer || _mode == PointerMode.None))
+                {
+                    _tools.PointerMove(ToolPoint(toolPage, x, y));
+                }
+
+                return 0;
         }
 
         if (!TryGetPagePoint(x, y, out PagePoint point))
@@ -493,6 +584,22 @@ internal sealed class ViewerController : IAsyncDisposable
 
     public void PointerUp(int pointerId, double x, double y)
     {
+        if (pointerId == _placementPointer)
+        {
+            _placementPointer = null;
+            if (TryGetPagePoint(x, y, out PagePoint placedAt))
+            {
+                _signing?.PlacementPointerUp(placedAt);
+            }
+            else
+            {
+                _signing?.CancelPlacement();
+            }
+
+            Wake();
+            return;
+        }
+
         if (_input is null)
         {
             return;
@@ -502,6 +609,17 @@ internal sealed class ViewerController : IAsyncDisposable
         _mode = mode == PointerMode.Pan && --_panPointers > 0 ? PointerMode.Pan : PointerMode.None;
         switch (mode)
         {
+            case PointerMode.Tool when pointerId == _toolPointer:
+                _toolPointer = -1;
+                if (_tools?.GesturePage is int toolPage)
+                {
+                    _tools.PointerUp(ToolPoint(toolPage, x, y));
+                }
+
+                break;
+            case PointerMode.Tool:
+                _mode = PointerMode.Tool; // another pointer's release: the tool's own press is still down
+                break;
             case PointerMode.Annotation:
                 if (TryGetPagePoint(x, y, out PagePoint point))
                 {
@@ -532,7 +650,24 @@ internal sealed class ViewerController : IAsyncDisposable
 
     public void PointerCancel(int pointerId)
     {
-        if (_mode == PointerMode.Annotation)
+        if (pointerId == _placementPointer)
+        {
+            _placementPointer = null;
+            _signing?.CancelPlacement();
+            return;
+        }
+
+        if (_mode == PointerMode.Tool && pointerId != _toolPointer)
+        {
+            return;
+        }
+
+        if (_mode == PointerMode.Tool)
+        {
+            _tools?.PointerCancel();
+            _toolPointer = -1;
+        }
+        else if (_mode == PointerMode.Annotation)
         {
             _annotations?.PointerCancel();
         }
@@ -559,6 +694,12 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>A key press; returns whether the viewer handled it (the browser's default action is then prevented).</summary>
     public bool KeyDown(string key, InputModifiers modifiers)
     {
+        if (key == "Escape" && _signing is { IsPlacing: true } placement)
+        {
+            placement.CancelPlacement(); // Escape abandons a signature placement (#639)
+            return true;
+        }
+
         if (_input is null)
         {
             return false;
@@ -633,6 +774,12 @@ internal sealed class ViewerController : IAsyncDisposable
         {
             case "Enter" when _annotations!.Focused is { } focused:
                 _annotations.Activate(focused);
+                return true;
+            case "Enter" when _tools is { Active: AnnotationToolKind.Polygon or AnnotationToolKind.PolyLine, GesturePage: not null } tools:
+                tools.Finish();
+                return true;
+            case "Escape" when _tools is { GesturePage: not null } tools:
+                tools.PointerCancel();
                 return true;
             case "Escape":
                 _selection!.Clear();
@@ -948,6 +1095,57 @@ internal sealed class ViewerController : IAsyncDisposable
         return more || unloaded || _metricsDirty || _input.IsAnimating;
     }
 
+    /// <summary>
+    /// The document's pages were moved, rotated, inserted or removed (a page organizer's edit, or its undo or redo; issue #654): the
+    /// pages are laid out again with the page in view kept in view wherever it went, and what the view knew per page (links, text,
+    /// accessibility nodes, page sizes) is read again. The session's own components and the tile scheduler have reset themselves.
+    /// </summary>
+    private void OnPagesChanged(object? sender, PagesChangedEventArgs e)
+    {
+        if (_session is not { } session || !ReferenceEquals(sender, session) || _scheduler is null || _zoom is null)
+        {
+            return;
+        }
+
+        // The render worker draws from its copy of the file as it was opened, which no longer matches the pages: every tile from
+        // now on is drawn here (#654).
+        if (session.RemoteRenderer is WorkerTileRenderer worker)
+        {
+            worker.IsBroken = true;
+        }
+
+        int generation = ++_generation;
+        PageMetrics[] previousMetrics = _metrics;
+        var metrics = new PageMetrics[e.PageCount];
+        for (int old = 0; old < previousMetrics.Length && old < e.OldToNew.Count; old++)
+        {
+            if (e.OldToNew[old] is >= 0 and int index && index < metrics.Length)
+            {
+                metrics[index] = previousMetrics[old] with { Index = index };
+            }
+        }
+
+        PageMetrics placeholder = previousMetrics.Length > 0 ? previousMetrics[0] : default;
+        for (int i = 0; i < metrics.Length; i++)
+        {
+            metrics[i] = session.TryGetPageMetrics(i, out PageMetrics known) ? known
+                : metrics[i].CropBox.Width > 0 ? metrics[i]
+                : placeholder with { Index = i };
+        }
+
+        _metrics = metrics;
+        _metricsDirty = false;
+        _requested.Clear();
+        _accessiblePages.Clear();
+        PageLayout previous = _zoom.Layout;
+        PageLayout layout = PageLayout.Create(_metrics, _layoutOptions);
+        _scheduler.SetLayout(layout);
+        _zoom.SetViewport(layout.Anchor(previous, _zoom.Viewport, e.OldToNew));
+        SetState(_state with { PageCount = e.PageCount });
+        _ = SweepMetricsAsync(session, generation);
+        Wake();
+    }
+
     private void Relayout()
     {
         _metricsDirty = false;
@@ -1088,7 +1286,9 @@ internal sealed class ViewerController : IAsyncDisposable
         _accessiblePages.Clear();
         if (_bridge is not null)
         {
-            for (int page = 0; page < _metrics.Length; page++)
+            // While the pages change (#654) the bridge already has the new page count and the metrics still the old one.
+            int count = Math.Min(_metrics.Length, _session?.PageCount ?? 0);
+            for (int page = 0; page < count; page++)
             {
                 if (_bridge.IsPageLoaded(page))
                 {
@@ -1219,6 +1419,23 @@ internal sealed class ViewerController : IAsyncDisposable
             }
         }
 
+        // The annotation tools' stroke or rubber band in progress (#637): op 9 sets its color (0xAARRGGBB), op 10 fills a segment's quad.
+        if (_tools?.Preview is { } preview)
+        {
+            int strokes = preview.GetStrokeQuads(layout, viewport, _quads);
+            if (strokes > _quads.Length)
+            {
+                _quads = new Quad[strokes * 2];
+                strokes = preview.GetStrokeQuads(layout, viewport, _quads);
+            }
+
+            Add(ref records, 9, preview.Argb);
+            foreach (Quad quad in _quads.AsSpan(0, strokes))
+            {
+                Add(ref records, 10, quad.BottomLeft.X, quad.BottomLeft.Y, quad.BottomRight.X, quad.BottomRight.Y, quad.TopRight.X, quad.TopRight.Y, quad.TopLeft.X, quad.TopLeft.Y);
+            }
+        }
+
         // Links and fields show they are live: pressed while a pointer holds them, hovered under a mouse (#350).
         AnnotationLayer annotations = _annotations!;
         if (annotations.Pressed is { } pressed && annotations.GetRole(pressed) != AnnotationRole.Annotation)
@@ -1290,6 +1507,10 @@ internal sealed class ViewerController : IAsyncDisposable
         records++;
     }
 
+    /// <summary>A view point on the page of the tools' gesture, on or off the page (the tools clamp it to the crop box).</summary>
+    private PagePoint ToolPoint(int page, double x, double y) =>
+        _zoom is not null && _input is not null ? _zoom.Layout.ViewportToPage(_input.Viewport, page, x * _ratio, y * _ratio) : new PagePoint(page, double.NaN, double.NaN);
+
     private bool TryGetPagePoint(double x, double y, out PagePoint point)
     {
         if (_zoom is null || _input is null)
@@ -1326,7 +1547,11 @@ internal sealed class ViewerController : IAsyncDisposable
         _search?.Dispose();
         _search = null;
         _annotations?.ActionRequested -= OnActionRequested;
+        _tools?.PointerCancel();
+        _tools = null;
         _annotations = null;
+        _signing = null;
+        _placementPointer = null;
         _filling?.Changed -= OnFillingChanged;
         _filling = null;
         if (_editorTarget is not null)
@@ -1349,6 +1574,7 @@ internal sealed class ViewerController : IAsyncDisposable
             _session.Dispose();
         }
 
+        _session?.PagesChanged -= OnPagesChanged;
         _session = null;
         _owner.RequestRender();
         Wake();

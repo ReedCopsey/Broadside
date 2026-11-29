@@ -45,6 +45,38 @@ document.Save("annual-results-pdfua1.pdf", new PdfSaveOptions().WithPdfUAConform
 
 The [document builder](building-documents.md) does the same with less code, and checks the PDF/UA preconditions (language, title, heading levels) before it lays anything out.
 
+### From Markdown
+
+Release notes, READMEs and generated reports written in Markdown convert to PDF/UA-2 in one call. The Markdown maps onto the document builder, so its structure is the builder's: headings `H1` to `H6`, paragraphs with `Em`, `Strong` and `Link` spans, lists, tables with header cells, figures with the image's alternate text, block quotes as `Div`.
+
+<!-- snippet: samples/guides/AccessibilityConformance/Program.cs#pdfua-markdown -->
+```csharp
+// Markdown goes through the document builder, so headings, emphasis, lists, tables, links and images come out tagged.
+const string markdown = """
+    # Release notes
+
+    Version 1.1 reads **Markdown**. Highlights:
+
+    - Headings, lists and tables are tagged `H1`, `L` and `Table`.
+    - Links such as [the guide](https://example.com/guide) keep their target.
+
+    | Area   | Change          |
+    |--------|-----------------|
+    | Layout | Markdown to PDF |
+    """;
+
+// The first level-1 heading becomes the title; the language and the profile come from configure.
+using PdfDocument document = PdfDocument.CreateFromMarkdown(markdown, configure: doc => doc
+    .WithLanguage("en-US")
+    .WithPdfUAConformance(PdfUAConformance.PdfUA2));
+document.Save("release-notes-pdfua2.pdf"); // the declared profile is the document's default save options
+```
+<!-- endsnippet -->
+
+- The first level-1 heading becomes the title unless `configure` sets one. PDF/UA still needs `WithLanguage`.
+- An image without alternate text (`![](chart.png)`) is a `Figure` without `Alt`, reported as `FigureWithoutAlternateText`, which PDF/UA-2 does not allow: write the alternate text in the brackets.
+- Raw HTML is dropped (`MarkdownHtmlIgnored`), and images are never fetched from the network: they come from `MarkdownOptions.WithImageResolver` or a file under `WithBaseDirectory`. See [Markdown](building-documents.md#markdown) in the builder guide.
+
 Conformance: [ISO 14289-1 (PDF/UA-1)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-14289-1.md), [ISO 14289-2 (PDF/UA-2)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-14289-2.md), [Well-Tagged PDF 1.0](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/wtpdf-1.0.md) and [ISO 32000-2 §14.7, §14.8](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
 ## Tagging an existing file
@@ -95,7 +127,20 @@ foreach (Diagnostic diagnostic in document.Diagnostics.Where(d => d.Code == "Pdf
 ```
 <!-- endsnippet -->
 
-Files of any kind may be attached at PDF/A-3 and PDF/A-4f only; PDF/A-2 and PDF/A-4 allow attached PDF/A files.
+Files of any kind may be attached at PDF/A-3, PDF/A-4f and PDF/A-4e only; PDF/A-2 and PDF/A-4 allow attached PDF/A files.
+
+The levels `PdfAConformance` offers:
+
+| Level | Standard | Adds to the level before it |
+|---|---|---|
+| `PdfA2b`, `PdfA3b` | ISO 19005-2, -3, level B | Reliable visual reproduction: fonts embedded, an output intent, XMP identification, no encryption, JavaScript or forbidden actions, an appearance for every annotation. PDF/A-3 allows attached files of any kind as associated files. |
+| `PdfA2u`, `PdfA3u` | level U | Every glyph shown maps to Unicode, so the text can be searched and extracted. |
+| `PdfA2a`, `PdfA3a` | level A | Tagged logical structure: a structure tree with `Marked` true, structure types standard or role-mapped to one, well-formed `Lang` values, and `ActualText` for Private Use Area glyphs. The save also checks, beyond veraPDF's profile, that the content is tagged or an artifact, that its language is known, and that figures, formulas and forms have alternate text. |
+| `PdfA4` | ISO 19005-4 | PDF 2.0 based: no document information dictionary, `pdfaid:rev` 2020, no conformance letter. |
+| `PdfA4f` | ISO 19005-4, F | Attached files of any kind, in an `EmbeddedFiles` tree. |
+| `PdfA4e` | ISO 19005-4, E (Annex B) | 3D and RichMedia annotations, kept as stored (Broadside does not render them), with U3D or PRC 3D streams; attached files of any kind. |
+
+A flow document with tagging on (the default) is already level A, so it saves as `PdfA2a` or `PdfA3a` once it has a language. `ConvertToPdfA(PdfAConformance.PdfA2a)` tags an untagged document with `AutoTag` first; replace the placeholder alternate text of the figures it finds. Level A is an archival level, not an accessibility claim: veraPDF checks only a few structure rules for it. Use PDF/UA (`WithPdfUAConformance`), which can be combined with PDF/A-2a or -3a, when the file must be accessible.
 
 ### E-invoices (Factur-X and ZUGFeRD)
 

@@ -162,6 +162,32 @@ document.Save("images.pdf");
 
 Conformance: [ISO 32000-2 §8.9 (images), §11.6.5 (soft masks)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
+## Images from scans (TIFF)
+
+`CreateImagesFromTiff` makes one image per page of a TIFF file, and `CreateImageFromGif` and `CreateImageFromBmp` read the other common formats; `CreateImages` takes any of JPEG, PNG, TIFF, GIF and BMP by its signature. `AppendImagePages` turns a file into pages in one call, each page the size of its image at the file's resolution, with a TIFF `Orientation` applied by the page's matrix:
+
+<!-- snippet: samples/guides/Writing/Program.cs#scans -->
+```csharp
+using PdfDocument document = PdfDocument.Create();
+
+// One page per TIFF page, sized by its resolution; CCITT G4 and JPEG data are kept as they are.
+document.AppendImagePages(File.ReadAllBytes("scans.tif"));
+
+// Or make the images and place them yourself: CreateImages reads JPEG, PNG, TIFF, GIF and BMP.
+IReadOnlyList<PdfImage> pages = document.CreateImagesFromTiff(File.ReadAllBytes("scans.tif"));
+using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
+{
+    canvas.DrawImage(pages[0], 72, 72, 200, 200 * pages[0].Height / pages[0].Width);
+}
+
+document.Save("scans.pdf");
+```
+<!-- endsnippet -->
+
+Fax data (CCITT Group 3 and Group 4) is kept as it is, as `CCITTFaxDecode` data, when the page is one strip, so a bitonal scan stays as small as the TIFF; so is JPEG data (compression 7) in one strip. Other data (LZW, Deflate, PackBits, uncompressed, and CCITT or JPEG in several strips) is decoded and compressed again with Flate. An alpha channel becomes a soft mask, a palette an `Indexed` color space, an embedded ICC profile an `ICCBased` space. Malformed files are refused with an `ArgumentException` that says why; old-style JPEG (compression 6), BigTIFF and floating-point samples throw `NotSupportedException`. A repaired oddity, such as a wrong strip byte count, is recorded as an `ImageImportRepaired` diagnostic.
+
+Conformance: [ISO 32000-2 §7.4.6 (CCITTFaxDecode), §8.9.5 (image dictionaries)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
+
 ## Gradients and transparency
 
 Shadings paint gradients; `CreateAxialShading` and `CreateRadialShading` take color stops. `SetFillAlpha`, `SetStrokeAlpha` and `SetBlendMode` set transparency for what follows, and `SetSoftMask` applies a mask made with `CreateSoftMask`:
@@ -194,6 +220,36 @@ document.Save("transparency.pdf");
 <!-- endsnippet -->
 
 Conformance: [ISO 32000-2 §8.7 (patterns and shadings), §11.6 (transparency)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
+
+## SVG
+
+`CreateFormXObjectFromSvg` imports an SVG image as a form XObject, so logos, icons and charts stay vector: paths, shapes, gradients, patterns, clipping paths, masks, group opacity, blend modes, style sheets, text (real text, so it extracts) and embedded PNG, JPEG or SVG images. The form is the SVG's size at 0.75 point per CSS pixel (`SvgImportOptions.WithSize` picks another); scale it with `Transform` and paint it with `DrawForm`:
+
+<!-- snippet: samples/guides/Writing/Program.cs#svg -->
+```csharp
+using PdfDocument document = PdfDocument.Create();
+PdfFormXObject badge = document.CreateFormXObjectFromSvg(File.ReadAllBytes("badge.svg")); // 160 x 80 px is 120 x 60 points
+
+using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
+{
+    canvas.SaveState();
+    canvas.Transform(new Matrix(2, 0, 0, 2, 72, 600)); // twice its size, lower-left corner at (72, 600)
+    canvas.DrawForm(badge);
+    canvas.RestoreState();
+}
+
+foreach (Broadside.Diagnostics.Diagnostic diagnostic in document.Diagnostics)
+{
+    Console.WriteLine(diagnostic); // what the importer skipped or repaired, if anything
+}
+
+document.Save("svg.pdf");
+```
+<!-- endsnippet -->
+
+The importer never reads anything outside the bytes it is given: a document type declaration is refused (so no entity is expanded), `data:` URLs are decoded in place, and any other image `href` goes to the resolver you pass with `SvgImportOptions.WithResourceResolver`, or is not drawn. Text uses the first `font-family` the document's font resolvers find, then `WithDefaultFont`, then Helvetica. Filters, `foreignObject`, animation, scripts and markers are outside the supported subset: each is skipped and recorded as an `SvgDiagnostics` code, and a document in strict mode throws instead.
+
+Conformance: [ISO 32000-2 §8.10 (form XObjects), §11.6.5 (soft masks)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
 ## Flow layout
 

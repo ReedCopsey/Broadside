@@ -93,6 +93,11 @@ internal static class FrameRenderer
                 case ViewerFrame.ItemKind.Selection:
                     context.DrawGeometry(SelectionBrush, null, Quad(item));
                     break;
+                case ViewerFrame.ItemKind.ToolStroke when item.Image is uint argb:
+                    var ink = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+                    ink.Freeze();
+                    context.DrawGeometry(ink, null, Quad(item));
+                    break;
                 case ViewerFrame.ItemKind.Chrome:
                     var chrome = new Pen(ChromeBrush, item.A.X);
                     chrome.Freeze();

@@ -91,6 +91,16 @@ internal sealed class FrameLayers
                     points[2] = ToPoint(item.C, scale);
                     points[3] = ToPoint(item.D, scale);
                     break;
+                case ViewerFrame.ItemKind.ToolStroke:
+                    Polygon stroke = _quads.Next();
+                    uint argb = item.Color;
+                    stroke.Fill = new SolidColorBrush(ColorHelper.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+                    PointCollection corners = stroke.Points;
+                    corners[0] = ToPoint(item.A, scale);
+                    corners[1] = ToPoint(item.B, scale);
+                    corners[2] = ToPoint(item.C, scale);
+                    corners[3] = ToPoint(item.D, scale);
+                    break;
                 case ViewerFrame.ItemKind.Chrome:
                     Rectangle ring = _rings.Next();
                     ring.StrokeThickness = Math.Max(item.Width * scale, 1);

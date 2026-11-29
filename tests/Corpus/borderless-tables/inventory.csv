@@ -1,0 +1,11 @@
+SKU,Name,On hand,Reorder,Location
+SKU-010,Copy paper A4,0,10,"Aisle 1, bin 1"
+SKU-011,Toner black,47,15,"Aisle 2, bin 2"
+SKU-012,Toner color,94,20,"Aisle 3, bin 3"
+SKU-013,Stapler,21,25,"Aisle 4, bin 4"
+SKU-014,Staples box,68,30,"Aisle 1, bin 5"
+SKU-015,Envelopes C5,115,35,"Aisle 2, bin 6"
+SKU-016,Folders,42,10,"Aisle 3, bin 7"
+SKU-017,Markers,89,15,"Aisle 4, bin 8"
+SKU-018,Notebooks,16,20,"Aisle 1, bin 9"
+SKU-019,Labels,63,25,"Aisle 2, bin 10"

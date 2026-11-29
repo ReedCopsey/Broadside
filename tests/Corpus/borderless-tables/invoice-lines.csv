@@ -1,0 +1,9 @@
+Qty,Description,Unit price,Amount
+12,"Consulting, March",150.00,"1,800.00"
+1,Travel expenses,482.10,482.10
+3,Software license,99.00,297.00
+2,Training session,350.00,700.00
+1,Support plan,"1,200.00","1,200.00"
+,Subtotal,,"4,479.10"
+,Tax 8%,,358.32
+,Total,,"4,837.42"

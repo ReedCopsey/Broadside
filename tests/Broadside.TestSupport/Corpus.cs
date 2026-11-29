@@ -136,6 +136,8 @@ public static class Corpus
         "image-decode-inverted.pdf",
         "image-alternates.pdf",
         "image-oversampled.pdf",
+        "compare-old.pdf",
+        "compare-new.pdf",
         "jpx-lossless.pdf",
         "jpx-subsampled.pdf",
         "jpx-smask-in-data.pdf",
@@ -175,6 +177,8 @@ public static class Corpus
         "clipping-paths.pdf",
         "duplicate-images.pdf",
         "redact-pii.pdf",
+        "text-replace.pdf",
+        "pdfa4e-3d.pdf",
     ];
 
     private static readonly string[] Malformed =

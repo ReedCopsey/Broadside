@@ -82,3 +82,41 @@ Broadside.Viewer.Blazor.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.Sidebar
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanel.set -> void
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.SidebarPanels>
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.set -> void
+Broadside.Viewer.Blazor.PdfViewer.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Blazor.PdfViewer.OnCertificateRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.CertificateRequestedEventArgs!>
+Broadside.Viewer.Blazor.PdfViewer.OnCertificateRequested.set -> void
+Broadside.Viewer.Blazor.PdfViewer.OnSignatureRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.SignaturePlacementEventArgs!>
+Broadside.Viewer.Blazor.PdfViewer.OnSignatureRequested.set -> void
+Broadside.Viewer.Blazor.PdfViewer.ShowSignatureDialog(Broadside.Viewer.SignaturePlacement? placement = null) -> void
+Broadside.Viewer.Blazor.PdfViewer.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Blazor.PdfViewer.Signing.get -> Broadside.Viewer.SigningFlow?
+Broadside.Viewer.Blazor.SignatureDialog
+Broadside.Viewer.Blazor.SignatureDialog.Model.get -> Broadside.Viewer.SignatureDialogModel!
+Broadside.Viewer.Blazor.SignatureDialog.Model.set -> void
+Broadside.Viewer.Blazor.SignatureDialog.OnCompleted.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.Blazor.SignatureDialogResult>
+Broadside.Viewer.Blazor.SignatureDialog.OnCompleted.set -> void
+Broadside.Viewer.Blazor.SignatureDialog.SignatureDialog() -> void
+Broadside.Viewer.Blazor.SignatureDialogResult
+Broadside.Viewer.Blazor.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Blazor.SignatureDialogResult
+Broadside.Viewer.Blazor.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Blazor.SignatureDialogResult
+Broadside.Viewer.Blazor.SignatureDialogResult.Electronic = 1 -> Broadside.Viewer.Blazor.SignatureDialogResult
+Broadside.Viewer.Blazor.PdfPageOrganizer
+Broadside.Viewer.Blazor.PdfPageOrganizer.Class.get -> string?
+Broadside.Viewer.Blazor.PdfPageOrganizer.Class.set -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.Columns.get -> int
+Broadside.Viewer.Blazor.PdfPageOrganizer.DeleteSelected() -> bool
+Broadside.Viewer.Blazor.PdfPageOrganizer.Dispose() -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.HandleKey(Broadside.Viewer.InputKey key, Broadside.Viewer.InputModifiers modifiers) -> bool
+Broadside.Viewer.Blazor.PdfPageOrganizer.InsertBlank(int atIndex) -> int
+Broadside.Viewer.Blazor.PdfPageOrganizer.InsertFromFileAsync(int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Blazor.PdfPageOrganizer.Label.get -> string?
+Broadside.Viewer.Blazor.PdfPageOrganizer.Label.set -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.OpenRequested -> System.EventHandler<Broadside.Viewer.PageOpenRequestedEventArgs!>?
+Broadside.Viewer.Blazor.PdfPageOrganizer.Organizer.get -> Broadside.Viewer.PageOrganizer?
+Broadside.Viewer.Blazor.PdfPageOrganizer.PageCount.get -> int
+Broadside.Viewer.Blazor.PdfPageOrganizer.PdfPageOrganizer() -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.RenderedCount.get -> int
+Broadside.Viewer.Blazor.PdfPageOrganizer.RotateSelected(int quarterTurns) -> bool
+Broadside.Viewer.Blazor.PdfPageOrganizer.Select(int pageIndex, Broadside.Viewer.InputModifiers modifiers = Broadside.Viewer.InputModifiers.None) -> void
+Broadside.Viewer.Blazor.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Blazor.PdfViewer?
+Broadside.Viewer.Blazor.PdfPageOrganizer.Viewer.set -> void

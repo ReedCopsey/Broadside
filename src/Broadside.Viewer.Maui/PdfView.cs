@@ -29,7 +29,7 @@ namespace Broadside.Viewer.Maui;
 /// </para>
 /// <para>ISO 32000-2 §12.3.2 (destinations), §12.5.6.5 (link annotations), §12.7 (interactive forms), §14.8 and §14.11.2.</para>
 /// </remarks>
-public sealed class PdfView : ContentView, IViewerHost, IDocumentViewer, IDisposable
+public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer, IDisposable
 {
     /// <summary>The <see cref="Source"/> property: a file path or an http(s) address of the document to show.</summary>
     public static readonly BindableProperty SourceProperty =
@@ -82,6 +82,7 @@ public sealed class PdfView : ContentView, IViewerHost, IDocumentViewer, IDispos
     public PdfView()
     {
         _controller = new ViewerController(this);
+        InitializeSigning();
         _canvas = CreateCanvas();
         _root.Add(_canvas);
         _root.Add(_semantics);
@@ -193,6 +194,12 @@ public sealed class PdfView : ContentView, IViewerHost, IDocumentViewer, IDispos
 
     /// <summary>Gets the annotation and link layer of the open document, or null (form values and annotation edits go through it).</summary>
     public AnnotationLayer? Annotations => _controller.Annotations;
+
+    /// <summary>
+    /// Gets the annotation tools of the open document, or null: set <see cref="AnnotationTools.Active"/> to draw ink, shapes and
+    /// markups, place notes and stamps, or erase (#637).
+    /// </summary>
+    public AnnotationTools? Tools => _controller.Tools;
 
     /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one

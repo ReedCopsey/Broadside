@@ -88,6 +88,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     public PdfView()
     {
         _controller = new ViewerController(this);
+        InitializeSigning();
         _root.Background = _background;
         _root.Children.Add(_frameView.Root);
         _root.Children.Add(_editorLayer);
@@ -192,6 +193,12 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
 
     /// <summary>Gets the annotation and link layer of the open document, or null (form values and annotation edits go through it).</summary>
     public AnnotationLayer? Annotations => _controller.Annotations;
+
+    /// <summary>
+    /// Gets the annotation tools of the open document, or null: set <see cref="AnnotationTools.Active"/> to draw ink, shapes and
+    /// markups, place notes and stamps, or erase; a pen's eraser end or barrel button erases (#637).
+    /// </summary>
+    public AnnotationTools? Tools => _controller.Tools;
 
     /// <summary>Gets the accessibility bridge of the open document, or null.</summary>
     public AccessibilityBridge? Accessibility => _controller.Bridge;
@@ -344,7 +351,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
         Focus(FocusState.Pointer);
         CapturePointer(e.Pointer);
         _modifiers = ModifiersOf(e.KeyModifiers);
-        _controller.PointerDown(e.Pointer.PointerId, kind, point.Position.X, point.Position.Y, _modifiers);
+        _controller.PointerDown(e.Pointer.PointerId, kind, point.Position.X, point.Position.Y, _modifiers, point.Properties.IsEraser || point.Properties.IsBarrelButtonPressed);
         e.Handled = true;
     }
 

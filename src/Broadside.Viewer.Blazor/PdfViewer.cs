@@ -35,7 +35,7 @@ namespace Broadside.Viewer.Blazor;
 /// <para>Runs in the browser only (it imports a small JavaScript module from <c>_content/Broadside.Viewer.Blazor</c>).</para>
 /// </remarks>
 [SupportedOSPlatform("browser")]
-public sealed class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
+public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
 {
     private bool _dirty = true;
     private string? _renderedClass;
@@ -154,6 +154,12 @@ public sealed class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
     public AnnotationLayer? Annotations => _controller?.Annotations;
 
     /// <summary>
+    /// Gets the annotation tools of the open document, or null: set <see cref="AnnotationTools.Active"/> to draw ink, shapes and
+    /// markups, place notes and stamps, or erase; a pen's eraser end or barrel button erases (#637).
+    /// </summary>
+    public AnnotationTools? Tools => _controller?.Tools;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null while nothing is open: the field being edited, its text and picked options
     /// (spec #33 viewer capability 12).
     /// </summary>
@@ -257,7 +263,11 @@ public sealed class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
     }
 
     /// <inheritdoc/>
-    protected override void OnInitialized() => _controller = new ViewerController(this);
+    protected override void OnInitialized()
+    {
+        _controller = new ViewerController(this);
+        InitializeSigning(_controller);
+    }
 
     /// <inheritdoc/>
     protected override async Task OnParametersSetAsync()
@@ -365,6 +375,7 @@ public sealed class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
         }
 
         builder.CloseElement();
+        RenderSignatureDialog(builder);
         builder.CloseElement();
     }
 

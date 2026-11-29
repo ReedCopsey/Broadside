@@ -46,6 +46,7 @@ public sealed class PdfPageCollection : IReadOnlyList<PdfPage>
     private PageList? _edited;
     private List<CosReference>? _nodes;
     private HashSet<CosReference>? _removed;
+    private Dictionary<CosReference, CosDictionary>? _removedObjects; // what RemoveAt took out, for Insert to put back (issue #654)
     private HintedPageList? _hinted;
     private volatile bool _hintsRejected;
 
@@ -202,14 +203,32 @@ public sealed class PdfPageCollection : IReadOnlyList<PdfPage>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than <see cref="Count"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="pageObject"/> is not a page object, or is already a page of the document.</exception>
     /// <remarks>
+    /// <para>
     /// ISO 32000-2 §7.7.3.2 and §7.7.3.3 (PDF 1.0). A page appears in the page tree once, so a page of the document is moved with
     /// <see cref="Move"/>, not inserted again. The page's <c>Parent</c> is set; the attributes it does not have are not inherited
     /// from anywhere, so give it its own <c>MediaBox</c> and <c>Resources</c>.
+    /// </para>
+    /// <para>
+    /// The reference of a page <see cref="RemoveAt"/> or <see cref="Remove"/> removed puts that page back (undoing the removal): its
+    /// page object is restored under the same reference, so destinations, annotations and structure elements that refer to it find
+    /// it again, with the attributes it inherited when it was removed (they became its own). This works until the document is saved
+    /// as an incremental update over its own file, which frees the object's number.
+    /// </para>
     /// </remarks>
     public PdfPage Insert(int index, CosReference pageObject)
     {
         ArgumentNullException.ThrowIfNull(pageObject);
         ThrowIfInvalidInsertion(index);
+        if (_removedObjects is { } removedObjects
+            && removedObjects.TryGetValue(pageObject, out CosDictionary? removedPage)
+            && _document.Resolve(pageObject) is CosNull
+            && _document.RestoreObject(pageObject, removedPage))
+        {
+            // A page this collection removed comes back as the same object: references to it resolve again (an undone delete).
+            removedObjects.Remove(pageObject);
+            _removed!.Remove(pageObject);
+        }
+
         if (_document.Resolve(pageObject) is not CosDictionary dictionary)
         {
             throw new ArgumentException("The reference does not resolve to a dictionary.", nameof(pageObject));
@@ -260,6 +279,7 @@ public sealed class PdfPageCollection : IReadOnlyList<PdfPage>
         if (page.Reference is { } reference && _document.RemoveObject(reference))
         {
             (_removed ??= []).Add(reference);
+            (_removedObjects ??= [])[reference] = page.Dictionary;
         }
     }
 

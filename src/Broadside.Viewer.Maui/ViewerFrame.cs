@@ -28,6 +28,9 @@ internal sealed class ViewerFrame
         Handle,
         SearchMatch,
         CurrentMatch,
+
+        // A segment of the annotation tools' preview (#637): a quad A to D filled with Color (0xAARRGGBB).
+        ToolStroke,
     }
 
     public long Generation { get; set; }
@@ -81,12 +84,13 @@ internal sealed class ViewerFrame
                     paint.Reset();
                     canvas.DrawImage(image, Snap(item.Destination), sampling, paint);
                     break;
-                case ItemKind.Selection or ItemKind.SearchMatch or ItemKind.CurrentMatch:
+                case ItemKind.Selection or ItemKind.SearchMatch or ItemKind.CurrentMatch or ItemKind.ToolStroke:
                     paint.Reset();
                     paint.Color = item.Kind switch
                     {
                         ItemKind.SearchMatch => SearchMatchColor,
                         ItemKind.CurrentMatch => CurrentMatchColor,
+                        ItemKind.ToolStroke => new SKColor(item.Color),
                         _ => SelectionColor,
                     };
                     paint.IsAntialias = true;
@@ -129,5 +133,5 @@ internal sealed class ViewerFrame
         new(MathF.Round(rect.Left), MathF.Round(rect.Top), MathF.Round(rect.Right), MathF.Round(rect.Bottom));
 
     /// <summary>One thing to draw. Selection and search-match quads use the four points; chrome carries its stroke width in A.X; handles their radius in A.X, stroke in A.Y and knob centre in B.Y.</summary>
-    public readonly record struct Item(ItemKind Kind, SKRect Destination, SKImage? Image = null, SKPoint A = default, SKPoint B = default, SKPoint C = default, SKPoint D = default);
+    public readonly record struct Item(ItemKind Kind, SKRect Destination, SKImage? Image = null, SKPoint A = default, SKPoint B = default, SKPoint C = default, SKPoint D = default, uint Color = 0);
 }

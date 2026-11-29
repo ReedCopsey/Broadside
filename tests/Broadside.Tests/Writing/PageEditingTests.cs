@@ -90,6 +90,53 @@ public sealed class PageEditingTests
 
     [Theory]
     [MemberData(nameof(Saves))]
+    public void A_removed_page_inserted_again_by_its_reference_comes_back_as_the_same_object_with_what_it_inherited(bool incremental)
+    {
+        using PdfDocument source = PdfDocument.Open(Corpus.Path("page-tree-inherited.pdf"));
+        ((CosDictionary)source.Resolve(source.Pages[0].Dictionary[Parent]))[Rotate] = new CosInteger(90);
+        PdfPage page = source.Pages[1];
+        CosReference reference = page.Reference!;
+        CosDictionary dictionary = page.Dictionary;
+        PageFacts before = PageFacts.Of(source, page);
+
+        source.Pages.RemoveAt(1);
+        Assert.IsType<CosNull>(source.Resolve(reference));
+        PdfPage restored = source.Pages.Insert(1, reference);
+
+        Assert.Same(dictionary, source.Resolve(reference));
+        Assert.Same(dictionary, restored.Dictionary);
+        Assert.Equal(reference, restored.Reference);
+        Assert.Equal(before.MediaBox, restored.MediaBox);
+        Assert.Equal(90, restored.Rotation);
+        Assert.Same(before.Resources, restored.Resources);
+        byte[] file = Save(source, incremental);
+        using PdfDocument saved = PdfDocument.Open(file);
+        Assert.Equal(2, saved.Pages.Count);
+        Assert.Equal(reference, saved.Pages[1].Reference);
+        Assert.Equal(before.Text, PageFacts.Of(saved, saved.Pages[1]).Text);
+        Assert.Equal(90, saved.Pages[1].Rotation);
+        Assert.DoesNotContain(saved.Diagnostics, diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning);
+        AssertQpdfCheck(file);
+    }
+
+    [Fact]
+    public void A_removed_page_that_was_added_to_the_document_is_restored_by_its_reference()
+    {
+        using PdfDocument source = PdfDocument.Open(Corpus.Path("page-tree-inherited.pdf"));
+        PdfPage blank = source.Pages.Insert(0, new PdfRectangle(0, 0, 200, 300));
+        CosReference reference = blank.Reference!;
+
+        source.Pages.RemoveAt(0);
+        PdfPage restored = source.Pages.Insert(2, reference);
+
+        Assert.Equal(3, source.Pages.Count);
+        Assert.Same(blank.Dictionary, restored.Dictionary);
+        Assert.Equal(new PdfRectangle(0, 0, 200, 300), source.Pages[2].MediaBox);
+        Assert.Throws<ArgumentException>(() => source.Pages.Insert(0, reference));
+    }
+
+    [Theory]
+    [MemberData(nameof(Saves))]
     public void An_outline_item_pointing_at_a_removed_page_is_reported_on_save(bool incremental)
     {
         using PdfDocument document = PdfDocument.Open(Corpus.Path("outline.pdf"));

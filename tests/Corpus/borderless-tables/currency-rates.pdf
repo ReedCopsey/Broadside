@@ -1,0 +1,75 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<<  /Length 1964 >>
+stream
+BT /F2 14 Tf 72 730 Td (Exchange Rates per US Dollar) Tj ET
+BT /F1 10 Tf 72.00 704.00 Td (The figures below are illustrative and were generated for testing; they describe) Tj ET
+BT /F1 10 Tf 72.00 691.00 Td (no real account, company or person.) Tj ET
+BT /F2 10 Tf 72.00 662.00 Td (Currency) Tj ET
+BT /F2 10 Tf 250.00 662.00 Td (Code) Tj ET
+BT /F2 10 Tf 382.77 662.00 Td (Buy) Tj ET
+BT /F2 10 Tf 483.33 662.00 Td (Sell) Tj ET
+BT /F1 10 Tf 72.00 648.00 Td (Euro) Tj ET
+BT /F1 10 Tf 250.00 648.00 Td (EUR) Tj ET
+BT /F1 10 Tf 369.42 648.00 Td (0.9041) Tj ET
+BT /F1 10 Tf 469.42 648.00 Td (0.9223) Tj ET
+BT /F1 10 Tf 72.00 634.00 Td (Pound sterling) Tj ET
+BT /F1 10 Tf 250.00 634.00 Td (GBP) Tj ET
+BT /F1 10 Tf 369.42 634.00 Td (0.7733) Tj ET
+BT /F1 10 Tf 469.42 634.00 Td (0.7889) Tj ET
+BT /F1 10 Tf 72.00 620.00 Td (Yen) Tj ET
+BT /F1 10 Tf 250.00 620.00 Td (JPY) Tj ET
+BT /F1 10 Tf 358.30 620.00 Td (149.9058) Tj ET
+BT /F1 10 Tf 458.30 620.00 Td (152.9342) Tj ET
+BT /F1 10 Tf 72.00 606.00 Td (Swiss franc) Tj ET
+BT /F1 10 Tf 250.00 606.00 Td (CHF) Tj ET
+BT /F1 10 Tf 369.42 606.00 Td (0.8765) Tj ET
+BT /F1 10 Tf 469.42 606.00 Td (0.8943) Tj ET
+BT /F1 10 Tf 72.00 592.00 Td (Canadian dollar) Tj ET
+BT /F1 10 Tf 250.00 592.00 Td (CAD) Tj ET
+BT /F1 10 Tf 369.42 592.00 Td (1.3491) Tj ET
+BT /F1 10 Tf 469.42 592.00 Td (1.3763) Tj ET
+BT /F1 10 Tf 72.00 578.00 Td (Australian dollar) Tj ET
+BT /F1 10 Tf 250.00 578.00 Td (AUD) Tj ET
+BT /F1 10 Tf 369.42 578.00 Td (1.5088) Tj ET
+BT /F1 10 Tf 469.42 578.00 Td (1.5392) Tj ET
+BT /F1 10 Tf 72.00 564.00 Td (Krona) Tj ET
+BT /F1 10 Tf 250.00 564.00 Td (SEK) Tj ET
+BT /F1 10 Tf 363.86 564.00 Td (10.3762) Tj ET
+BT /F1 10 Tf 463.86 564.00 Td (10.5858) Tj ET
+BT /F1 10 Tf 72.00 550.00 Td (Rand) Tj ET
+BT /F1 10 Tf 250.00 550.00 Td (ZAR) Tj ET
+BT /F1 10 Tf 363.86 550.00 Td (18.0507) Tj ET
+BT /F1 10 Tf 463.86 550.00 Td (18.4153) Tj ET
+BT /F1 10 Tf 72.00 520.00 Td (The table ends above; this closing paragraph is running text.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002268 00000 n 
+0000002365 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2467
+%%EOF

@@ -163,6 +163,51 @@ public readonly ref struct ContainerBuilder
     public DrawingElement DecorativeDrawing(Length width, Length height, Action<PdfCanvas, PdfRectangle> draw) => AddDrawing(width, height, null, draw);
 
     /// <summary>
+    /// Adds an SVG image (<c>Figure</c>) with its alternate text, imported as a form XObject so it stays vector: by default at the SVG's
+    /// own size (0.75 point per CSS pixel); give a width or a height to scale it keeping its aspect ratio, or both to fit it into that box.
+    /// </summary>
+    /// <param name="source">The SVG: <see cref="ImageSource.FromFile"/> or <see cref="ImageSource.FromBytes"/> over SVG or SVGZ.</param>
+    /// <param name="alternateText">What the image shows, for readers that cannot see it.</param>
+    /// <param name="width">The width, or null for the SVG's own.</param>
+    /// <param name="height">The height, or null for the SVG's own.</param>
+    /// <returns>The drawing's builder.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="alternateText"/> is null, empty or white space.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is not positive.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §8.10 (form XObjects, through <see cref="PdfDocument.CreateFormXObjectFromSvg(ReadOnlySpan{byte}, SvgImportOptions?)"/>),
+    /// §14.8.4.8.5 (<c>Figure</c>) and §14.9.3 (<c>Alt</c>). The SVG is imported once per document however often it is drawn; what the
+    /// importer repairs or skips is recorded on the document as <c>SvgDiagnostics</c> codes. A source that is not SVG fails when the
+    /// document is built. Lay it out like <see cref="Drawing"/>: it is scaled down to fit the space it is in.
+    /// </remarks>
+    public DrawingElement Svg(ImageSource source, string alternateText, Length? width = null, Length? height = null)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentException.ThrowIfNullOrWhiteSpace(alternateText);
+        foreach ((Length? length, string name) in (ReadOnlySpan<(Length?, string)>)[(width, nameof(width)), (height, nameof(height))])
+        {
+            if (length is { } given && !(given.ToPoints() > 0 && double.IsFinite(given.ToPoints())))
+            {
+                throw new ArgumentOutOfRangeException(name, given, $"The {name} shall be positive and finite.");
+            }
+        }
+
+        BuildContext context = Context;
+        var drawing = new DrawingNode
+        {
+            Width = width ?? Length.Points(1),
+            Height = height ?? Length.Points(1),
+            Draw = static (_, _) => { },
+            AlternateText = alternateText,
+            Svg = source,
+            SvgWidth = width,
+            SvgHeight = height,
+        };
+        _container!.Blocks.Add(drawing);
+        return new DrawingElement(context, drawing);
+    }
+
+    /// <summary>
     /// Adds a barcode or two-dimensional symbol (<c>Figure</c>) in a box of <paramref name="width"/> by <paramref name="height"/>, painted
     /// as vector rectangles by <see cref="BarcodeCanvasExtensions.DrawBarcode"/>; a linear symbol's human-readable text is set in the
     /// style's font and size unless <paramref name="options"/> names a font or hides it.
@@ -332,6 +377,37 @@ public readonly ref struct ContainerBuilder
         var rule = new RuleNode();
         _container!.Blocks.Add(rule);
         return new RuleElement(context, rule);
+    }
+
+    /// <summary>
+    /// Adds the content of <paramref name="markdown"/> (CommonMark 0.31, with the GitHub Flavored Markdown extensions unless
+    /// <paramref name="options"/> turns them off), tagged like the same content described with this builder: headings with GitHub-style
+    /// anchor ids that <c>[text](#anchor)</c> links reach, paragraphs with <c>Em</c> and <c>Strong</c> spans, code in the monospace font, links, lists,
+    /// tables, images with their alternate text, block quotes as indented <c>Div</c> groups and thematic breaks as rules.
+    /// </summary>
+    /// <param name="markdown">The Markdown. Every string is valid Markdown.</param>
+    /// <param name="options">The options, or null for the defaults.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="markdown"/> is null.</exception>
+    /// <remarks>
+    /// <para>
+    /// ISO 32000-2 §14.8.4.3 to §14.8.4.8 (the structure types written) and §14.9.3 (alternate descriptions); ISO 14289-2 §8.2. Raw HTML
+    /// is dropped, reported once per document as <c>MarkdownHtmlIgnored</c>. Images come only from
+    /// <see cref="MarkdownOptions.ImageResolver"/> or <see cref="MarkdownOptions.BaseDirectory"/>, never the network; one that does not
+    /// resolve is its alternate text in italics with <c>MarkdownImageNotFound</c>, and one without alternate text is a <c>Figure</c> that
+    /// tagging reports as <c>FigureWithoutAlternateText</c>. Links other than <c>#anchor</c> and absolute <c>http</c>, <c>https</c>,
+    /// <c>mailto</c> and <c>ftp</c> URIs are written as their text. Task list items show a ballot box (☐, ☑, or □, ■ when the font has no
+    /// ballot box) whose label's <c>ActualText</c> is ☐ or ☑.
+    /// </para>
+    /// <para>The parser is linear in the length of the input and keeps no state between calls.</para>
+    /// </remarks>
+    public void Markdown(string markdown, MarkdownOptions? options = null) => AddMarkdown(markdown, options, titleFromHeading: false);
+
+    /// <summary>Adds <paramref name="markdown"/>; <paramref name="titleFromHeading"/> makes its first level-1 heading the document's title when none is set.</summary>
+    internal void AddMarkdown(string markdown, MarkdownOptions? options, bool titleFromHeading)
+    {
+        ArgumentNullException.ThrowIfNull(markdown);
+        BuildContext context = Context;
+        new MarkdownBuilder(context, options, titleFromHeading).Add(_container!, markdown);
     }
 
     /// <summary>Adds a flow block built with the engine directly; it is laid out as it is, with the styles it carries.</summary>

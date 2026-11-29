@@ -40,3 +40,34 @@ static readonly Broadside.Viewer.Maui.PdfAttachmentsPanel.ViewerProperty -> Micr
 static readonly Broadside.Viewer.Maui.PdfLayersPanel.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Broadside.Viewer.Maui.PdfSidebar.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!
 Broadside.Viewer.Maui.PdfSidebar.AttachmentOpening -> System.EventHandler<Broadside.Viewer.AttachmentOpeningEventArgs!>?
+Broadside.Viewer.Maui.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Maui.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
+Broadside.Viewer.Maui.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Maui.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Maui.PdfView.SignatureRequested -> System.EventHandler<Broadside.Viewer.SignaturePlacementEventArgs!>?
+Broadside.Viewer.Maui.PdfView.Signing.get -> Broadside.Viewer.SigningFlow?
+Broadside.Viewer.Maui.SignatureDialog
+Broadside.Viewer.Maui.SignatureDialog.Completed -> System.EventHandler?
+Broadside.Viewer.Maui.SignatureDialog.Model.get -> Broadside.Viewer.SignatureDialogModel!
+Broadside.Viewer.Maui.SignatureDialog.Result.get -> Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.SignatureDialog.SignatureDialog(Broadside.Viewer.SignatureDialogModel! model) -> void
+Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.SignatureDialogResult.Electronic = 1 -> Broadside.Viewer.Maui.SignatureDialogResult
+Broadside.Viewer.Maui.PdfPageOrganizer
+Broadside.Viewer.Maui.PdfPageOrganizer.Columns.get -> int
+Broadside.Viewer.Maui.PdfPageOrganizer.DeleteSelected() -> bool
+Broadside.Viewer.Maui.PdfPageOrganizer.HandleKey(Broadside.Viewer.InputKey key, Broadside.Viewer.InputModifiers modifiers) -> bool
+Broadside.Viewer.Maui.PdfPageOrganizer.InsertBlank(int atIndex) -> int
+Broadside.Viewer.Maui.PdfPageOrganizer.InsertFromFileAsync(int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Maui.PdfPageOrganizer.OpenRequested -> System.EventHandler<Broadside.Viewer.PageOpenRequestedEventArgs!>?
+Broadside.Viewer.Maui.PdfPageOrganizer.Organizer.get -> Broadside.Viewer.PageOrganizer?
+Broadside.Viewer.Maui.PdfPageOrganizer.PageCount.get -> int
+Broadside.Viewer.Maui.PdfPageOrganizer.PdfPageOrganizer() -> void
+Broadside.Viewer.Maui.PdfPageOrganizer.RenderedCount.get -> int
+Broadside.Viewer.Maui.PdfPageOrganizer.RotateSelected(int quarterTurns) -> bool
+Broadside.Viewer.Maui.PdfPageOrganizer.Select(int pageIndex, Broadside.Viewer.InputModifiers modifiers = Broadside.Viewer.InputModifiers.None) -> void
+Broadside.Viewer.Maui.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Maui.PdfView?
+Broadside.Viewer.Maui.PdfPageOrganizer.Viewer.set -> void
+static readonly Broadside.Viewer.Maui.PdfPageOrganizer.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!

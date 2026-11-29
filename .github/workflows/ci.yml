@@ -246,6 +246,29 @@ jobs:
           dotnet test artifacts/ci/build.slnf -c Release --no-build --results-directory artifacts/test-results --
           --report-xunit-trx --filter-not-trait "Category=Exhaustive"
 
+      - name: Cache Playwright's Chromium (Linux)
+        # The SVG backend's comparison with the golden images (issue #657) rasterizes each page's SVG in headless Chromium.
+        if: runner.os == 'Linux' && (env.TESTS == 'all' || contains(env.PROJECTS, 'tests/Broadside.Rendering.Tests/'))
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-svg-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}-chromium.end
+
+      - name: Test the SVG backend in Chromium (Linux)
+        # Without Chromium these tests skip; BROADSIDE_BROWSERS_REQUIRED makes that a failure here. Playwright 1.58 has no build
+        # for the ubuntu-26.04 image ubuntu-latest points at (#459): it installs and runs the ubuntu-24.04 Chromium, whose libraries
+        # the image has (it ships Google Chrome).
+        if: runner.os == 'Linux' && (env.TESTS == 'all' || contains(env.PROJECTS, 'tests/Broadside.Rendering.Tests/'))
+        timeout-minutes: 25
+        shell: bash
+        env:
+          BROADSIDE_BROWSERS_REQUIRED: chromium
+          PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
+        run: |
+          pwsh artifacts/bin/Broadside.Rendering.Tests/release/playwright.ps1 install chromium
+          dotnet test --project tests/Broadside.Rendering.Tests -c Release --no-build -- \
+            --filter-class Broadside.Rendering.Tests.SvgRenderDiffTests
+
       - name: Run the document builder samples (Linux)
         # The builder guide's samples (issue #397) compile with the solution; running them writes each PDF, fails on any diagnostic
         # above information, and qpdf checks every file. Their snapshots and veraPDF checks run in Broadside.Layout.Tests.

@@ -411,6 +411,128 @@ Broadside.Signatures.PdfPreparedSignature.RsaSignaturePadding.get -> System.Secu
 Broadside.Signatures.PdfPreparedSignature.Save(System.IO.Stream! state) -> void
 Broadside.Signatures.PdfPreparedSignature.SignedAttributes.get -> System.ReadOnlyMemory<byte>
 static Broadside.Signatures.PdfPreparedSignature.Open(System.IO.Stream! state) -> Broadside.Signatures.PdfPreparedSignature!
+Broadside.PdfDocument.CreateImageFromBmp(System.ReadOnlySpan<byte> bmp) -> Broadside.Images.PdfImage!
+Broadside.PdfDocument.CreateImageFromGif(System.ReadOnlySpan<byte> gif) -> Broadside.Images.PdfImage!
+Broadside.PdfDocument.CreateImageFromTiff(System.ReadOnlySpan<byte> tiff, int pageIndex) -> Broadside.Images.PdfImage!
+Broadside.PdfDocument.CreateImages(System.ReadOnlySpan<byte> encoded) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
+Broadside.PdfDocument.CreateImagesFromTiff(System.ReadOnlySpan<byte> tiff) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
+Broadside.PdfImagePageExtensions
+Broadside.PdfImagePageExtensions.extension(Broadside.PdfDocument!)
+Broadside.PdfImagePageExtensions.extension(Broadside.PdfDocument!).AppendImagePages(System.ReadOnlySpan<byte> encoded) -> void
+static Broadside.Diagnostics.ImageDiagnostics.ImageImportRepaired.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.Diagnostics.DiagnosticArea.Svg = 33 -> Broadside.Diagnostics.DiagnosticArea
+Broadside.Diagnostics.SvgDiagnostics
+static Broadside.Diagnostics.SvgDiagnostics.SvgFeatureUnsupported.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SvgDiagnostics.SvgFontNotFound.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SvgDiagnostics.SvgImageInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SvgDiagnostics.SvgReferenceCycle.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SvgDiagnostics.SvgReferenceMissing.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SvgDiagnostics.SvgSizeMissing.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SvgDiagnostics.SvgStyleInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SvgDiagnostics.SvgTextNotEncodable.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.SvgDiagnostics.SvgValueInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.Graphics.SvgImportOptions
+Broadside.Graphics.SvgImportOptions.DefaultFont.get -> Broadside.Fonts.FontQuery?
+Broadside.Graphics.SvgImportOptions.Height.get -> double?
+Broadside.Graphics.SvgImportOptions.ResourceResolver.get -> System.Func<string!, System.ReadOnlyMemory<byte>?>?
+Broadside.Graphics.SvgImportOptions.SvgImportOptions() -> void
+Broadside.Graphics.SvgImportOptions.Width.get -> double?
+Broadside.Graphics.SvgImportOptions.WithDefaultFont(Broadside.Fonts.FontQuery! query) -> Broadside.Graphics.SvgImportOptions!
+Broadside.Graphics.SvgImportOptions.WithResourceResolver(System.Func<string!, System.ReadOnlyMemory<byte>?>! resolver) -> Broadside.Graphics.SvgImportOptions!
+Broadside.Graphics.SvgImportOptions.WithSize(double width, double height) -> Broadside.Graphics.SvgImportOptions!
+Broadside.PdfDocument.CreateFormXObjectFromSvg(System.IO.Stream! svg) -> Broadside.Graphics.PdfFormXObject!
+Broadside.PdfDocument.CreateFormXObjectFromSvg(System.IO.Stream! svg, Broadside.Graphics.SvgImportOptions? options) -> Broadside.Graphics.PdfFormXObject!
+Broadside.PdfDocument.CreateFormXObjectFromSvg(System.ReadOnlySpan<byte> svg) -> Broadside.Graphics.PdfFormXObject!
+Broadside.PdfDocument.CreateFormXObjectFromSvg(System.ReadOnlySpan<byte> svg, Broadside.Graphics.SvgImportOptions? options) -> Broadside.Graphics.PdfFormXObject!
+Broadside.PdfDocument.AddComparisonMarkup(Broadside.Text.TextComparison! comparison, bool isNewSide) -> int
+Broadside.PdfDocument.CompareText(Broadside.PdfDocument! other, Broadside.Text.TextComparisonOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Broadside.Text.TextComparison!
+Broadside.Text.TextChange
+Broadside.Text.TextChange.Kind.get -> Broadside.Text.TextChangeKind
+Broadside.Text.TextChange.Kind.init -> void
+Broadside.Text.TextChange.NewPageIndex.get -> int
+Broadside.Text.TextChange.NewPageIndex.init -> void
+Broadside.Text.TextChange.NewQuads.get -> System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>!
+Broadside.Text.TextChange.NewQuads.init -> void
+Broadside.Text.TextChange.NewText.get -> string!
+Broadside.Text.TextChange.NewText.init -> void
+Broadside.Text.TextChange.OldPageIndex.get -> int
+Broadside.Text.TextChange.OldPageIndex.init -> void
+Broadside.Text.TextChange.OldQuads.get -> System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>!
+Broadside.Text.TextChange.OldQuads.init -> void
+Broadside.Text.TextChange.OldText.get -> string!
+Broadside.Text.TextChange.OldText.init -> void
+Broadside.Text.TextChange.TextChange(Broadside.Text.TextChangeKind Kind, int OldPageIndex, string! OldText, System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>! OldQuads, int NewPageIndex, string! NewText, System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>! NewQuads) -> void
+Broadside.Text.TextChangeKind
+Broadside.Text.TextChangeKind.Changed = 2 -> Broadside.Text.TextChangeKind
+Broadside.Text.TextChangeKind.Deleted = 1 -> Broadside.Text.TextChangeKind
+Broadside.Text.TextChangeKind.Inserted = 0 -> Broadside.Text.TextChangeKind
+Broadside.Text.TextComparison
+Broadside.Text.TextComparison.Changes.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextChange!>!
+Broadside.Text.TextComparison.ComparedByPage.get -> bool
+Broadside.Text.TextComparison.IsIdentical.get -> bool
+Broadside.Text.TextComparisonOptions
+Broadside.Text.TextComparisonOptions.IgnorePunctuation.get -> bool
+Broadside.Text.TextComparisonOptions.IgnorePunctuation.set -> void
+Broadside.Text.TextComparisonOptions.IncludeArtifacts.get -> bool
+Broadside.Text.TextComparisonOptions.IncludeArtifacts.set -> void
+Broadside.Text.TextComparisonOptions.MatchCase.get -> bool
+Broadside.Text.TextComparisonOptions.MatchCase.set -> void
+Broadside.Text.TextComparisonOptions.MaxEditDistance.get -> int
+Broadside.Text.TextComparisonOptions.MaxEditDistance.set -> void
+Broadside.Text.TextComparisonOptions.TextComparisonOptions() -> void
+Broadside.Text.TextComparisonOptions.WithArtifacts(bool include = true) -> Broadside.Text.TextComparisonOptions!
+Broadside.Text.TextComparisonOptions.WithIgnorePunctuation(bool ignore = true) -> Broadside.Text.TextComparisonOptions!
+Broadside.Text.TextComparisonOptions.WithMatchCase(bool matchCase = true) -> Broadside.Text.TextComparisonOptions!
+Broadside.Text.TextComparisonOptions.WithMaxEditDistance(int words) -> Broadside.Text.TextComparisonOptions!
+const Broadside.Text.TextComparisonOptions.DefaultMaxEditDistance = 100000 -> int
+Broadside.PdfDocument.Sanitize() -> Broadside.PdfSanitization!
+Broadside.PdfDocument.Sanitize(Broadside.PdfSanitizeOptions! options) -> Broadside.PdfSanitization!
+Broadside.PdfSanitization
+Broadside.PdfSanitization.CreateSaveOptions() -> Broadside.PdfSaveOptions!
+Broadside.PdfSanitization.Removed.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.Default = Broadside.PdfSanitizeActions.JavaScript | Broadside.PdfSanitizeActions.Launch | Broadside.PdfSanitizeActions.SubmitForm | Broadside.PdfSanitizeActions.ImportData | Broadside.PdfSanitizeActions.RemoteGoTo | Broadside.PdfSanitizeActions.Multimedia -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.ImportData = 16 -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.JavaScript = 1 -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.Launch = 2 -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.Multimedia = 64 -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.None = 0 -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.RemoteGoTo = 32 -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.SubmitForm = 8 -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeActions.Uri = 4 -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeOptionalContent
+Broadside.PdfSanitizeOptionalContent.FlattenVisible = 2 -> Broadside.PdfSanitizeOptionalContent
+Broadside.PdfSanitizeOptionalContent.Keep = 0 -> Broadside.PdfSanitizeOptionalContent
+Broadside.PdfSanitizeOptionalContent.RemoveHidden = 1 -> Broadside.PdfSanitizeOptionalContent
+Broadside.PdfSanitizeOptions
+Broadside.PdfSanitizeOptions.Actions.get -> Broadside.PdfSanitizeActions
+Broadside.PdfSanitizeOptions.Actions.set -> void
+Broadside.PdfSanitizeOptions.OptionalContent.get -> Broadside.PdfSanitizeOptionalContent
+Broadside.PdfSanitizeOptions.OptionalContent.set -> void
+Broadside.PdfSanitizeOptions.PdfSanitizeOptions() -> void
+Broadside.PdfSanitizeOptions.RemoveComments.get -> bool
+Broadside.PdfSanitizeOptions.RemoveComments.set -> void
+Broadside.PdfSanitizeOptions.RemoveEmbeddedFiles.get -> bool
+Broadside.PdfSanitizeOptions.RemoveEmbeddedFiles.set -> void
+Broadside.PdfSanitizeOptions.RemoveInvisibleText.get -> bool
+Broadside.PdfSanitizeOptions.RemoveInvisibleText.set -> void
+Broadside.PdfSanitizeOptions.RemoveMetadata.get -> bool
+Broadside.PdfSanitizeOptions.RemoveMetadata.set -> void
+Broadside.PdfSanitizeOptions.RemoveThumbnails.get -> bool
+Broadside.PdfSanitizeOptions.RemoveThumbnails.set -> void
+Broadside.PdfSanitizeOptions.RemoveXfa.get -> bool
+Broadside.PdfSanitizeOptions.RemoveXfa.set -> void
+Broadside.PdfSanitizeOptions.WithActions(Broadside.PdfSanitizeActions actions) -> Broadside.PdfSanitizeOptions!
+Broadside.PdfSanitizeOptions.WithOptionalContent(Broadside.PdfSanitizeOptionalContent mode) -> Broadside.PdfSanitizeOptions!
+Broadside.PdfSanitizeOptions.WithRemoveComments(bool remove) -> Broadside.PdfSanitizeOptions!
+Broadside.PdfSanitizeOptions.WithRemoveEmbeddedFiles(bool remove) -> Broadside.PdfSanitizeOptions!
+Broadside.PdfSanitizeOptions.WithRemoveInvisibleText(bool remove) -> Broadside.PdfSanitizeOptions!
+Broadside.PdfSanitizeOptions.WithRemoveMetadata(bool remove) -> Broadside.PdfSanitizeOptions!
+Broadside.PdfSanitizeOptions.WithRemoveThumbnails(bool remove) -> Broadside.PdfSanitizeOptions!
+Broadside.PdfSanitizeOptions.WithRemoveXfa(bool remove) -> Broadside.PdfSanitizeOptions!
+Broadside.PdfSanitizeActions.All = Broadside.PdfSanitizeActions.Uri | Broadside.PdfSanitizeActions.Default -> Broadside.PdfSanitizeActions
+static Broadside.Diagnostics.LayoutDiagnostics.MarkdownHtmlIgnored.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.LayoutDiagnostics.MarkdownImageNotFound.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfBatesNumbering
 Broadside.PdfBatesNumbering.PdfBatesNumbering(Broadside.Fonts.PdfCanvasFont! font, double fontSize) -> void
 Broadside.PdfBatesNumbering.Boundary.get -> Broadside.PdfPageBoundary
@@ -497,3 +619,92 @@ Broadside.Text.TextLayerOptions.WithTagging(bool tag) -> Broadside.Text.TextLaye
 Broadside.Text.TextLayerOptions.WithTarget(Broadside.PdfRectangle area) -> Broadside.Text.TextLayerOptions!
 static Broadside.Text.OcrPage.FromAlto(System.IO.Stream! alto) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.OcrPage!>!
 static Broadside.Text.OcrPage.FromHocr(System.IO.Stream! hocr) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.OcrPage!>!
+Broadside.Filters.CcittFaxEncoder
+Broadside.Filters.CcittFaxEncoder.BlackIs1.get -> bool
+Broadside.Filters.CcittFaxEncoder.CcittFaxEncoder(int columns, bool blackIs1 = false) -> void
+Broadside.Filters.CcittFaxEncoder.Columns.get -> int
+Broadside.Filters.CcittFaxEncoder.Encode(System.ReadOnlySpan<byte> data, System.Buffers.IBufferWriter<byte>! output, Broadside.Filters.StreamEncoderContext! context) -> void
+Broadside.Filters.CcittFaxEncoder.Name.get -> Broadside.Objects.CosName!
+Broadside.Diagnostics.DiagnosticArea.TextEdit = 34 -> Broadside.Diagnostics.DiagnosticArea
+Broadside.Diagnostics.TextEditDiagnostics
+static Broadside.Diagnostics.TextEditDiagnostics.TextEditFallbackFont.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.TextEditDiagnostics.TextEditMatchNotLocated.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.TextEditDiagnostics.TextEditNotEncodable.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.TextEditDiagnostics.TextEditReplacementTextRemoved.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.TextEditDiagnostics.TextEditToUnicodeExtended.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.PdfDocument.DeleteText(Broadside.Text.TextQuery! query, Broadside.PdfTextReplaceOptions? options = null, System.Range? pages = null) -> Broadside.PdfTextEditResult!
+Broadside.PdfDocument.ReplaceText(Broadside.Text.TextQuery! query, string! replacement, Broadside.PdfTextReplaceOptions? options = null, System.Range? pages = null) -> Broadside.PdfTextEditResult!
+Broadside.PdfPage.DeleteText(Broadside.Text.TextMatch match, Broadside.PdfTextReplaceOptions? options = null) -> Broadside.PdfTextEditResult!
+Broadside.PdfPage.ReplaceText(Broadside.Text.TextMatch match, string! replacement, Broadside.PdfTextReplaceOptions? options = null) -> Broadside.PdfTextEditResult!
+Broadside.PdfTextEditResult
+Broadside.PdfTextEditResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.PdfTextEditResult.Replaced.get -> int
+Broadside.PdfTextEditResult.UsedFallbackFont.get -> int
+Broadside.PdfTextFit
+Broadside.PdfTextFit.Compress = 1 -> Broadside.PdfTextFit
+Broadside.PdfTextFit.KeepPosition = 0 -> Broadside.PdfTextFit
+Broadside.PdfTextFit.ShiftLine = 2 -> Broadside.PdfTextFit
+Broadside.PdfTextReplaceOptions
+Broadside.PdfTextReplaceOptions.FallbackFont.get -> Broadside.Fonts.PdfCanvasFont?
+Broadside.PdfTextReplaceOptions.FallbackFont.set -> void
+Broadside.PdfTextReplaceOptions.Fit.get -> Broadside.PdfTextFit
+Broadside.PdfTextReplaceOptions.Fit.set -> void
+Broadside.PdfTextReplaceOptions.PdfTextReplaceOptions() -> void
+Broadside.PdfTextReplaceOptions.UpdateReplacementText.get -> bool
+Broadside.PdfTextReplaceOptions.UpdateReplacementText.set -> void
+Broadside.PdfTextReplaceOptions.WithFallbackFont(Broadside.Fonts.PdfCanvasFont? font) -> Broadside.PdfTextReplaceOptions!
+Broadside.PdfTextReplaceOptions.WithFit(Broadside.PdfTextFit fit) -> Broadside.PdfTextReplaceOptions!
+Broadside.PdfTextReplaceOptions.WithUpdateReplacementText(bool update = true) -> Broadside.PdfTextReplaceOptions!
+Broadside.PdfAConformance.PdfA2a = 7 -> Broadside.PdfAConformance
+Broadside.PdfAConformance.PdfA3a = 8 -> Broadside.PdfAConformance
+Broadside.PdfAConformance.PdfA4e = 9 -> Broadside.PdfAConformance
+Broadside.Layout.CsvSaveOptions
+Broadside.Layout.CsvSaveOptions.CsvSaveOptions() -> void
+Broadside.Layout.CsvSaveOptions.Delimiter.get -> char
+Broadside.Layout.CsvSaveOptions.IncludeHeader.get -> bool
+Broadside.Layout.CsvSaveOptions.NewLine.get -> string!
+Broadside.Layout.CsvSaveOptions.Spans.get -> Broadside.Layout.CsvSpanMode
+Broadside.Layout.CsvSaveOptions.WithDelimiter(char delimiter) -> Broadside.Layout.CsvSaveOptions!
+Broadside.Layout.CsvSaveOptions.WithHeader(bool include) -> Broadside.Layout.CsvSaveOptions!
+Broadside.Layout.CsvSaveOptions.WithNewLine(string! newLine) -> Broadside.Layout.CsvSaveOptions!
+Broadside.Layout.CsvSaveOptions.WithSpans(Broadside.Layout.CsvSpanMode mode) -> Broadside.Layout.CsvSaveOptions!
+Broadside.Layout.CsvSpanMode
+Broadside.Layout.CsvSpanMode.FirstCellOnly = 1 -> Broadside.Layout.CsvSpanMode
+Broadside.Layout.CsvSpanMode.Repeat = 0 -> Broadside.Layout.CsvSpanMode
+Broadside.Layout.LayoutTable.SaveCsv(System.IO.TextWriter! writer, Broadside.Layout.CsvSaveOptions? options = null) -> void
+Broadside.Layout.LayoutTable.ToCsv(Broadside.Layout.CsvSaveOptions? options = null) -> string!
+Broadside.Layout.LayoutTable.ToGrid(Broadside.Layout.CsvSpanMode spans = Broadside.Layout.CsvSpanMode.FirstCellOnly) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
+Broadside.Layout.LayoutTree.Tables.get -> System.Collections.Generic.IReadOnlyList<Broadside.Layout.LayoutTable!>!
+Broadside.Layout.HtmlFigure
+Broadside.Layout.HtmlFigure.Image.get -> Broadside.Images.ExtractedImage?
+Broadside.Layout.HtmlFigure.Page.get -> Broadside.PdfPage!
+Broadside.Layout.HtmlFigure.Region.get -> Broadside.PdfRectangle
+Broadside.Layout.HtmlImage
+Broadside.Layout.HtmlImage.FileName.get -> string!
+Broadside.Layout.HtmlImage.MediaType.get -> string!
+Broadside.Layout.HtmlImage.PageIndex.get -> int
+Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlImageMode.Embedded = 0 -> Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlImageMode.External = 1 -> Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlImageMode.None = 2 -> Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlSaveOptions
+Broadside.Layout.HtmlSaveOptions.FigureRenderer.get -> System.Func<Broadside.Layout.HtmlFigure!, System.IO.Stream!, bool>?
+Broadside.Layout.HtmlSaveOptions.Fragment.get -> bool
+Broadside.Layout.HtmlSaveOptions.HtmlSaveOptions() -> void
+Broadside.Layout.HtmlSaveOptions.ImageSink.get -> System.Func<Broadside.Layout.HtmlImage!, System.IO.Stream!>?
+Broadside.Layout.HtmlSaveOptions.Images.get -> Broadside.Layout.HtmlImageMode
+Broadside.Layout.HtmlSaveOptions.IncludeStyles.get -> bool
+Broadside.Layout.HtmlSaveOptions.InlineEmphasis.get -> bool
+Broadside.Layout.HtmlSaveOptions.PageAnchors.get -> bool
+Broadside.Layout.HtmlSaveOptions.UseFigureRenderer(System.Func<Broadside.Layout.HtmlFigure!, System.IO.Stream!, bool>! renderer) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithFragment(bool fragment) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithImageSink(System.Func<Broadside.Layout.HtmlImage!, System.IO.Stream!>! sink) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithImages(Broadside.Layout.HtmlImageMode mode) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithInlineEmphasis(bool include) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithPageAnchors(bool include) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.HtmlSaveOptions.WithStyles(bool include) -> Broadside.Layout.HtmlSaveOptions!
+Broadside.Layout.LayoutTree.SaveHtml(System.IO.TextWriter! writer, Broadside.Layout.HtmlSaveOptions? options = null) -> void
+Broadside.Layout.LayoutTree.ToHtml(Broadside.Layout.HtmlSaveOptions? options = null) -> string!
+Broadside.PdfDocument.ExtractHtml(Broadside.Layout.HtmlSaveOptions? options = null) -> string!
+Broadside.PdfPage.ExtractHtml(Broadside.Layout.HtmlSaveOptions? options = null) -> string!
+override Broadside.Layout.HtmlImage.ToString() -> string!

@@ -19,6 +19,9 @@ internal sealed record Element(string Type, params object[] Kids)
 
     /// <summary>Gets the action of the link annotation the element owns (a <c>Link</c>), such as <c>&lt;&lt; /S /URI /URI (...) &gt;&gt;</c>; none when <see langword="null"/>.</summary>
     public string? LinkAction { get; init; }
+
+    /// <summary>Gets the entries of the form field the element owns as a merged field and widget annotation (a <c>Form</c>), such as <c>/FT /Tx /T (name) /V (value)</c>; none when <see langword="null"/>.</summary>
+    public string? Widget { get; init; }
 }
 
 /// <summary>
@@ -53,6 +56,7 @@ internal static class TaggedSample
         var parents = Enumerable.Range(0, pageCount).Select(static _ => new List<int>()).ToArray();
         var annotations = Enumerable.Range(0, pageCount).Select(static _ => new List<int>()).ToArray();
         var annotationParents = new List<int>();
+        var fields = new List<int>();
         int page = 0;
         double y = 760;
         bool inLine = false;
@@ -66,7 +70,8 @@ internal static class TaggedSample
         }
 
         int top = Walk(root, 3);
-        objects[0] = "<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 3 0 R /Lang (en) >>";
+        string form = fields.Count == 0 ? string.Empty : $" /AcroForm << /Fields [{string.Join(' ', fields.Select(static number => $"{number} 0 R"))}] >>";
+        objects[0] = $"<< /Type /Catalog /Pages 2 0 R /MarkInfo << /Marked true >> /StructTreeRoot 3 0 R /Lang (en){form} >>";
         objects[1] = $"<< /Type /Pages /Kids [{string.Join(' ', pages.Select(static number => $"{number} 0 R"))}] /Count {pageCount} >>";
         var nums = new StringBuilder();
         for (int index = 0; index < pageCount; index++)
@@ -143,6 +148,17 @@ internal static class TaggedSample
                 annotationParents.Add(number);
                 annotations[page].Add(annotation);
                 objects[annotation - 1] = string.Create(CultureInfo.InvariantCulture, $"<< /Type /Annot /Subtype /Link /Rect [72 {y - 3} 540 {y + 10}] /Border [0 0 0] /StructParent {structParent} /A {action} >>");
+                kids.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Type /OBJR /Pg {pages[page]} 0 R /Obj {annotation} 0 R >>"));
+            }
+
+            if (element.Widget is { } widget)
+            {
+                int annotation = Reserve(objects);
+                int structParent = pageCount + annotationParents.Count;
+                annotationParents.Add(number);
+                annotations[page].Add(annotation);
+                fields.Add(annotation);
+                objects[annotation - 1] = string.Create(CultureInfo.InvariantCulture, $"<< /Type /Annot /Subtype /Widget /Rect [72 {y - 3} 240 {y + 10}] /P {pages[page]} 0 R /StructParent {structParent} {widget} >>");
                 kids.Add(string.Create(CultureInfo.InvariantCulture, $"<< /Type /OBJR /Pg {pages[page]} 0 R /Obj {annotation} 0 R >>"));
             }
 

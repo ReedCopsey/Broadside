@@ -147,6 +147,17 @@ c.Drawing(120.Mm, 50.Mm, "Bar chart of units shipped in Q4: North 135, South 104
 .Caption("Figure 1. Units shipped in Q4");
 ```
 
+SVG stays vector. `Svg` imports the file once per document as a form XObject and places it as a figure, at its own size or scaled to a width or height you give; an SVG `ImageSource` passed to `Image` or `DecorativeImage` is drawn the same way (sources are recognized by their bytes: PNG, JPEG, or markup starting with `<svg` or `<?xml`):
+
+```csharp
+ImageSource chart = ImageSource.FromFile("assets/q4-chart.svg");
+
+c.Svg(chart, "Bar chart of units shipped in Q4: North 135, South 104, East 151, West 112.", width: 120.Mm)
+    .Caption("Figure 2. Units shipped in Q4");
+```
+
+What the importer skips or repairs is recorded on the document as `SvgDiagnostics` codes; see [Writing](writing.md#svg) for the supported subset.
+
 Alternate text is a required argument; `DecorativeImage` and `DecorativeDrawing` are the explicit way out. A drawing's callback gets the page's canvas with (0, 0) at the box's bottom-left corner, inside the figure's marked content. Whatever it leaves unbalanced (an open `SaveState`, marked content, a text object) is balanced again and reported as a `DrawingStateUnbalanced` diagnostic.
 
 ## Barcodes
@@ -322,6 +333,37 @@ PdfDocument.Create(doc => doc
 ```
 
 Fields are flow blocks: layout places each one and its label, and the AcroForm field is created where it lands. The label is a required argument: it is drawn above the field (beside it with `.LabelBeside()`, and always beside a check box or radio button) and written as the field's alternate name. Each field is tagged `Form` with its label and its widget, pages with fields get `/Tabs /S`, and the appearances come from the forms writer. A field name used twice throws.
+
+## Markdown
+
+`c.Markdown(text)` adds Markdown to any container, and `PdfDocument.CreateFromMarkdown(text)` makes a whole document of it. The parser is managed code in `Broadside.Layout` for CommonMark 0.31 (it passes the spec's 652 examples) with the GitHub tables, `~~strikethrough~~`, bare `www.` and `https://` links and `- [x]` task lists; `WithGitHubExtensions(false)` turns those off.
+
+```csharp
+using PdfDocument pdf = PdfDocument.CreateFromMarkdown(File.ReadAllText("README.md"),
+    new MarkdownOptions().WithBaseDirectory("docs"),          // relative image paths are read from here
+    doc => doc.WithLanguage("en").WithTheme(Theme.Letter));   // runs first: metadata, theme, profile
+
+PdfDocument.Create(doc => doc.WithTitle("Status").WithLanguage("en").Content(c =>
+{
+    c.Heading(1, "Status");
+    c.Markdown(statusMarkdown, new MarkdownOptions().WithImageResolver(path => charts.TryGetValue(path, out byte[]? png) ? ImageSource.FromBytes(png) : null));
+}));
+```
+
+| Markdown | Becomes |
+|---|---|
+| `#` to `######`, or `===` and `---` underlines | `Heading(level, ...)`; the id is the GitHub-style slug (`## Getting started` is `getting-started`, a repeat `getting-started-1`), so `[back](#getting-started)` links to it |
+| `*em*`, `**strong**`, `` `code` ``, `~~struck~~` | italic `Em` and bold `Strong` spans, code in `Theme.MonospaceFont` (a plain span: the PDF 2.0 namespace has no `Code`), struck-through text |
+| `[text](https://...)`, `<https://...>`, `www.example.com` | links; only absolute `http`, `https`, `mailto` and `ftp` targets and `#anchors` link, other targets (relative paths) stay text |
+| `-`, `*`, `+` and `1.` lists | `List`, numbered from the first item's number; task items get a ☐ or ☑ label (□ or ■ when the font has no ballot box) whose `ActualText` is the state |
+| fenced and indented code | a paragraph in `Theme.MonospaceFont`, whitespace kept, tabs to 4 columns |
+| `>` block quotes | an indented group tagged `Div` (the PDF 2.0 namespace has no quotation grouping) |
+| tables | `Table` with a header row and each column's alignment |
+| `![alt](path)` | `Image(source, alt)` |
+| `---`, `***` | `Rule()` |
+| two trailing spaces or `\` at a line end | `LineBreak()` |
+
+Markdown has no invalid input: every string converts, and what cannot be shown is a diagnostic. Raw HTML blocks and tags are dropped (`MarkdownHtmlIgnored`, once per document). Images are never fetched from the network: the resolver is asked first with the destination as written, then a PNG or JPEG under the base directory is read; a path that leaves the directory is refused. An image that does not resolve is its alternate text in italics (`MarkdownImageNotFound`); one with empty alternate text is a `Figure` without `Alt` (`FigureWithoutAlternateText`). Nesting deeper than 12 block quotes and lists is laid out at that depth. Footnotes, math, front matter and syntax highlighting are not supported.
 
 ## Accessible by default
 

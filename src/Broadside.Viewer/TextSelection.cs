@@ -22,7 +22,7 @@ namespace Broadside.Viewer;
 public sealed class TextSelection
 {
     private readonly PageLoads<SelectableText> _loads = new();
-    private readonly SelectableText?[] _pages;
+    private SelectableText?[] _pages;
     private TextPosition _anchorStart;
     private TextPosition _anchorEnd;
 
@@ -42,6 +42,7 @@ public sealed class TextSelection
         Session = session;
         ReadingOrder = readingOrder ?? LayoutReadingOrder.Default;
         _pages = new SelectableText?[session.PageCount];
+        session.PagesChanging += OnPagesChanging;
     }
 
     /// <summary>Raised whenever the anchor or focus changes, so the shell redraws the selection.</summary>
@@ -90,9 +91,10 @@ public sealed class TextSelection
     /// <returns>The page's selectable text.</returns>
     public async ValueTask<SelectableText> ReadPageAsync(int pageIndex, CancellationToken cancellationToken = default)
     {
+        SelectableText?[] pages = _pages; // a load the pages changed under fills the old array, which is dropped (issue #654)
         ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, _pages.Length);
-        if (Volatile.Read(ref _pages[pageIndex]) is { } loaded)
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, pages.Length);
+        if (Volatile.Read(ref pages[pageIndex]) is { } loaded)
         {
             return loaded;
         }
@@ -118,7 +120,15 @@ public sealed class TextSelection
                     CancellationToken.None).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
-        return Interlocked.CompareExchange(ref _pages[pageIndex], text, null) ?? text;
+        return Interlocked.CompareExchange(ref pages[pageIndex], text, null) ?? text;
+    }
+
+    /// <summary>The document's pages changed (issue #654): every page's text is read again when next needed, and the selection is cleared.</summary>
+    private void OnPagesChanging(object? sender, PagesChangedEventArgs e)
+    {
+        _pages = new SelectableText?[e.PageCount];
+        _loads.Reset();
+        Clear();
     }
 
     /// <summary>

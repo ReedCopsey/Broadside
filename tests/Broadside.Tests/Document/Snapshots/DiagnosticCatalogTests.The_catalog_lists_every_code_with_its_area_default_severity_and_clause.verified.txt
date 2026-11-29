@@ -305,6 +305,7 @@ Image	PlatformImageVerified	Warning	ISO 32000-2 §7.4.8
 Image	PlatformImageMismatch	Warning	ISO 32000-2 §7.4.8
 Image	InlineImageFilterNotAllowed	Warning	ISO 32000-2 §8.9.7
 Image	ImageOptimizationSkipped	Information	ISO 32000-2 §8.9.5.3
+Image	ImageImportRepaired	Warning	ISO 32000-2 §8.9.5
 Font	Type0EncodingMissing	Warning	ISO 32000-2 §9.7.3, §9.7.4, §9.7.6.1
 Font	Type0DescendantFontsInvalid	Warning	ISO 32000-2 §9.7.3, §9.7.4, §9.7.6.1
 Font	Type0IdentityNotEmbedded	Warning	ISO 32000-2 §9.7.3, §9.7.4, §9.7.6.1
@@ -616,9 +617,25 @@ Layout	DocumentMetadataKept	Information	ISO 32000-2 §14.3.3
 Layout	AnchorNotFound	Warning	ISO 32000-2 §12.3.2.4
 Layout	AnchorDuplicate	Warning	ISO 32000-2 §12.3.2.4
 Layout	ForwardReferencesNotConverged	Warning	ISO 32000-2 §7.7.3.3
+Layout	MarkdownHtmlIgnored	Information	CommonMark 0.31 §4.6, §6.6
+Layout	MarkdownImageNotFound	Warning	ISO 32000-2 §14.9.3
 Redaction	RedactionImageRemovedWhole	Warning	ISO 32000-2 §8.9.5
 Redaction	RedactionTextRemovedWhole	Warning	ISO 32000-2 §9.4.3
 Redaction	RedactionFormRemovedWhole	Warning	ISO 32000-2 §8.10.1
 Redaction	RedactionFormCopied	Information	ISO 32000-2 §8.10.1
 Redaction	RedactionInvalidatesSignatures	Information	ISO 32000-2 §12.8
 Redaction	RedactionMatchNotLocated	Warning	ISO 32000-2 §9.4.3
+Svg	SvgSizeMissing	Warning	SVG 1.1 §7.2
+Svg	SvgFeatureUnsupported	Warning	SVG 1.1 §15
+Svg	SvgValueInvalid	Warning	SVG 1.1 Appendix F.2
+Svg	SvgReferenceMissing	Warning	SVG 1.1 §5.3.1
+Svg	SvgReferenceCycle	Warning	SVG 1.1 §5.6
+Svg	SvgStyleInvalid	Warning	SVG 1.1 §6.3
+Svg	SvgImageInvalid	Warning	SVG 1.1 §5.7
+Svg	SvgFontNotFound	Warning	ISO 32000-2 §9.6.2
+Svg	SvgTextNotEncodable	Warning	ISO 32000-2 §9.4.3
+TextEdit	TextEditFallbackFont	Warning	ISO 32000-2 §9.9.2
+TextEdit	TextEditReplacementTextRemoved	Warning	ISO 32000-2 §14.9.4
+TextEdit	TextEditToUnicodeExtended	Warning	ISO 32000-2 §9.10.3
+TextEdit	TextEditMatchNotLocated	Warning	ISO 32000-2 §9.4.3
+TextEdit	TextEditNotEncodable	Warning	ISO 32000-2 §9.4.3

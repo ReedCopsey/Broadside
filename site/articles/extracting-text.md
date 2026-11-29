@@ -110,6 +110,28 @@ static IEnumerable<LayoutNode> Descendants(LayoutNode node) => node.Children.Sel
 ```
 <!-- endsnippet -->
 
+## Tables to CSV
+
+`LayoutTree.Tables` lists the tables in reading order, one per logical table: a table split over pages is listed once, as its first part. `LayoutTable.SaveCsv` (or `ToCsv`) writes it as RFC 4180 CSV, the parts that continue it on later pages included and a header row they repeat dropped. A field holding the delimiter, a quotation mark or a line break is quoted, line breaks inside a cell become one space, and text is written as extracted, with no number or date parsing. `CsvSaveOptions` sets the delimiter (`WithDelimiter`), the record end (`WithNewLine`, CR LF by default), whether the header rows are written (`WithHeader`), and how a merged cell fills the positions it covers (`WithSpans`: its text in the first only, the default, or repeated in each). `ToGrid` returns the same dense grid of strings, for code that wants rows and columns rather than text.
+
+<!-- snippet: samples/guides/ExtractingText/Program.cs#tables-csv -->
+```csharp
+// One CSV per logical table: a table continued on the next page is written once, its repeated header dropped.
+using PdfDocument document = PdfDocument.Open("layout-tables.pdf");
+LayoutTree layout = document.ExtractLayout();
+for (int index = 0; index < layout.Tables.Count; index++)
+{
+    using var writer = new StreamWriter($"table-{index + 1}.csv");
+    layout.Tables[index].SaveCsv(writer, new CsvSaveOptions().WithSpans(CsvSpanMode.Repeat));
+}
+
+IReadOnlyList<IReadOnlyList<string>> grid = layout.Tables[^1].ToGrid();
+Console.WriteLine($"The last table: {grid.Count} rows of {grid[0].Count} columns, starting {string.Join(", ", grid[0])}");
+```
+<!-- endsnippet -->
+
+How well does detection do on tables without ruling lines, the hard case? A measured corpus of 26 generated pages (24 borderless tables of 1,085 cells: bank statements, price lists, an income statement with indented rows, merged header cells, wrapped cells, sparse and wide tables; and two pages of columns that are not tables) is checked cell for cell against hand-kept CSV. Detection finds 1,051 of the 1,085 cells (recall 0.969), and 98.6% of the cells it reports are right (precision 0.986); 24 of the 26 pages come out exactly, and no table is found on the two pages without one. The misses are columns set closer than half the text height (a date 5 points from its description reads as one column) and total rows under a table whose first column is empty, which are read as lines continuing the last row. A tagged file does not depend on detection: its tables come from the structure tree.
+
 ## Markdown and JSON for LLMs
 
 Plain text loses the structure a language model or a search index needs. `ExtractMarkdown` (on the document or a page) and `LayoutTree.ToMarkdown` write the layout tree as Markdown: headings as `#` by level, paragraphs, bullet and numbered lists nested under their items, tables as pipe tables (a table split over pages becomes one), figures as image references or their alternate text followed by their caption, links with a URI as Markdown links, and notes as footnotes. Bold and italic come from the fonts. Headers, footers and page numbers are artifacts, so they are left out.
@@ -133,6 +155,28 @@ Console.WriteLine($"{json.Length} bytes of layout JSON");
 <!-- endsnippet -->
 
 The same tree drives [automatic tagging](accessibility-and-conformance.md#tagging-an-existing-file), which writes it into the document as its structure.
+
+## HTML export
+
+`ExtractHtml` (on the document or a page) and `LayoutTree.SaveHtml` write the layout tree as semantic, reflowable HTML for the web, email or a help center, and as an accessible alternative to a PDF that fails accessibility checks. Each node becomes the element its structure type stands for: sections as `section`, headings as `h1` to `h6`, paragraphs as `p`, lists as `ul` or `ol` (with `start` and `type` from the numbering, the labels dropped) or `dl` for description lists, tables as `table` with a `caption`, a `thead` of header rows, `th scope`, `rowspan`, `colspan` and `headers` (a table split over pages is one table), figures as `figure` with `img alt` and `figcaption`, links with a URI as `a href`, links to a destination in the file as `#id` links to the block they land on, and notes as `aside role="note"` (a note inside running text becomes a numbered reference to it). Languages become `lang` attributes, bold and italic `strong` and `em`, and a form field its current value as text.
+
+All text and attribute values are escaped. Nothing executable is written: no script, no event handler, no inline style, and a link whose URI is not `http`, `https`, `mailto`, `ftp` or `tel` is written as its text.
+
+`HtmlSaveOptions` chooses the details: `WithFragment(true)` writes the body's content only, for inclusion in another page; `WithStyles(false)` leaves out the small built-in stylesheet; `WithPageAnchors(true)` writes `<span id="page-n">` before each page's first block. `WithImages` picks how figures' images are written: `Embedded` (the default) as `data:` URLs, `External` to the streams `WithImageSink` opens, named `page-n-figure-k.png` or `.jpg`, or `None`, which writes the alternate text instead. A figure without alternate text gets `alt=""` and a `data-missing-alt` attribute, so you can find it.
+
+The core passes a figure's single upright baseline JPEG straight through. Everything else (a chart drawn with paths, a figure of several images, a PNG-like image) needs the rasterizer: add `UseFigureRasterizer()` from `Broadside.Rendering`, which writes a single image as a PNG at its own resolution and renders any other figure's region at twice its size. An image that cannot be decoded is left out, with its diagnostic on the document, and its figure keeps its alternate text.
+
+<!-- snippet: samples/guides/ExtractingText/Program.cs#html -->
+```csharp
+// Semantic HTML: headings, lists, tables and figures a browser reflows and a screen reader navigates.
+using PdfDocument document = PdfDocument.Open("layout-tagged.pdf");
+string html = document.ExtractHtml(new HtmlSaveOptions().WithPageAnchors(true));
+File.WriteAllText("layout-tagged.html", html);
+Console.WriteLine($"{html.Length} characters of HTML");
+```
+<!-- endsnippet -->
+
+The HTML of an untagged file is only as good as [layout detection](#the-layout-tree): check the structure it found with `PdfDocument.AutoTag` (see [automatic tagging](accessibility-and-conformance.md#tagging-an-existing-file)) before you publish it.
 
 ## Searching text
 
@@ -165,3 +209,29 @@ foreach (TextMatch match in document.Pages[0].FindText(query))
 <!-- endsnippet -->
 
 To search the same pages many times, keep `SearchableText.Create(page)` for each page instead of the `TextPage`: it holds only what search needs.
+
+## Comparing documents
+
+`PdfDocument.CompareText` compares this document's words, as the old version, with another's, as the new one. Each document's pages are extracted in reading order and flattened into one sequence of words, so text that only moves to the next page is not a change, and the shortest edit script between the two sequences is found with Myers' diff. A run of deleted words next to a run of inserted words is one `Changed`; a change whose words are on more than one page is split per page. Each `TextChange` has its `Kind` (`Inserted`, `Deleted` or `Changed`) and, for each side, the page, the text and one quad per line, with -1, an empty text and no quads on a side that has no words.
+
+<!-- snippet: samples/guides/ExtractingText/Program.cs#compare -->
+```csharp
+using PdfDocument old = PdfDocument.Open("compare-old.pdf");
+using PdfDocument @new = PdfDocument.Open("compare-new.pdf");
+TextComparison comparison = old.CompareText(@new);
+foreach (TextChange change in comparison.Changes)
+{
+    // Inserted, Deleted or Changed, with each side's page, text and one quad per line (-1, "" and none on a side without words).
+    Console.WriteLine($"{change.Kind}: \"{change.OldText}\" -> \"{change.NewText}\"");
+}
+
+// Strike the old words out on the old version and highlight the new ones on the new version, then save both.
+old.AddComparisonMarkup(comparison, isNewSide: false);
+@new.AddComparisonMarkup(comparison, isNewSide: true);
+```
+<!-- endsnippet -->
+
+`TextComparisonOptions` sets how words compare. Case counts unless `WithMatchCase(false)`, which folds words as a search does (compatibility characters and case; diacritics still count). `WithIgnorePunctuation` compares words without their punctuation and skips words that are only punctuation. Artifacts, such as running heads and page numbers, are left out unless `WithArtifacts`. `WithMaxEditDistance` (100,000 words by default) bounds the whole-document diff: past it, which is the sign of reordered documents, each page is compared with the page of the same index instead and `TextComparison.ComparedByPage` is set.
+
+`AddComparisonMarkup` adds one StrikeOut annotation per deletion or change on the old side, or one Highlight per insertion or change on the new side, with a quadrilateral per line, the kind in `Subj` and the other side's text in `Contents`. For changes text cannot show, such as moved images and color changes, compare the rendered pages with `VisualComparison` (see [Rendering](rendering.md#comparing-pages)).
+

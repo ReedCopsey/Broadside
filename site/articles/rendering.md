@@ -44,6 +44,54 @@ using (Bitmap bitmap = rasterizer.Render(document.Pages[0], new RenderOptions().
 
 A rasterizer keeps working buffers and a glyph cache between renders, so reuse one rather than creating one per page. It renders one page at a time: give each thread its own. A document is safe to render from several threads at once while nobody changes it.
 
+## Saving TIFF, BMP and GIF
+
+`PdfDocument.SaveTiff` renders every page into one multipage TIFF file, one page in memory at a time; `TiffWriter` does the same for bitmaps you render yourself, and `Bitmap.SaveTiff`, `SaveBmp` and `SaveGif` write a single image. Archive, fax and document-management systems usually want CCITT Group 4 bitonal pages: tiny and lossless for text.
+
+<!-- snippet: samples/guides/Rendering/Program.cs#save-tiff -->
+```csharp
+using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
+
+// Every page as one multipage TIFF: CCITT Group 4 bitonal at 300 DPI, the archive and fax format.
+using (FileStream archive = File.Create("text-standard14.tif"))
+{
+    document.SaveTiff(archive, tiff: new TiffOptions()
+        .WithDpi(300)                                     // render resolution, written to XResolution and YResolution
+        .WithColor(TiffColor.Bitonal)                     // 1 bit per pixel, white is zero
+        .WithCompression(TiffCompression.CcittGroup4));   // ITU-T T.6, one strip per page
+}
+
+// Pages added one at a time, each encoded and written as it is added; the stream must be seekable.
+using (FileStream pages = File.Create("pages.tif"))
+using (var writer = new TiffWriter(pages, new TiffOptions().WithColor(TiffColor.Gray).WithCompression(TiffCompression.Deflate)))
+using (var rasterizer = new SoftwareRasterizer())
+{
+    foreach (PdfPage page in document.Pages)
+    {
+        using Bitmap bitmap = rasterizer.Render(page, new RenderOptions().WithDpi(150));
+        writer.AddPage(bitmap);
+        bitmap.SaveBmp("page.bmp");                       // 24-bit, or 32-bit with alpha
+        bitmap.SaveGif("page.gif");                       // 256 colors, for thumbnails
+    }
+
+    writer.Complete();
+}
+```
+<!-- endsnippet -->
+
+`TiffOptions` defaults to LZW-compressed RGB at 72 DPI, composited over white:
+
+| Option | Values | Default |
+|---|---|---|
+| `WithCompression` | `None`, `Lzw`, `Deflate`, `PackBits`, `CcittGroup4` (bitonal only), `Jpeg` (RGB or gray) | `Lzw` |
+| `WithColor` | `Rgb` (8 bits per sample; YCbCr under JPEG), `Gray` (8 bits), `Bitonal` (1 bit, white is zero) | `Rgb` |
+| `WithBinarization` | `Threshold`, `FloydSteinberg` (error diffusion: gray areas become dither patterns) | `Threshold` |
+| `WithThreshold` | the luminance below which a bitonal pixel is black, 0 to 255 | 128 |
+| `WithDpi` | the resolution written to every page; `PdfDocument.SaveTiff` renders at it unless render options are given | 72 |
+| `WithAlpha` | keep transparency as an unassociated alpha sample (RGB and gray, not JPEG) | off |
+
+Every page records its resolution and its page number. Strips hold about 64 KB of rows, except Group 4 and JPEG pages, which are one strip each. Each page's directory is linked by patching the one before it, so the stream must be seekable (`Bitmap.SaveTiff` buffers in memory for one that is not). TIFF offsets are 32-bit: a page that would end the file past 4 GB throws before it is written. A writer belongs to one thread; to render pages in parallel, render on several rasterizers and add the bitmaps in order. The CCITT encoder is also a PDF stream encoder, `CcittFaxEncoder`, for `CCITTFaxDecode` image data.
+
 ## Fonts and character maps
 
 A PDF file may use a font without embedding it, most often one of the 14 standard fonts (Helvetica, Times, Courier, Symbol and ZapfDingbats). Two optional packages make such pages render the same everywhere:
@@ -257,6 +305,30 @@ foreach (HitTestItem item in index.Find(selection, HitTestKinds.Glyphs))
 
 Matches come by kind and then in content order, and enumerating them allocates nothing. A link match carries its annotation, destination and action.
 
+## Comparing pages
+
+`VisualComparison.Compare` renders two pages with the software rasterizer at the same resolution, each with its own rotation, onto a canvas the size of the larger one, and compares their pixels: changes text comparison cannot show, such as a moved image, a color change or a redrawn figure. A pixel changed when one of its channels differs by more than the tolerance (16 levels of 255 by default, which absorbs anti-aliasing noise). `Overlay` shows what only the old page has in red, what only the new page has in cyan and the rest in light gray; `Difference` holds the changed pixels alone. `ChangedRegions` groups the changed pixels that touch on a grid of 8 x 8 pixel cells and gives each group's bounds in the new page's user space, dropping groups of fewer than `MinRegionArea` pixels.
+
+<!-- snippet: samples/guides/Rendering/Program.cs#visual-compare -->
+```csharp
+using (PdfDocument old = PdfDocument.Open("compare-old.pdf"))
+using (PdfDocument @new = PdfDocument.Open("compare-new.pdf"))
+using (VisualComparison comparison = VisualComparison.Compare(old.Pages[0], @new.Pages[0], new VisualComparisonOptions().WithDpi(96)))
+{
+    Console.WriteLine($"{comparison.ChangedFraction:P1} of the pixels changed");
+    foreach (PdfRectangle region in comparison.ChangedRegions)
+    {
+        Console.WriteLine($"Changed: {region}"); // in the new page's user space, ready for a Square annotation
+    }
+
+    comparison.Overlay.SavePng("compare-overlay.png"); // the old page in red, the new one in cyan, the rest in light gray
+    Sample.Expect(comparison.ChangedRegions.Count(region => region.Top < 600) == 2, "the moved image: where it was and where it is");
+}
+```
+<!-- endsnippet -->
+
+Pages of different sizes are placed at the top-left corner of the canvas, or centered with `WithAlignment(VisualAlignment.Center)`. The caller pairs the pages: a page one document has and the other does not is not compared. Comparing only reads both documents, so several pairs can be compared at once on different threads; dispose the comparison to return its bitmaps to the pool.
+
 ## Color management
 
 By default, colors in ICC-based color spaces are converted through their alternate device spaces. `UseIccColorManagement` converts them through their embedded ICC profiles instead, with the managed ICC engine in `Broadside.Rendering`. It also converts device colors through a document's output intent profile, as a print-oriented viewer does.
@@ -303,6 +375,41 @@ Console.WriteLine($"SHA-256 of the pixels: {hash}");
 <!-- endsnippet -->
 
 This makes the rasterizer suitable for snapshot tests and for caching renders by hash. WebAssembly is not yet covered: in the browser, the elementary functions come from the runtime's own library. The platform backends anti-alias with platform code, so they match the rasterizer within the golden-image threshold, not bit for bit, whether or not `ForceOutlines` is set.
+
+## SVG output
+
+`SaveSvg` writes a page as an SVG document: vector paths, clips, glyph outlines and gradients, so it stays sharp at any zoom, embeds in a web page or another document, and opens in a vector editor. It is one more backend over the page's display list (`SvgBackend`, in `Broadside.Rendering`), so it draws what the rasterizer draws:
+
+<!-- snippet: samples/guides/Rendering/Program.cs#svg-output -->
+```csharp
+using (PdfDocument document = PdfDocument.Open("text-standard14.pdf"))
+{
+    PdfPage page = document.Pages[0];
+    page.SaveSvg("text-standard14.svg"); // paths, glyph outlines, gradients; images embedded as data: URIs
+
+    SvgOptions options = new SvgOptions()
+        .WithText(SvgTextMode.PathsWithSelectableText) // invisible text over the glyphs, for selection and search
+        .WithPrecision(2)                              // decimals of a coordinate (default 3)
+        .WithEmbeddedImages(false);                    // images as files next to the SVG instead
+    page.SaveSvg("text-standard14-selectable.svg", options);
+}
+```
+<!-- endsnippet -->
+
+One SVG unit is one point: the SVG is the crop box, turned by the page's rotation, with its origin at the top-left corner. How each part of a page comes out:
+
+| Page content | SVG |
+|---|---|
+| Fills, strokes, clips | `<path>` with `fill-rule` and the stroke's width, caps, joins, miter limit and dashes; each clip is one `<clipPath>`, written once and chained to the clip around it. Strokes keep the page's transform, so a stretched pen stays stretched. |
+| Text | Glyph outlines, each written once per font and glyph and placed with `<use>`. With `SvgTextMode.PathsWithSelectableText`, invisible `<text>` over each line adds the text a reader can select and search. No fonts are embedded. |
+| Images | PNG in a `data:` URI (or a file through `WithImageSink`), at the image's own resolution with its masks applied; a plain JPEG keeps its own bytes. |
+| Axial and radial shadings | `<linearGradient>` and `<radialGradient>` with up to 64 stops sampled from the shading's function. |
+| Transparency | `opacity`, `mix-blend-mode` (every PDF blend mode has a CSS one), `<g style="isolation:isolate">` for isolated groups, `<mask>` for soft masks. |
+| Overprint, halftones | Ignored, as on screen. |
+
+What SVG cannot express is rasterized for its bounds by the software rasterizer at `RasterDpi` (144 by default) and embedded as an image: other shading types (function-based, meshes, radial shadings whose circles are not nested), tiling patterns, knockout groups and soft masks with a transfer function. When that happens the document records the Information diagnostic `SvgRasterFallback`. Colors are converted to sRGB, and groups blend in sRGB whatever their color space. `SvgOptions.Layers` and `Intent` choose the annotations and form fields drawn, as for a render.
+
+To write a display list you already have, replay it into an `SvgBackend` and call `Complete`.
 
 ## Memory budgets
 

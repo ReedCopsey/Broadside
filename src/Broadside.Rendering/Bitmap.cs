@@ -159,6 +159,109 @@ public sealed class Bitmap : IDisposable
         SaveJpeg(stream, quality);
     }
 
+    /// <summary>Writes the bitmap as a single-page TIFF file: LZW-compressed 8-bit RGB at 72 DPI, composited over white.</summary>
+    /// <param name="stream">The stream to write to; one that cannot seek gets the file through a memory buffer.</param>
+    /// <remarks>TIFF 6.0 (Adobe, 1992). As <see cref="SaveTiff(Stream, TiffOptions?)"/> with the default options.</remarks>
+    public void SaveTiff(Stream stream) => SaveTiff(stream, null);
+
+    /// <summary>Writes the bitmap as a single-page TIFF file to the file at <paramref name="path"/>, replacing it, with the default options.</summary>
+    /// <param name="path">The file path.</param>
+    /// <remarks>TIFF 6.0. As <see cref="SaveTiff(Stream, TiffOptions?)"/>.</remarks>
+    public void SaveTiff(string path) => SaveTiff(path, null);
+
+    /// <summary>
+    /// Writes the bitmap as a single-page TIFF file: LZW-compressed 8-bit RGB at 72 DPI by default, composited over white, or as
+    /// <paramref name="options"/> asks (compression, gray or bitonal color, binarization, resolution, alpha).
+    /// </summary>
+    /// <param name="stream">The stream to write to; one that cannot seek gets the file through a memory buffer.</param>
+    /// <param name="options">How the page is written, or <see langword="null"/> for the defaults.</param>
+    /// <exception cref="ArgumentException">The options cannot be combined, or JPEG and a side longer than 65535 pixels.</exception>
+    /// <remarks>TIFF 6.0 (Adobe, 1992); ITU-T T.6 for Group 4. As <see cref="TiffWriter"/>.</remarks>
+    public void SaveTiff(Stream stream, TiffOptions? options)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        if (stream.CanSeek && stream.CanWrite)
+        {
+            using var writer = new TiffWriter(stream, options);
+            writer.AddPage(this);
+            writer.Complete();
+            return;
+        }
+
+        using var buffer = new MemoryStream();
+        using (var writer = new TiffWriter(buffer, options))
+        {
+            writer.AddPage(this);
+            writer.Complete();
+        }
+
+        buffer.Position = 0;
+        buffer.CopyTo(stream);
+    }
+
+    /// <summary>Writes the bitmap as a single-page TIFF file to the file at <paramref name="path"/>, replacing it.</summary>
+    /// <param name="path">The file path.</param>
+    /// <param name="options">How the page is written, or <see langword="null"/> for the defaults.</param>
+    /// <exception cref="ArgumentException">The options cannot be combined, or JPEG and a side longer than 65535 pixels.</exception>
+    /// <remarks>TIFF 6.0. As <see cref="SaveTiff(Stream, TiffOptions?)"/>.</remarks>
+    public void SaveTiff(string path, TiffOptions? options)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        if (options is not null && TiffWriter.Invalid(options.Compression, options.Color, options.Alpha) is { } problem)
+        {
+            throw new ArgumentException(problem, nameof(options));
+        }
+
+        using FileStream stream = File.Create(path);
+        SaveTiff(stream, options);
+    }
+
+    /// <summary>
+    /// Writes the bitmap as a Windows BMP file: 24-bit bottom-up BGR when every pixel is opaque, otherwise 32-bit BGRA with straight
+    /// alpha (<c>BITMAPV4HEADER</c>, bit fields, sRGB).
+    /// </summary>
+    /// <param name="stream">The stream to write to.</param>
+    /// <remarks>Microsoft Windows GDI <c>BITMAPFILEHEADER</c>, <c>BITMAPINFOHEADER</c> and <c>BITMAPV4HEADER</c>; 72 DPI.</remarks>
+    public void SaveBmp(Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        BmpEncoder.Write(this, stream);
+    }
+
+    /// <summary>Writes the bitmap as a Windows BMP file to the file at <paramref name="path"/>, replacing it.</summary>
+    /// <param name="path">The file path.</param>
+    /// <remarks>Microsoft Windows GDI bitmap formats. As <see cref="SaveBmp(Stream)"/>.</remarks>
+    public void SaveBmp(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        using FileStream stream = File.Create(path);
+        SaveBmp(stream);
+    }
+
+    /// <summary>
+    /// Writes the bitmap as a single-frame GIF89a file for thumbnails: at most 256 colors from a median-cut quantizer, pixels less
+    /// than half opaque transparent.
+    /// </summary>
+    /// <param name="stream">The stream to write to.</param>
+    /// <exception cref="ArgumentException">A side is longer than 65535 pixels.</exception>
+    /// <remarks>GIF89a (CompuServe, 1990) §17 to §27 and Appendix F; Heckbert's median cut (1982). Not animated; no dithering.</remarks>
+    public void SaveGif(Stream stream)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        GifEncoder.Write(this, stream);
+    }
+
+    /// <summary>Writes the bitmap as a single-frame GIF89a file to the file at <paramref name="path"/>, replacing it.</summary>
+    /// <param name="path">The file path.</param>
+    /// <exception cref="ArgumentException">A side is longer than 65535 pixels.</exception>
+    /// <remarks>GIF89a. As <see cref="SaveGif(Stream)"/>.</remarks>
+    public void SaveGif(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        using FileStream stream = File.Create(path);
+        SaveGif(stream);
+    }
+
     /// <summary>Points this bitmap, over caller memory, at other memory: a renderer's reusable scratch surface (tiling-pattern cells).</summary>
     /// <param name="pixels">At least <c>(height − 1) × stride + width × 4</c> bytes; their contents are kept.</param>
     /// <param name="width">The width in pixels, at least 1.</param>

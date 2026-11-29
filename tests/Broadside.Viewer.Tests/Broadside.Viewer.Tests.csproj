@@ -5,12 +5,15 @@
     <ProjectReference Include="../Broadside.TestSupport/Broadside.TestSupport.csproj" />
     <ProjectReference Include="../Broadside.GoldenImages/Broadside.GoldenImages.csproj" />
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Verify.XunitV3" />
+    <PackageReference Include="StbImageSharp" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Include="../Broadside.Tests/Document/RangeServer.cs" Link="Shared/RangeServer.cs" />
     <Compile Include="../Broadside.Tests/Document/TestPdf.cs" Link="Shared/TestPdf.cs" />
     <Compile Include="../Broadside.Tests/Document/TaggedLinearizedFile.cs" Link="Shared/TaggedLinearizedFile.cs" />
+    <Compile Include="../Broadside.Rendering.Tests/PngSnapshots.cs" Link="Shared/PngSnapshots.cs" />
   </ItemGroup>
 
 </Project>

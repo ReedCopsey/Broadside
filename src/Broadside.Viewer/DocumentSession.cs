@@ -54,7 +54,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
     private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly SemaphoreSlim _slots;
     private readonly Stack<ITileBackend> _idleBackends = new();
-    private readonly PageMetrics?[] _metrics;
+    private PageMetrics?[] _metrics;
     private readonly Dictionary<(int Page, DisplayLayers Layers), PendingBuild> _builds = [];
     private readonly Dictionary<(int Page, DisplayLayers Layers), DisplayListBuild> _slicedBuilds = [];
     private readonly Queue<(int Page, DisplayLayers Layers)> _slicedOrder = new();
@@ -67,6 +67,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
     private long _presented;
     private long _cancelled;
     private long _edits;
+    private long _pageVersion; // advances when the page list changes (ReloadPages, issue #654)
     private int _liveBackends;
     private volatile ColorFilter _colorFilter;
     private volatile PdfOptionalContentState? _optionalContentState;
@@ -125,7 +126,23 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
     internal int LiveBackends => Volatile.Read(ref _liveBackends);
 
     /// <summary>Gets the number of pages.</summary>
-    public int PageCount => _metrics.Length;
+    public int PageCount => Volatile.Read(ref _metrics).Length;
+
+    /// <summary>
+    /// Raised on the editing thread after the document's pages were moved, rotated, inserted or removed (a <see cref="PageOrganizer"/>
+    /// edit, or its undo and redo): every cache keyed by page index is out of date. Lay the pages out again
+    /// (<see cref="PageLayout.Anchor(PageLayout, in Viewport, IReadOnlyList{int})"/> keeps the page in view), and read the page labels
+    /// and the outline again. The session's own components (the tile scheduler, the annotation layer, the search, the selection and
+    /// the accessibility bridge) reset themselves first.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §7.7.3 (the page tree). Issue #654.</remarks>
+    public event EventHandler<PagesChangedEventArgs>? PagesChanged;
+
+    /// <summary>Raised before <see cref="PagesChanged"/>, for the session's own components, so they are reset before the app hears of it.</summary>
+    internal event EventHandler<PagesChangedEventArgs>? PagesChanging;
+
+    /// <summary>Gets a number that changes whenever the page list does: a render started before a change is dropped, not presented.</summary>
+    internal long PageVersion => Interlocked.Read(ref _pageVersion);
 
     /// <summary>
     /// Gets or sets the color filter tiles are drawn with from now on, such as <see cref="Rendering.ColorFilter.DarkMode"/>; the
@@ -354,7 +371,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, PageCount);
         lock (_gate)
         {
-            if (_metrics[pageIndex] is { } known)
+            if ((uint)pageIndex < (uint)_metrics.Length && _metrics[pageIndex] is { } known)
             {
                 metrics = known;
                 return true;
@@ -461,6 +478,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
 
         CancellationTokenSource operation = Enter(cancellationToken);
         CancellationToken token = operation.Token;
+        long version = PageVersion;
         bool slot = false;
         ITileBackend? backend = null;
         try
@@ -472,6 +490,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
             {
                 // An overlay with nothing on it: the scheduler keeps it without pixels (#357).
                 token.ThrowIfCancellationRequested();
+                ThrowIfPagesChanged(version, token);
                 empty.PresentEmpty(tile);
                 Interlocked.Increment(ref _presented);
                 return;
@@ -480,7 +499,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
             await _slots.WaitAsync(token).ConfigureAwait(true);
             slot = true;
             backend = RentBackend();
-            await DrawAndPresentAsync(tile, surface, backend, list, transform, token).ConfigureAwait(true);
+            await DrawAndPresentAsync(tile, surface, backend, list, transform, version, token).ConfigureAwait(true);
             Interlocked.Increment(ref _presented);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -645,6 +664,68 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
         return result(work);
     }
 
+    /// <summary>
+    /// Takes in a change of the document's page list (issue #654), made inside <see cref="BeginEdit"/> on the editing thread: the page
+    /// geometry of pages that only moved is kept under their new index (never read again), that of changed pages is read now, list
+    /// builds keyed by the old indices are forgotten, renders already started are dropped instead of presented, and
+    /// <see cref="PagesChanged"/> is raised.
+    /// </summary>
+    /// <param name="oldToNew">For each page before the change, its index after it, or -1 when it was removed.</param>
+    /// <param name="changed">The indices, after the change, of pages that were not there before or whose geometry changed (a rotation).</param>
+    internal void ReloadPages(IReadOnlyList<int> oldToNew, IReadOnlyCollection<int> changed)
+    {
+        ArgumentNullException.ThrowIfNull(oldToNew);
+        ArgumentNullException.ThrowIfNull(changed);
+        PdfPageCollection pages = Document.Pages;
+        int count = pages.Count;
+        var metrics = new PageMetrics?[count];
+        var args = new PagesChangedEventArgs(oldToNew, count, changed);
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_closed, this);
+            PageMetrics?[] previous = _metrics;
+            for (int old = 0; old < previous.Length && old < oldToNew.Count; old++)
+            {
+                int index = oldToNew[old];
+                if (index >= 0 && index < count && previous[old] is { } known && !args.IsModified(index))
+                {
+                    metrics[index] = known with { Index = index };
+                }
+            }
+
+            // Builds in progress for the old indices finish for whoever waits on them, but no new request joins them.
+            _builds.Clear();
+            Interlocked.Increment(ref _pageVersion);
+            Volatile.Write(ref _metrics, metrics);
+        }
+
+        foreach (int index in changed)
+        {
+            if ((uint)index < (uint)count && !_remote)
+            {
+                PageMetrics read = PageMetrics.Of(index, pages[index]);
+                lock (_gate)
+                {
+                    metrics[index] = read;
+                }
+            }
+        }
+
+        DropSlicedBuilds(-1);
+        PagesChanging?.Invoke(this, args);
+        PagesChanged?.Invoke(this, args);
+    }
+
+    private void ThrowIfPagesChanged(long version, CancellationToken token)
+    {
+        if (Interlocked.Read(ref _pageVersion) != version)
+        {
+            // The tile's page index names another page now (or none): the render is dropped, never presented (issue #654).
+            Interlocked.Increment(ref _cancelled);
+            throw new OperationCanceledException("The document's pages changed while the tile rendered.", token);
+        }
+    }
+
     /// <summary>Closes the session: cancels pending work; the backends and the document are released once that work has stopped.</summary>
     public void Dispose() => _ = CloseAsync();
 
@@ -657,7 +738,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
 
     private static async ValueTask YieldAsync(CancellationToken cancellationToken) => await Task.Yield();
 
-    private async Task DrawAndPresentAsync(Tile tile, IRenderSurface surface, ITileBackend backend, DisplayList list, Matrix transform, CancellationToken token)
+    private async Task DrawAndPresentAsync(Tile tile, IRenderSurface surface, ITileBackend backend, DisplayList list, Matrix transform, long version, CancellationToken token)
     {
         ColorFilter filter = _colorFilter;
         using var target = new Bitmap(tile.Region.Width, tile.Region.Height);
@@ -684,6 +765,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
 
                 // A render cancelled after its last slice still never reaches the surface.
                 token.ThrowIfCancellationRequested();
+                ThrowIfPagesChanged(version, token);
                 if (!surface.AcceptsDevicePixels)
                 {
                     rendering.ReadBack();
@@ -702,6 +784,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
                     },
                     token).ConfigureAwait(true);
                 token.ThrowIfCancellationRequested();
+                ThrowIfPagesChanged(version, token);
                 surface.Present(tile, target);
             }
         }
@@ -715,6 +798,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
     {
         ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, PageCount);
+        long version = PageVersion;
         PdfPage page;
         PageMetrics metrics;
         if (_reads is { } reads && _remote)
@@ -755,7 +839,10 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
 
         lock (_gate)
         {
-            _metrics[pageIndex] ??= metrics;
+            if (version == _pageVersion)
+            {
+                _metrics[pageIndex] ??= metrics; // a page read before the pages changed is not the page at that index now
+            }
         }
 
         return page;

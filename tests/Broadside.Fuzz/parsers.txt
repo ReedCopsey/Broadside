@@ -31,7 +31,7 @@ Broadside.AssociatedFileReader                          document
 Broadside.Structure.KidReader                           structure-tree
 Broadside.Structure.AttributeReader                     structure-tree
 Broadside.XmpPacketReader                               xmp
-Broadside.XmpXmlReader                                  xmp-xml xmp xfdf-import
+Broadside.XmpXmlReader                                  xmp-xml xmp xfdf-import svg
 Broadside.Forms.FormData.FdfReader                      fdf-import
 Broadside.Forms.FormData.XfdfReader                     xfdf-import
 Broadside.Text.HocrReader                               hocr
@@ -50,6 +50,8 @@ Broadside.Filters.Ccitt.CcittFaxDecoder                 filter-ccitt
 Broadside.Filters.Ccitt.CcittLineDecoder                filter-ccitt
 Broadside.Filters.Ccitt.CcittBitReader                  filter-ccitt
 Broadside.Filters.Ccitt.MmrDecoder                      filter-ccitt filter-jbig2
+Broadside.Filters.CcittFaxEncoder                       filter-ccitt-encode
+Broadside.Filters.Ccitt.G4Encoder                       filter-ccitt-encode
 Broadside.Filters.DctDecodeFilter                       filter-dct image-decode
 Broadside.Filters.Dct.JpegDecoder                       filter-dct image-decode
 Broadside.Filters.Dct.JpegMarkerReader                  filter-dct
@@ -58,6 +60,11 @@ Broadside.Filters.Dct.JpegBitReader                     filter-dct
 Broadside.Filters.Dct.ArithmeticDecoder                 filter-dct
 Broadside.Images.JpegInfo                               jpeg-reader
 Broadside.Images.Png.PngReader                          png-reader
+Broadside.Images.Import.TiffReader                      tiff
+Broadside.Images.Import.TiffDirectory                   tiff
+Broadside.Images.Import.ImportLzwDecoder                tiff gif
+Broadside.Images.Import.GifReader                       gif
+Broadside.Images.Import.BmpReader                       bmp
 Broadside.Filters.Jbig2DecodeFilter                     filter-jbig2
 Broadside.Filters.Jbig2.Jbig2PageDecoder                filter-jbig2
 Broadside.Filters.Jbig2.Jbig2IntegerDecoder             filter-jbig2
@@ -102,3 +109,11 @@ Broadside.Signatures.TimestampProtocol                  timestamp-response
 Broadside.Signatures.PdfPreparedSignature              prepared-signature-state
 Broadside.Signatures.Validation.OcspResponse            ocsp-response cms
 Broadside.Signatures.Validation.RevocationList          crl cms
+
+# SVG import (issue #643)
+Broadside.Graphics.Svg.SvgPathParser                    svg
+Broadside.Graphics.Svg.SvgTransformParser               svg svg-css
+Broadside.Graphics.Svg.SvgColorParser                   svg svg-css
+Broadside.Graphics.Svg.SvgDocument                      svg
+Broadside.Css.CssStyleSheet                             svg-css svg
+Broadside.Css.CssSelector                               svg-css svg

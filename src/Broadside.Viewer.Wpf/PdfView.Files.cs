@@ -9,8 +9,8 @@ public sealed partial class PdfView : IDocumentFiles
 {
     private const string PdfFilter = "PDF documents (*.pdf)|*.pdf|All files (*.*)|*.*";
 
+    private readonly FileFlows _files = new();
     private Task _opening = Task.CompletedTask;
-    private DocumentSession? _closingAnnounced;
 
     /// <summary>
     /// Raised before the view closes or replaces its open document, with whether it has unsaved edits: when <see cref="Source"/> or
@@ -44,7 +44,7 @@ public sealed partial class PdfView : IDocumentFiles
     {
         if (!AnnounceClosing(canCancel: true) || (OpenFilePicker ?? PickOpenFile)() is not { } path)
         {
-            _closingAnnounced = null;
+            _files.Reset();
             return false;
         }
 
@@ -90,38 +90,11 @@ public sealed partial class PdfView : IDocumentFiles
     }
 
     /// <summary>Raises <see cref="Closing"/> for the open document once; returns <see langword="false"/> when a cancelable close was canceled.</summary>
-    private bool AnnounceClosing(bool canCancel)
-    {
-        if (Controller.Session is not { } open || ReferenceEquals(open, _closingAnnounced))
-        {
-            return true;
-        }
+    private bool AnnounceClosing(bool canCancel) => _files.AnnounceClosing(Controller.Session, canCancel, args => Closing?.Invoke(this, args));
 
-        var args = new DocumentClosingEventArgs(open, canCancel);
-        Closing?.Invoke(this, args);
-        if (canCancel && args.Cancel)
-        {
-            return false;
-        }
+    private ViewerOptions? WithPasswordPrompt(ViewerOptions? options) => FileFlows.WithPasswordPrompt(options, PasswordPrompt);
 
-        _closingAnnounced = open;
-        return true;
-    }
-
-    private ViewerOptions? WithPasswordPrompt(ViewerOptions? options)
-    {
-        if (PasswordPrompt is not { } prompt || options?.PasswordPrompt is not null)
-        {
-            return options;
-        }
-
-        options ??= new ViewerOptions();
-        options.PasswordPrompt = prompt;
-        return options;
-    }
-
-    private string SuggestedFileName() =>
-        Source is { } source && !source.Contains("://", StringComparison.Ordinal) && System.IO.Path.GetFileName(source) is { Length: > 0 } name ? name : "document.pdf";
+    private string SuggestedFileName() => FileFlows.SuggestedFileName(Source);
 
     private string? PickOpenFile()
     {

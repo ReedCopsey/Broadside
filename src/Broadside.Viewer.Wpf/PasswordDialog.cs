@@ -22,7 +22,7 @@ internal sealed class PasswordDialog : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
-        Message = new TextBlock { Text = PasswordText.Message(documentName, failure, attempt), TextWrapping = TextWrapping.Wrap, MaxWidth = 360, Margin = new Thickness(0, 0, 0, 8) };
+        Message = new TextBlock { Text = FileFlows.PasswordMessage(documentName, failure, attempt), TextWrapping = TextWrapping.Wrap, MaxWidth = 360, Margin = new Thickness(0, 0, 0, 8) };
         Box = new PasswordBox { MinWidth = 260 };
         AutomationProperties.SetName(Box, "Password");
         OkButton = new Button { Content = "OK", Padding = new Thickness(16, 4, 16, 4), IsDefault = true };

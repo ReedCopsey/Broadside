@@ -71,6 +71,7 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
     private int _liveBackends;
     private volatile ColorFilter _colorFilter;
     private volatile PdfOptionalContentState? _optionalContentState;
+    private volatile bool _redactionPreview;
     private readonly Dictionary<(int Page, DisplayLayers Layers), (DisplayList List, long Edits, PdfOptionalContentState State)> _stateLists = [];
     private readonly Queue<(int Page, DisplayLayers Layers)> _stateListOrder = new();
 
@@ -920,7 +921,29 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
     private ContentOptions ListOptions(CancellationToken token) => ListOptions(_optionalContentState, token);
 
     private ContentOptions ListOptions(PdfOptionalContentState? state, CancellationToken token) =>
-        new ContentOptions().WithCancellation(token).WithTransientFieldAppearances(_transientFieldAppearances).WithOptionalContentState(state);
+        new ContentOptions().WithCancellation(token).WithTransientFieldAppearances(_transientFieldAppearances).WithOptionalContentState(state)
+            .WithRedactionPreview(_redactionPreview);
+
+    /// <summary>
+    /// Gets or sets whether display lists draw Redact annotations as they will look once applied (<see cref="ContentOptions.RedactionPreview"/>);
+    /// set by <see cref="RedactionSession.IsPreviewing"/>, which then redraws the annotation tiles. A change stops the paused list builds
+    /// and the lists kept for an optional-content state, as an edit does.
+    /// </summary>
+    internal bool RedactionPreview
+    {
+        get => _redactionPreview;
+        set
+        {
+            if (_redactionPreview == value)
+            {
+                return;
+            }
+
+            _redactionPreview = value;
+            DropSlicedBuilds(-1);
+            Interlocked.Increment(ref _edits);
+        }
+    }
 
     internal DisplayList CreateDisplayList(PdfPage page, DisplayLayers layers, CancellationToken token) =>
         page.CreateDisplayList(layers, _intent, ListOptions(token));
@@ -945,7 +968,8 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
             ObjectDisposedException.ThrowIf(_closed, this);
             if (!_slicedBuilds.TryGetValue(key, out build))
             {
-                build = page.BeginDisplayList(layers, _intent, new ContentOptions().WithCancellation(_closing.Token).WithOptionalContentState(_optionalContentState));
+                build = page.BeginDisplayList(layers, _intent, new ContentOptions().WithCancellation(_closing.Token).WithOptionalContentState(_optionalContentState)
+                    .WithRedactionPreview(_redactionPreview));
                 if (!build.IsCompleted)
                 {
                     while (_slicedBuilds.Count >= MaxSlicedBuilds && _slicedOrder.Count > 0)

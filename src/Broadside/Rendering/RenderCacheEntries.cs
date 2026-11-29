@@ -106,6 +106,7 @@ internal sealed class DisplayListEntry(CosOwner owner, long epoch, DisplayList l
 /// <param name="MaxSaveDepth">The content limit on the graphics state stack.</param>
 /// <param name="MaxNestingDepth">The content limit on nested streams.</param>
 /// <param name="TransientFieldAppearances">Whether widgets without an appearance were drawn with a display-only one.</param>
+/// <param name="RedactionPreview">Whether Redact annotations were drawn as they will look once applied.</param>
 internal readonly record struct DisplayListKey(
     CosDictionary Page,
     DisplayLayers Layers,
@@ -113,4 +114,5 @@ internal readonly record struct DisplayListKey(
     int MaxOperands,
     int MaxSaveDepth,
     int MaxNestingDepth,
-    bool TransientFieldAppearances = false);
+    bool TransientFieldAppearances = false,
+    bool RedactionPreview = false);

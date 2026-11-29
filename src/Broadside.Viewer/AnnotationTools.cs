@@ -159,7 +159,7 @@ public sealed class AnnotationTools
             _active = value;
             LastError = null;
             Changed?.Invoke(this, EventArgs.Empty);
-            if (IsMarkup(value) && !_selection.IsEmpty)
+            if ((IsMarkup(value) || value == AnnotationToolKind.Redact) && !_selection.IsEmpty)
             {
                 ApplyToSelection();
             }
@@ -223,14 +223,14 @@ public sealed class AnnotationTools
     /// certification signature's DocMDP permissions are below 3. The tools then add nothing.
     /// </summary>
     /// <remarks>ISO 32000-2 §7.6.4.2 (Table 22, bit 6) and §12.8.2.2 (Table 257, <c>P</c>).</remarks>
-    public bool IsReadOnly
-    {
-        get
-        {
-            PdfDocument document = _layer.Session.Document;
-            return (document.Permissions & PdfPermissions.Annotate) == 0 || CertificationForbidsAnnotations(document);
-        }
-    }
+    public bool IsReadOnly => ForbidsAnnotations(_layer.Session.Document);
+
+    /// <summary>
+    /// Gets the redaction session the <see cref="AnnotationToolKind.Redact"/> tool marks through (#653): the one made over the layer
+    /// last, or a new one in the default style. Set its <see cref="RedactionSession.Style"/> for the marks' overlay.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.23.</remarks>
+    public RedactionSession Redaction => _layer.Redaction ?? new RedactionSession(_layer, _selection);
 
     /// <summary>Gets why the last annotation could not be added, or <see langword="null"/> after one was.</summary>
     public string? LastError { get; private set; }
@@ -334,7 +334,7 @@ public sealed class AnnotationTools
                 ShowPreview(_points, _count, closed: false);
                 break;
             case AnnotationToolKind.Line or AnnotationToolKind.Arrow or AnnotationToolKind.Rectangle or AnnotationToolKind.Ellipse
-                or AnnotationToolKind.FreeText:
+                or AnnotationToolKind.FreeText or AnnotationToolKind.Redact:
                 _gesture = Gesture.Shape;
                 break;
             case AnnotationToolKind.Polygon or AnnotationToolKind.PolyLine:
@@ -543,6 +543,23 @@ public sealed class AnnotationTools
             return null;
         }
 
+        if (_active == AnnotationToolKind.Redact)
+        {
+            RedactionSession redaction = Redaction;
+            AnnotationTarget? marked = redaction.MarkSelection() is [var mark, ..] ? mark : null;
+            if (marked is null)
+            {
+                Fail(redaction.LastError ?? "The selection could not be marked for redaction.");
+            }
+            else
+            {
+                LastError = null;
+            }
+
+            AfterCommit(marked);
+            return marked;
+        }
+
         if (IsReadOnly)
         {
             Fail("The document does not permit adding or changing annotations (ISO 32000-2 §12.8.2.2).");
@@ -688,7 +705,7 @@ public sealed class AnnotationTools
 
         PathPoint from = _gesture == Gesture.Vertices ? (_count > 0 ? _points[_count - 1] : point) : _anchor;
         double dx = point.X - from.X, dy = point.Y - from.Y;
-        if (_kind is AnnotationToolKind.Rectangle or AnnotationToolKind.Ellipse or AnnotationToolKind.FreeText)
+        if (_kind is AnnotationToolKind.Rectangle or AnnotationToolKind.Ellipse or AnnotationToolKind.FreeText or AnnotationToolKind.Redact)
         {
             double side = Math.Max(Math.Abs(dx), Math.Abs(dy));
             return Clamp(_page, from.X + (dx < 0 ? -side : side), from.Y + (dy < 0 ? -side : side));
@@ -918,6 +935,27 @@ public sealed class AnnotationTools
                     return TryAdd(page, p => p.AddFreeTextAnnotation(box, string.Empty, options));
                 }
 
+            case AnnotationToolKind.Redact:
+                {
+                    if (width * _zoom < 1 || height * _zoom < 1)
+                    {
+                        return null;
+                    }
+
+                    RedactionSession redaction = Redaction;
+                    AnnotationTarget? marked = redaction.MarkArea(page, rect);
+                    if (marked is null)
+                    {
+                        Fail(redaction.LastError ?? "The area could not be marked for redaction.");
+                    }
+                    else
+                    {
+                        LastError = null;
+                    }
+
+                    return marked;
+                }
+
             default:
                 {
                     if (width * _zoom < 1 || height * _zoom < 1)
@@ -1142,6 +1180,10 @@ public sealed class AnnotationTools
 
         return [.. result];
     }
+
+    /// <summary>Whether a document's permissions or certification signature forbid adding annotations (see <see cref="IsReadOnly"/>).</summary>
+    internal static bool ForbidsAnnotations(PdfDocument document) =>
+        (document.Permissions & PdfPermissions.Annotate) == 0 || CertificationForbidsAnnotations(document);
 
     private static bool CertificationForbidsAnnotations(PdfDocument document)
     {

@@ -17,6 +17,7 @@ Broadside.Layout.Flow.BarcodeKind.Code39 = 2 -> Broadside.Layout.Flow.BarcodeKin
 Broadside.Layout.Flow.BarcodeKind.DataMatrix = 6 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeKind.Ean13 = 3 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeKind.Gs1128 = 1 -> Broadside.Layout.Flow.BarcodeKind
+Broadside.Layout.Flow.BarcodeKind.Pdf417 = 7 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeKind.QrCode = 5 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeKind.UpcA = 4 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeOptions
@@ -43,6 +44,7 @@ static Broadside.Layout.Flow.Barcode.Code39(string! data, bool checkDigit = fals
 static Broadside.Layout.Flow.Barcode.DataMatrix(string! data) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.Ean13(string! digits) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.Gs1128(string! data) -> Broadside.Layout.Flow.Barcode!
+static Broadside.Layout.Flow.Barcode.Pdf417(string! data, int errorCorrectionLevel = 2) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.QrCode(string! data) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.QrCode(string! data, Broadside.Layout.Flow.QrErrorCorrection level) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.QrCode(System.ReadOnlySpan<byte> data) -> Broadside.Layout.Flow.Barcode!

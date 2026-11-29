@@ -7,6 +7,8 @@
     <ProjectReference Include="../../src/Broadside.Rendering/Broadside.Rendering.csproj" />
     <ProjectReference Include="../Broadside.TestSupport/Broadside.TestSupport.csproj" />
     <PackageReference Include="xunit.v3" />
+    <!-- An independent decoder for the barcode round trips (issue #734); test-only, never referenced by src/. -->
+    <PackageReference Include="ZXing.Net" />
   </ItemGroup>
 
   <ItemGroup>

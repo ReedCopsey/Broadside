@@ -169,10 +169,12 @@ c.Barcode(Barcode.QrCode("https://example.com/orders/2026-0042"), 30.Mm, 30.Mm);
 c.Barcode(Barcode.Gs1128("(01)09501101530003(17)250101(10)ABC123"), 80.Mm, 22.Mm, "Shipping label barcode");
 c.Barcode(Barcode.Ean13("590123412345"), 40.Mm, 25.Mm).AlignRight();               // the check digit is added
 c.Barcode(Barcode.DataMatrix("PO 4500012345"), 15.Mm, 15.Mm, options: new BarcodeOptions().WithQuietZone(false));
+c.Barcode(Barcode.Pdf417("M1DOE/JANE EABC123 LAXJFKAA 0123 330Y012A0042 100", errorCorrectionLevel: 4), 70.Mm, 25.Mm);
 ```
 
-- `Barcode.Code128`, `Gs1128`, `Code39`, `Ean13`, `UpcA`, `QrCode` and `DataMatrix` encode when called and throw `ArgumentException` naming the character or length that cannot be encoded, such as a lowercase letter in Code 39 or text too long for the largest QR code.
+- `Barcode.Code128`, `Gs1128`, `Code39`, `Ean13`, `UpcA`, `QrCode`, `DataMatrix` and `Pdf417` encode when called and throw `ArgumentException` naming the character or length that cannot be encoded, such as a lowercase letter in Code 39 or text too long for the largest QR code.
 - Code 128 switches code sets to keep the symbol short. QR codes take the smallest version that holds the data, mix numeric, alphanumeric and byte segments, and try all eight masks; `QrErrorCorrection` sets the level (Medium by default). Text outside Latin-1 is written as UTF-8 after an ECI header.
+- PDF417 compacts digit runs, text and bytes, takes an error correction level from 0 to 8 (2 by default), and picks rows and columns for a symbol about three times as wide as it is tall.
 - A barcode is a `Figure`. Its alternate text defaults to the kind and the data; pass your own when the data means nothing read aloud. Linear symbols print their digits under the bars in the current style's font.
 - The box includes the quiet zone, the light margin scanners need, unless `WithQuietZone(false)` says the page already leaves it. A two-dimensional symbol keeps square modules and is centered in its box.
 

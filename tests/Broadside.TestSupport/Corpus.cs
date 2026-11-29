@@ -96,6 +96,8 @@ public static class Corpus
         "functions.pdf",
         "optional-content.pdf",
         "optional-content-pages.pdf",
+        "optional-content-pattern.pdf",
+        "optional-content-type3.pdf",
         "embedded-files.pdf",
         "collection-portfolio.pdf",
         "associated-files.pdf",

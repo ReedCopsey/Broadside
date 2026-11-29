@@ -1,9 +1,13 @@
 using System.Runtime.InteropServices;
 using Broadside.Graphics;
+using Broadside.Objects;
 
 namespace Broadside.Content;
 
-/// <summary>Top-level runs that content rewriting needs beside a page's: a form XObject's own content.</summary>
+/// <summary>
+/// Top-level runs that content rewriting needs beside a page's: a form XObject's own content, and a tiling pattern's cell or a Type 3
+/// glyph description.
+/// </summary>
 internal sealed partial class ContentInterpreter
 {
     /// <summary>
@@ -44,5 +48,34 @@ internal sealed partial class ContentInterpreter
         SetFrame(ref CollectionsMarshal.AsSpan(_frames)[0], form.Stream, matrix);
         Execute(_context.GetContent(form.Stream).Span);
         End();
+    }
+    /// <summary>
+    /// Runs <paramref name="content"/>, the content of <paramref name="stream"/>, as a top-level run of kind <paramref name="kind"/>
+    /// from the initial graphics state with names resolving in <paramref name="resources"/>: a tiling pattern's cell (§8.7.3.1,
+    /// <see cref="ContentRunKind.Pattern"/>) or a Type 3 glyph description (§9.6.4, <see cref="ContentRunKind.Type3Glyph"/>, whose
+    /// first operator is then <c>d0</c> or <c>d1</c>, Table 111). For an editor that rewrites the stream once for every use of it, so
+    /// no pattern space or glyph space is set up.
+    /// </summary>
+    internal static void RunStream(ReadOnlySpan<byte> content, CosStream stream, CosReference? reference, CosDictionary? resources, ContentRunKind kind,
+        PdfDocument document, ContentProcessor processor, ContentOptions options)
+    {
+        ContentInterpreter interpreter = Rent();
+        try
+        {
+            interpreter.Prepare(document, page: null, processor, options, reference);
+            interpreter._context.RunKind = kind;
+            interpreter._context.Resources = resources;
+            interpreter._context.ContentStream = stream;
+            interpreter._parts.Add(new ContentPart(0, reference));
+            interpreter.Start();
+            interpreter.SetFrame(ref CollectionsMarshal.AsSpan(interpreter._frames)[0], stream, Matrix.Identity);
+            interpreter._glyphHeadPending = kind == ContentRunKind.Type3Glyph;
+            interpreter.Execute(content);
+            interpreter.End();
+        }
+        finally
+        {
+            interpreter.Release();
+        }
     }
 }

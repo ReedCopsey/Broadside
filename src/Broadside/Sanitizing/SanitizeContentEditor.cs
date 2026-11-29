@@ -5,8 +5,9 @@ using Broadside.Objects;
 namespace Broadside.Sanitizing;
 
 /// <summary>
-/// The content pass of sanitizing: one run per page, form XObject and annotation appearance removes what optional content hides
-/// and, when asked, text in rendering mode 3, keeping every effect hidden content has on the graphics state (ISO 32000-2 §8.11.3.1).
+/// The content pass of sanitizing: one run per page, form XObject, annotation appearance, tiling pattern cell and Type 3 glyph
+/// description removes what optional content hides and, when asked, text in rendering mode 3, keeping every effect hidden content
+/// has on the graphics state (ISO 32000-2 §8.11.3.1).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -18,8 +19,8 @@ namespace Broadside.Sanitizing;
 /// </para>
 /// <para>
 /// Invisible text (§9.3.6, Table 104, mode 3): the whole operator is replaced the same way, since the rendering mode applies to the
-/// whole operator. Mode 7 adds to the clip and is kept. Nested content (forms, Type 3 glyphs) is not entered: each form is
-/// rewritten in a run of its own. A reused editor allocates nothing per operator.
+/// whole operator. Mode 7 adds to the clip and is kept. Nested content (forms, tiling patterns, Type 3 glyphs) is not entered:
+/// each form, pattern cell and glyph description is rewritten in a run of its own. A reused editor allocates nothing per operator.
 /// </para>
 /// </remarks>
 internal sealed class SanitizeContentEditor : ContentEditor
@@ -27,9 +28,11 @@ internal sealed class SanitizeContentEditor : ContentEditor
     private static readonly CosName XObjectKey = new("XObject");
     private static readonly CosName OptionalContentKey = new("OC");
     private static readonly CosName AlternatesKey = new("Alternates");
+    private static readonly CosName ImageKey = new("Image");
+    private static readonly CosName SubtypeKey = new("Subtype");
 
     private readonly ContentWriter _writer = new();
-    private readonly Dictionary<CosStream, bool> _hiddenObjects = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<CosStream, (bool Hidden, CosObject? Alternate)> _objects = new(ReferenceEqualityComparer.Instance);
     private readonly PdfDocument _document;
     private readonly PdfOptionalContentProperties? _properties;
     private readonly PdfOptionalContentState? _state;
@@ -67,24 +70,49 @@ internal sealed class SanitizeContentEditor : ContentEditor
     /// <summary>Gets the number of text-showing operators in rendering mode 3 removed.</summary>
     public int InvisibleOperators { get; private set; }
 
-    /// <summary>Whether an XObject's own <c>OC</c> is off in the default configuration (§8.11.3.3); an image with alternates is left to them (§8.9.5.4).</summary>
-    public bool IsHidden(CosStream stream)
+    /// <summary>
+    /// Whether an XObject's own <c>OC</c> is off in the default configuration (§8.11.3.3), so nothing a <c>Do</c> of it paints shows:
+    /// for an image with alternates, also none of them stands in for it (§8.9.5.4 c, <see cref="ShownAlternate"/>).
+    /// </summary>
+    public bool IsHidden(CosStream stream) => _removeHidden && Classify(stream).Hidden;
+
+    /// <summary>
+    /// The <c>Image</c> entry of the alternate a <c>Do</c> of <paramref name="stream"/> paints on screen in place of the base image,
+    /// whose own <c>OC</c> is off (§8.9.5.4 c: the first alternate without <c>OC</c> or with visible optional content), or
+    /// <see langword="null"/> when the base image is painted or nothing is.
+    /// </summary>
+    public CosObject? ShownAlternate(CosStream stream) => _removeHidden ? Classify(stream).Alternate : null;
+
+    private (bool Hidden, CosObject? Alternate) Classify(CosStream stream)
     {
-        if (!_removeHidden)
+        if (_objects.TryGetValue(stream, out (bool Hidden, CosObject? Alternate) known))
         {
-            return false;
+            return known;
         }
 
-        if (!_hiddenObjects.TryGetValue(stream, out bool hidden))
+        CosDictionary dictionary = stream.Dictionary;
+        (bool Hidden, CosObject? Alternate) result = default;
+        if (dictionary.TryGetValue(OptionalContentKey, out CosObject? group) && !_properties!.IsVisible(group, _state!))
         {
-            CosDictionary dictionary = stream.Dictionary;
-            hidden = dictionary.TryGetValue(OptionalContentKey, out CosObject? group)
-                && !dictionary.ContainsKey(AlternatesKey)
-                && !_properties!.IsVisible(group, _state!);
-            _hiddenObjects[stream] = hidden;
+            result = (true, null);
+            if (_document.Resolve(dictionary.GetValueOrDefault(SubtypeKey)) is CosName { Value: "Image" }
+                && _document.Resolve(dictionary.GetValueOrDefault(AlternatesKey)) is CosArray alternates)
+            {
+                foreach (CosObject element in alternates)
+                {
+                    if (_document.Resolve(element) is CosDictionary alternate && alternate.TryGetValue(ImageKey, out CosObject? image)
+                        && _document.Resolve(image) is CosStream
+                        && (!alternate.TryGetValue(OptionalContentKey, out CosObject? alternateGroup) || _properties.IsVisible(alternateGroup, _state!)))
+                    {
+                        result = (false, image);
+                        break;
+                    }
+                }
+            }
         }
 
-        return hidden;
+        _objects[stream] = result;
+        return result;
     }
 
     public override void BeginRun(ContentContext context)

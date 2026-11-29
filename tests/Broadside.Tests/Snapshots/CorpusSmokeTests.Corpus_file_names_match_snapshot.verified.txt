@@ -113,6 +113,8 @@
   object-metadata.pdf,
   object-stream.pdf,
   optional-content-pages.pdf,
+  optional-content-pattern.pdf,
+  optional-content-type3.pdf,
   optional-content.pdf,
   outline-broken.pdf,
   outline-full.pdf,

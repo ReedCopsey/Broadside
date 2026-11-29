@@ -6,6 +6,7 @@ namespace Broadside.Rendering.Tests;
 /// Issue #731: a file saved with font subsets merged renders every page pixel for pixel as the original through the software
 /// rasterizer. ISO 32000-2 §9.9.2 (the merged subset holds every glyph each page shows, by CID, with its outline and width).
 /// </summary>
+[Collection(HeavyTestCollection.Name)]
 public sealed class FontSubsetMergeRenderTests
 {
     [Fact]

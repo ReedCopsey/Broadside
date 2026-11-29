@@ -68,6 +68,7 @@ public static class DiagnosticCatalog
             .. LayoutDiagnostics.Codes,
             .. RedactionDiagnostics.Codes,
             .. SvgDiagnostics.Codes,
+            .. TextEditDiagnostics.Codes,
         ];
 
         public static readonly FrozenDictionary<string, DiagnosticCode> ByName = All.ToFrozenDictionary(code => code.Name, StringComparer.Ordinal);

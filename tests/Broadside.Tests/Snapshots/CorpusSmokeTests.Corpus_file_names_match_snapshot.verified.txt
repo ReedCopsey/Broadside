@@ -158,6 +158,7 @@
   text-nonembedded-substitute.pdf,
   text-opentype-cff-embedded.pdf,
   text-render-modes.pdf,
+  text-replace.pdf,
   text-rotated.pdf,
   text-standard14-alias.pdf,
   text-standard14-differences.pdf,

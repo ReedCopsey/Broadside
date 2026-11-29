@@ -105,4 +105,7 @@ public enum DiagnosticArea
 
     /// <summary>Importing SVG as a form XObject (<see cref="SvgDiagnostics"/>; ISO 32000-2 §8.10, SVG 1.1).</summary>
     Svg,
+
+    /// <summary>Replacing and deleting text in existing page content (<see cref="TextEditDiagnostics"/>; ISO 32000-2 §9.4.3 and §14.9.4).</summary>
+    TextEdit,
 }

@@ -632,3 +632,8 @@ Svg	SvgStyleInvalid	Warning	SVG 1.1 §6.3
 Svg	SvgImageInvalid	Warning	SVG 1.1 §5.7
 Svg	SvgFontNotFound	Warning	ISO 32000-2 §9.6.2
 Svg	SvgTextNotEncodable	Warning	ISO 32000-2 §9.4.3
+TextEdit	TextEditFallbackFont	Warning	ISO 32000-2 §9.9.2
+TextEdit	TextEditReplacementTextRemoved	Warning	ISO 32000-2 §14.9.4
+TextEdit	TextEditToUnicodeExtended	Warning	ISO 32000-2 §9.10.3
+TextEdit	TextEditMatchNotLocated	Warning	ISO 32000-2 §9.4.3
+TextEdit	TextEditNotEncodable	Warning	ISO 32000-2 §9.4.3

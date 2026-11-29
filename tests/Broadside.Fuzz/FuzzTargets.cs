@@ -127,6 +127,7 @@ internal static class FuzzTargets
         ["content-rewrite"] = ContentRewriteTarget.Target,
         ["redact"] = RedactTarget.Target,
         ["sanitize"] = SanitizeTarget.Target,
+        ["text-replace"] = TextReplaceTarget.Target,
         ["icc-profile"] = IccProfileTarget.Target,
         ["rasterize"] = RasterizeTarget.Target,
         ["rasterize-page"] = RasterizePageTarget.Target,

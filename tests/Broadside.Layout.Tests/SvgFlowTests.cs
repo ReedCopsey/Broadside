@@ -89,11 +89,11 @@ public sealed class SvgFlowTests
     }
 
     [Fact]
-    public void Svg_sources_are_sniffed_from_xml_declarations_and_refused_when_neither_svg_png_nor_jpeg()
+    public void Svg_sources_are_sniffed_from_xml_declarations_and_refused_when_no_supported_format()
     {
         _ = ImageSource.FromBytes(Encoding.UTF8.GetBytes("<?xml version=\"1.0\"?>\n" + Logo));
         _ = ImageSource.FromBytes(Encoding.UTF8.GetBytes("﻿  " + Logo));
-        Assert.Throws<ArgumentException>(() => ImageSource.FromBytes("GIF89a"u8.ToArray()));
+        Assert.Throws<ArgumentException>(() => ImageSource.FromBytes("RIFF\0\0\0\0WEBP"u8.ToArray())); // GIF, TIFF and BMP are accepted since #642
     }
 
     [Fact]

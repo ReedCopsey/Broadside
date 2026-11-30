@@ -61,6 +61,7 @@
     "Broadside.Benchmarks.ColorFilterBenchmarks.ReplayDark(Page: \"paths\")": 0,
     "Broadside.Benchmarks.ColorFilterBenchmarks.ReplayGrayscale(Page: \"images\")": 0,
     "Broadside.Benchmarks.ColorFilterBenchmarks.ReplayGrayscale(Page: \"paths\")": 0,
+    "Broadside.Benchmarks.CompareOverlayBenchmarks.ComposeTile": 0,
     "Broadside.Benchmarks.CompositingBenchmarks.Replay(Dpi: 300)": 0,
     "Broadside.Benchmarks.CompositingBenchmarks.Replay(Dpi: 72)": 0,
     "Broadside.Benchmarks.CompositingRowBenchmarks.FillRow": 0,

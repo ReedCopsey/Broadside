@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Hyphenation patterns for Broadside's flow layout: the hyph-utf8 TeX patterns of 59 languages and spellings whose licenses are permissive (MIT, BSD-3-Clause, the GNU all-permissive license, the Unlicense, the Unicode-style data files license and public domain), compiled to tries and loaded one language at a time on first use. Wire it in with DocumentBuilder.WithHyphenation(HyphenationPatterns.Default). No native dependencies.</Description>
+    <RootNamespace>Broadside.Layout.Flow</RootNamespace>
+    <!-- Issue #675: the package carries pattern files under their own permissive licenses (Data/LICENSE.md). -->
+    <PackageLicenseExpression>MIT AND BSD-3-Clause AND FSFAP AND Unlicense</PackageLicenseExpression>
+    <!-- Not published yet: nothing to validate against until its first release. -->
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Broadside.Layout/Broadside.Layout.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="The compiled hyph-utf8 patterns, one Deflate-compressed trie per language, written by tools/HyphenationCompiler">
+    <EmbeddedResource Include="Patterns/*.deflate" LogicalName="Broadside.Layout.Hyphenation.%(Filename)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Licenses that travel with the data">
+    <None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+    <None Include="Data/LICENSE.md" Pack="true" PackagePath="licenses/hyph-utf8/" />
+  </ItemGroup>
+
+</Project>

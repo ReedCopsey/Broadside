@@ -55,6 +55,7 @@ internal sealed partial class DocumentAssembler
             StrikeThrough = false,
             Alignment = TextAlignment.Left,
             Language = context.Language,
+            Hyphenation = context.Hyphenation,
         }.Merge(_theme.Body);
         for (int level = 1; level <= 6; level++)
         {
@@ -812,7 +813,8 @@ internal sealed partial class DocumentAssembler
             full.FirstLineIndent?.ToPoints() ?? 0,
             full.SpaceBefore?.ToPoints() ?? 0,
             full.SpaceAfter?.ToPoints() ?? 0,
-            full.Shaping);
+            full.Shaping,
+            HyphenationOf(full));
         if (!_paragraphStyles.TryGetValue(key, out ParagraphStyle? style))
         {
             style = new ParagraphStyle(font, key.Size)
@@ -826,10 +828,23 @@ internal sealed partial class DocumentAssembler
                 style = style.WithShaping(shaping);
             }
 
+            if (key.Hyphenation is { } hyphenation)
+            {
+                // The language picks the hyphenator, so it is part of the key only for hyphenated paragraphs.
+                style = style.WithHyphenation(hyphenation).WithHyphenationLanguage(key.Language);
+            }
+
             _paragraphStyles.Add(key, style);
         }
 
         return style;
+    }
+
+    /// <summary>The hyphenation a resolved style asks for: <c>Hyphenate()</c> stands for the document's; none when there is no hyphenator.</summary>
+    private (Hyphenation? Hyphenation, string? Language) HyphenationOf(Style full)
+    {
+        Hyphenation? hyphenation = ReferenceEquals(full.Hyphenation, Hyphenation.Inherit) ? _context.Hyphenation : full.Hyphenation;
+        return hyphenation is null || hyphenation.Languages.Count == 0 ? (null, null) : (hyphenation, full.Language);
     }
 
     private static bool NeedsStyle(Style full) => Visible(full.Color) is not null || full.Underline == true || full.StrikeThrough == true;
@@ -926,5 +941,10 @@ internal sealed partial class DocumentAssembler
 
     private readonly record struct TextKey(PdfCanvasFont Font, double Size, PdfColor? Color, bool Underline, bool StrikeThrough, TextShaping? Shaping);
 
-    private readonly record struct ParagraphKey(PdfCanvasFont Font, double Size, double LineHeight, TextAlignment Alignment, double FirstLineIndent, double SpaceBefore, double SpaceAfter, TextShaping? Shaping);
+    private readonly record struct ParagraphKey(PdfCanvasFont Font, double Size, double LineHeight, TextAlignment Alignment, double FirstLineIndent, double SpaceBefore, double SpaceAfter, TextShaping? Shaping, (Hyphenation? Hyphenation, string? Language) Hyphenating)
+    {
+        public Hyphenation? Hyphenation => Hyphenating.Hyphenation;
+
+        public string? Language => Hyphenating.Language;
+    }
 }

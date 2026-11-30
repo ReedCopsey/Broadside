@@ -188,6 +188,50 @@ canvas.DrawBarcode(Barcode.Code128("INV-2026-0042"), new PdfRectangle(400, 720, 
 
 On a bare canvas the human-readable text needs a font from `WithFont`; without one, only the bars are drawn.
 
+## Hyphenation
+
+Justified text and narrow columns look gappy without hyphenation, and a long compound word can overflow a table cell. Add the
+`Broadside.Layout.Hyphenation` package and turn it on for the document; each word is hyphenated by the patterns of its language.
+
+```csharp
+using PdfDocument pdf = PdfDocument.Create(doc => doc
+    .WithLanguage("en-US")
+    .WithHyphenation(HyphenationPatterns.Default)
+    .Content(c =>
+    {
+        c.Paragraph("Hyphenation lets justified paragraphs in narrow columns avoid enormous gaps.").Justify();
+        c.Paragraph("Die Donaudampfschifffahrtsgesellschaft veröffentlicht Fahrpläne.").Language("de");
+        c.Paragraph("SKU-2026-0042 and other codes stay whole.").Hyphenate(false);
+    }));
+```
+
+- A word breaks at a hyphenation point only when it does not fit the line, so text that fits lays out exactly as without
+  hyphenation. The break shows a hyphen, like a soft hyphen (U+00AD) you type yourself, and the word reads back whole: text
+  extraction, search and copy return `Donaudampfschifffahrtsgesellschaft`, not two halves.
+- The language comes from the run, then the paragraph, then what it inherits from groups, sections and `WithLanguage`. Lookup drops
+  subtags from the end, so `de-CH` and `de-AT` use the `de` patterns. A language with no patterns is not hyphenated.
+- Only words of letters are hyphenated. A word that already has a hyphen or soft hyphen keeps your points only; right-to-left and
+  ideographic text, numbers, codes and addresses are left alone.
+- `Hyphenation` sets the limits: `WithMaxConsecutiveLines` (2 by default) stops a third hyphenated line in a row, and
+  `WithMinWordLength` (5) skips short words. `Hyphenate(false)` on a paragraph or group turns it off there, `Hyphenate()` back on.
+- Bring your own patterns with `Hyphenator.FromPatterns("en-US", patterns, exceptions)` (TeX pattern syntax, such as a hyph-utf8
+  `.pat.txt` file) and register them with `Hyphenation.None.WithHyphenator(...)`. `Save` and `Hyphenator.Open` keep them compiled.
+  Outside the builder, `ParagraphStyle.WithHyphenation` does the same for a `Paragraph`.
+
+The package bundles the hyph-utf8 patterns whose licenses are permissive, each loaded the first time a word of its language is
+hyphenated: Afrikaans (`af`), Assamese (`as`), Belarusian (`be`), Bulgarian (`bg`), Bengali (`bn`), Coptic (`cop`), Church Slavonic
+(`cu`), Welsh (`cy`), Danish (`da`), German in reformed (`de-1996`, also `de`), traditional (`de-1901`) and Swiss traditional
+(`de-CH-1901`) spelling, monotonic and polytonic Greek (`el-monoton`, also `el`, and `el-polyton`), British and American English
+(`en-GB`, `en-US`, also `en`), Spanish (`es`), Estonian (`et`), Basque (`eu`), Finnish school hyphenation (`fi-x-school`), French (`fr`), Friulian
+(`fur`), Irish (`ga`), Galician (`gl`), Ancient Greek (`grc`), Gujarati (`gu`), Hindi (`hi`), Croatian (`hr`), Italian (`it`), Georgian (`ka`), Kazakh
+(`kk`), Kannada (`kn`), Latin (`la`, `la-x-classic`, `la-x-liturgic`), Lithuanian (`lt`), Malayalam (`ml`), Mongolian (`mn-Cyrl`,
+also `mn`), Marathi (`mr`), Ethiopic scripts (`mul-Ethi`), Norwegian Bokmål and Nynorsk (`nb`, also `no`, and `nn`), Dutch (`nl`),
+Occitan (`oc`), Odia (`or`), Punjabi (`pa`), Pali (`pi`), Polish (`pl`), Portuguese (`pt`), Romansh (`rm`), Sanskrit (`sa`), Slovak
+(`sk`), Slovenian (`sl`), Albanian (`sq`), Tamil (`ta`), Telugu (`te`), Turkmen (`tk`), Ukrainian (`uk`) and Pinyin (`zh-Latn-pinyin`).
+Languages whose patterns are under LPPL, GPL, LGPL or MPL only (among them Catalan, Czech, Russian, Swedish, Turkish and Hungarian)
+are not bundled; load them yourself with `Hyphenator.FromPatterns` if their license suits you. The package's
+`licenses/hyph-utf8/LICENSE.md` lists each file's license and authors.
+
 ## Columns, components and themes
 
 `Columns` places blocks side by side, without pretending to be a table: each column is tagged as one `Div`, read in column order.

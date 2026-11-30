@@ -1,0 +1,68 @@
+﻿== shown ==
+Die Donaudampf-
+schifffahrtsgesell-
+schaft
+veröffentlicht re-
+gelmäßig Fahrpläne
+für Schiffsreisen
+auf der Donau.
+== extracted ==
+Die Donaudampfschifffahrtsgesellschaft
+veröffentlicht regelmäßig
+Fahrpläne
+für Schiffsreisen
+auf der Donau.
+== content ==
+BT
+/F1 10 Tf
+30 Tw
+1 0 0 1 72 519.64 Tm
+(Die ) Tj
+/Span << /ActualText (Donaudampfschifffahrtsgesellschaft) >> BDC
+(Donaudampf-) Tj
+EMC
+ET
+BT
+/F1 10 Tf
+0 Tw
+1 0 0 1 72 507.64 Tm
+/Span << /ActualText () >> BDC
+(schifffahrtsgesell-) Tj
+EMC
+ET
+BT
+/F1 10 Tf
+1 0 0 1 72 495.64 Tm
+/Span << /ActualText () >> BDC
+(schaft) Tj
+EMC
+ET
+BT
+/F1 10 Tf
+12 Tw
+1 0 0 1 72 483.64 Tm
+(ver\366ffentlicht ) Tj
+/Span << /ActualText (\376\377\000r\000e\000g\000e\000l\000m\000\344\000\337\000i\000g) >> BDC
+(re-) Tj
+EMC
+ET
+BT
+/F1 10 Tf
+1 0 0 1 72 471.64 Tm
+/Span << /ActualText () >> BDC
+(gelm\344\337ig) Tj
+EMC
+( Fahrpl\344ne) Tj
+ET
+BT
+/F1 10 Tf
+18 Tw
+1 0 0 1 72 459.64 Tm
+(f\374r Schiffsreisen) Tj
+ET
+BT
+/F1 10 Tf
+0 Tw
+1 0 0 1 72 447.64 Tm
+(auf der Donau.) Tj
+ET

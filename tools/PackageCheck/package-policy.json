@@ -52,6 +52,13 @@
         "licenses/mapping-resources-pdf/LICENSE.txt"
       ]
     },
+    "Broadside.Layout.Hyphenation": {
+      "license": "MIT AND BSD-3-Clause AND FSFAP AND Unlicense",
+      "files": [
+        "THIRD-PARTY-NOTICES.txt",
+        "licenses/hyph-utf8/LICENSE.md"
+      ]
+    },
     "Broadside.Rendering.Skia": {
       "$comment": "A backend may depend on its platform library and nothing else.",
       "dependencies": [ "@microsoft-managed", "SkiaSharp" ]

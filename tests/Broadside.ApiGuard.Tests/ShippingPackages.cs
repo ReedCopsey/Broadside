@@ -18,6 +18,7 @@ internal static class ShippingPackages
         "Broadside.Fonts.Cmaps",
         "Broadside.Fonts.Standard14",
         "Broadside.Layout",
+        "Broadside.Layout.Hyphenation",
         "Broadside.Viewer",
         "Broadside.Viewer.Avalonia",
         "Broadside.Viewer.Blazor",
@@ -41,6 +42,12 @@ internal static class ShippingPackages
 
     /// <summary>Every v1 shipping package.</summary>
     public static IEnumerable<string> All => Reflected.Concat(Platform);
+
+    /// <summary>
+    /// Packages added since the last release (#675: Broadside.Layout.Hyphenation is new in 1.1): their whole surface is still in
+    /// <c>PublicAPI.Unshipped.txt</c>, so their <c>PublicAPI.Shipped.txt</c> holds no member until the release moves it there.
+    /// </summary>
+    public static readonly string[] Unreleased = ["Broadside.Layout.Hyphenation"];
 
     private static readonly Lazy<Assembly[]> LoadedAssemblies = new(() => [.. Reflected.Select(name => Assembly.Load(new AssemblyName(name)))]);
 

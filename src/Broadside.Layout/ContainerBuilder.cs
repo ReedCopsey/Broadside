@@ -844,6 +844,19 @@ public readonly ref struct ParagraphElement
         return this;
     }
 
+    /// <summary>
+    /// Turns automatic hyphenation of the element on (with the document's hyphenators, <see cref="DocumentBuilder.WithHyphenation"/>)
+    /// or off.
+    /// </summary>
+    /// <param name="enabled">Whether to hyphenate.</param>
+    /// <returns>This builder.</returns>
+    /// <remarks>ISO 32000-2 §14.9.4.</remarks>
+    public ParagraphElement Hyphenate(bool enabled = true)
+    {
+        Local = Local with { Hyphenation = enabled ? Flow.Hyphenation.Inherit : Flow.Hyphenation.None };
+        return this;
+    }
+
     /// <summary>Keeps the element on the same page as the element after it (a heading with its first paragraph).</summary>
     /// <returns>This builder.</returns>
     public ParagraphElement KeepWithNext()
@@ -1315,6 +1328,19 @@ public readonly ref struct GroupElement
     public GroupElement AlignRight()
     {
         Scope = Scope with { Alignment = TextAlignment.Right };
+        return this;
+    }
+
+    /// <summary>
+    /// Turns automatic hyphenation of the group's paragraphs on (with the document's hyphenators,
+    /// <see cref="DocumentBuilder.WithHyphenation"/>) or off.
+    /// </summary>
+    /// <param name="enabled">Whether to hyphenate.</param>
+    /// <returns>This builder.</returns>
+    /// <remarks>ISO 32000-2 §14.9.4.</remarks>
+    public GroupElement Hyphenate(bool enabled = true)
+    {
+        Scope = Scope with { Hyphenation = enabled ? Flow.Hyphenation.Inherit : Flow.Hyphenation.None };
         return this;
     }
 

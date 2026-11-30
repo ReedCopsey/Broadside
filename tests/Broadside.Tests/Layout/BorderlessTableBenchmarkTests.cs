@@ -19,12 +19,14 @@ namespace Broadside.Tests.Layout;
 public sealed class BorderlessTableBenchmarkTests
 {
     // Measured when the corpus landed (26 files: 24 tables of 1,085 ground-truth cells, and two pages with no table): 1,066 cells
-    // detected, 1,051 found, precision 0.986 and recall 0.969; 24 files exact. The misses: bank-statement (dates 5 points from the
-    // descriptions are read as one column, 26 of 52) and invoice-lines (the subtotal rows, their first column empty, are read as
-    // lines continuing the last item, 22 of 30). No table is found on the two pages that hold none. The floors sit a little below,
-    // so a detection change that loses cells fails here instead of going unnoticed; raise them when detection improves.
-    private const double MinimumPrecision = 0.97;
-    private const double MinimumRecall = 0.95;
+    // detected, 1,051 found, precision 0.986 and recall 0.969; 24 files exact. The misses were bank-statement (dates 5 points from
+    // the descriptions read as one column) and invoice-lines (the subtotal rows, their first column empty, read as lines continuing
+    // the last item). Since issue #754 a change of kind (dates, numbers, text) across narrow white space splits a column and a number
+    // under a number starts a row: 1,085 cells detected, all found, precision and recall 1.000, every file exact. The floors hold
+    // that, so a detection change that loses a cell, or finds one that is not there, fails here instead of going unnoticed.
+    private const double MinimumPrecision = 1.0;
+    private const double MinimumRecall = 1.0;
+    private const int MinimumExact = 26;
 
     private const int MaxShift = 2;
 
@@ -84,6 +86,25 @@ public sealed class BorderlessTableBenchmarkTests
 
         Assert.True(precision >= MinimumPrecision, $"precision {precision:F3} is below {MinimumPrecision:F3}\n{report}");
         Assert.True(recall >= MinimumRecall, $"recall {recall:F3} is below {MinimumRecall:F3}\n{report}");
+        Assert.True(exact >= MinimumExact, $"{exact} files exact, below {MinimumExact}\n{report}");
+    }
+
+    [Theory]
+    [InlineData("bank-statement")]
+    [InlineData("invoice-lines")]
+    public void A_date_close_to_its_description_and_subtotal_rows_with_an_empty_first_cell_read_as_the_ground_truth(string name)
+    {
+        // bank-statement: the descriptions start 5 points after the dates, too little for a gutter, but the words change from dates to
+        // text across that white space in every row. invoice-lines: Subtotal, Tax and Total have an empty first cell and sit under the
+        // last item's description, but their amounts are numbers under its amount, so they are rows of their own.
+        string path = Path.Combine(Folder, name + ".pdf");
+        List<string[]> truth = ParseCsv(File.ReadAllText(Path.ChangeExtension(path, ".csv")));
+        using PdfDocument document = PdfDocument.Open(path);
+        LayoutTable table = Assert.Single(document.ExtractLayout().Tables);
+
+        IReadOnlyList<IReadOnlyList<string>> grid = table.ToGrid();
+
+        Assert.Equal(truth.Select(static row => string.Join('|', row.Select(Normalize))), grid.Select(static row => string.Join('|', row.Select(Normalize))));
     }
 
     /// <summary>The most ground-truth cells the grid holds at their positions, over every shift of up to <see cref="MaxShift"/>.</summary>

@@ -39,6 +39,13 @@ internal sealed class ViewerController : IDisposable
     private const DisplayLayers OverlayLayers = DisplayLayers.Annotations | DisplayLayers.FormFields;
     private const DisplayLayers AllLayers = DisplayLayers.Content | OverlayLayers;
 
+    // The kinds of compare change drawn, in drawing order: whole pages under the words on them (#680).
+    private static readonly CompareChangeKind[] CompareKinds =
+    [
+        CompareChangeKind.PageInserted, CompareChangeKind.PageDeleted, CompareChangeKind.VisualOnly,
+        CompareChangeKind.Replaced, CompareChangeKind.Inserted, CompareChangeKind.Deleted,
+    ];
+
     private ViewerTheme? _theme;
     private ThemeBrushes _brushes = new(ViewerTheme.Light);
     private readonly IViewerHost _host;
@@ -51,6 +58,8 @@ internal sealed class ViewerController : IDisposable
     private FramePart[] _parts = new FramePart[64];
     private VisiblePage[] _visible = new VisiblePage[8];
     private Quad[] _quads = new Quad[64];
+    private DocumentComparison? _comparison; // a compare view's highlights over this view's pages (#680)
+    private DocumentSide _comparisonSide;
     private double _width;
     private double _height;
     private double _ratio = 1;
@@ -1536,6 +1545,7 @@ internal sealed class ViewerController : IDisposable
             }
 
             DrawSearch(context, layout, viewport);
+            DrawComparison(context, layout, viewport);
             DrawSelection(context, layout, viewport);
             DrawToolPreview(context, layout, viewport);
 
@@ -1625,6 +1635,45 @@ internal sealed class ViewerController : IDisposable
             foreach (Quad quad in current.Quads)
             {
                 FillQuad(context, _brushes.CurrentMatch, layout, viewport, current.PageIndex, quad);
+            }
+        }
+    }
+
+    /// <summary>Shows a comparison's changes on this view's side over its pages (a compare view's, #680); <see langword="null"/> hides them.</summary>
+    internal void SetComparison(DocumentComparison? comparison, DocumentSide side)
+    {
+        _comparison = comparison;
+        _comparisonSide = side;
+        WakeFromAnyThread();
+    }
+
+    /// <summary>Draws the frame again without rendering tiles: the comparison's highlights changed (any thread).</summary>
+    internal void RepaintOverlays() => WakeFromAnyThread();
+
+    private void DrawComparison(DrawingContext context, PageLayout layout, in Viewport viewport)
+    {
+        // Compare highlights are an overlay over the tiles, drawn like search matches: one color per kind of change (#680).
+        if (_comparison is not { } comparison)
+        {
+            return;
+        }
+
+        int visible = VisiblePages(layout, viewport);
+        foreach (VisiblePage page in _visible.AsSpan(0, visible))
+        {
+            foreach (CompareChangeKind kind in CompareKinds)
+            {
+                int quads = comparison.GetQuads(_comparisonSide, page.PageIndex, kind, _quads);
+                if (quads > _quads.Length)
+                {
+                    _quads = new Quad[quads * 2];
+                    quads = comparison.GetQuads(_comparisonSide, page.PageIndex, kind, _quads);
+                }
+
+                for (int i = 0; i < quads; i++)
+                {
+                    FillQuad(context, _brushes.Compare(kind), layout, viewport, page.PageIndex, _quads[i]);
+                }
             }
         }
     }
@@ -2139,6 +2188,22 @@ internal sealed class ViewerController : IDisposable
         public IBrush CurrentMatch { get; } = Brush(theme.CurrentMatch);
 
         public ImmutableSolidColorBrush Accent { get; } = Brush(theme.Accent);
+
+        public IBrush CompareInserted { get; } = Brush(theme.CompareInserted);
+
+        public IBrush CompareDeleted { get; } = Brush(theme.CompareDeleted);
+
+        public IBrush CompareReplaced { get; } = Brush(theme.CompareReplaced);
+
+        public IBrush CompareVisual { get; } = Brush(theme.CompareVisual);
+
+        public IBrush Compare(CompareChangeKind kind) => kind switch
+        {
+            CompareChangeKind.Inserted or CompareChangeKind.PageInserted => CompareInserted,
+            CompareChangeKind.Deleted or CompareChangeKind.PageDeleted => CompareDeleted,
+            CompareChangeKind.Replaced => CompareReplaced,
+            _ => CompareVisual,
+        };
 
         // A selected or focused annotation's frame: the accent, a little translucent.
         public ImmutableSolidColorBrush Frame { get; } = Brush(ViewerTheme.WithAlpha(theme.Accent, 0xC0));

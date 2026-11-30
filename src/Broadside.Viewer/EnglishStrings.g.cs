@@ -109,6 +109,7 @@ internal static partial class EnglishStrings
         "common.reset\u001FReset\u001E" +
         "common.save\u001FSave\u001E" +
         "common.show\u001FShow\u001E" +
+        "contentEditing.fontSubstituted\u001FSome characters are shown in a substitute font: the original font has no glyphs for them.\u001E" +
         "files.dataFilter\u001FForm data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*\u001E" +
         "files.exportDataTitle\u001FExport data\u001E" +
         "files.fdfFilter\u001FFDF (*.fdf)|*.fdf\u001E" +
@@ -138,6 +139,12 @@ internal static partial class EnglishStrings
         "forms.required.none\u001FEvery required field has a value.\u001E" +
         "forms.textField\u001FText field\u001E" +
         "history.addAnnotation\u001FAdd annotation\u001E" +
+        "history.contentDelete\u001FDelete content\u001E" +
+        "history.contentEditText\u001FEdit text\u001E" +
+        "history.contentInsertImage\u001FAdd image\u001E" +
+        "history.contentInsertText\u001FAdd text\u001E" +
+        "history.contentMove\u001FMove content\u001E" +
+        "history.contentResize\u001FResize image\u001E" +
         "history.deleteAnnotation\u001FDelete annotation\u001E" +
         "history.deletePage\u001FDelete page\u001E" +
         "history.deletePages\u001FDelete pages\u001E" +

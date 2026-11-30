@@ -38,10 +38,10 @@ internal sealed class FlowReferences
     private readonly HashSet<FlowBlock> _tracked = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<string> _external = new(StringComparer.Ordinal);
     private readonly List<(Paragraph Block, int Level)> _headings = [];
-    private readonly List<Footnote> _footnotes = [];
-    private readonly Dictionary<Footnote, (FootnoteBody Body, FootnoteReference Reference, int Sequence)> _notes = new(ReferenceEqualityComparer.Instance);
+    private List<Footnote>? _footnotes;
+    private Dictionary<Footnote, (FootnoteBody Body, FootnoteReference Reference, int Sequence)>? _notes;
     private readonly FootnoteStyle _footnoteStyle;
-    private Dictionary<Footnote, int> _footnoteNumbers = new(ReferenceEqualityComparer.Instance);
+    private Dictionary<Footnote, int>? _footnoteNumbers;
     private readonly List<(PdfLinkAnnotation Annotation, FlowBlock Target)> _links = [];
     private Dictionary<FlowBlock, Placement> _placed = new(ReferenceEqualityComparer.Instance);
     private Dictionary<FlowBlock, int> _numbers = new(ReferenceEqualityComparer.Instance);
@@ -53,7 +53,7 @@ internal sealed class FlowReferences
     }
 
     /// <summary>Gets whether the flow has footnotes.</summary>
-    public bool HasFootnotes => _footnotes.Count > 0;
+    public bool HasFootnotes => _footnotes is { Count: > 0 };
 
     /// <summary>Gets how the footnotes are numbered and separated.</summary>
     public FootnoteStyle FootnoteStyle => _footnoteStyle;
@@ -204,12 +204,12 @@ internal sealed class FlowReferences
             throw new ArgumentException("A footnote's note holds another footnote; footnotes do not nest.");
         }
 
-        if (_notes.ContainsKey(footnote))
+        if (_notes?.ContainsKey(footnote) == true)
         {
             return;
         }
 
-        int sequence = _footnotes.Count + 1;
+        int sequence = (_footnotes?.Count ?? 0) + 1;
         string number = _footnoteStyle.Format(sequence);
         TextStyle marker = footnote.Style ?? paragraph.Style.TextStyle;
         TextStyle label = footnote.Blocks is [Paragraph { Style.TextStyle: var first }, ..] ? first : marker;
@@ -224,8 +224,8 @@ internal sealed class FlowReferences
         string id = footnote.Id ?? string.Create(CultureInfo.InvariantCulture, $"footnote-{sequence}");
         var body = new FootnoteBody(footnote, label, id);
         var reference = new FootnoteReference(id + "-ref");
-        _footnotes.Add(footnote);
-        _notes.Add(footnote, (body, reference, sequence));
+        (_footnotes ??= []).Add(footnote);
+        (_notes ??= new(ReferenceEqualityComparer.Instance)).Add(footnote, (body, reference, sequence));
         AddAnchor(body.Id!, body, scan.Diagnostics);
         AddAnchor(reference.Id!, reference, scan.Diagnostics);
         scan.InFootnote = true;
@@ -243,23 +243,23 @@ internal sealed class FlowReferences
     }
 
     /// <summary>The note of <paramref name="footnote"/> in this render.</summary>
-    public FootnoteBody NoteOf(Footnote footnote) => _notes[footnote].Body;
+    public FootnoteBody NoteOf(Footnote footnote) => _notes![footnote].Body;
 
     /// <summary>The label <paramref name="footnote"/> shows: its number in the flow, or on its page as the last pass found it.</summary>
     public string FootnoteNumber(Footnote footnote)
     {
-        if (!_notes.TryGetValue(footnote, out var note))
+        if (_notes is null || !_notes.TryGetValue(footnote, out var note))
         {
             return "?";
         }
 
-        return _footnoteStyle.Format(_footnoteNumbers.TryGetValue(footnote, out int number) ? number : note.Sequence);
+        return _footnoteStyle.Format(_footnoteNumbers is not null && _footnoteNumbers.TryGetValue(footnote, out int number) ? number : note.Sequence);
     }
 
     /// <summary>Records where the line citing <paramref name="footnote"/> starts, as the marker's anchor.</summary>
     public void PlaceFootnoteReference(Footnote footnote, int pageNumber, PdfPage? page, double left, double top)
     {
-        if (_notes.TryGetValue(footnote, out var note))
+        if (_notes is not null && _notes.TryGetValue(footnote, out var note))
         {
             Place(note.Reference, pageNumber, page, left, top);
         }
@@ -271,7 +271,7 @@ internal sealed class FlowReferences
     /// </summary>
     private bool RenumberFootnotes()
     {
-        if (!_footnoteStyle.RestartEachPage || _footnotes.Count == 0)
+        if (!_footnoteStyle.RestartEachPage || _footnotes is null || _notes is null)
         {
             return true;
         }
@@ -288,7 +288,7 @@ internal sealed class FlowReferences
 
             int rank = counts[placement.PageNumber] = counts.GetValueOrDefault(placement.PageNumber) + 1;
             numbers[footnote] = rank;
-            int shown = _footnoteNumbers.TryGetValue(footnote, out int previous) ? previous : _notes[footnote].Sequence;
+            int shown = _footnoteNumbers is not null && _footnoteNumbers.TryGetValue(footnote, out int previous) ? previous : _notes[footnote].Sequence;
             converged &= shown == rank;
         }
 

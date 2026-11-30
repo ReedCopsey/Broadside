@@ -27,17 +27,17 @@ internal sealed class FlowContext : IDisposable
     private readonly List<PdfPage> _pages = [];
     private readonly List<object> _open = [];
     private readonly Stack<double> _indents = new();
-    private readonly Stack<double> _rightIndents = new();
+    private Stack<double>? _rightIndents;
     private readonly List<ListMarker> _markers = [];
     private readonly FlowContext? _parent;
     private readonly double[]? _heights;
     private readonly int _drawPage;
     private readonly double _regionLeft;
     private readonly List<DecoratedPage> _templated = [];
-    private readonly List<PlacedFloat> _floats = [];
-    private readonly List<FloatBlock> _pendingFloats = [];
-    private readonly List<PageNote> _pageNotes = [];
-    private readonly List<CarriedNote> _carriedNotes = [];
+    private List<PlacedFloat>? _floats;
+    private List<FloatBlock>? _pendingFloats;
+    private List<PageNote>? _pageNotes;
+    private List<CarriedNote>? _carriedNotes;
     private List<double>? _usedHeights;
     private double _pageLeft;
     private double _bodyBottom;
@@ -242,14 +242,14 @@ internal sealed class FlowContext : IDisposable
     /// <summary>The left edge of the content area, moved right past a left float beside the cursor (<see cref="AddFloat"/>).</summary>
     public double Left
     {
-        get => _floats.Count == 0 ? _left : _left + FloatInset(FloatSide.Left);
+        get => _floats is not { Count: > 0 } ? _left : _left + FloatInset(FloatSide.Left);
         private set => _left = value;
     }
 
     /// <summary>The right edge of the content area, moved left past a right float beside the cursor (<see cref="AddFloat"/>).</summary>
     public double Right
     {
-        get => _floats.Count == 0 ? _right : _right - FloatInset(FloatSide.Right);
+        get => _floats is not { Count: > 0 } ? _right : _right - FloatInset(FloatSide.Right);
         private set => _right = value;
     }
 
@@ -363,7 +363,7 @@ internal sealed class FlowContext : IDisposable
     /// <summary>Narrows the content area by <paramref name="amount"/> on the right, on this page and the next, until <see cref="PopRightIndent"/>.</summary>
     public void PushRightIndent(double amount)
     {
-        _rightIndents.Push(amount);
+        (_rightIndents ??= new()).Push(amount);
         _rightIndent += amount;
         _right -= amount;
     }
@@ -371,7 +371,7 @@ internal sealed class FlowContext : IDisposable
     /// <summary>Undoes the last <see cref="PushRightIndent"/>.</summary>
     public void PopRightIndent()
     {
-        double amount = _rightIndents.Pop();
+        double amount = _rightIndents!.Pop();
         _rightIndent -= amount;
         _right += amount;
     }
@@ -512,7 +512,7 @@ internal sealed class FlowContext : IDisposable
 
             (_usedHeights ??= []).Add(Top - ContentBottom);
             _virtualPage++;
-            _floats.Clear();
+            _floats?.Clear();
             Left = _regionLeft + Indent;
             Bottom = Top - HeightOf(_virtualPage);
             CursorY = Top;
@@ -547,7 +547,7 @@ internal sealed class FlowContext : IDisposable
     /// </summary>
     public void AddFloat(FloatSide side, double inset, double top, double bottom)
     {
-        _floats.Add(new PlacedFloat(side, inset, top, bottom));
+        (_floats ??= []).Add(new PlacedFloat(side, inset, top, bottom));
         _sectionHasContent = true;
         ContentBottom = Math.Min(ContentBottom, bottom);
         if (_parent is not null && _virtualPage == 0 && bottom < Bottom - Tolerance)
@@ -560,6 +560,11 @@ internal sealed class FlowContext : IDisposable
     public double FloatBottom(FloatSide? side)
     {
         double bottom = CursorY;
+        if (_floats is null)
+        {
+            return bottom;
+        }
+
         foreach (PlacedFloat placed in _floats)
         {
             if ((side is null || placed.Side == side) && placed.Bottom < bottom - Tolerance)
@@ -582,7 +587,7 @@ internal sealed class FlowContext : IDisposable
     }
 
     /// <summary>Gets whether a float waits for the next page (<see cref="DeferFloat"/>).</summary>
-    public bool HasPendingFloats => _pendingFloats.Count > 0;
+    public bool HasPendingFloats => _pendingFloats is { Count: > 0 };
 
     /// <summary>
     /// Moves <paramref name="block"/> to the top of the next page, where it is placed when the page starts: what follows it fills the
@@ -590,7 +595,7 @@ internal sealed class FlowContext : IDisposable
     /// </summary>
     public void DeferFloat(FloatBlock block)
     {
-        _pendingFloats.Add(block);
+        (_pendingFloats ??= []).Add(block);
         if (Live)
         {
             Services.Structure?.Reserve(block.StructureType, block, block.Language);
@@ -601,6 +606,11 @@ internal sealed class FlowContext : IDisposable
     private double FloatInset(FloatSide side)
     {
         double inset = 0;
+        if (_floats is null)
+        {
+            return inset;
+        }
+
         foreach (PlacedFloat placed in _floats)
         {
             if (placed.Side == side && CursorY > placed.Bottom + Tolerance && CursorY <= placed.Top + Tolerance)
@@ -636,7 +646,7 @@ internal sealed class FlowContext : IDisposable
         }
 
         EnsurePage();
-        double separator = _pageNotes.Count == 0 ? NoteSeparatorHeight : 0;
+        double separator = _pageNotes is not { Count: > 0 } ? NoteSeparatorHeight : 0;
         var heights = new double[notes.Count];
         double total = separator;
         for (int index = 0; index < notes.Count; index++)
@@ -648,7 +658,7 @@ internal sealed class FlowContext : IDisposable
         // The notes of a page take at most half its body, so a long note leaves room for the text that cites it.
         double limit = (Top - _bodyBottom) / 2;
         double area = limit - (Bottom - _bodyBottom);
-        if (CursorY - lineAdvance - total >= Bottom - Tolerance && total <= area + Tolerance && _carriedNotes.Count == 0)
+        if (CursorY - lineAdvance - total >= Bottom - Tolerance && total <= area + Tolerance && _carriedNotes is not { Count: > 0 })
         {
             for (int index = 0; index < notes.Count; index++)
             {
@@ -670,19 +680,19 @@ internal sealed class FlowContext : IDisposable
         for (int index = 0; index < notes.Count; index++)
         {
             FootnoteBody body = _references.NoteOf(notes[index]);
-            if (_carriedNotes.Count == 0 && heights[index] <= room + Tolerance)
+            if (_carriedNotes is not { Count: > 0 } && heights[index] <= room + Tolerance)
             {
                 AddPageNote(new PageNote(body, [Unbounded], 0, heights[index]));
                 room -= heights[index];
                 continue;
             }
 
-            NoteMeasure split = _carriedNotes.Count == 0 && room > Tolerance ? MeasureNote(body, [room, limit]) : default;
+            NoteMeasure split = _carriedNotes is not { Count: > 0 } && room > Tolerance ? MeasureNote(body, [room, limit]) : default;
             if (split.Parts is null || split.Overflowed || split.Parts[0] <= Tolerance)
             {
                 // Not one line of it fits here: all of it goes to the next page.
                 NoteMeasure whole = MeasureNote(body, [limit]);
-                _carriedNotes.Add(new CarriedNote(body, [limit], whole.Parts));
+                (_carriedNotes ??= []).Add(new CarriedNote(body, [limit], whole.Parts));
                 continue;
             }
 
@@ -691,7 +701,7 @@ internal sealed class FlowContext : IDisposable
             room = 0;
             if (split.Parts.Length > 1)
             {
-                _carriedNotes.Add(new CarriedNote(body, regions, split.Parts) { Next = 1 });
+                (_carriedNotes ??= []).Add(new CarriedNote(body, regions, split.Parts) { Next = 1 });
                 if (Drawing)
                 {
                     Diagnostics.Add(new Diagnostic(
@@ -747,13 +757,18 @@ internal sealed class FlowContext : IDisposable
     /// <summary>Adds a note to the foot of the current page and raises the bottom of the content area above it (and the separator, for the first).</summary>
     private void AddPageNote(PageNote note)
     {
-        Bottom += (_pageNotes.Count == 0 ? NoteSeparatorHeight : 0) + note.Height;
-        _pageNotes.Add(note);
+        Bottom += (_pageNotes is not { Count: > 0 } ? NoteSeparatorHeight : 0) + note.Height;
+        (_pageNotes ??= []).Add(note);
     }
 
     /// <summary>Places the next part of each note continued from the page before at the foot of the page just started.</summary>
     private void PlaceCarriedNotes()
     {
+        if (_carriedNotes is null)
+        {
+            return;
+        }
+
         for (int index = 0; index < _carriedNotes.Count; index++)
         {
             CarriedNote carried = _carriedNotes[index];
@@ -779,7 +794,7 @@ internal sealed class FlowContext : IDisposable
     /// <summary>Draws (or, measuring, places) the notes at the foot of the current page below the separator rule, and forgets them.</summary>
     private void LayOutPageNotes()
     {
-        if (_pageNotes.Count == 0)
+        if (_pageNotes is not { Count: > 0 })
         {
             return;
         }
@@ -818,7 +833,7 @@ internal sealed class FlowContext : IDisposable
     /// <summary>Gives the floats moved past the last line of the flow their page; the flow calls it after its last block.</summary>
     public void FlushPendingFloats()
     {
-        while (PageOpen && (_pendingFloats.Count > 0 || _carriedNotes.Count > 0))
+        while (PageOpen && (_pendingFloats is { Count: > 0 } || _carriedNotes is { Count: > 0 }))
         {
             BreakPage();
         }
@@ -827,7 +842,7 @@ internal sealed class FlowContext : IDisposable
     /// <summary>Places the floats moved to this page at its top, in the order they were declared.</summary>
     private void PlacePendingFloats()
     {
-        if (_pendingFloats.Count == 0)
+        if (_pendingFloats is not { Count: > 0 })
         {
             return;
         }
@@ -1060,7 +1075,7 @@ internal sealed class FlowContext : IDisposable
         }
 
         (double bottom, double top) = _template.BodyFor(PageCount, first);
-        _floats.Clear();
+        _floats?.Clear();
         Left = setup.Margins.Left + Indent;
         Right = setup.Width - setup.Margins.Right - _rightIndent;
         Bottom = bottom;

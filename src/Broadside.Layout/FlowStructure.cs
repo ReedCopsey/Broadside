@@ -58,8 +58,8 @@ internal sealed class FlowStructure : IStructureSink
     private readonly Dictionary<TableCell, PdfStructureElement> _cells = [];
     private readonly Dictionary<Table, Table.HeaderIndex> _tables = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<FlowBlock, PdfStructureElement> _blocks = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<object, Node> _reserved = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<Footnote, (PdfStructureElement? Marker, PdfStructureElement? Note)> _footnotes = new(ReferenceEqualityComparer.Instance);
+    private Dictionary<object, Node>? _reserved;
+    private Dictionary<Footnote, (PdfStructureElement? Marker, PdfStructureElement? Note)>? _footnotes;
     private PdfPage? _page;
     private int _ids;
 
@@ -148,7 +148,7 @@ internal sealed class FlowStructure : IStructureSink
         }
 
         var node = new Node(structureType, owner, language, NodeKind.Container, parent) { Reserved = true };
-        _reserved[owner] = node;
+        (_reserved ??= new(ReferenceEqualityComparer.Instance))[owner] = node;
         _ = Materialize(node);
     }
 
@@ -244,7 +244,7 @@ internal sealed class FlowStructure : IStructureSink
             return;
         }
 
-        if (owner is not null && _reserved.TryGetValue(owner, out Node? reserved) && reserved.Type == type)
+        if (owner is not null && _reserved is not null && _reserved.TryGetValue(owner, out Node? reserved) && reserved.Type == type)
         {
             // Drawn away from where it was declared (a float on the next page, a footnote at the page foot): its element is already in place.
             _stack.Add(reserved);
@@ -462,7 +462,7 @@ internal sealed class FlowStructure : IStructureSink
             return;
         }
 
-        (PdfStructureElement? Marker, PdfStructureElement? Note) known = _footnotes.GetValueOrDefault(footnote);
+        (PdfStructureElement? Marker, PdfStructureElement? Note) known = (_footnotes ??= new(ReferenceEqualityComparer.Instance)).GetValueOrDefault(footnote);
         known = (marker ?? known.Marker, note ?? known.Note);
         _footnotes[footnote] = known;
         if (known is { Marker: { Reference: { } from } markerElement, Note: { Reference: { } to } noteElement })

@@ -161,6 +161,36 @@ public sealed class SanitizeTests
         Assert.Empty(document.Pages[0].Annotations);
     }
 
+    /// <summary>
+    /// A link's action, the value of a damaged one's entry: a script that is the <c>Next</c> of a typeless dictionary below a kept
+    /// action (the <c>sanitize</c> fuzz finding of run 46271387925, a mutation of <c>actions-all.pdf</c>), or one behind a
+    /// <c>Next</c> array mixing a number, a typeless dictionary and an action of no known type.
+    /// </summary>
+    public static TheoryData<string> ScriptsBelowDamagedLinks => new(
+        "<< /S /GoTo /D [3 0 R /Fit] /A << /Next << /S /JavaScript /JS (app.alert\\(1\\);) >> >> >>",
+        "<< /S /GoTo /D [3 0 R /Fit] /Foo << /Next [<< /S /JavaScript /JS (app.alert\\(1\\);) >>] >> >>",
+        "<< /S /GoTo /D [3 0 R /Fit] /Next [7 << /Next << /S /JavaScript /JS (app.alert\\(1\\);) >> >> << /S /Unknown /Next [<< /S /JavaScript /JS (app.alert\\(2\\);) >>] >>] >>");
+
+    [Theory]
+    [MemberData(nameof(ScriptsBelowDamagedLinks))]
+    public void A_script_in_a_damaged_action_chain_is_removed(string action)
+    {
+        string[] objects =
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Annots [4 0 R] >>",
+            $"<< /Type /Annot /Subtype /Link /Rect [0 0 10 10] /A {action} >>",
+        ];
+        using PdfDocument document = PdfDocument.Open(Pdf(objects));
+        PdfSanitization result = document.Sanitize(new PdfSanitizeOptions().WithActions(PdfSanitizeActions.All));
+        using PdfDocument reopened = PdfDocument.Open(Save(document, result.CreateSaveOptions()));
+
+        Assert.Contains(result.Removed, line => line.StartsWith("JavaScript actions: ", StringComparison.Ordinal));
+        Assert.DoesNotContain(ReachableDictionaries(reopened), dictionary => reopened.Resolve(dictionary.GetValueOrDefault(S)) is CosName { Value: "JavaScript" });
+        Assert.Equal(PdfActionKind.GoTo, reopened.GetAction((CosDictionary)reopened.Resolve(reopened.Pages[0].Annotations[0].Dictionary[A]))!.Kind);
+    }
+
     [Fact]
     public void Embedded_and_associated_files_are_removed_with_their_annotations()
     {
@@ -350,6 +380,28 @@ public sealed class SanitizeTests
         [S] = new CosName("JavaScript"),
         [new CosName("JS")] = new CosString(System.Text.Encoding.ASCII.GetBytes(script)),
     };
+
+    /// <summary>A PDF 2.0 file of <paramref name="objects"/>, numbered from 1, the first the catalog, with a classic table.</summary>
+    private static byte[] Pdf(string[] objects)
+    {
+        var text = new System.Text.StringBuilder("%PDF-2.0\n");
+        var offsets = new List<int>(objects.Length);
+        for (int i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(text.Length);
+            text.Append(System.Globalization.CultureInfo.InvariantCulture, $"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+
+        int table = text.Length;
+        text.Append(System.Globalization.CultureInfo.InvariantCulture, $"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (int offset in offsets)
+        {
+            text.Append(System.Globalization.CultureInfo.InvariantCulture, $"{offset:D10} 00000 n \n");
+        }
+
+        text.Append(System.Globalization.CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{table}\n%%EOF\n");
+        return System.Text.Encoding.ASCII.GetBytes(text.ToString());
+    }
 
     private static byte[] Save(PdfDocument document, PdfSaveOptions options)
     {

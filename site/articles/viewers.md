@@ -307,7 +307,7 @@ await flow.SignAsync(output, new PdfCertificateSigner(certificate),
     new SigningRequest("Approver", 0, default, pad, null, "Approved", "Lab"));
 ```
 
-The document's permissions are enforced: a field locked by an earlier signature's field lock is listed with `IsLocked` and refused, a document certified with no changes permitted refuses both kinds, and one certified for form filling only refuses electronic signatures (an annotation would invalidate the certification). Problems with signatures already in the document do not block signing; they stay visible in the signatures panel. A document read through range requests is not signed in place: download it and open it locally first.
+The document's permissions are enforced: a field locked by an earlier signature's field lock is listed with `IsLocked` and refused, a document certified with no changes permitted refuses both kinds, and one certified for form filling only refuses electronic signatures (an annotation would invalidate the certification). Problems with signatures already in the document do not block signing; they stay visible in the signatures panel. A document read through range requests is fetched whole first, in one request (`PdfDocument.PrefetchAllAsync`), then signed like a local one: the signature is appended to the server's file, so its earlier signatures stay valid. The view then shows the signed file; saving it or uploading it is your app's choice. `PrepareSignature` still refuses a remote document.
 
 ## Page organizer
 

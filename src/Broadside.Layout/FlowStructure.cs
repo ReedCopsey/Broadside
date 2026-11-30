@@ -45,6 +45,9 @@ internal sealed class FlowStructure : IStructureSink
     private static readonly CosName RoleKey = new("Role");
     private static readonly CosName KidsKey = new("K");
     private static readonly CosName ParentKey = new("P");
+    private static readonly CosName RefKey = new("Ref");
+    private static readonly CosName NoteOwner = new("FENote");
+    private static readonly CosName NoteTypeKey = new("NoteType");
 
     private readonly PdfStructureTreeRoot _root;
     private readonly FlowTagging _tagging;
@@ -55,6 +58,8 @@ internal sealed class FlowStructure : IStructureSink
     private readonly Dictionary<TableCell, PdfStructureElement> _cells = [];
     private readonly Dictionary<Table, Table.HeaderIndex> _tables = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<FlowBlock, PdfStructureElement> _blocks = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<object, Node> _reserved = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Footnote, (PdfStructureElement? Marker, PdfStructureElement? Note)> _footnotes = new(ReferenceEqualityComparer.Instance);
     private PdfPage? _page;
     private int _ids;
 
@@ -126,6 +131,25 @@ internal sealed class FlowStructure : IStructureSink
                 new CosReal(Math.Round(box.Left, 4)), new CosReal(Math.Round(box.Bottom, 4)), new CosReal(Math.Round(box.Right, 4)), new CosReal(Math.Round(box.Top, 4)),
             });
         }
+    }
+
+    public void Reserve(string structureType, object owner, string? language)
+    {
+        Node parent = _stack[^1];
+        while (parent.Parent is not null && (parent.Kind is NodeKind.Leaf or NodeKind.Transparent || parent.Owner is Paragraph or InlineElement))
+        {
+            // An open paragraph or run holds content, not blocks: the element goes beside it.
+            parent = parent.Parent;
+        }
+
+        if (parent.Kind is NodeKind.Artifact or NodeKind.Ignored)
+        {
+            return;
+        }
+
+        var node = new Node(structureType, owner, language, NodeKind.Container, parent) { Reserved = true };
+        _reserved[owner] = node;
+        _ = Materialize(node);
     }
 
     public void AddAnnotation(FlowPart part, PdfAnnotation annotation, PdfPage? page)
@@ -217,6 +241,13 @@ internal sealed class FlowStructure : IStructureSink
             var span = new Node(type, owner, language, kind, parent);
             _stack.Add(span);
             Open(span, canvas);
+            return;
+        }
+
+        if (owner is not null && _reserved.TryGetValue(owner, out Node? reserved) && reserved.Type == type)
+        {
+            // Drawn away from where it was declared (a float on the next page, a footnote at the page foot): its element is already in place.
+            _stack.Add(reserved);
             return;
         }
 
@@ -312,6 +343,12 @@ internal sealed class FlowStructure : IStructureSink
                 return child;
             }
 
+            if (child.Reserved)
+            {
+                // A float or footnote reserved after the block being continued.
+                continue;
+            }
+
             if (!anyChild)
             {
                 break;
@@ -361,7 +398,7 @@ internal sealed class FlowStructure : IStructureSink
             case DrawingBlock drawing:
                 Describe(element, drawing.AlternateText);
                 break;
-            case TableCell cell:
+            case TableCell cell when node.Type is "TD" or "TH":
                 DescribeCell(node, element, cell);
                 break;
             case ListItem { MarkerActualText: { } actualText } when node.Type == "Lbl":
@@ -372,6 +409,12 @@ internal sealed class FlowStructure : IStructureSink
                 // §14.8.5.5, Table 382: how the labels number the items; PDF/UA-2 requires it on lists with labels (ISO 14289-2 §8.2.5.25).
                 element.AddAttributes(ListOwner).SetValue(ListNumberingKey, new CosName(NumberingOf(list.Style)));
                 break;
+            case FootnoteBody note when node.Type == note.StructureType:
+                DescribeNote(element, note);
+                break;
+            case TextRun { Cites: { } footnote }:
+                Cite(footnote, element, null);
+                break;
         }
 
         if (node.Owner is ImageBlock or DrawingBlock or Table && node.Type == ((FlowBlock)node.Owner).StructureType && parent is not null)
@@ -380,6 +423,53 @@ internal sealed class FlowStructure : IStructureSink
         }
 
         return element;
+    }
+
+    /// <summary>
+    /// Gives a footnote's <c>FENote</c> its <c>ID</c> (the note's anchor id unless an element has it; PDF/UA-1 requires one on <c>Note</c>)
+    /// and, in the PDF 2.0 namespace, a <c>NoteType</c> of <c>Footnote</c>, then ties it to its marker.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §14.8.4.5 (<c>FENote</c>); ISO 14289-2 §8.2.5.14.2 (Table 3, <c>NoteType</c>) and ISO 14289-1 §7.9.</remarks>
+    private void DescribeNote(PdfStructureElement element, FootnoteBody note)
+    {
+        byte[] id = Encoding.ASCII.GetBytes(note.Id ?? string.Empty);
+        if (id.Length > 0 && note.Id!.All(static c => c is >= ' ' and <= '~') && _root.FindElementById(id) is null)
+        {
+            element.Id = new CosString(id);
+        }
+        else
+        {
+            _ = IdOf(element);
+        }
+
+        if (Pdf20)
+        {
+            element.AddAttributes(NoteOwner).SetValue(NoteTypeKey, new CosName("Footnote"));
+        }
+
+        Cite(note.Footnote, null, element);
+    }
+
+    /// <summary>
+    /// Records a footnote's marker or note element; once both exist, the marker's <c>Ref</c> names the note and the note's <c>Ref</c> the
+    /// marker (ISO 32000-2 §14.7.2, Table 355, PDF 2.0; ISO 14289-2 §8.2.5.14.1), in the PDF 2.0 namespace only.
+    /// </summary>
+    private void Cite(Footnote footnote, PdfStructureElement? marker, PdfStructureElement? note)
+    {
+        if (!Pdf20)
+        {
+            // Ref is a PDF 2.0 entry (Table 355): a PDF 1.7 tree, such as PDF/UA-1's, ties the two by the link alone.
+            return;
+        }
+
+        (PdfStructureElement? Marker, PdfStructureElement? Note) known = _footnotes.GetValueOrDefault(footnote);
+        known = (marker ?? known.Marker, note ?? known.Note);
+        _footnotes[footnote] = known;
+        if (known is { Marker: { Reference: { } from } markerElement, Note: { Reference: { } to } noteElement })
+        {
+            markerElement.Dictionary[RefKey] = new CosArray([to]);
+            noteElement.Dictionary[RefKey] = new CosArray([from]);
+        }
     }
 
     /// <summary>Moves a caption that came right before a figure or table into it, as its first child (§14.8.4.4, Table 368).</summary>
@@ -572,6 +662,7 @@ internal sealed class FlowStructure : IStructureSink
         ListBlock => "L",
         Table => "Table",
         TextRun { Link: not null } => "Link",
+        FootnoteBody => "Note",
         TextRun => "Span",
         _ => "Div",
     };
@@ -600,5 +691,8 @@ internal sealed class FlowStructure : IStructureSink
         public PdfStructureElement? Element { get; set; }
 
         public List<Node> Children { get; } = [];
+
+        /// <summary>True for an element added ahead of its content (<see cref="Reserve"/>), which a block continued after it skips over.</summary>
+        public bool Reserved { get; init; }
     }
 }

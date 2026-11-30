@@ -100,6 +100,18 @@ public static class LayoutDiagnostics
     public static DiagnosticCode MarkdownImageNotFound { get; } = new(nameof(MarkdownImageNotFound), DiagnosticArea.Layout, DiagnosticSeverity.Warning, "ISO 32000-2 §14.9.3",
         "An image in Markdown converted to the document could not be resolved to a PNG or JPEG. Its alternate text is written in italics instead.");
 
+    /// <summary>Gets the <c>FloatMovedToNextPage</c> code: a float (<c>FloatBlock</c>) did not fit below the cursor, so it moved to the
+    /// top of the next page and the content after it fills the rest of the page.</summary>
+    /// <remarks>ISO 32000-2 §7.7.3.3</remarks>
+    public static DiagnosticCode FloatMovedToNextPage { get; } = new(nameof(FloatMovedToNextPage), DiagnosticArea.Layout, DiagnosticSeverity.Information, "ISO 32000-2 §7.7.3.3",
+        "A float did not fit below the cursor. It moved to the top of the next page, and the content after it fills the rest of the page.");
+
+    /// <summary>Gets the <c>FootnoteSplit</c> code: a footnote (<c>Footnote</c>) was too long for the foot of the page that cites it, so
+    /// it continues at the foot of the next page, below a separator.</summary>
+    /// <remarks>ISO 32000-2 §7.7.3.3</remarks>
+    public static DiagnosticCode FootnoteSplit { get; } = new(nameof(FootnoteSplit), DiagnosticArea.Layout, DiagnosticSeverity.Information, "ISO 32000-2 §7.7.3.3",
+        "A footnote was too long for the foot of the page that cites it. It continues at the foot of the next page.");
+
     /// <summary>Gets every code of this area, in declaration order.</summary>
     internal static DiagnosticCode[] Codes { get; } =
     [
@@ -119,5 +131,7 @@ public static class LayoutDiagnostics
         ForwardReferencesNotConverged,
         MarkdownHtmlIgnored,
         MarkdownImageNotFound,
+        FloatMovedToNextPage,
+        FootnoteSplit,
     ];
 }

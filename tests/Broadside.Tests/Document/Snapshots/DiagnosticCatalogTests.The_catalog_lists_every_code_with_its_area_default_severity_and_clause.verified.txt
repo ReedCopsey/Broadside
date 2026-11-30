@@ -625,6 +625,8 @@ Layout	AnchorDuplicate	Warning	ISO 32000-2 §12.3.2.4
 Layout	ForwardReferencesNotConverged	Warning	ISO 32000-2 §7.7.3.3
 Layout	MarkdownHtmlIgnored	Information	CommonMark 0.31 §4.6, §6.6
 Layout	MarkdownImageNotFound	Warning	ISO 32000-2 §14.9.3
+Layout	FloatMovedToNextPage	Information	ISO 32000-2 §7.7.3.3
+Layout	FootnoteSplit	Information	ISO 32000-2 §7.7.3.3
 Redaction	RedactionImageRemovedWhole	Warning	ISO 32000-2 §8.9.5
 Redaction	RedactionTextRemovedWhole	Warning	ISO 32000-2 §9.4.3
 Redaction	RedactionFormRemovedWhole	Warning	ISO 32000-2 §8.10.1

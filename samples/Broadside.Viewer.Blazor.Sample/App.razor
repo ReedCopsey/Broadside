@@ -1,6 +1,7 @@
 @implements IDisposable
 @inject Demo Demo
 @inject NavigationManager Navigation
+@inject HttpClient Http
 
 <div class="app">
   <header class="topbar">
@@ -45,7 +46,12 @@
 
   <div class="workspace @(_panel == Panel.None ? "" : "with-sheet")">
     <main class="stage">
-      @if (Demo.Session is not null)
+      @if (_compareOriginal is not null && _compareRevised is not null)
+      {
+        @* ?compare=1 shows the compare view (#680): a contract and its revision, side by side or overlaid. *@
+        <PdfCompareView Class="viewer" Original="_compareOriginal" Revised="_compareRevised" Options="Demo.Options" />
+      }
+      else if (Demo.Session is not null)
       {
         <PdfViewer @ref="_viewer" Class="viewer" Session="Demo.Session" Options="Demo.Options" Label="@Demo.Name" LayoutOptions="_layout"
                    ShowAnnotations="_showAnnotations" AllowAnnotationEditing="_editAnnotations"
@@ -131,6 +137,8 @@
   private bool _showAnnotations = true;
   private bool _editAnnotations;
   private bool _darkMode;
+  private DocumentSession? _compareOriginal;
+  private DocumentSession? _compareRevised;
 
   private static string Title(Panel panel) => panel switch
   {
@@ -203,6 +211,12 @@
           _ => ViewerTheme.Light,
         };
       }
+      else if (parts.Length == 2 && parts[0] == "compare" && parts[1] == "1")
+      {
+        // ?compare=1 compares the corpus pair compare-original.pdf and compare-revised.pdf in the compare view (#680).
+        _compareOriginal = DocumentSession.Open(await Http.GetByteArrayAsync("documents/compare-original.pdf"), Demo.Options);
+        _compareRevised = DocumentSession.Open(await Http.GetByteArrayAsync("documents/compare-revised.pdf"), Demo.Options);
+      }
       else if (parts.Length == 2 && parts[0] == "renderer" && parts[1] == "webgl")
       {
         // ?renderer=webgl draws with WebGL 2 from the first page (the View panel switches later).
@@ -243,6 +257,8 @@
 
   public void Dispose()
   {
+    _compareOriginal?.Dispose();
+    _compareRevised?.Dispose();
     Demo.Changed -= OnDemoChanged;
     _layer?.Invalidated -= OnLayerInvalidated;
   }

@@ -14,16 +14,17 @@ internal sealed partial class PasswordDialog : ContentDialog
 {
     private bool _accepted;
 
-    public PasswordDialog(string? documentName, PdfPasswordFailure failure, int attempt)
+    public PasswordDialog(string? documentName, PdfPasswordFailure failure, int attempt, IDocumentViewer viewer)
     {
-        Title = "Password required";
-        PrimaryButtonText = "OK";
-        CloseButtonText = "Cancel";
+        Title = viewer.GetText("password.title");
+        PrimaryButtonText = viewer.GetText("common.ok");
+        CloseButtonText = viewer.GetText("common.cancel");
+        FlowDirection = viewer.IsRightToLeft() ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         DefaultButton = ContentDialogButton.Primary;
         Box = new PasswordBox { MinWidth = 260 };
-        AutomationProperties.SetName(Box, "Password");
+        AutomationProperties.SetName(Box, viewer.GetText("password.box.name"));
         var root = new StackPanel { Spacing = 8 };
-        root.Children.Add(new TextBlock { Text = FileFlows.PasswordMessage(documentName, failure, attempt), TextWrapping = TextWrapping.Wrap, MaxWidth = 360 });
+        root.Children.Add(new TextBlock { Text = FileFlows.PasswordMessage(documentName, failure, attempt, viewer.Strings, viewer.Culture), TextWrapping = TextWrapping.Wrap, MaxWidth = 360 });
         root.Children.Add(Box);
         Content = root;
         PrimaryButtonClick += (_, _) => _accepted = true;

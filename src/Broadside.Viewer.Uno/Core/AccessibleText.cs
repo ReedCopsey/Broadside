@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Broadside.Viewer.Uno;
 
 /// <summary>
@@ -19,20 +17,23 @@ internal static class AccessibleText
         ArgumentNullException.ThrowIfNull(node);
         string name = (node.Name ?? node.Text).Trim();
         AccessibleStates states = bridge.GetStates(node);
-        string state = (states & AccessibleStates.Checked) != 0 ? ", checked" : string.Empty;
+        bool isChecked = (states & AccessibleStates.Checked) != 0;
+        DocumentSession session = bridge.Session;
         return node.Role switch
         {
-            AccessibleRole.Page when name.Length == 0 && labels is { HasLabels: true } && node.PageIndex < labels.Count => "Page " + labels.GetLabel(node.PageIndex),
-            AccessibleRole.Page => name.Length == 0 ? string.Create(CultureInfo.InvariantCulture, $"Page {node.PageIndex + 1}") : name,
-            AccessibleRole.Figure => name.Length == 0 ? "figure" : name,
-            AccessibleRole.CheckBox => name + (state.Length > 0 ? state : ", not checked"),
-            AccessibleRole.RadioButton => name + (state.Length > 0 ? state : ", not selected"),
+            AccessibleRole.Page when name.Length == 0 && labels is { HasLabels: true } && node.PageIndex < labels.Count =>
+                ShellText.Get(session, "a11y.page", labels.GetLabel(node.PageIndex)),
+            AccessibleRole.Page => name.Length == 0 ? ShellText.Get(session, "a11y.page", node.PageIndex + 1) : name,
+            AccessibleRole.Figure => name.Length == 0 ? ShellText.Get(session, "a11y.figure") : name,
+            AccessibleRole.CheckBox => ShellText.Get(session, isChecked ? "a11y.named.checked" : "a11y.named.notChecked", name),
+            AccessibleRole.RadioButton => ShellText.Get(session, isChecked ? "a11y.named.checked" : "a11y.named.notSelected", name),
             AccessibleRole.Cell or AccessibleRole.ColumnHeader or AccessibleRole.RowHeader when node.Row >= 0 && node.Column >= 0 =>
-                Join(name, string.Create(CultureInfo.InvariantCulture, $"row {node.Row + 1}, column {node.Column + 1}")),
+                Join(session, name, ShellText.Get(session, "a11y.cell", node.Row + 1, node.Column + 1)),
             _ => name,
         };
 
-        static string Join(string a, string b) => a.Length == 0 ? b : b.Length == 0 ? a : a + ", " + b;
+        static string Join(DocumentSession session, string a, string b) =>
+            a.Length == 0 ? b : b.Length == 0 ? a : ShellText.Get(session, "a11y.list", a, b);
     }
 
     /// <summary>The text of a page's readable nodes in reading order (depth first, the order a screen reader walks the peers).</summary>

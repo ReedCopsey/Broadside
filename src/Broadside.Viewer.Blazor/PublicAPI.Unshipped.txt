@@ -62,7 +62,11 @@ Broadside.Viewer.Blazor.PdfLayersPanel.Viewer.get -> Broadside.Viewer.IDocumentV
 Broadside.Viewer.Blazor.PdfLayersPanel.Viewer.set -> void
 Broadside.Viewer.Blazor.PdfAnnotationsPanel
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.PdfAnnotationsPanel() -> void
+Broadside.Viewer.Blazor.PdfAnnotationsPanel.CommentAuthor.get -> string?
+Broadside.Viewer.Blazor.PdfAnnotationsPanel.CommentAuthor.set -> void
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.Dispose() -> void
+Broadside.Viewer.Blazor.PdfAnnotationsPanel.OpenThread.get -> Broadside.Viewer.CommentThread?
+Broadside.Viewer.Blazor.PdfAnnotationsPanel.ThreadCount.get -> int
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.Model.get -> Broadside.Viewer.ViewerSidebar?
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.Model.set -> void
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
@@ -78,11 +82,19 @@ Broadside.Viewer.Blazor.PdfSidebar.AttachmentOpening.get -> Microsoft.AspNetCore
 Broadside.Viewer.Blazor.PdfSidebar.AttachmentOpening.set -> void
 Broadside.Viewer.Blazor.PdfSidebar.Class.get -> string?
 Broadside.Viewer.Blazor.PdfSidebar.Class.set -> void
+Broadside.Viewer.Blazor.PdfSidebar.CommentAuthor.get -> string?
+Broadside.Viewer.Blazor.PdfSidebar.CommentAuthor.set -> void
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanel.set -> void
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.SidebarPanels>
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.set -> void
+Broadside.Viewer.Blazor.PdfToolbarItem.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Blazor.PdfToolbarItem.Viewer.set -> void
+Broadside.Viewer.Blazor.PdfViewer.DataExchange.get -> Broadside.Viewer.DocumentDataExchange?
+Broadside.Viewer.Blazor.PdfViewer.DataImportOptions.get -> Broadside.Viewer.DataImportOptions?
+Broadside.Viewer.Blazor.PdfViewer.DataImportOptions.set -> void
 Broadside.Viewer.Blazor.PdfViewer.DownloadAsync(string! fileName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Blazor.PdfViewer.ImportDataAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DataImportResult?>!
 Broadside.Viewer.Blazor.PdfViewer.OnClosing.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.DocumentClosingEventArgs!>
 Broadside.Viewer.Blazor.PdfViewer.OnClosing.set -> void
 Broadside.Viewer.Blazor.PdfViewer.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
@@ -93,6 +105,7 @@ Broadside.Viewer.Blazor.PdfViewer.ApplyRedactionsAsync(System.IO.Stream! output,
 Broadside.Viewer.Blazor.PdfViewer.OnRedactionConfirmationRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.RedactionConfirmationEventArgs!>
 Broadside.Viewer.Blazor.PdfViewer.OnRedactionConfirmationRequested.set -> void
 Broadside.Viewer.Blazor.PdfViewer.Redaction.get -> Broadside.Viewer.RedactionSession?
+Broadside.Viewer.Blazor.PdfViewer.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Blazor.PdfViewer.Tools.get -> Broadside.Viewer.AnnotationTools?
 Broadside.Viewer.Blazor.PdfViewer.OnCertificateRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.CertificateRequestedEventArgs!>
 Broadside.Viewer.Blazor.PdfViewer.OnCertificateRequested.set -> void
@@ -107,6 +120,8 @@ Broadside.Viewer.Blazor.SignatureDialog.Model.set -> void
 Broadside.Viewer.Blazor.SignatureDialog.OnCompleted.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.Blazor.SignatureDialogResult>
 Broadside.Viewer.Blazor.SignatureDialog.OnCompleted.set -> void
 Broadside.Viewer.Blazor.SignatureDialog.SignatureDialog() -> void
+Broadside.Viewer.Blazor.SignatureDialog.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Blazor.SignatureDialog.Viewer.set -> void
 Broadside.Viewer.Blazor.SignatureDialogResult
 Broadside.Viewer.Blazor.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Blazor.SignatureDialogResult
 Broadside.Viewer.Blazor.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Blazor.SignatureDialogResult

@@ -141,6 +141,35 @@ public sealed partial class PdfDocument
         return Task.FromResult(read(this));
     }
 
+    /// <summary>
+    /// Fetches every byte of a remote document (one opened with <see cref="PdfEngine.OpenAsync(HttpClient, Uri, CancellationToken)"/>)
+    /// that is not at hand, in one request, and keeps the whole file in memory from then on: nothing read afterwards waits on the
+    /// network or throws <see cref="PdfRangeNotLoadedException"/>, so everything a local document does synchronously works, such as an
+    /// incremental save or a signature. Completes at once for a document whose bytes are all at hand.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>A task that completes when the whole file is held.</returns>
+    /// <exception cref="HttpRequestException">The server answered with an error status, or could not be reached.</exception>
+    /// <exception cref="IOException">The server did not answer with the same file: it changed since the document was opened, for instance.</exception>
+    /// <exception cref="NotSupportedException">The file is larger than one array can hold.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §7.5.6 and Annex G. An incremental update (and so a signature, §12.8.1) copies every byte of the original file before
+    /// it appends its own, which a document read through range requests otherwise fetches block by block, within
+    /// <see cref="PdfOptions.RangeCacheLimit"/>. The file held here does not count against that limit; it is released when the document
+    /// is disposed. The request carries the file's entity tag, as every range request does, so a file that changed since it was
+    /// opened fails instead of mixing two versions. Issue #753.
+    /// </remarks>
+    public Task PrefetchAllAsync(CancellationToken cancellationToken = default)
+    {
+        if ((_source is AppendedSource appended ? appended.Original : _source) is HttpRangeSource range)
+        {
+            return range.FetchAllAsync(cancellationToken);
+        }
+
+        return cancellationToken.IsCancellationRequested ? Task.FromCanceled(cancellationToken) : Task.CompletedTask;
+    }
+
     /// <summary>Fetches the objects reading <paramref name="page"/> needs; nothing for a document whose bytes are all at hand.</summary>
     /// <param name="page">A page of this document.</param>
     /// <param name="cancellationToken">Cancels the requests.</param>

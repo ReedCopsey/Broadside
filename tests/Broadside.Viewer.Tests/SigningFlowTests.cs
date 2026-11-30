@@ -6,6 +6,7 @@ using Broadside.Forms;
 using Broadside.Rendering;
 using Broadside.Rendering.Tests;
 using Broadside.Signatures;
+using Broadside.Tests.Document;
 using Broadside.TestSupport;
 
 namespace Broadside.Viewer.Tests;
@@ -143,6 +144,66 @@ public sealed class SigningFlowTests : IDisposable
         Assert.False(flow.IsSigning);
         Assert.False(Assert.Single(flow.Fields).IsLocked);
         Assert.False(((PdfSignatureField)session.Document.AcroForm!.FindField("Approver")!).IsSigned);
+    }
+
+    [Fact]
+    public async Task A_remote_document_is_fetched_whole_signed_and_validates_with_its_earlier_signature_intact()
+    {
+        // Issue #753: a document read through range requests, as in the browser (no synchronous fetch), padded well past the first
+        // request, with "Approver" signed already. Signing "Witness" fetches the rest of the file once and appends the revision to it.
+        byte[] file;
+        using (PdfDocument document = await PdfDocument.OpenAsync(Blank(field: true, second: true), Token))
+        using (var first = new MemoryStream())
+        {
+            byte[] padding = new byte[300 * 1024];
+            RandomNumberGenerator.Fill(padding); // incompressible
+            document.AddEmbeddedFile("padding.bin", padding);
+            await document.SignAsync(first, new PdfCertificateSigner(_certificate), new PdfSignatureOptions().WithFieldName("Approver"), Token);
+            file = first.ToArray();
+        }
+
+        using var server = new RangeServer(file);
+        using HttpClient client = server.CreateClient();
+        ViewerOptions options = new ViewerOptions().WithThreading(ViewerThreading.Cooperative).WithDocumentOptions(new PdfOptions().WithSynchronousRangeFetch(false));
+        await using DocumentSession session = await DocumentSession.OpenAsync(client, new Uri("https://example.test/approved.pdf"), options, Token);
+        var flow = new SigningFlow(new AnnotationLayer(session));
+        Assert.True(server.DistinctBytesServed < file.Length, server.ToString());
+        Assert.True(new SignatureDialogModel(flow).CanSignDigitally);
+
+        var states = new List<(bool Signing, bool Electronic)>();
+        flow.Changed += (_, _) => states.Add((flow.IsSigning, flow.CanPlaceElectronic));
+        using var output = new MemoryStream();
+        await flow.SignAsync(output, new PdfCertificateSigner(_certificate), new SigningRequest("Witness", 0, default, Drawn(), null, null, null), Token);
+
+        Assert.Equal([(true, false), (false, true)], states);
+        Assert.Throws<NotSupportedException>(() => flow.PrepareSignature(new MemoryStream(), _certificate, new SigningRequest("Witness", 0, default, null, null, null, null)));
+        Assert.Equal(file.Length, server.DistinctBytesServed);
+        byte[] signed = output.ToArray();
+        Assert.True(signed.AsSpan(0, file.Length).SequenceEqual(file));
+        using PdfDocument reopened = await PdfDocument.OpenAsync(signed, Token);
+        IReadOnlyList<PdfSignatureValidation> validations = await reopened.ValidateSignaturesAsync(Trusting(), Token);
+        Assert.Equal(
+            [("Approver", PdfSignatureStatus.Valid), ("Witness", PdfSignatureStatus.Valid)],
+            validations.Select(static validation => (validation.FieldName, validation.Status)).Order());
+        Assert.Single(validations, static validation => validation.CoversWholeFile);
+    }
+
+    [Fact]
+    public async Task A_remote_document_the_server_changed_is_not_signed_and_the_flow_is_ready_again()
+    {
+        byte[] file = Blank(field: true);
+        using var server = new RangeServer(file);
+        using HttpClient client = server.CreateClient();
+        await using DocumentSession session = await DocumentSession.OpenAsync(client, new Uri("https://example.test/blank.pdf"), new ViewerOptions().WithThreading(ViewerThreading.Cooperative), Token);
+        var flow = new SigningFlow(new AnnotationLayer(session));
+        server.StopServingRanges();
+
+        using var output = new MemoryStream();
+        await Assert.ThrowsAsync<IOException>(() =>
+            flow.SignAsync(output, new PdfCertificateSigner(_certificate), new SigningRequest("Approver", 0, default, null, null, null, null), Token));
+        Assert.Equal(0, output.Length);
+        Assert.False(flow.IsSigning);
+        Assert.True(flow.CanSign);
     }
 
     [Fact]

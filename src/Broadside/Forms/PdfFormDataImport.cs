@@ -15,8 +15,12 @@ public sealed class PdfFormDataImport
         IReadOnlyList<string> fieldsNotFound,
         IReadOnlyList<PdfAnnotation> annotationsAdded,
         IReadOnlyList<PdfAnnotation> annotationsReplaced,
+        IReadOnlyList<PdfAnnotation> annotationsSkipped,
+        string? sourceFile,
         IReadOnlyList<Diagnostic> diagnostics)
     {
+        AnnotationsSkipped = annotationsSkipped;
+        SourceFile = sourceFile;
         FieldsSet = fieldsSet;
         FieldsNotFound = fieldsNotFound;
         AnnotationsAdded = annotationsAdded;
@@ -35,6 +39,20 @@ public sealed class PdfFormDataImport
 
     /// <summary>Gets the annotations the import replaced in place, because an annotation of the file has the same name (<c>NM</c>) on the same page.</summary>
     public IReadOnlyList<PdfAnnotation> AnnotationsReplaced { get; }
+
+    /// <summary>
+    /// Gets the annotations already on a page that an annotation of the file has the same name (<c>NM</c>) as, kept because
+    /// <see cref="PdfFormDataOptions.ReplaceExisting"/> is <see langword="false"/>; the file's copies were skipped.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.7.8.3.4.</remarks>
+    public IReadOnlyList<PdfAnnotation> AnnotationsSkipped { get; }
+
+    /// <summary>
+    /// Gets the source file the imported file names (the FDF dictionary's <c>F</c>, or XFDF's <c>&lt;f href&gt;</c>), or
+    /// <see langword="null"/> when it names none. The import does not check it against the document.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.7.8.3.1, Table 246.</remarks>
+    public string? SourceFile { get; }
 
     /// <summary>Gets what the import repaired or skipped: deviations of the file from its format and values it could not apply.</summary>
     public IReadOnlyList<Diagnostic> Diagnostics { get; }

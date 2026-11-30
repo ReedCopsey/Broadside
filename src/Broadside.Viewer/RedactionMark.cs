@@ -35,34 +35,47 @@ public sealed record RedactionStyle(PdfDeviceColor Fill, string? OverlayText, bo
 public sealed record RedactionConfirmation(int MarkCount, IReadOnlyList<int> PageIndexes, bool InvalidatesSignatures, bool CoversFormFields)
 {
     /// <summary>Gets the title of the confirmation.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Read beside Message, from the confirmation a shell shows.")]
-    public string Title => "Apply redactions";
+    public string Title => TitleFor(strings: null, culture: null);
 
     /// <summary>Gets the confirmation's text: what applying removes, that it cannot be undone, and the warnings that apply.</summary>
-    public string Message
+    public string Message => MessageFor(strings: null, culture: null);
+
+    /// <summary>Gets <see cref="Title"/> in a table and culture (a view passes its own: <see cref="IDocumentViewer.Strings"/>, <see cref="IDocumentViewer.Culture"/>).</summary>
+    /// <param name="strings">The table, or <see langword="null"/> for <see cref="ViewerStrings.Default"/>.</param>
+    /// <param name="culture">The culture, or <see langword="null"/> for <see cref="System.Globalization.CultureInfo.CurrentUICulture"/>.</param>
+    /// <returns>The title.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "Read beside Message, from the confirmation a shell shows.")]
+    public string TitleFor(IViewerStrings? strings, System.Globalization.CultureInfo? culture) => ViewerStrings.Resolve(strings, "redaction.confirm.title", culture);
+
+    /// <summary>Gets <see cref="Message"/> in a table and culture.</summary>
+    /// <param name="strings">The table, or <see langword="null"/> for <see cref="ViewerStrings.Default"/>.</param>
+    /// <param name="culture">The culture, or <see langword="null"/> for <see cref="System.Globalization.CultureInfo.CurrentUICulture"/>.</param>
+    /// <returns>The message.</returns>
+    public string MessageFor(IViewerStrings? strings, System.Globalization.CultureInfo? culture)
     {
-        get
+        if (MarkCount == 0)
         {
-            if (MarkCount == 0)
-            {
-                return "There are no redaction marks to apply.";
-            }
-
-            string pages = PageIndexes.Count == 1 ? "1 page" : $"{PageIndexes.Count} pages";
-            string marks = MarkCount == 1 ? "1 mark" : $"{MarkCount} marks";
-            string message = $"Applying {marks} on {pages} permanently removes the content under them. This cannot be undone.";
-            if (CoversFormFields)
-            {
-                message += " Marks cover form fields: their values are cleared.";
-            }
-
-            if (InvalidatesSignatures)
-            {
-                message += " The document is signed: applying the redactions invalidates its signatures.";
-            }
-
-            return message;
+            return ViewerStrings.Resolve(strings, "redaction.confirm.none", culture);
         }
+
+        string pages = PageIndexes.Count == 1
+            ? ViewerStrings.Resolve(strings, "redaction.pages.one", culture)
+            : ViewerStrings.Resolve(strings, "redaction.pages.other", culture, PageIndexes.Count);
+        string marks = MarkCount == 1
+            ? ViewerStrings.Resolve(strings, "redaction.marks.one", culture)
+            : ViewerStrings.Resolve(strings, "redaction.marks.other", culture, MarkCount);
+        string message = ViewerStrings.Resolve(strings, "redaction.confirm.message", culture, marks, pages);
+        if (CoversFormFields)
+        {
+            message += " " + ViewerStrings.Resolve(strings, "redaction.confirm.fields", culture);
+        }
+
+        if (InvalidatesSignatures)
+        {
+            message += " " + ViewerStrings.Resolve(strings, "redaction.confirm.signed", culture);
+        }
+
+        return message;
     }
 }
 
@@ -116,7 +129,15 @@ public sealed class RedactionResult
     public IReadOnlyList<Diagnostic> Diagnostics { get; }
 
     /// <summary>Gets a summary for the shell to show, such as "3 pages redacted".</summary>
-    public string Summary => PageIndexes.Count == 1 ? "1 page redacted" : $"{PageIndexes.Count} pages redacted";
+    public string Summary => SummaryFor(strings: null, culture: null);
+
+    /// <summary>Gets <see cref="Summary"/> in a table and culture.</summary>
+    /// <param name="strings">The table, or <see langword="null"/> for <see cref="ViewerStrings.Default"/>.</param>
+    /// <param name="culture">The culture, or <see langword="null"/> for <see cref="System.Globalization.CultureInfo.CurrentUICulture"/>.</param>
+    /// <returns>The summary.</returns>
+    public string SummaryFor(IViewerStrings? strings, System.Globalization.CultureInfo? culture) => PageIndexes.Count == 1
+        ? ViewerStrings.Resolve(strings, "redaction.summary.one", culture)
+        : ViewerStrings.Resolve(strings, "redaction.summary.other", culture, PageIndexes.Count);
 }
 
 /// <summary>

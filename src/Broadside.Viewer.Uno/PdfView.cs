@@ -72,8 +72,11 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     private readonly Grid _root = new();
     private readonly FrameView _frameView = new();
     private readonly Canvas _editorLayer = new();
-    private readonly SolidColorBrush _background = new(FrameView.ToColor(ViewerColors.Background));
+    private readonly SolidColorBrush _background = new(FrameView.ToColor(ViewerTheme.Light.Background));
+    private ViewerOptions? _options;
+    private ViewerTheme? _shownTheme;
     private FrameworkElement? _editorView;
+    private FreeTextEdit? _editorFreeText;
     private DispatcherTimerLike? _timer;
     private bool _framePending;
     private InputModifiers _modifiers;
@@ -96,7 +99,8 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
         Content = _root;
         IsTabStop = true;
         UseSystemFocusVisuals = false;
-        AutomationProperties.SetName(this, "Document");
+        AutomationProperties.SetName(this, ShellText.Get(this, "a11y.document"));
+        ThemeResources.Apply(Resources, ViewerTheme.Light);
         SizeChanged += (_, _) => UpdateSize();
         PointerWheelChanged += OnWheel;
         Loaded += (_, _) =>
@@ -179,9 +183,22 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     /// <summary>Gets or sets the options for documents opened from <see cref="Source"/> (fonts, credentials, threading).</summary>
     /// <remarks>
     /// Left at <see cref="ViewerThreading.Automatic"/>, tiles, text and search render on worker threads on the desktop head and in
-    /// cooperative slices on the WebAssembly head, which never uses .NET WebAssembly threads.
+    /// cooperative slices on the WebAssembly head, which never uses .NET WebAssembly threads. Its <see cref="ViewerOptions.Strings"/>
+    /// and <see cref="ViewerOptions.Culture"/> set the view's text and the layout direction of the toolbar and panels bound to it; its
+    /// <see cref="ViewerOptions.Theme"/> sets the colors around and over the pages, published as brush resources under
+    /// <see cref="ViewerThemeKeys"/> (#665).
     /// </remarks>
-    public ViewerOptions? Options { get; set; }
+    public ViewerOptions? Options
+    {
+        get => _options;
+        set
+        {
+            _options = value;
+            _controller.Theme = value?.Theme;
+            AutomationProperties.SetName(this, ShellText.Get(this, "a11y.document"));
+            _viewChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>Gets what the view shows.</summary>
     public PdfViewState State => _controller.State;
@@ -291,7 +308,18 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     DocumentSession? IDocumentViewer.Session => CurrentSession;
 
     /// <inheritdoc/>
+    IViewerStrings IDocumentViewer.Strings => Options?.Strings ?? CurrentSession?.Strings ?? ViewerStrings.Default;
+
+    /// <inheritdoc/>
+    System.Globalization.CultureInfo IDocumentViewer.Culture => Options?.Culture ?? CurrentSession?.Culture ?? System.Globalization.CultureInfo.CurrentUICulture;
+
+    /// <inheritdoc/>
     int IDocumentViewer.PageIndex => State.PageIndex;
+
+    // The view's text table and culture (#665), for its own dialogs.
+    private IViewerStrings TextTable => ((IDocumentViewer)this).Strings;
+
+    private System.Globalization.CultureInfo TextCulture => ((IDocumentViewer)this).Culture;
 
     /// <inheritdoc/>
     int IDocumentViewer.PageCount => State.PageCount;
@@ -543,7 +571,13 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     void IViewerHost.RequestPaint()
     {
         ViewerFrame frame = _controller.LatestFrame;
-        _background.Color = FrameView.ToColor(frame.IsDark ? ViewerColors.DarkBackground : ViewerColors.Background);
+        if (!ReferenceEquals(frame.Theme, _shownTheme))
+        {
+            _shownTheme = frame.Theme;
+            _background.Color = FrameView.ToColor(frame.Theme.Background);
+            ThemeResources.Apply(Resources, frame.Theme);
+        }
+
         _frameView.Show(frame);
     }
 
@@ -566,6 +600,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             Focus(FocusState.Programmatic);
         }
 
+        _editorFreeText = editor?.FreeText;
         if (editor is null)
         {
             return;
@@ -588,6 +623,11 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
         Canvas.SetTop(view, y);
         view.Width = Math.Max(width, 44);
         view.Height = Math.Max(height, 28);
+        if (_editorFreeText is { } freeText && view is TextBox box)
+        {
+            box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
         if (view.Visibility != Visibility.Visible)
         {
             view.Visibility = Visibility.Visible;
@@ -711,7 +751,22 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             Padding = new Thickness(2, 0, 2, 0),
             MinHeight = 0,
         };
-        AutomationProperties.SetName(input, editor.IsPassword ? "Password field" : "Text field");
+        AutomationProperties.SetName(input, ShellText.Get(this, editor.IsPassword ? "forms.passwordField" : "forms.textField"));
+        if (editor.FreeText is { } freeText)
+        {
+            TextBox freeTextBox = input;
+            // A free text's editor (#752) looks like its appearance: a sans-serif face, the DA color and justification.
+            uint argb = freeText.TextColor;
+            freeTextBox.FontFamily = new FontFamily("Arial");
+            freeTextBox.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+            freeTextBox.TextAlignment = freeText.Justification switch
+            {
+                Broadside.Annotations.PdfTextJustification.Centered => TextAlignment.Center,
+                Broadside.Annotations.PdfTextJustification.Right => TextAlignment.Right,
+                _ => TextAlignment.Left,
+            };
+        }
+
         bool committed = false;
         void Commit()
         {
@@ -733,6 +788,12 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             else if (e.Key == VirtualKey.Escape)
             {
                 e.Handled = true;
+                if (editor.Kind == FieldEditorKind.FreeText)
+                {
+                    committed = true; // Escape abandons the free text's edit (#752)
+                    _controller.CancelFieldEdit();
+                }
+
                 _controller.EndFieldEdit();
             }
         };

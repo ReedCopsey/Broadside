@@ -10,9 +10,14 @@ namespace Broadside.Viewer.Maui;
 /// Page thumbnails of a <see cref="PdfView"/>'s document in a grid, each with its page label; choosing one shows that page. The
 /// thumbnails come from the viewer core's <see cref="PageThumbnails"/>: each page is replayed from the display list in the session's
 /// shared cache (never interpreted twice) after the view's own tiles, starting at the page in view. They are drawn only while the panel
-/// is on screen, with the view's color filter, and drawn again when it changes.
+/// is on screen, with the view's color filter, and drawn again when it changes. The panel follows changes of the page list
+/// (<see cref="DocumentSession.PagesChanged"/>, as a page organizer makes them): a page that only moved keeps its thumbnail, a new or
+/// rotated one is drawn again, and the labels are read again.
 /// </summary>
-/// <remarks>ISO 32000-2 §14.11.2 (the page's displayed region), §12.4.2 (page labels). Spec #33 viewer capability 10.</remarks>
+/// <remarks>
+/// ISO 32000-2 §14.11.2 (the page's displayed region), §12.4.2 (page labels), §7.7.3 (the page tree). Spec #33 viewer capability 10;
+/// issue #755.
+/// </remarks>
 #pragma warning disable CA1001 // the token source is cancelled and disposed when the panel leaves the screen or the document changes
 public sealed class PdfThumbnailsPanel : ContentView
 #pragma warning restore CA1001
@@ -24,10 +29,12 @@ public sealed class PdfThumbnailsPanel : ContentView
     private const int MaxPages = 500;
     private const int ThumbnailPixels = 220;
     private readonly ViewerFollower _follower;
+    private readonly PanelText _text = new();
     private readonly Label _status = PanelKit.Hint(string.Empty, "thumbnail-status");
     private readonly GridItemsLayout _grid = new(2, ItemsLayoutOrientation.Vertical) { HorizontalItemSpacing = 8, VerticalItemSpacing = 8 };
     private readonly CollectionView _pages;
     private List<ThumbnailItem> _items = [];
+    private DocumentSession? _session;
     private CancellationTokenSource? _work;
     private bool _onScreen;
 
@@ -38,7 +45,7 @@ public sealed class PdfThumbnailsPanel : ContentView
         _pages = new CollectionView { ItemsLayout = _grid, SelectionMode = SelectionMode.Single, AutomationId = "thumbnails" };
         _pages.ItemTemplate = new DataTemplate(() =>
         {
-            var image = new Image { HeightRequest = 150, Aspect = Aspect.AspectFit, BackgroundColor = Color.FromRgb(0xE8, 0xE8, 0xEC) };
+            var image = new Image { HeightRequest = 150, Aspect = Aspect.AspectFit, BackgroundColor = PdfView.ToColor(_text.Theme.Background) };
             image.SetBinding(Image.SourceProperty, static (ThumbnailItem t) => t.Image);
             var label = new Label { FontSize = 12, HorizontalTextAlignment = TextAlignment.Center };
             label.SetBinding(Label.TextProperty, static (ThumbnailItem t) => t.Label);
@@ -84,6 +91,16 @@ public sealed class PdfThumbnailsPanel : ContentView
     /// <summary>Gets how many pages the panel lists.</summary>
     public int PageCount => _items.Count;
 
+    /// <summary>Gets the panel's pages (for the tests).</summary>
+    internal IReadOnlyList<ThumbnailItem> Items => _items;
+
+    /// <summary>Starts drawing the thumbnails, as the panel does when it comes on screen (for the tests).</summary>
+    internal Task ShowAsync()
+    {
+        _onScreen = true;
+        return RenderAsync();
+    }
+
     /// <summary>Shows a page, as a tap on its thumbnail does.</summary>
     /// <param name="pageIndex">The zero-based page.</param>
     public void Activate(int pageIndex) => _follower.View?.GoToPage(pageIndex);
@@ -103,6 +120,7 @@ public sealed class PdfThumbnailsPanel : ContentView
     {
         old?.PropertyChanged -= OnViewPropertyChanged;
         view?.PropertyChanged += OnViewPropertyChanged;
+        _text.Use(view, this);
         _follower.Attach(view);
     }
 
@@ -128,22 +146,47 @@ public sealed class PdfThumbnailsPanel : ContentView
         }
     }
 
-    private async Task ReloadAsync()
+    // The pages of the view's document (another one, or the same one after a change of its page list: then a thumbnail of a page that
+    // only moved is kept).
+    private async Task ReloadAsync(PagesChangedEventArgs? change = null)
     {
         Cancel();
+        List<ThumbnailItem> previous = _items;
         _items = [];
         _pages.ItemsSource = null;
-        if (_follower.View?.CurrentSession is not { } session)
+        DocumentSession? session = _follower.View?.CurrentSession;
+        if (!ReferenceEquals(session, _session))
         {
-            _status.Text = "No document.";
+            _session?.PagesChanged -= OnPagesChanged;
+            _session = session;
+            session?.PagesChanged += OnPagesChanged;
+            change = null;
+        }
+
+        if (session is null)
+        {
+            _status.Text = _text.Get("sidebar.noDocument");
             return;
         }
 
         int count = Math.Min(session.PageCount, MaxPages);
-        _items = [.. Enumerable.Range(0, count).Select(page => new ThumbnailItem(page, (page + 1).ToString(CultureInfo.InvariantCulture)))];
+        _items = [.. Enumerable.Range(0, count).Select(page => new ThumbnailItem(page, (page + 1).ToString(_text.Culture), _text))];
+        if (change is not null)
+        {
+            for (int old = 0; old < previous.Count && old < change.OldToNew.Count; old++)
+            {
+                if (change.OldToNew[old] is >= 0 and int now && now < count && previous[old] is { Image: not null, Rotation: int rotation } kept
+                    && session.TryGetPageMetrics(now, out PageMetrics metrics) && metrics.Rotation == rotation)
+                {
+                    _items[now].Image = kept.Image;
+                    _items[now].Rotation = rotation;
+                }
+            }
+        }
+
         _status.Text = session.PageCount > MaxPages
-            ? string.Create(CultureInfo.InvariantCulture, $"The first {MaxPages} of {session.PageCount} pages.")
-            : string.Create(CultureInfo.InvariantCulture, $"{session.PageCount} page(s)");
+            ? _text.Get("thumbnails.firstPages", MaxPages, session.PageCount)
+            : _text.Get("thumbnails.pageCount", session.PageCount);
         MarkCurrent();
         _pages.ItemsSource = _items;
         List<ThumbnailItem> items = _items;
@@ -165,6 +208,14 @@ public sealed class PdfThumbnailsPanel : ContentView
         }
 
         await RenderAsync().ConfigureAwait(true);
+    }
+
+    private void OnPagesChanged(object? sender, PagesChangedEventArgs e)
+    {
+        if (ReferenceEquals(sender, _session))
+        {
+            _ = ReloadAsync(e);
+        }
     }
 
     private void MarkCurrent()
@@ -238,7 +289,9 @@ public sealed class PdfThumbnailsPanel : ContentView
             {
                 if ((uint)tile.PageIndex < (uint)items.Count)
                 {
-                    items[tile.PageIndex].Image = ImageSource.FromStream(() => new MemoryStream(png));
+                    ThumbnailItem item = items[tile.PageIndex];
+                    item.Image = ImageSource.FromStream(() => new MemoryStream(png));
+                    item.Rotation = panel._session?.TryGetPageMetrics(tile.PageIndex, out PageMetrics metrics) == true ? metrics.Rotation : null;
                 }
             }
 
@@ -254,7 +307,7 @@ public sealed class PdfThumbnailsPanel : ContentView
     }
 
     /// <summary>One page of the grid.</summary>
-    internal sealed class ThumbnailItem(int pageIndex, string label) : INotifyPropertyChanged
+    internal sealed class ThumbnailItem(int pageIndex, string label, PanelText text) : INotifyPropertyChanged
     {
         private ImageSource? _image;
         private string _label = label;
@@ -263,6 +316,9 @@ public sealed class PdfThumbnailsPanel : ContentView
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public int PageIndex { get; } = pageIndex;
+
+        /// <summary>The page's rotation when its thumbnail was drawn, or null when unknown: a page that turned is drawn again.</summary>
+        public int? Rotation { get; set; }
 
         public ImageSource? Image
         {
@@ -300,6 +356,6 @@ public sealed class PdfThumbnailsPanel : ContentView
 
         public FontAttributes LabelAttributes => _isCurrent ? FontAttributes.Bold : FontAttributes.None;
 
-        public string Description => "Page " + _label;
+        public string Description => text.Get("sidebar.pageHeading", _label);
     }
 }

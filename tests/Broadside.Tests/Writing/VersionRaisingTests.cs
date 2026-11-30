@@ -538,9 +538,9 @@ public sealed class VersionRaisingTests
         { "square", "1.2", 1, 3, "a FreeText, Line, Square, Circle, Highlight, Underline, StrikeOut, Stamp, Ink, Popup or FileAttachment annotation (ISO 32000-2 §12.5.6.1, Table 171) needs PDF 1.3" },
         { "squiggly", "1.3", 1, 4, "a Squiggly annotation, an annotation name (NM) or an interior colour (IC)" },
         { "interior colour", "1.3", 1, 4, "a Squiggly annotation, an annotation name (NM) or an interior colour (IC)" },
-        { "polygon", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, or a markup annotation's subject or creation date (Subj, CreationDate)" },
-        { "subject", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, or a markup annotation's subject or creation date (Subj, CreationDate)" },
-        { "caret", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, or a markup annotation's subject or creation date (Subj, CreationDate)" },
+        { "polygon", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, a markup annotation's subject, creation date or reply target (Subj, CreationDate, IRT), or an annotation state (State, StateModel)" },
+        { "subject", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, a markup annotation's subject, creation date or reply target (Subj, CreationDate, IRT), or an annotation state (State, StateModel)" },
+        { "caret", "1.4", 1, 5, "a Polygon, PolyLine or Caret annotation, a markup annotation's subject, creation date or reply target (Subj, CreationDate, IRT), or an annotation state (State, StateModel)" },
     };
 
     [Theory]

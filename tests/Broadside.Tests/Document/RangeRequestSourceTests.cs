@@ -215,9 +215,57 @@ public sealed class RangeRequestSourceTests
         using PdfDocument document = await PdfDocument.OpenAsync(file, TestContext.Current.CancellationToken);
 
         Task prefetch = document.Pages[0].PrefetchAsync(TestContext.Current.CancellationToken);
+        Task whole = document.PrefetchAllAsync(TestContext.Current.CancellationToken);
 
         Assert.True(prefetch.IsCompletedSuccessfully);
+        Assert.True(whole.IsCompletedSuccessfully);
         await prefetch;
+        await whole;
+    }
+
+    [Fact]
+    public async Task Fetching_a_remote_file_whole_takes_one_request_then_reads_and_appends_to_it_without_the_network()
+    {
+        // Issue #753: signing a remote document appends to every byte of it. The range cache here holds an eighth of the file and
+        // nothing may block on the network (the browser), yet once fetched whole every page reads and an incremental save copies
+        // the original byte for byte, with no further request.
+        (byte[] file, _) = FiftyPages();
+        using var server = new RangeServer(file);
+        using HttpClient client = server.CreateClient();
+        PdfOptions options = new PdfOptions().WithRangeBlockSize(4096).WithRangeCacheLimit(256 * 1024).WithSynchronousRangeFetch(false);
+        using PdfDocument document = await PdfDocument.OpenAsync(client, FileUri, options, TestContext.Current.CancellationToken);
+        int opened = server.Requests.Count;
+
+        await document.PrefetchAllAsync(TestContext.Current.CancellationToken);
+        await document.PrefetchAllAsync(TestContext.Current.CancellationToken);
+
+        ServedRequest whole = Assert.Single(server.Requests.Skip(opened));
+        Assert.Equal((HttpStatusCode.PartialContent, 0L, (long)file.Length), (whole.Status, whole.Start, whole.Length));
+        for (int index = 0; index < PageCount; index++)
+        {
+            Assert.Contains(string.Create(CultureInfo.InvariantCulture, $"Page {index + 1}"), document.Pages[index].ExtractText().Text, StringComparison.Ordinal);
+        }
+
+        document.Pages[0].Rotation = 90;
+        using var updated = new MemoryStream();
+        await document.SaveAsync(updated, new PdfSaveOptions().WithIncrementalUpdate(true), TestContext.Current.CancellationToken);
+        Assert.True(updated.ToArray().AsSpan(0, file.Length).SequenceEqual(file));
+        Assert.True(updated.Length > file.Length);
+        Assert.Equal(opened + 1, server.Requests.Count);
+        Assert.Empty(document.Diagnostics);
+    }
+
+    [Fact]
+    public async Task Fetching_a_remote_file_whole_after_the_server_stopped_serving_ranges_fails_instead_of_mixing_answers()
+    {
+        (byte[] file, _) = FiftyPages();
+        using var server = new RangeServer(file);
+        using HttpClient client = server.CreateClient();
+        using PdfDocument document = await PdfDocument.OpenAsync(client, FileUri, TestContext.Current.CancellationToken);
+
+        server.StopServingRanges();
+
+        await Assert.ThrowsAsync<IOException>(() => document.PrefetchAllAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]

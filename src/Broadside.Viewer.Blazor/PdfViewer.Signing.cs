@@ -152,6 +152,7 @@ public sealed partial class PdfViewer
 
         builder.OpenComponent<SignatureDialog>(30);
         builder.AddAttribute(31, nameof(SignatureDialog.Model), model);
+        builder.AddAttribute(33, nameof(SignatureDialog.Viewer), (IDocumentViewer)this);
         builder.AddAttribute(32, nameof(SignatureDialog.OnCompleted), EventCallback.Factory.Create<SignatureDialogResult>(this, async result =>
         {
             _signatureDialog = null;

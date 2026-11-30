@@ -170,6 +170,20 @@ Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect) -> Broadside.
 Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect, Broadside.PdfRedactionOptions! options) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfQuadrilateral>! quadrilaterals) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfQuadrilateral>! quadrilaterals, Broadside.PdfRedactionOptions! options) -> Broadside.Annotations.PdfRedactAnnotation!
+Broadside.PdfPage.AddReply(Broadside.Annotations.PdfMarkupAnnotation! parent, string! text, Broadside.Annotations.PdfAnnotationOptions? options = null) -> Broadside.Annotations.PdfTextAnnotation!
+Broadside.PdfPage.AddState(Broadside.Annotations.PdfMarkupAnnotation! parent, Broadside.Annotations.PdfAnnotationStateModel model, string! state, Broadside.Annotations.PdfAnnotationOptions? options = null) -> Broadside.Annotations.PdfTextAnnotation!
+Broadside.Annotations.PdfAnnotationStateModel
+Broadside.Annotations.PdfAnnotationStateModel.Marked = 0 -> Broadside.Annotations.PdfAnnotationStateModel
+Broadside.Annotations.PdfAnnotationStateModel.Review = 1 -> Broadside.Annotations.PdfAnnotationStateModel
+Broadside.Annotations.PdfAnnotationStates
+const Broadside.Annotations.PdfAnnotationStates.Accepted = "Accepted" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Cancelled = "Cancelled" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Completed = "Completed" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Marked = "Marked" -> string!
+const Broadside.Annotations.PdfAnnotationStates.None = "None" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Rejected = "Rejected" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Unmarked = "Unmarked" -> string!
+static Broadside.Annotations.PdfAnnotationStates.GetModel(string? state) -> Broadside.Annotations.PdfAnnotationStateModel?
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>! areas) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>! areas, Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
 Broadside.PdfRedactionImageMode
@@ -209,10 +223,14 @@ Broadside.Forms.PdfFormDataFormat.Xfdf = 1 -> Broadside.Forms.PdfFormDataFormat
 Broadside.Forms.PdfFormDataImport
 Broadside.Forms.PdfFormDataImport.AnnotationsAdded.get -> System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfAnnotation!>!
 Broadside.Forms.PdfFormDataImport.AnnotationsReplaced.get -> System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfAnnotation!>!
+Broadside.Forms.PdfFormDataImport.AnnotationsSkipped.get -> System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfAnnotation!>!
 Broadside.Forms.PdfFormDataImport.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
 Broadside.Forms.PdfFormDataImport.FieldsNotFound.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Broadside.Forms.PdfFormDataImport.FieldsSet.get -> System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfField!>!
+Broadside.Forms.PdfFormDataImport.SourceFile.get -> string?
 Broadside.Forms.PdfFormDataOptions
+Broadside.Forms.PdfFormDataOptions.AnnotationFilter.get -> System.Func<Broadside.Annotations.PdfAnnotation!, bool>?
+Broadside.Forms.PdfFormDataOptions.AnnotationFilter.set -> void
 Broadside.Forms.PdfFormDataOptions.FieldNames.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Broadside.Forms.PdfFormDataOptions.FieldNames.set -> void
 Broadside.Forms.PdfFormDataOptions.Format.get -> Broadside.Forms.PdfFormDataFormat
@@ -222,12 +240,16 @@ Broadside.Forms.PdfFormDataOptions.IncludeAnnotations.set -> void
 Broadside.Forms.PdfFormDataOptions.IncludeFields.get -> bool
 Broadside.Forms.PdfFormDataOptions.IncludeFields.set -> void
 Broadside.Forms.PdfFormDataOptions.PdfFormDataOptions() -> void
+Broadside.Forms.PdfFormDataOptions.ReplaceExisting.get -> bool
+Broadside.Forms.PdfFormDataOptions.ReplaceExisting.set -> void
 Broadside.Forms.PdfFormDataOptions.SourceFile.get -> string?
 Broadside.Forms.PdfFormDataOptions.SourceFile.set -> void
+Broadside.Forms.PdfFormDataOptions.WithAnnotationFilter(System.Func<Broadside.Annotations.PdfAnnotation!, bool>? filter) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithAnnotations(bool include = true) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithFieldNames(params System.Collections.Generic.IEnumerable<string!>! names) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithFields(bool include = true) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithFormat(Broadside.Forms.PdfFormDataFormat format) -> Broadside.Forms.PdfFormDataOptions!
+Broadside.Forms.PdfFormDataOptions.WithReplaceExisting(bool replace = true) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithSourceFile(string? file) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.PdfDocument.ImportFormData(System.IO.Stream! stream, Broadside.Forms.PdfFormDataOptions? options = null) -> Broadside.Forms.PdfFormDataImport!
 Broadside.PdfDocument.SaveFormData(System.IO.Stream! stream, Broadside.Forms.PdfFormDataOptions? options = null) -> void
@@ -473,6 +495,7 @@ Broadside.PdfPage.AddMargins(double left, double bottom, double right, double to
 Broadside.PdfPage.Resize(double width, double height, Broadside.PdfContentFit fit = Broadside.PdfContentFit.Fit) -> void
 Broadside.PdfPage.ScaleContent(double factor) -> void
 Broadside.PdfDocument.PrepareSignature(System.IO.Stream! stream, System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>? chain = null, Broadside.Signatures.PdfSignatureOptions? options = null, System.Security.Cryptography.RSASignaturePadding? rsaSignaturePadding = null) -> Broadside.Signatures.PdfPreparedSignature!
+Broadside.PdfDocument.PrefetchAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Broadside.PdfDocument.CompleteSignature(System.IO.Stream! preparedFile, Broadside.Signatures.PdfPreparedSignature! prepared, System.ReadOnlySpan<byte> signatureValue, Broadside.Signatures.PdfTimestampClient? timestampClient = null) -> void
 static Broadside.PdfDocument.CompleteSignatureAsync(System.IO.Stream! preparedFile, Broadside.Signatures.PdfPreparedSignature! prepared, System.ReadOnlyMemory<byte> signatureValue, Broadside.Signatures.PdfTimestampClient? timestampClient = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Broadside.PdfDocument.CompleteSignatureWithCms(System.IO.Stream! preparedFile, Broadside.Signatures.PdfPreparedSignature! prepared, System.ReadOnlySpan<byte> cms) -> void

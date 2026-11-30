@@ -20,6 +20,7 @@ public abstract class ViewerCommand : INotifyPropertyChanged
     private ViewerCommandPlacement _placement = ViewerCommandPlacement.Primary;
     private bool _isEnabled = true;
     private string? _error;
+    private string? _toolTip;
 
     private protected ViewerCommand(string id, string label)
     {
@@ -39,13 +40,18 @@ public abstract class ViewerCommand : INotifyPropertyChanged
     public string Id { get; }
 
     /// <summary>Gets the command's name, what an accessible name or an overflow menu item shows.</summary>
-    public string Label { get; }
+    public string Label { get; private set; }
 
     /// <summary>Gets a short symbol a compact button shows instead of <see cref="Label"/>, or <see langword="null"/> to show the label.</summary>
     public string? Glyph { get; init; }
 
     /// <summary>Gets the tool tip, or <see langword="null"/>.</summary>
-    public string? ToolTip { get; init; }
+    public string? ToolTip { get => _toolTip; init => _toolTip = value; }
+
+    // The keys of a built-in command's label and tooltip (#665): the toolbar looks them up again when the view's strings or culture change.
+    internal string? LabelKey { get; init; }
+
+    internal string? ToolTipKey { get; init; }
 
     /// <summary>Gets the keyboard shortcut written as <c>Ctrl+F</c> (a shell shows Ctrl as ⌘ where that is the platform's key), or <see langword="null"/>.</summary>
     public string? Shortcut { get; init; }
@@ -95,6 +101,27 @@ public abstract class ViewerCommand : INotifyPropertyChanged
 
     /// <summary>Updates the state the kind adds, and the enablement; returns whether anything changed.</summary>
     private protected abstract bool Update();
+
+    /// <summary>Looks a built-in command's text up again in the view's table and culture; returns whether any of it changed.</summary>
+    internal virtual bool Localize(IDocumentViewer viewer)
+    {
+        bool changed = false;
+        if (LabelKey is { } labelKey)
+        {
+            string label = viewer.GetText(labelKey);
+            changed |= !string.Equals(label, Label, StringComparison.Ordinal);
+            Label = label;
+        }
+
+        if (ToolTipKey is { } toolTipKey)
+        {
+            string toolTip = viewer.GetText(toolTipKey);
+            changed |= !string.Equals(toolTip, _toolTip, StringComparison.Ordinal);
+            _toolTip = toolTip;
+        }
+
+        return changed;
+    }
 
     /// <summary>Sets <see cref="IsEnabled"/>; returns whether it changed.</summary>
     private protected bool SetEnabled(bool enabled)

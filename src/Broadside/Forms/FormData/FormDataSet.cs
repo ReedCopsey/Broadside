@@ -22,6 +22,12 @@ internal sealed class FormDataSet : IDisposable
     /// <summary>Gets the annotations, in the order of the file.</summary>
     public List<FormDataAnnotation> Annotations { get; } = [];
 
+    /// <summary>
+    /// Gets or sets the source file the file names: the FDF dictionary's <c>F</c> (ISO 32000-2 §12.7.8.3.1, Table 246) or XFDF's
+    /// <c>&lt;f href&gt;</c>; <see langword="null"/> when it names none.
+    /// </summary>
+    public string? SourceFile { get; set; }
+
     /// <summary>Gets or sets what the file's objects are read from, disposed with the set.</summary>
     public IDisposable? Source { get; set; }
 

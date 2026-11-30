@@ -51,6 +51,12 @@ internal sealed class CorpusEntry
     /// <summary>The commit SHA (or other immutable ref) the archive is pinned to.</summary>
     public string? Ref { get; init; }
 
+    /// <summary>
+    /// Lower-case hex SHA-256 of each download, in the order of <see cref="Urls"/>. When present, a download whose hash differs is
+    /// discarded before anything is extracted and the corpus fails. <see langword="null"/> skips the check.
+    /// </summary>
+    public List<string>? Sha256 { get; init; }
+
     /// <summary>Number of leading path components to drop from every archive entry (GitHub archives wrap everything in <c>repo-sha/</c>).</summary>
     public int StripPrefix { get; init; }
 

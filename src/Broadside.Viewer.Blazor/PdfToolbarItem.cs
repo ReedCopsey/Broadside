@@ -16,11 +16,20 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
     private ViewerCommand? _followed;
     private string _findText = string.Empty;
     private int _pageResets;
+    private int _choiceResets;
 
     /// <summary>Gets or sets the command to render.</summary>
     [Parameter]
     [EditorRequired]
     public ViewerCommand? Command { get; set; }
+
+    /// <summary>
+    /// Gets or sets the view the command's toolbar drives, whose table and culture name the item's own buttons (the find box's
+    /// previous and next); <see langword="null"/> uses <see cref="ViewerStrings.Default"/>. A <see cref="PdfToolbar"/> sets it.
+    /// </summary>
+    /// <remarks>Not a spec feature. Issue #665.</remarks>
+    [Parameter]
+    public IDocumentViewer? Viewer { get; set; }
 
     /// <summary>Stops following the command.</summary>
     public void Dispose() => Follow(null);
@@ -77,6 +86,7 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
     private void RenderChoice(RenderTreeBuilder builder, ViewerChoiceCommand choice)
     {
         builder.OpenElement(40, "select");
+        builder.SetKey(_choiceResets); // a new element once a choice did not stay selected, so the browser shows the command's text again (#663)
         builder.AddAttribute(41, "class", "bs-toolbar-select");
         builder.AddAttribute(42, "data-command", choice.Id);
         builder.AddAttribute(43, "aria-label", choice.Label);
@@ -88,6 +98,10 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
             if (int.TryParse(e.Value as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) && index >= 0 && index < choice.Choices.Count)
             {
                 choice.Selected = index;
+                if (choice.Selected != index)
+                {
+                    _choiceResets++;
+                }
             }
         }));
         if (choice.Selected < 0)
@@ -175,8 +189,8 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
             }
         }));
         builder.CloseElement();
-        FindButton(builder, 91, search, "Previous match", "‹", search.Previous);
-        FindButton(builder, 92, search, "Next match", "›", search.Next);
+        FindButton(builder, 91, search, Text("toolbar.previousMatch"), "‹", search.Previous);
+        FindButton(builder, 92, search, Text("toolbar.nextMatch"), "›", search.Next);
         builder.OpenElement(93, "span");
         builder.AddAttribute(94, "class", "bs-toolbar-status");
         builder.AddAttribute(95, "role", "status");
@@ -213,4 +227,6 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
     }
 
     private void OnCommandChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    private string Text(string key) => Viewer?.GetText(key) ?? ViewerStrings.Resolve(null, key, null);
 }

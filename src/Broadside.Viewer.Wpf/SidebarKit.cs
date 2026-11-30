@@ -11,6 +11,36 @@ namespace Broadside.Viewer.Wpf;
 /// <summary>The side panels' controls: WPF's own, with automation names and IDs (the UI tests find them by those).</summary>
 internal static class SidebarKit
 {
+    /// <summary>
+    /// Lays a panel out in its view's reading direction and publishes the view's theme brushes in its resources; with a theme the app
+    /// chose, the panel's background and text take the theme's chrome colors (#665).
+    /// </summary>
+    public static void Follow(Control panel, IDocumentViewer? viewer)
+    {
+        SetRightToLeft(panel, viewer?.IsRightToLeft() ?? false);
+        if (viewer is not PdfView view)
+        {
+            return;
+        }
+
+        ThemeBrushes brushes = ThemeBrushes.For(view.ActiveTheme);
+        brushes.Publish(panel.Resources);
+        if (view.ExplicitTheme is not null)
+        {
+            panel.Background = brushes.Chrome;
+            panel.Foreground = brushes.ChromeText;
+        }
+        else
+        {
+            panel.ClearValue(Control.BackgroundProperty);
+            panel.ClearValue(Control.ForegroundProperty);
+        }
+    }
+
+    /// <summary>Lays an element and its children out right to left, or left to right (#665). Pages are never mirrored.</summary>
+    public static void SetRightToLeft(FrameworkElement element, bool rightToLeft) =>
+        element.FlowDirection = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
     private static readonly Brush HintBrush = Frozen(new SolidColorBrush(Color.FromRgb(0x6B, 0x6B, 0x73)));
 
     public static FrameworkElement Text(string text, SidebarTextStyle style = SidebarTextStyle.Normal, double indent = 0, string? automationId = null)
@@ -99,9 +129,9 @@ internal static class SidebarKit
         return dock;
     }
 
-    public static SidebarThumbnailSlot Thumbnail(string label, Action click) => new(label, click);
+    public static SidebarThumbnailSlot Thumbnail(string label, string name, Action click) => new(label, name, click);
 
-    public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit) => new(automationId, placeholder, submit);
+    public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit, string? go = null) => new(automationId, placeholder, submit, go);
 
     public static SidebarTabs Tabs(IReadOnlyList<(string Name, string AutomationId, FrameworkElement Content)> tabs) => new(tabs);
 
@@ -142,13 +172,13 @@ internal sealed class SidebarThumbnailSlot
     private readonly Image _image = new() { Height = 120, Stretch = Stretch.Uniform };
     private readonly TextBlock _label;
 
-    public SidebarThumbnailSlot(string label, Action click)
+    public SidebarThumbnailSlot(string label, string name, Action click)
     {
         _label = new TextBlock { Text = label, HorizontalAlignment = HorizontalAlignment.Center };
         var stack = new StackPanel { Children = { _image, _label } };
         var button = new Button { Content = stack, HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 4) };
         AutomationProperties.SetAutomationId(button, "thumbnail");
-        AutomationProperties.SetName(button, "Page " + label);
+        AutomationProperties.SetName(button, name);
         button.Click += (_, _) => click();
         Element = button;
     }
@@ -162,12 +192,13 @@ internal sealed class SidebarThumbnailSlot
     public void SetCurrent(bool current) => _label.FontWeight = current ? FontWeights.Bold : FontWeights.Normal;
 }
 
-/// <summary>A text box that submits on Enter and with a Find button.</summary>
+/// <summary>A text box that submits on Enter and with a button (Find by default).</summary>
 internal sealed class SidebarQueryBox
 {
     private readonly TextBox _box;
+    private readonly ContentControl _find;
 
-    public SidebarQueryBox(string automationId, string placeholder, Action<string> submit)
+    public SidebarQueryBox(string automationId, string placeholder, Action<string> submit, string? go = null)
     {
         _box = new TextBox { ToolTip = placeholder };
         AutomationProperties.SetAutomationId(_box, automationId);
@@ -180,7 +211,8 @@ internal sealed class SidebarQueryBox
                 e.Handled = true;
             }
         };
-        FrameworkElement find = SidebarKit.Button("Find", automationId + "-go", () => submit(Text), small: true);
+        FrameworkElement find = SidebarKit.Button(go ?? ViewerStrings.Resolve(null, "sidebar.search.find", null), automationId + "-go", () => submit(Text), small: true);
+        _find = (ContentControl)find;
         var dock = new DockPanel();
         DockPanel.SetDock(find, Dock.Right);
         dock.Children.Add(find);
@@ -194,6 +226,15 @@ internal sealed class SidebarQueryBox
     {
         get => _box.Text ?? string.Empty;
         set => _box.Text = value;
+    }
+
+    /// <summary>Shows the box's placeholder and its button in the view's language (#665).</summary>
+    public void Localize(string placeholder, string find)
+    {
+        _box.ToolTip = placeholder;
+        AutomationProperties.SetName(_box, placeholder);
+        _find.Content = find;
+        AutomationProperties.SetName(_find, find);
     }
 }
 
@@ -225,6 +266,16 @@ internal sealed class SidebarTabs
     }
 
     public FrameworkElement Element { get; }
+
+    /// <summary>Names the tabs again, in order, in the view's language (#665).</summary>
+    public void SetNames(IReadOnlyList<string> names)
+    {
+        for (int i = 0; i < _buttons.Count && i < names.Count; i++)
+        {
+            _buttons[i].Content = names[i];
+            AutomationProperties.SetName(_buttons[i], names[i]);
+        }
+    }
 
     public int Selected
     {

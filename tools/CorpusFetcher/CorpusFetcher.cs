@@ -221,8 +221,10 @@ internal sealed class CorpusFetcher
 
         if (entry.Kind == CorpusKind.Files)
         {
+            int urlIndex = 0;
             foreach (Uri url in entry.Urls)
             {
+                int index = urlIndex++;
                 string? fileName = SafePath.FileNameFromUrl(url);
                 if (fileName is null)
                 {
@@ -248,6 +250,7 @@ internal sealed class CorpusFetcher
 
                 await _log.WriteLineAsync($"[{entry.Id}] downloading {url}");
                 (long size, string sha256) = await DownloadToFileAsync(url, destination, cancellationToken);
+                VerifyChecksum(entry, index, sha256, destination);
                 updated.Files.Add(new LockedFile { Path = relative, Size = size, Sha256 = sha256 });
                 result.FilesWritten++;
                 result.BytesWritten += size;
@@ -260,7 +263,8 @@ internal sealed class CorpusFetcher
             {
                 string archivePath = Path.Combine(_tempDirectory, $"{entry.Id}-{archiveIndex++.ToString(CultureInfo.InvariantCulture)}{ArchiveSuffix(url)}");
                 await _log.WriteLineAsync($"[{entry.Id}] downloading {url}");
-                (long archiveBytes, _) = await DownloadToFileAsync(url, archivePath, cancellationToken);
+                (long archiveBytes, string archiveSha256) = await DownloadToFileAsync(url, archivePath, cancellationToken);
+                VerifyChecksum(entry, archiveIndex - 1, archiveSha256, archivePath);
                 await _log.WriteLineAsync($"[{entry.Id}] downloaded {FormatBytes(archiveBytes)}, extracting");
                 try
                 {
@@ -533,6 +537,24 @@ internal sealed class CorpusFetcher
         }
 
         locked.Files.Sort(static (a, b) => string.CompareOrdinal(a.Path, b.Path));
+    }
+
+    /// <summary>
+    /// Checks a download against <see cref="CorpusEntry.Sha256"/>. On a mismatch the file is deleted, before anything is extracted
+    /// from it, and <see cref="InvalidDataException"/> fails the corpus.
+    /// </summary>
+    private static void VerifyChecksum(CorpusEntry entry, int urlIndex, string actual, string path)
+    {
+        if (entry.Sha256 is not { } expected)
+        {
+            return;
+        }
+
+        if (!string.Equals(expected[urlIndex], actual, StringComparison.OrdinalIgnoreCase))
+        {
+            File.Delete(path);
+            throw new InvalidDataException($"SHA-256 mismatch for {entry.Urls[urlIndex]}: expected {expected[urlIndex]}, got {actual}. Nothing was extracted.");
+        }
     }
 
     private async Task<(long Size, string Sha256)> DownloadToFileAsync(Uri url, string destination, CancellationToken cancellationToken)

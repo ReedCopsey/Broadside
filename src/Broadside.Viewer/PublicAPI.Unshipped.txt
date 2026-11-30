@@ -1,15 +1,53 @@
 #nullable enable
+Broadside.Viewer.DataImportOptions
+Broadside.Viewer.DataImportOptions.Annotations.get -> bool
+Broadside.Viewer.DataImportOptions.Annotations.set -> void
+Broadside.Viewer.DataImportOptions.DataImportOptions() -> void
+Broadside.Viewer.DataImportOptions.FormData.get -> bool
+Broadside.Viewer.DataImportOptions.FormData.set -> void
+Broadside.Viewer.DataImportOptions.ReplaceExisting.get -> bool
+Broadside.Viewer.DataImportOptions.ReplaceExisting.set -> void
+Broadside.Viewer.DataImportOptions.WithAnnotations(bool import = true) -> Broadside.Viewer.DataImportOptions!
+Broadside.Viewer.DataImportOptions.WithFormData(bool import = true) -> Broadside.Viewer.DataImportOptions!
+Broadside.Viewer.DataImportOptions.WithReplaceExisting(bool replace) -> Broadside.Viewer.DataImportOptions!
+Broadside.Viewer.DataImportResult
+Broadside.Viewer.DataImportResult.AnnotationsAdded.get -> int
+Broadside.Viewer.DataImportResult.AnnotationsAdded.init -> void
+Broadside.Viewer.DataImportResult.AnnotationsReplaced.get -> int
+Broadside.Viewer.DataImportResult.AnnotationsReplaced.init -> void
+Broadside.Viewer.DataImportResult.AnnotationsSkipped.get -> int
+Broadside.Viewer.DataImportResult.AnnotationsSkipped.init -> void
+Broadside.Viewer.DataImportResult.DataImportResult(int AnnotationsAdded, int AnnotationsReplaced, int AnnotationsSkipped, int FieldsSet, System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>! Diagnostics) -> void
+Broadside.Viewer.DataImportResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.Viewer.DataImportResult.Diagnostics.init -> void
+Broadside.Viewer.DataImportResult.FieldsSet.get -> int
+Broadside.Viewer.DataImportResult.FieldsSet.init -> void
 Broadside.Viewer.DocumentClosingEventArgs
 Broadside.Viewer.DocumentClosingEventArgs.CanCancel.get -> bool
 Broadside.Viewer.DocumentClosingEventArgs.DocumentClosingEventArgs(Broadside.Viewer.DocumentSession! session, bool canCancel) -> void
 Broadside.Viewer.DocumentClosingEventArgs.IsModified.get -> bool
 Broadside.Viewer.DocumentClosingEventArgs.Session.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.DocumentSession.Culture.get -> System.Globalization.CultureInfo?
+Broadside.Viewer.DocumentDataExchange
+Broadside.Viewer.DocumentDataExchange.DocumentDataExchange(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.EditHistory? history = null) -> void
+Broadside.Viewer.DocumentDataExchange.FileName.get -> string?
+Broadside.Viewer.DocumentDataExchange.FileName.set -> void
+Broadside.Viewer.DocumentDataExchange.History.get -> Broadside.Viewer.EditHistory?
+Broadside.Viewer.DocumentDataExchange.ImportAsync(System.IO.Stream! input, Broadside.Viewer.DataImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DataImportResult!>!
+Broadside.Viewer.DocumentDataExchange.Layer.get -> Broadside.Viewer.AnnotationLayer!
+Broadside.Viewer.DocumentDataExchange.SaveAnnotationsAsync(System.IO.Stream! output, Broadside.Viewer.ViewerDataFormat format, System.Func<Broadside.Viewer.AnnotationTarget, bool>? filter = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentDataExchange.SaveFormDataAsync(System.IO.Stream! output, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentDataExchange.Session.get -> Broadside.Viewer.DocumentSession!
 Broadside.Viewer.DocumentSession.IsModified.get -> bool
 Broadside.Viewer.DocumentSession.ModifiedChanged -> System.EventHandler?
 Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.DocumentSession.SaveAsync(string! path, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.DocumentSession.SaveAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentSession.Strings.get -> Broadside.Viewer.IViewerStrings!
+Broadside.Viewer.IDocumentDataFiles
+Broadside.Viewer.IDocumentDataFiles.ImportDataAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DataImportResult?>!
+Broadside.Viewer.IDocumentDataFiles.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.IDocumentFiles
 Broadside.Viewer.IDocumentFiles.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.IDocumentFiles.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
@@ -17,6 +55,7 @@ Broadside.Viewer.IDocumentViewer
 Broadside.Viewer.IDocumentViewer.Annotations.get -> Broadside.Viewer.AnnotationLayer?
 Broadside.Viewer.IDocumentViewer.ColorFilter.get -> Broadside.Rendering.ColorFilter?
 Broadside.Viewer.IDocumentViewer.ColorFilter.set -> void
+Broadside.Viewer.IDocumentViewer.Culture.get -> System.Globalization.CultureInfo!
 Broadside.Viewer.IDocumentViewer.GoTo(Broadside.Viewer.ViewTarget target) -> void
 Broadside.Viewer.IDocumentViewer.GoToPage(int pageIndex) -> void
 Broadside.Viewer.IDocumentViewer.LayoutOptions.get -> Broadside.Viewer.PageLayoutOptions?
@@ -30,12 +69,18 @@ Broadside.Viewer.IDocumentViewer.Search.get -> Broadside.Viewer.DocumentSearch?
 Broadside.Viewer.IDocumentViewer.Selection.get -> Broadside.Viewer.TextSelection?
 Broadside.Viewer.IDocumentViewer.Session.get -> Broadside.Viewer.DocumentSession?
 Broadside.Viewer.IDocumentViewer.SetLayout(Broadside.Viewer.PageLayoutOptions! options) -> void
+Broadside.Viewer.IDocumentViewer.Strings.get -> Broadside.Viewer.IViewerStrings!
 Broadside.Viewer.IDocumentViewer.ViewChanged -> System.EventHandler?
 Broadside.Viewer.IDocumentViewer.Zoom.get -> double
 Broadside.Viewer.IDocumentViewer.ZoomBy(double factor) -> void
 Broadside.Viewer.IDocumentViewer.ZoomTo(Broadside.Viewer.ZoomMode mode) -> void
 Broadside.Viewer.IPasswordPrompt
 Broadside.Viewer.IPasswordPrompt.RequestAsync(string? documentName, Broadside.Security.PdfPasswordFailure failure, int attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+Broadside.Viewer.IViewerStrings
+Broadside.Viewer.IViewerStrings.Get(string! key, System.Globalization.CultureInfo! culture, params System.ReadOnlySpan<object?> arguments) -> string?
+Broadside.Viewer.RedactionConfirmation.MessageFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
+Broadside.Viewer.RedactionConfirmation.TitleFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
+Broadside.Viewer.RedactionResult.SummaryFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
 Broadside.Viewer.ViewerButtonCommand
 Broadside.Viewer.ViewerButtonCommand.CanExecuteChanged -> System.EventHandler?
 Broadside.Viewer.ViewerButtonCommand.Execute() -> void
@@ -66,12 +111,27 @@ Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Hidden = 2 -> Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Overflow = 1 -> Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Primary = 0 -> Broadside.Viewer.ViewerCommandPlacement
+Broadside.Viewer.ViewerOptions.Culture.get -> System.Globalization.CultureInfo?
+Broadside.Viewer.ViewerOptions.Culture.set -> void
+Broadside.Viewer.ViewerDataContent
+Broadside.Viewer.ViewerDataContent.Annotations = 0 -> Broadside.Viewer.ViewerDataContent
+Broadside.Viewer.ViewerDataContent.FormData = 1 -> Broadside.Viewer.ViewerDataContent
+Broadside.Viewer.ViewerDataFormat
+Broadside.Viewer.ViewerDataFormat.Fdf = 1 -> Broadside.Viewer.ViewerDataFormat
+Broadside.Viewer.ViewerDataFormat.Xfdf = 0 -> Broadside.Viewer.ViewerDataFormat
 Broadside.Viewer.ViewerOptions.MaxPasswordAttempts.get -> int
 Broadside.Viewer.ViewerOptions.MaxPasswordAttempts.set -> void
 Broadside.Viewer.ViewerOptions.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.ViewerOptions.PasswordPrompt.set -> void
+Broadside.Viewer.ViewerOptions.Strings.get -> Broadside.Viewer.IViewerStrings?
+Broadside.Viewer.ViewerOptions.Strings.set -> void
+Broadside.Viewer.ViewerOptions.Theme.get -> Broadside.Viewer.ViewerTheme?
+Broadside.Viewer.ViewerOptions.Theme.set -> void
 Broadside.Viewer.ViewerOptions.UsePasswordPrompt(Broadside.Viewer.IPasswordPrompt! prompt) -> Broadside.Viewer.ViewerOptions!
+Broadside.Viewer.ViewerOptions.UseStrings(Broadside.Viewer.IViewerStrings! strings) -> Broadside.Viewer.ViewerOptions!
+Broadside.Viewer.ViewerOptions.WithCulture(System.Globalization.CultureInfo! culture) -> Broadside.Viewer.ViewerOptions!
 Broadside.Viewer.ViewerOptions.WithMaxPasswordAttempts(int attempts) -> Broadside.Viewer.ViewerOptions!
+Broadside.Viewer.ViewerOptions.WithTheme(Broadside.Viewer.ViewerTheme! theme) -> Broadside.Viewer.ViewerOptions!
 Broadside.Viewer.ViewerPageCommand
 Broadside.Viewer.ViewerPageCommand.PageCount.get -> int
 Broadside.Viewer.ViewerPageCommand.Text.get -> string!
@@ -82,6 +142,46 @@ Broadside.Viewer.ViewerSearchCommand.Previous() -> void
 Broadside.Viewer.ViewerSearchCommand.Query.get -> string!
 Broadside.Viewer.ViewerSearchCommand.Status.get -> string!
 Broadside.Viewer.ViewerSearchCommand.Submit(string! query, Broadside.Viewer.TextSearchOptions? options = null) -> void
+Broadside.Viewer.ViewerStrings
+static Broadside.Viewer.ViewerStrings.Default.get -> Broadside.Viewer.ViewerStrings!
+Broadside.Viewer.ViewerStrings.Get(string! key, System.Globalization.CultureInfo! culture, params System.ReadOnlySpan<object?> arguments) -> string?
+static Broadside.Viewer.ViewerStrings.IsRightToLeft(System.Globalization.CultureInfo! culture) -> bool
+const Broadside.Viewer.ViewerStrings.PseudoCultureName = "qps-ploc" -> string!
+static Broadside.Viewer.ViewerStrings.Resolve(Broadside.Viewer.IViewerStrings? strings, string! key, System.Globalization.CultureInfo? culture, params System.ReadOnlySpan<object?> arguments) -> string!
+const Broadside.Viewer.ViewerStrings.UseTranslationsSwitch = "Broadside.Viewer.ViewerStrings.UseTranslations" -> string!
+Broadside.Viewer.ViewerStrings.With(Broadside.Viewer.IViewerStrings! fallbackFirst) -> Broadside.Viewer.ViewerStrings!
+Broadside.Viewer.ViewerStrings.With(string! key, string! text) -> Broadside.Viewer.ViewerStrings!
+Broadside.Viewer.ViewerText
+static Broadside.Viewer.ViewerText.GetText(this Broadside.Viewer.IDocumentViewer! viewer, string! key, params System.ReadOnlySpan<object?> arguments) -> string!
+static Broadside.Viewer.ViewerText.IsRightToLeft(this Broadside.Viewer.IDocumentViewer! viewer) -> bool
+Broadside.Viewer.ViewerTheme
+Broadside.Viewer.ViewerTheme.Accent.get -> uint
+Broadside.Viewer.ViewerTheme.Accent.init -> void
+Broadside.Viewer.ViewerTheme.Background.get -> uint
+Broadside.Viewer.ViewerTheme.Background.init -> void
+Broadside.Viewer.ViewerTheme.Chrome.get -> uint
+Broadside.Viewer.ViewerTheme.Chrome.init -> void
+Broadside.Viewer.ViewerTheme.ChromeText.get -> uint
+Broadside.Viewer.ViewerTheme.ChromeText.init -> void
+static Broadside.Viewer.ViewerTheme.ContrastRatio(uint foreground, uint background, uint? backdrop = null) -> double
+Broadside.Viewer.ViewerTheme.CurrentMatch.get -> uint
+Broadside.Viewer.ViewerTheme.CurrentMatch.init -> void
+static Broadside.Viewer.ViewerTheme.Dark.get -> Broadside.Viewer.ViewerTheme!
+Broadside.Viewer.ViewerTheme.Focus.get -> uint
+Broadside.Viewer.ViewerTheme.Focus.init -> void
+static Broadside.Viewer.ViewerTheme.HighContrast.get -> Broadside.Viewer.ViewerTheme!
+static Broadside.Viewer.ViewerTheme.Light.get -> Broadside.Viewer.ViewerTheme!
+Broadside.Viewer.ViewerTheme.Paper.get -> uint
+Broadside.Viewer.ViewerTheme.Paper.init -> void
+static Broadside.Viewer.ViewerTheme.Resolve(Broadside.Viewer.ViewerTheme? theme, bool darkMode) -> Broadside.Viewer.ViewerTheme!
+Broadside.Viewer.ViewerTheme.SearchMatch.get -> uint
+Broadside.Viewer.ViewerTheme.SearchMatch.init -> void
+Broadside.Viewer.ViewerTheme.Selection.get -> uint
+Broadside.Viewer.ViewerTheme.Selection.init -> void
+Broadside.Viewer.ViewerTheme.Shadow.get -> uint
+Broadside.Viewer.ViewerTheme.Shadow.init -> void
+Broadside.Viewer.ViewerTheme.ViewerTheme(uint Background, uint Paper, uint Shadow, uint Selection, uint SearchMatch, uint CurrentMatch, uint Focus, uint Chrome, uint ChromeText, uint Accent) -> void
+static Broadside.Viewer.ViewerTheme.WithAlpha(uint argb, byte alpha) -> uint
 Broadside.Viewer.ViewerToggleCommand
 Broadside.Viewer.ViewerToggleCommand.IsChecked.get -> bool
 Broadside.Viewer.ViewerToggleCommand.IsChecked.set -> void
@@ -111,6 +211,8 @@ Broadside.Viewer.ViewerToolbarOptions.WithItems(params string![]! ids) -> Broads
 Broadside.Viewer.ViewerToolbarOptions.WithZoomPresets(params double[]! zooms) -> Broadside.Viewer.ViewerToolbarOptions!
 Broadside.Viewer.ViewerToolbarOptions.ZoomPresets.get -> System.Collections.Generic.IReadOnlyList<double>!
 const Broadside.Viewer.ViewerCommandIds.DarkMode = "darkMode" -> string!
+const Broadside.Viewer.ViewerCommandIds.DataExport = "data.export" -> string!
+const Broadside.Viewer.ViewerCommandIds.DataImport = "data.import" -> string!
 const Broadside.Viewer.ViewerCommandIds.FileDownload = "file.download" -> string!
 const Broadside.Viewer.ViewerCommandIds.FileOpen = "file.open" -> string!
 const Broadside.Viewer.ViewerCommandIds.FileSave = "file.save" -> string!
@@ -126,6 +228,7 @@ const Broadside.Viewer.ViewerCommandIds.ZoomOut = "zoom.out" -> string!
 const Broadside.Viewer.ViewerOptions.DefaultMaxPasswordAttempts = 3 -> int
 static Broadside.Viewer.DocumentSession.OpenAsync(string! path, Broadside.Viewer.ViewerOptions? options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Broadside.Viewer.DocumentSession!>!
 static Broadside.Viewer.ViewerCommandIds.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Broadside.Viewer.ViewerCommandIds.Data.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Broadside.Viewer.ViewerCommandIds.File.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Broadside.Viewer.ViewerToolbarOptions.DefaultZoomPresets.get -> System.Collections.Generic.IReadOnlyList<double>!
 Broadside.Viewer.AnnotationList
@@ -156,6 +259,43 @@ Broadside.Viewer.AnnotationListItem.Target.get -> Broadside.Viewer.AnnotationTar
 Broadside.Viewer.AnnotationListItem.Target.init -> void
 Broadside.Viewer.AnnotationListItem.Text.get -> string?
 Broadside.Viewer.AnnotationListItem.Text.init -> void
+Broadside.Viewer.CommentEditing
+Broadside.Viewer.CommentEditing.Author.get -> string?
+Broadside.Viewer.CommentEditing.CommentEditing(Broadside.Viewer.AnnotationLayer! layer, string? author = null) -> void
+Broadside.Viewer.CommentEditing.Delete(Broadside.Viewer.CommentItem! comment) -> bool
+Broadside.Viewer.CommentEditing.EditText(Broadside.Viewer.CommentItem! comment, string! text) -> bool
+Broadside.Viewer.CommentEditing.Layer.get -> Broadside.Viewer.AnnotationLayer!
+Broadside.Viewer.CommentEditing.Read(Broadside.Viewer.AnnotationTarget root) -> Broadside.Viewer.CommentThread!
+Broadside.Viewer.CommentEditing.Reply(Broadside.Viewer.AnnotationTarget parent, string! text) -> Broadside.Annotations.PdfTextAnnotation?
+Broadside.Viewer.CommentEditing.SetReviewState(Broadside.Viewer.AnnotationTarget parent, string! state) -> Broadside.Annotations.PdfTextAnnotation?
+Broadside.Viewer.CommentItem
+Broadside.Viewer.CommentItem.Annotation.get -> Broadside.Annotations.PdfAnnotation!
+Broadside.Viewer.CommentItem.Annotation.init -> void
+Broadside.Viewer.CommentItem.Author.get -> string?
+Broadside.Viewer.CommentItem.Author.init -> void
+Broadside.Viewer.CommentItem.CommentItem(Broadside.Annotations.PdfAnnotation! Annotation, int PageIndex, Broadside.Viewer.AnnotationTarget? Target, string? Author, string? Text, string? RichText, Broadside.PdfDate? Created, Broadside.PdfDate? Modified, bool IsMine) -> void
+Broadside.Viewer.CommentItem.Created.get -> Broadside.PdfDate?
+Broadside.Viewer.CommentItem.Created.init -> void
+Broadside.Viewer.CommentItem.IsMine.get -> bool
+Broadside.Viewer.CommentItem.IsMine.init -> void
+Broadside.Viewer.CommentItem.Modified.get -> Broadside.PdfDate?
+Broadside.Viewer.CommentItem.Modified.init -> void
+Broadside.Viewer.CommentItem.PageIndex.get -> int
+Broadside.Viewer.CommentItem.PageIndex.init -> void
+Broadside.Viewer.CommentItem.RichText.get -> string?
+Broadside.Viewer.CommentItem.RichText.init -> void
+Broadside.Viewer.CommentItem.Target.get -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.CommentItem.Target.init -> void
+Broadside.Viewer.CommentItem.Text.get -> string?
+Broadside.Viewer.CommentItem.Text.init -> void
+Broadside.Viewer.CommentThread
+Broadside.Viewer.CommentThread.Items.get -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.CommentItem!>!
+Broadside.Viewer.CommentThread.ReviewState.get -> string?
+Broadside.Viewer.CommentThread.Root.get -> Broadside.Viewer.AnnotationTarget
+Broadside.Viewer.CommentThread.StatesByAuthor.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static Broadside.Viewer.CommentThread.FindRoot(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.AnnotationTarget target) -> Broadside.Viewer.AnnotationTarget?
+static Broadside.Viewer.CommentThread.IsRoot(Broadside.Annotations.PdfAnnotation! annotation) -> bool
+static Broadside.Viewer.CommentThread.Read(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.AnnotationTarget root, string? author = null) -> Broadside.Viewer.CommentThread!
 Broadside.Viewer.AttachmentAction
 Broadside.Viewer.AttachmentAction.Open = 0 -> Broadside.Viewer.AttachmentAction
 Broadside.Viewer.AttachmentAction.Save = 1 -> Broadside.Viewer.AttachmentAction
@@ -324,6 +464,16 @@ Broadside.Viewer.EditHistoryOptions.WithLimit(int steps) -> Broadside.Viewer.Edi
 Broadside.Viewer.EditHistoryOptions.WithMergeWindow(System.TimeSpan window) -> Broadside.Viewer.EditHistoryOptions!
 Broadside.Viewer.FormFilling.History.get -> Broadside.Viewer.EditHistory?
 Broadside.Viewer.FormFilling.History.set -> void
+Broadside.Viewer.FreeTextEdit
+Broadside.Viewer.FreeTextEdit.FontSize.get -> double
+Broadside.Viewer.FreeTextEdit.GetScale(double screenWidth, double screenHeight) -> double
+Broadside.Viewer.FreeTextEdit.IsNew.get -> bool
+Broadside.Viewer.FreeTextEdit.Justification.get -> Broadside.Annotations.PdfTextJustification
+Broadside.Viewer.FreeTextEdit.OriginalText.get -> string!
+Broadside.Viewer.FreeTextEdit.Rect.get -> Broadside.PdfRectangle
+Broadside.Viewer.FreeTextEdit.Target.get -> Broadside.Viewer.AnnotationTarget
+Broadside.Viewer.FreeTextEdit.Text.get -> string!
+Broadside.Viewer.FreeTextEdit.TextColor.get -> uint
 Broadside.Viewer.IEditStep
 Broadside.Viewer.IEditStep.Name.get -> string!
 Broadside.Viewer.IEditStep.Redo(Broadside.PdfDocument! document) -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.PageInvalidation>!
@@ -372,9 +522,14 @@ Broadside.Viewer.AnnotationTools.Active.get -> Broadside.Viewer.AnnotationToolKi
 Broadside.Viewer.AnnotationTools.Active.set -> void
 Broadside.Viewer.AnnotationTools.AnnotationTools(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.TextSelection! selection, Broadside.Viewer.EditHistory? history = null) -> void
 Broadside.Viewer.AnnotationTools.ApplyToSelection() -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.AnnotationTools.BeginEdit(Broadside.Viewer.AnnotationTarget target) -> bool
+Broadside.Viewer.AnnotationTools.CancelEdit() -> bool
 Broadside.Viewer.AnnotationTools.Changed -> System.EventHandler?
+Broadside.Viewer.AnnotationTools.CommitEdit() -> bool
 Broadside.Viewer.AnnotationTools.Constrain.get -> bool
 Broadside.Viewer.AnnotationTools.Constrain.set -> void
+Broadside.Viewer.AnnotationTools.Editing.get -> Broadside.Viewer.FreeTextEdit?
+Broadside.Viewer.AnnotationTools.EditingChanged -> System.EventHandler?
 Broadside.Viewer.AnnotationTools.Finish() -> Broadside.Viewer.AnnotationTarget?
 Broadside.Viewer.AnnotationTools.GesturePage.get -> int?
 Broadside.Viewer.AnnotationTools.GetToolStyle(Broadside.Viewer.AnnotationToolKind kind) -> Broadside.Viewer.AnnotationToolStyle!
@@ -390,6 +545,7 @@ Broadside.Viewer.AnnotationTools.PointerUp(in Broadside.Viewer.PagePoint point) 
 Broadside.Viewer.AnnotationTools.Preview.get -> Broadside.Viewer.AnnotationToolPreview?
 Broadside.Viewer.AnnotationTools.PreviewChanged -> System.EventHandler<Broadside.Viewer.AnnotationToolPreviewEventArgs!>?
 Broadside.Viewer.AnnotationTools.Redaction.get -> Broadside.Viewer.RedactionSession!
+Broadside.Viewer.AnnotationTools.SetEditText(string! text) -> bool
 Broadside.Viewer.AnnotationTools.SetToolStyle(Broadside.Viewer.AnnotationToolKind kind, Broadside.Viewer.AnnotationToolStyle! style) -> void
 Broadside.Viewer.AnnotationTools.StampName.get -> string!
 Broadside.Viewer.AnnotationTools.StampName.set -> void
@@ -482,6 +638,7 @@ Broadside.Viewer.RedactionStyle.RepeatOverlayText.init -> void
 static Broadside.Viewer.AnnotationToolStyle.GetDefault(Broadside.Viewer.AnnotationToolKind kind) -> Broadside.Viewer.AnnotationToolStyle!
 static Broadside.Viewer.RedactionStyle.Default.get -> Broadside.Viewer.RedactionStyle!
 static Broadside.Viewer.AnnotationTools.StandardStampNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Viewer.XfaFormEventArgs.ExplanationFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
 static readonly Broadside.Viewer.AnnotationTools.InkJoinWindow -> System.TimeSpan
 Broadside.Viewer.AnnotationToolPreview.Argb.get -> uint
 Broadside.Viewer.AnnotationToolPreview.GetStrokeQuads(Broadside.Viewer.PageLayout! layout, in Broadside.Viewer.Viewport viewport, System.Span<Broadside.Graphics.Quad> destination) -> int
@@ -623,7 +780,10 @@ Broadside.Viewer.PageOrganizer.Delete(System.Collections.Generic.IReadOnlyList<i
 Broadside.Viewer.PageOrganizer.Dispose() -> void
 Broadside.Viewer.PageOrganizer.ExtractAsync(System.Collections.Generic.IReadOnlyList<int>! pages, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.PageOrganizer.InsertBlank(int atIndex, Broadside.PdfRectangle? mediaBox = null) -> int
+Broadside.Viewer.PageOrganizer.GetPageLabel(int pageIndex) -> string!
 Broadside.Viewer.PageOrganizer.InsertFromAsync(Broadside.PdfDocument! source, System.Range pages, int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Broadside.Viewer.PageOrganizer.Labels.get -> Broadside.Viewer.PageLabelTable?
+Broadside.Viewer.PageOrganizer.LabelsChanged -> System.EventHandler?
 Broadside.Viewer.PageOrganizer.Move(System.Collections.Generic.IReadOnlyList<int>! pages, int toIndex) -> bool
 Broadside.Viewer.PageOrganizer.PageCount.get -> int
 Broadside.Viewer.PageOrganizer.PageOrganizer(Broadside.Viewer.DocumentSession! session, Broadside.Viewer.EditHistory? history = null) -> void
@@ -641,9 +801,11 @@ Broadside.Viewer.PageOrganizerWarningEventArgs
 Broadside.Viewer.PageOrganizerWarningEventArgs.Cancel.get -> bool
 Broadside.Viewer.PageOrganizerWarningEventArgs.Cancel.set -> void
 Broadside.Viewer.PageOrganizerWarningEventArgs.Kind.get -> Broadside.Viewer.PageOrganizerWarning
+Broadside.Viewer.PageOrganizerWarningEventArgs.Message.get -> string!
 Broadside.Viewer.PagesChangedEventArgs
 Broadside.Viewer.PagesChangedEventArgs.OldToNew.get -> System.Collections.Generic.IReadOnlyList<int>!
 Broadside.Viewer.PagesChangedEventArgs.PageCount.get -> int
+static Broadside.Viewer.PageOrganizer.GetAutoScrollStep(double position, double length) -> double
 Broadside.Viewer.PageOrganizer.HandleKey(Broadside.Viewer.InputKey key, Broadside.Viewer.InputModifiers modifiers, int columns = 1) -> bool
 Broadside.Viewer.PageOrganizer.FocusedPage.get -> int
 Broadside.Viewer.PageOrganizer.InsertFileAsync(System.IO.Stream! file, int atIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!

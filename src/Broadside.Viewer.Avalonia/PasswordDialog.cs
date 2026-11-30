@@ -15,20 +15,21 @@ internal sealed class PasswordDialog : Window
 {
     private bool _accepted;
 
-    public PasswordDialog(string? documentName, PdfPasswordFailure failure, int attempt)
+    public PasswordDialog(string? documentName, PdfPasswordFailure failure, int attempt, IDocumentViewer? viewer = null)
     {
-        Title = "Password required";
+        Title = ShellText.Get(viewer, "password.title");
+        FlowDirection = ShellText.IsRightToLeft(viewer) ? global::Avalonia.Media.FlowDirection.RightToLeft : global::Avalonia.Media.FlowDirection.LeftToRight;
         SizeToContent = SizeToContent.WidthAndHeight;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
-        Message = new TextBlock { Text = FileFlows.PasswordMessage(documentName, failure, attempt), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap, MaxWidth = 360 };
+        Message = new TextBlock { Text = FileFlows.PasswordMessage(documentName, failure, attempt, viewer?.Strings, viewer?.Culture), TextWrapping = global::Avalonia.Media.TextWrapping.Wrap, MaxWidth = 360 };
         Box = new TextBox { PasswordChar = '•', MinWidth = 260 };
-        AutomationProperties.SetName(Box, "Password");
-        OkButton = new Button { Content = "OK", IsDefault = true, MinWidth = 72 };
+        AutomationProperties.SetName(Box, ShellText.Get(viewer, "password.box.name"));
+        OkButton = new Button { Content = ShellText.Get(viewer, "common.ok"), IsDefault = true, MinWidth = 72 };
         OkButton.Click += (_, _) => Finish(accept: true);
-        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 72 };
+        var cancel = new Button { Content = ShellText.Get(viewer, "common.cancel"), IsCancel = true, MinWidth = 72 };
         cancel.Click += (_, _) => Finish(accept: false);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 8 };
         buttons.Children.Add(OkButton);

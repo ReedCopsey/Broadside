@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Broadside.Annotations;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
@@ -166,14 +167,37 @@ public sealed class PdfLayersPanel : ComponentBase, IDisposable
     protected override void BuildRenderTree(RenderTreeBuilder builder) => SidebarMarkup.Layers(builder, this, _binding);
 }
 
-/// <summary>Every annotation and comment, page by page, with author, text and replies; a click selects it and shows it.</summary>
-/// <remarks>ISO 32000-2 §12.5 and §12.5.6.2. Bind with <see cref="Viewer"/>, or lay out another control's <see cref="Model"/>.</remarks>
+/// <summary>
+/// Every annotation and comment, page by page, as threads with author, text, replies and review state; a click selects it and shows
+/// it. The thread of the annotation selected in the view opens under it with its replies, the review states and a reply box (#666).
+/// </summary>
+/// <remarks>ISO 32000-2 §12.5, §12.5.6.2 and §12.5.6.3. Bind with <see cref="Viewer"/>, or lay out another control's <see cref="Model"/>.</remarks>
 public sealed class PdfAnnotationsPanel : ComponentBase, IDisposable
 {
     private readonly PanelBinding _binding;
+    private readonly CommentPanelState _comments;
 
     /// <summary>Creates the panel.</summary>
-    public PdfAnnotationsPanel() => _binding = new PanelBinding(SidebarPanels.Annotations, () => InvokeAsync(StateHasChanged));
+    public PdfAnnotationsPanel()
+    {
+        _binding = new PanelBinding(SidebarPanels.Annotations, () => InvokeAsync(StateHasChanged));
+        _comments = new CommentPanelState(() => InvokeAsync(StateHasChanged));
+    }
+
+    /// <summary>
+    /// Gets or sets the user's name, written as the author (<c>T</c>) of the replies and review states they add; <see langword="null"/>
+    /// (the default) writes none. The viewer never guesses it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172.</remarks>
+    [Parameter]
+    public string? CommentAuthor { get; set; }
+
+    /// <summary>Gets the number of comment threads listed: the annotations that are no reply, review state or group member of another.</summary>
+    public int ThreadCount => _comments.ThreadCount;
+
+    /// <summary>Gets the thread open under its annotation (the one selected in the view), or <see langword="null"/>.</summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2 and §12.5.6.3.</remarks>
+    public CommentThread? OpenThread => _comments.Thread;
 
     /// <summary>Gets or sets the viewer the panel follows with a model of its own.</summary>
     [Parameter]
@@ -187,13 +211,21 @@ public sealed class PdfAnnotationsPanel : ComponentBase, IDisposable
     public ViewerSidebar? Sidebar => _binding.Sidebar;
 
     /// <summary>Unbinds the panel.</summary>
-    public void Dispose() => _binding.Dispose();
+    public void Dispose()
+    {
+        _comments.Watch(null);
+        _binding.Dispose();
+    }
 
     /// <inheritdoc/>
     protected override void OnParametersSet() => _binding.Set(Viewer, Model);
 
     /// <inheritdoc/>
-    protected override void BuildRenderTree(RenderTreeBuilder builder) => SidebarMarkup.Annotations(builder, this, _binding);
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        _comments.Author = CommentAuthor;
+        SidebarMarkup.Annotations(builder, this, _binding, _comments);
+    }
 }
 
 /// <summary>
@@ -215,14 +247,15 @@ public sealed class PdfSidebar : ComponentBase, IDisposable
         + ":where(.bs-panel-hint){opacity:.7;font-size:.85em}"
         + ":where(.bs-thumbnail img){max-width:100%;height:auto;display:block;margin:auto}";
 
-    private static readonly (SidebarPanels Panel, string Name, string Id)[] Tabs =
+    // The tab names are keys (sidebar.tab.<id>) in the view's table (#665).
+    private static readonly (SidebarPanels Panel, string Id)[] Tabs =
     [
-        (SidebarPanels.Thumbnails, "Pages", "thumbnails"),
-        (SidebarPanels.Outline, "Outline", "outline"),
-        (SidebarPanels.Search, "Search", "search"),
-        (SidebarPanels.Attachments, "Attachments", "attachments"),
-        (SidebarPanels.Layers, "Layers", "layers"),
-        (SidebarPanels.Annotations, "Comments", "annotations"),
+        (SidebarPanels.Thumbnails, "thumbnails"),
+        (SidebarPanels.Outline, "outline"),
+        (SidebarPanels.Search, "search"),
+        (SidebarPanels.Attachments, "attachments"),
+        (SidebarPanels.Layers, "layers"),
+        (SidebarPanels.Annotations, "annotations"),
     ];
 
     private IDocumentViewer? _bound;
@@ -248,6 +281,14 @@ public sealed class PdfSidebar : ComponentBase, IDisposable
     [Parameter]
     public string? Class { get; set; }
 
+    /// <summary>
+    /// Gets or sets the user's name, written as the author (<c>T</c>) of the replies and review states they add in the comments tab;
+    /// <see langword="null"/> (the default) writes none. The viewer never guesses it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172.</remarks>
+    [Parameter]
+    public string? CommentAuthor { get; set; }
+
     /// <summary>Gets the model the panels lay out, or <see langword="null"/> without a viewer.</summary>
     public ViewerSidebar? Sidebar => _sidebar;
 
@@ -272,10 +313,11 @@ public sealed class PdfSidebar : ComponentBase, IDisposable
         builder.CloseElement();
         builder.OpenElement(2, "div");
         builder.AddAttribute(3, "class", Class is null ? "bs-sidebar" : "bs-sidebar " + Class);
+        builder.AddAttribute(17, "dir", Viewer?.IsRightToLeft() == true ? "rtl" : null); // the sidebar follows the culture (#665)
         builder.OpenElement(4, "div");
         builder.AddAttribute(5, "class", "bs-sidebar-tabs");
         builder.AddAttribute(6, "role", "tablist");
-        foreach ((SidebarPanels panel, string name, string id) in Tabs)
+        foreach ((SidebarPanels panel, string id) in Tabs)
         {
             builder.OpenElement(7, "button");
             builder.SetKey(id);
@@ -284,7 +326,7 @@ public sealed class PdfSidebar : ComponentBase, IDisposable
             builder.AddAttribute(10, "aria-selected", panel == SelectedPanel ? "true" : "false");
             builder.AddAttribute(11, "data-tab", id);
             builder.AddAttribute(12, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => SelectAsync(panel)));
-            builder.AddContent(13, name);
+            builder.AddContent(13, Viewer is { } viewer ? viewer.GetText("sidebar.tab." + id) : ViewerStrings.Resolve(null, "sidebar.tab." + id, null));
             builder.CloseElement();
         }
 
@@ -310,7 +352,10 @@ public sealed class PdfSidebar : ComponentBase, IDisposable
                 Child<PdfLayersPanel>(builder);
                 break;
             case SidebarPanels.Annotations:
-                Child<PdfAnnotationsPanel>(builder);
+                builder.OpenComponent<PdfAnnotationsPanel>(0);
+                builder.AddComponentParameter(1, nameof(PdfAnnotationsPanel.Model), _sidebar);
+                builder.AddComponentParameter(2, nameof(PdfAnnotationsPanel.CommentAuthor), CommentAuthor);
+                builder.CloseComponent();
                 break;
             default:
                 Child<PdfThumbnailsPanel>(builder);
@@ -359,6 +404,14 @@ internal sealed class PanelBinding(SidebarPanels panel, Func<Task> redraw, Func<
     public SidebarPanels Panel => panel;
 
     public string Query { get; set; } = string.Empty;
+
+    /// <summary>The view the panel shows (its own or the shared sidebar's): its table and culture name the panel's text (#665).</summary>
+    public IDocumentViewer? Viewer => Sidebar?.Viewer ?? _viewer;
+
+    public string Text(string key, params ReadOnlySpan<object?> arguments) =>
+        Viewer is { } viewer ? viewer.GetText(key, arguments) : ViewerStrings.Resolve(null, key, null, arguments);
+
+    public bool RightToLeft => Viewer?.IsRightToLeft() == true;
 
     public void Set(IDocumentViewer? viewer, ViewerSidebar? shared)
     {
@@ -464,8 +517,8 @@ internal static class SidebarMarkup
 
     public static void Thumbnails(RenderTreeBuilder builder, object receiver, PanelBinding binding)
     {
-        Open(builder, "thumbnails");
-        if (Status(builder, binding, binding.Sidebar?.Session, "pages") is { } sidebar)
+        Open(builder, binding, "thumbnails");
+        if (Status(builder, binding, binding.Sidebar?.Session, "sidebar.thumbnails.error") is { } sidebar)
         {
             int current = sidebar.PageIndex;
             for (int page = 0; page < Math.Min(sidebar.PageCount, MaxRows); page++)
@@ -477,7 +530,7 @@ internal static class SidebarMarkup
                 builder.AddAttribute(11, "type", "button");
                 builder.AddAttribute(12, "class", "bs-thumbnail");
                 builder.AddAttribute(13, "data-thumbnail", index);
-                builder.AddAttribute(14, "aria-label", "Page " + label);
+                builder.AddAttribute(14, "aria-label", binding.Text("sidebar.pageHeading", label));
                 builder.AddAttribute(15, "aria-current", page == current ? "page" : null);
                 builder.AddAttribute(16, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.GoToPage(index)));
                 if (binding.Image(page) is { } url)
@@ -500,12 +553,12 @@ internal static class SidebarMarkup
 
     public static void Outline(RenderTreeBuilder builder, object receiver, PanelBinding binding)
     {
-        Open(builder, "outline");
-        if (Status(builder, binding, binding.Sidebar?.Outline, "outline") is { Outline: { } outline } sidebar)
+        Open(builder, binding, "outline");
+        if (Status(builder, binding, binding.Sidebar?.Outline, "sidebar.outline.error") is { Outline: { } outline } sidebar)
         {
             if (outline.IsEmpty)
             {
-                Hint(builder, "No outline.");
+                Hint(builder, binding.Text("sidebar.outline.empty"));
             }
 
             OutlineEntry? current = sidebar.CurrentOutlineEntry;
@@ -523,7 +576,7 @@ internal static class SidebarMarkup
                     builder.OpenElement(15, "button");
                     builder.AddAttribute(16, "type", "button");
                     builder.AddAttribute(17, "data-outline-toggle", entry.Id);
-                    builder.AddAttribute(18, "aria-label", (open ? "Collapse " : "Expand ") + entry.Title);
+                    builder.AddAttribute(18, "aria-label", binding.Text(open ? "sidebar.outline.collapse" : "sidebar.outline.expand", entry.Title));
                     builder.AddAttribute(19, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.Toggle(entry)));
                     builder.AddContent(20, open ? "▾" : "▸");
                     builder.CloseElement();
@@ -534,7 +587,7 @@ internal static class SidebarMarkup
                 builder.AddAttribute(23, "data-outline-entry", entry.Id);
                 builder.AddAttribute(24, "aria-current", ReferenceEquals(entry, current) ? "true" : null);
                 builder.AddAttribute(25, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.GoTo(entry)));
-                builder.AddContent(26, entry.PageLabel is { } label ? entry.Title + "  p. " + label : entry.Title);
+                builder.AddContent(26, entry.PageLabel is { } label ? entry.Title + "  " + binding.Text("sidebar.outline.page", label) : entry.Title);
                 builder.CloseElement();
                 builder.CloseElement();
             }
@@ -545,27 +598,27 @@ internal static class SidebarMarkup
 
     public static void Search(RenderTreeBuilder builder, object receiver, PanelBinding binding)
     {
-        Open(builder, "search");
+        Open(builder, binding, "search");
         builder.OpenElement(10, "form");
         builder.AddAttribute(11, "role", "search");
         builder.AddAttribute(12, "onsubmit", EventCallback.Factory.Create(receiver, () => binding.Sidebar?.Search(binding.Query)));
         builder.AddEventPreventDefaultAttribute(13, "onsubmit", true);
         builder.OpenElement(14, "input");
         builder.AddAttribute(15, "type", "search");
-        builder.AddAttribute(16, "aria-label", "Find in document");
-        builder.AddAttribute(17, "placeholder", "Find in document");
+        builder.AddAttribute(16, "aria-label", binding.Text("sidebar.search.query"));
+        builder.AddAttribute(17, "placeholder", binding.Text("sidebar.search.query"));
         builder.AddAttribute(18, "value", binding.Query);
         builder.AddAttribute(19, "data-search-query", true);
         builder.AddAttribute(20, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(receiver, e => binding.Query = e.Value as string ?? string.Empty));
         builder.CloseElement();
         builder.OpenElement(21, "button");
         builder.AddAttribute(22, "type", "submit");
-        builder.AddContent(23, "Find");
+        builder.AddContent(23, binding.Text("sidebar.search.find"));
         builder.CloseElement();
         builder.CloseElement();
         if (binding.Sidebar is not { SearchResults: { } results } sidebar)
         {
-            Hint(builder, binding.Sidebar?.Session is null ? "No document." : "This view has no search.");
+            Hint(builder, binding.Sidebar?.Session is null ? binding.Text("sidebar.noDocument") : binding.Text("sidebar.search.unavailable"));
             builder.CloseElement();
             return;
         }
@@ -577,8 +630,8 @@ internal static class SidebarMarkup
             builder.AddAttribute(31, "class", "bs-panel-hint");
             builder.AddAttribute(32, "role", "status");
             builder.AddContent(33, results.Count > 0
-                ? string.Create(CultureInfo.InvariantCulture, $"{search.CurrentIndex + 1} of {results.Count}{(search.IsSearchComplete ? string.Empty : "+")}")
-                : search.IsSearchComplete ? "No matches." : string.Create(CultureInfo.InvariantCulture, $"Searching… {search.SearchedPageCount} of {sidebar.PageCount} pages"));
+                ? binding.Text(search.IsSearchComplete ? "sidebar.search.position" : "sidebar.search.positionPartial", search.CurrentIndex + 1, results.Count)
+                : search.IsSearchComplete ? binding.Text("sidebar.search.noMatches") : binding.Text("sidebar.search.progress", search.SearchedPageCount, sidebar.PageCount));
             builder.CloseElement();
         }
 
@@ -589,7 +642,7 @@ internal static class SidebarMarkup
             builder.AddAttribute(35, "type", "button");
             builder.AddAttribute(36, "data-search-mark-redaction", true);
             builder.AddAttribute(37, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.MarkSearchResultsForRedactionAsync()));
-            builder.AddContent(38, "Mark all results for redaction");
+            builder.AddContent(38, binding.Text("sidebar.search.markRedaction"));
             builder.CloseElement();
         }
 
@@ -603,7 +656,7 @@ internal static class SidebarMarkup
 
             builder.OpenElement(40, "h4");
             builder.SetKey(group.PageIndex);
-            builder.AddContent(41, "Page " + sidebar.GetPageLabel(group.PageIndex));
+            builder.AddContent(41, binding.Text("sidebar.pageHeading", sidebar.GetPageLabel(group.PageIndex)));
             builder.CloseElement();
             foreach (SearchResultItem item in group.Items)
             {
@@ -631,12 +684,12 @@ internal static class SidebarMarkup
 
     public static void Attachments(RenderTreeBuilder builder, object receiver, PanelBinding binding)
     {
-        Open(builder, "attachments");
-        if (Status(builder, binding, binding.Sidebar?.Attachments, "attachments") is { Attachments: { } attachments } sidebar)
+        Open(builder, binding, "attachments");
+        if (Status(builder, binding, binding.Sidebar?.Attachments, "sidebar.attachments.error") is { Attachments: { } attachments } sidebar)
         {
             if (attachments.IsEmpty)
             {
-                Hint(builder, "No attachments.");
+                Hint(builder, binding.Text("sidebar.attachments.empty"));
             }
 
             int key = 0;
@@ -650,17 +703,17 @@ internal static class SidebarMarkup
                 builder.CloseElement();
                 builder.OpenElement(14, "div");
                 builder.AddAttribute(15, "class", "bs-panel-hint");
-                builder.AddContent(16, SidebarText.Describe(item));
+                builder.AddContent(16, SidebarText.Describe(item, binding));
                 builder.CloseElement();
                 if (item.IsEmbedded)
                 {
-                    Button(builder, 17, receiver, "Open", "open", "Open " + item.FileName, () => sidebar.OpenAttachmentAsync(item, AttachmentAction.Open));
-                    Button(builder, 18, receiver, "Save", "save", "Save " + item.FileName, () => sidebar.OpenAttachmentAsync(item, AttachmentAction.Save));
+                    Button(builder, 17, receiver, binding.Text("common.open"), "open", binding.Text("sidebar.attachments.open.name", item.FileName), () => sidebar.OpenAttachmentAsync(item, AttachmentAction.Open));
+                    Button(builder, 18, receiver, binding.Text("common.save"), "save", binding.Text("sidebar.attachments.save.name", item.FileName), () => sidebar.OpenAttachmentAsync(item, AttachmentAction.Save));
                 }
 
                 if (item.PageIndex is not null)
                 {
-                    Button(builder, 19, receiver, "Show", "show", "Show " + item.FileName + " on its page", () =>
+                    Button(builder, 19, receiver, binding.Text("common.show"), "show", binding.Text("sidebar.attachments.show.name", item.FileName), () =>
                     {
                         sidebar.Reveal(item);
                         return Task.CompletedTask;
@@ -676,12 +729,12 @@ internal static class SidebarMarkup
 
     public static void Layers(RenderTreeBuilder builder, object receiver, PanelBinding binding)
     {
-        Open(builder, "layers");
-        if (Status(builder, binding, binding.Sidebar?.Layers, "layers") is { Layers: { } layers } sidebar)
+        Open(builder, binding, "layers");
+        if (Status(builder, binding, binding.Sidebar?.Layers, "sidebar.layers.error") is { Layers: { } layers } sidebar)
         {
             if (layers.IsEmpty)
             {
-                Hint(builder, "No layers.");
+                Hint(builder, binding.Text("sidebar.layers.empty"));
             }
 
             int key = 0;
@@ -705,13 +758,13 @@ internal static class SidebarMarkup
                     builder.AddAttribute(18, "data-layer", item.Title);
                     builder.AddAttribute(19, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(receiver, e => sidebar.SetLayerVisible(item, e.Value is true)));
                     builder.CloseElement();
-                    builder.AddContent(20, item.IsLocked ? item.Title + " (locked)" : item.Title);
+                    builder.AddContent(20, item.IsLocked ? binding.Text("sidebar.layers.locked", item.Title) : item.Title);
                 }
 
                 builder.CloseElement();
             }
 
-            Button(builder, 30, receiver, "Reset", "reset", "Reset the layers to the document's own states", () =>
+            Button(builder, 30, receiver, binding.Text("common.reset"), "reset", binding.Text("sidebar.layers.reset.name"), () =>
             {
                 sidebar.ResetLayers();
                 return Task.CompletedTask;
@@ -721,64 +774,159 @@ internal static class SidebarMarkup
         builder.CloseElement();
     }
 
-    public static void Annotations(RenderTreeBuilder builder, object receiver, PanelBinding binding)
+    public static void Annotations(RenderTreeBuilder builder, object receiver, PanelBinding binding, CommentPanelState comments)
     {
-        Open(builder, "annotations");
+        Open(builder, binding, "annotations");
+        comments.ThreadCount = 0;
+        comments.Thread = null;
         if (binding.Sidebar is { Session: not null, Annotations: null })
         {
-            Hint(builder, "This view has no annotation layer.");
+            comments.Watch(null);
+            Hint(builder, binding.Text("sidebar.annotations.unavailable"));
         }
-        else if (Status(builder, binding, binding.Sidebar?.Annotations, "annotations") is { Annotations: { } annotations } sidebar)
+        else if (Status(builder, binding, binding.Sidebar?.Annotations, "sidebar.annotations.error") is { Annotations: { } annotations } sidebar)
         {
+            AnnotationLayer layer = annotations.Layer;
+            comments.Watch(layer);
             if (annotations.Items.Count == 0)
             {
-                Hint(builder, annotations.IsComplete ? "No annotations." : "Reading…");
+                Hint(builder, annotations.IsComplete ? binding.Text("sidebar.annotations.empty") : binding.Text("sidebar.reading"));
             }
 
+            AnnotationTarget? open = layer.Selected is { } selected ? CommentThread.FindRoot(layer, selected) : null;
             int page = -1;
             foreach (AnnotationListItem item in annotations.Items)
             {
+                if (!CommentThread.IsRoot(layer.GetAnnotation(item.Target)))
+                {
+                    continue; // shown inside its thread
+                }
+
                 if (item.Target.PageIndex != page)
                 {
                     page = item.Target.PageIndex;
                     builder.OpenElement(10, "h4");
                     builder.SetKey(-1 - page);
-                    builder.AddContent(11, "Page " + sidebar.GetPageLabel(page));
+                    builder.AddContent(11, binding.Text("sidebar.pageHeading", sidebar.GetPageLabel(page)));
                     builder.CloseElement();
                 }
 
+                comments.ThreadCount++;
+                CommentThread thread = CommentThread.Read(layer, item.Target, comments.Author);
+                bool isOpen = item.Target == open;
                 builder.OpenElement(12, "button");
                 builder.SetKey(item.Target);
                 builder.AddAttribute(13, "type", "button");
-                builder.AddAttribute(14, "data-annotation", string.Create(CultureInfo.InvariantCulture, $"{item.Target.PageIndex}:{item.Target.Index}"));
-                builder.AddAttribute(15, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.Reveal(item)));
-                builder.AddContent(16, SidebarText.Describe(item));
+                builder.AddAttribute(14, "data-annotation", Key(item.Target));
+                builder.AddAttribute(15, "aria-expanded", isOpen ? "true" : "false");
+                builder.AddAttribute(16, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.Reveal(item)));
+                builder.AddContent(17, CommentText.Describe(binding, item, thread));
                 builder.CloseElement();
+                if (isOpen)
+                {
+                    comments.Thread = thread;
+                    Thread(builder, receiver, binding, comments, new CommentEditing(layer, comments.Author), thread);
+                }
             }
         }
 
         builder.CloseElement();
     }
 
-    private static void Open(RenderTreeBuilder builder, string panel)
+    // The open thread: its replies (the user's own with Delete), the review states as toggle buttons and a reply form.
+    private static void Thread(RenderTreeBuilder builder, object receiver, PanelBinding binding, CommentPanelState comments, CommentEditing editing, CommentThread thread)
+    {
+        builder.OpenRegion(20);
+        builder.OpenElement(0, "div");
+        builder.SetKey("thread-" + Key(thread.Root));
+        builder.AddAttribute(1, "role", "group");
+        builder.AddAttribute(2, "aria-label", binding.Text("comments.thread.name"));
+        builder.AddAttribute(3, "data-thread", Key(thread.Root));
+        builder.AddAttribute(4, "style", "padding-inline-start:1em;display:flex;flex-direction:column;gap:2px");
+        int key = 0;
+        foreach (CommentItem reply in thread.Items.Skip(1))
+        {
+            builder.OpenElement(5, "div");
+            builder.SetKey(key++);
+            builder.AddAttribute(6, "data-comment-reply", true);
+            builder.AddContent(7, CommentText.Describe(binding, reply));
+            if (reply.IsMine)
+            {
+                Button(builder, 8, receiver, CommentText.DeleteButton(binding), "delete-reply", CommentText.DeleteName(binding, reply), () =>
+                {
+                    editing.Delete(reply);
+                    return Task.CompletedTask;
+                });
+            }
+
+            builder.CloseElement();
+        }
+
+        builder.OpenElement(9, "div");
+        builder.AddAttribute(10, "role", "group");
+        builder.AddAttribute(11, "aria-label", CommentText.ReviewHeading(binding));
+        foreach (string state in CommentText.ReviewRows.SelectMany(row => row))
+        {
+            builder.OpenElement(12, "button");
+            builder.SetKey(state);
+            builder.AddAttribute(13, "type", "button");
+            builder.AddAttribute(14, "data-review-state", state);
+            builder.AddAttribute(15, "aria-pressed", thread.ReviewState == state ? "true" : "false");
+            builder.AddAttribute(16, "aria-label", CommentText.StateActionName(binding, state));
+            builder.AddAttribute(17, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => editing.SetReviewState(thread.Root, state)));
+            builder.AddContent(18, CommentText.StateName(binding, state));
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+        builder.OpenElement(19, "form");
+        builder.AddAttribute(20, "onsubmit", EventCallback.Factory.Create(receiver, () =>
+        {
+            if (!string.IsNullOrWhiteSpace(comments.ReplyText) && editing.Reply(thread.Root, comments.ReplyText) is not null)
+            {
+                comments.ReplyText = string.Empty;
+            }
+        }));
+        builder.AddEventPreventDefaultAttribute(21, "onsubmit", true);
+        builder.OpenElement(22, "input");
+        builder.AddAttribute(23, "type", "text");
+        builder.AddAttribute(24, "aria-label", CommentText.ReplyPlaceholder(binding));
+        builder.AddAttribute(25, "placeholder", CommentText.ReplyPlaceholder(binding));
+        builder.AddAttribute(26, "value", comments.ReplyText);
+        builder.AddAttribute(27, "data-comment-reply-box", true);
+        builder.AddAttribute(28, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(receiver, e => comments.ReplyText = e.Value as string ?? string.Empty));
+        builder.CloseElement();
+        builder.OpenElement(29, "button");
+        builder.AddAttribute(30, "type", "submit");
+        builder.AddContent(31, CommentText.ReplyButton(binding));
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.CloseRegion();
+    }
+
+    private static string Key(AnnotationTarget target) => string.Create(CultureInfo.InvariantCulture, $"{target.PageIndex}:{target.Index}");
+
+    private static void Open(RenderTreeBuilder builder, PanelBinding binding, string panel)
     {
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "class", "bs-panel");
         builder.AddAttribute(2, "data-panel", panel);
+        builder.AddAttribute(7, "dir", binding.RightToLeft ? "rtl" : null); // the panel follows the culture (#665)
     }
 
     // The status of a panel whose model is missing (no document, being read, or why not); the sidebar when the model is there.
-    private static ViewerSidebar? Status(RenderTreeBuilder builder, PanelBinding binding, object? model, string what)
+    private static ViewerSidebar? Status(RenderTreeBuilder builder, PanelBinding binding, object? model, string errorKey)
     {
         if (binding.Sidebar is not { Session: not null } sidebar)
         {
-            Hint(builder, "No document.");
+            Hint(builder, binding.Text("sidebar.noDocument"));
             return null;
         }
 
         if (model is null)
         {
-            Hint(builder, sidebar.GetError(binding.Panel) is { } error ? $"The {what} could not be read: {error}" : "Reading…");
+            Hint(builder, sidebar.GetError(binding.Panel) is { } error ? binding.Text(errorKey, error) : binding.Text("sidebar.reading"));
             return null;
         }
 
@@ -811,7 +959,7 @@ internal static class SidebarMarkup
 /// <summary>The panels' texts.</summary>
 internal static class SidebarText
 {
-    public static string Describe(AttachmentItem item)
+    public static string Describe(AttachmentItem item, PanelBinding binding)
     {
         var parts = new List<string>();
         if (item.Description is { Length: > 0 } description)
@@ -826,34 +974,34 @@ internal static class SidebarText
 
         if (item.Size is long size)
         {
-            parts.Add(size < 1024 ? string.Create(CultureInfo.InvariantCulture, $"{size} bytes") : string.Create(CultureInfo.InvariantCulture, $"{size / 1024.0:0.#} KB"));
+            parts.Add(size < 1024 ? binding.Text("sidebar.attachment.bytes", size) : binding.Text("sidebar.attachment.kilobytes", size / 1024.0));
         }
 
         if (item.PageIndex is int page)
         {
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"on page {page + 1}"));
+            parts.Add(binding.Text("sidebar.attachment.onPage", page + 1));
         }
 
-        parts.Add(!item.IsEmbedded ? "not embedded" : item.CheckSum switch
+        parts.Add(binding.Text(!item.IsEmbedded ? "sidebar.attachment.notEmbedded" : item.CheckSum switch
         {
-            PdfCheckSumStatus.Matches => "checksum verified",
-            PdfCheckSumStatus.DoesNotMatch => "checksum does not match",
-            _ => "no checksum",
-        });
+            PdfCheckSumStatus.Matches => "sidebar.attachment.checksumVerified",
+            PdfCheckSumStatus.DoesNotMatch => "sidebar.attachment.checksumMismatch",
+            _ => "sidebar.attachment.noChecksum",
+        }));
         return string.Join(" · ", parts);
     }
 
-    public static string Describe(AnnotationListItem item)
+    public static string Describe(AnnotationListItem item, PanelBinding binding)
     {
-        string text = string.IsNullOrEmpty(item.Text) ? item.Kind : item.Kind + ": " + item.Text;
+        string text = string.IsNullOrEmpty(item.Text) ? item.Kind : binding.Text("sidebar.annotation.withText", item.Kind, item.Text);
         if (item.Author is { } author)
         {
-            text = author + " · " + text;
+            text = binding.Text("sidebar.annotation.withAuthor", author, text);
         }
 
         if (item.ReplyCount > 0)
         {
-            text += string.Create(CultureInfo.InvariantCulture, $" ({item.ReplyCount} repl{(item.ReplyCount == 1 ? "y" : "ies")})");
+            text += " " + binding.Text(item.ReplyCount == 1 ? "sidebar.annotation.replies.one" : "sidebar.annotation.replies.other", item.ReplyCount);
         }
 
         return text;
@@ -870,4 +1018,100 @@ internal static class SidebarText
             }
         }
     }
+}
+
+/// <summary>The comments panel's state between renders: the user's name, the reply being typed, and the layer whose selection opens a thread.</summary>
+internal sealed class CommentPanelState(Func<Task> redraw)
+{
+    private AnnotationLayer? _layer;
+    private AnnotationTarget? _selected;
+
+    public string? Author { get; set; }
+
+    public string ReplyText { get; set; } = string.Empty;
+
+    public int ThreadCount { get; set; }
+
+    public CommentThread? Thread { get; set; }
+
+    /// <summary>Follows a layer's selection (the layer raises Changed for it too): a newly selected annotation opens its thread.</summary>
+    public void Watch(AnnotationLayer? layer)
+    {
+        _selected = layer?.Selected;
+        if (ReferenceEquals(layer, _layer))
+        {
+            return;
+        }
+
+        _layer?.Changed -= OnChanged;
+        _layer = layer;
+        _layer?.Changed += OnChanged;
+    }
+
+    private void OnChanged(object? sender, EventArgs e)
+    {
+        if (_layer is { } layer && layer.Selected != _selected)
+        {
+            _selected = layer.Selected;
+            ReplyText = string.Empty;
+            _ = redraw();
+        }
+    }
+}
+
+/// <summary>The comment threads' texts (#666), in one place for localization.</summary>
+internal static class CommentText
+{
+    /// <summary>The review states the panel offers (ISO 32000-2 §12.5.6.3, Table 174), in two rows.</summary>
+    public static readonly string[][] ReviewRows =
+    [
+        [PdfAnnotationStates.Accepted, PdfAnnotationStates.Rejected, PdfAnnotationStates.Completed],
+        [PdfAnnotationStates.Cancelled, PdfAnnotationStates.None],
+    ];
+
+    public static string ReplyPlaceholder(PanelBinding strings) => Text(strings, "comments.reply.placeholder");
+
+    public static string ReplyButton(PanelBinding strings) => Text(strings, "comments.reply");
+
+    public static string DeleteButton(PanelBinding strings) => Text(strings, "common.delete");
+
+    public static string ReviewHeading(PanelBinding strings) => Text(strings, "comments.review");
+
+    /// <summary>A state as the user reads it (#665 keys <c>comments.state.*</c>): the specification's names, with Cancelled spelled Canceled.</summary>
+    public static string StateName(PanelBinding strings, string state) =>
+        Text(strings, "comments.state." + state.ToLowerInvariant()) is var text && text.StartsWith("comments.state.", StringComparison.Ordinal) ? state : text;
+
+    public static string StateActionName(PanelBinding strings, string state) => Text(strings, "comments.state.set.name", StateName(strings, state));
+
+    public static string DeleteName(PanelBinding strings, CommentItem reply) =>
+        reply.Text is { Length: > 0 } text ? Text(strings, "comments.reply.delete.withText.name", text) : Text(strings, "comments.reply.delete.name");
+
+    /// <summary>A thread's root: author, kind and text, reply count and review state.</summary>
+    public static string Describe(PanelBinding strings, AnnotationListItem item, CommentThread thread)
+    {
+        string text = string.IsNullOrEmpty(item.Text) ? item.Kind : Text(strings, "sidebar.annotation.withText", item.Kind, item.Text);
+        if (item.Author is { } author)
+        {
+            text = Text(strings, "sidebar.annotation.withAuthor", author, text);
+        }
+
+        int replies = thread.Items.Count - 1;
+        if (replies > 0)
+        {
+            text += " " + Text(strings, replies == 1 ? "sidebar.annotation.replies.one" : "sidebar.annotation.replies.other", replies);
+        }
+
+        if (thread.ReviewState is { } state)
+        {
+            text += " " + Text(strings, "comments.thread.state", StateName(strings, state));
+        }
+
+        return text;
+    }
+
+    /// <summary>A reply: its author and text.</summary>
+    public static string Describe(PanelBinding strings, CommentItem reply) =>
+        reply.Author is { } author ? Text(strings, "comments.reply.withAuthor", author, reply.Text ?? string.Empty) : reply.Text ?? string.Empty;
+
+    private static string Text(PanelBinding strings, string key, params ReadOnlySpan<object?> arguments) => strings.Text(key, arguments);
 }

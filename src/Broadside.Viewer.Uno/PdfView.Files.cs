@@ -99,7 +99,7 @@ public sealed partial class PdfView : IDocumentFiles
         }
 
         var picker = new FileSavePicker { SuggestedFileName = Path.GetFileNameWithoutExtension(FileFlows.SuggestedFileName(Source)) };
-        picker.FileTypeChoices.Add("PDF document", [".pdf"]);
+        picker.FileTypeChoices.Add(ShellText.Get(this, "files.pdfDocument"), [".pdf"]);
         StorageFile? file = await picker.PickSaveFileAsync();
         if (file is null)
         {
@@ -142,7 +142,7 @@ public sealed partial class PdfView : IDocumentFiles
                 return null;
             }
 
-            var dialog = new PasswordDialog(documentName, failure, attempt) { XamlRoot = root };
+            var dialog = new PasswordDialog(documentName, failure, attempt, view) { XamlRoot = root };
             using CancellationTokenRegistration closing = cancellationToken.Register(() => dialog.Hide());
             await dialog.ShowAsync();
             return dialog.TakePassword();

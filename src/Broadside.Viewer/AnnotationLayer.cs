@@ -574,7 +574,16 @@ public sealed class AnnotationLayer : IAccessibleElementSource
             return uri;
         }
 
-        return annotation.Subtype?.Value ?? annotation.Kind.ToString();
+        return KindName(Session, annotation);
+    }
+
+    /// <summary>The localized name of an annotation's kind: its subtype's text (<c>annotations.kind.&lt;Subtype&gt;</c>), or the subtype itself.</summary>
+    internal static string KindName(DocumentSession session, PdfAnnotation annotation)
+    {
+        string subtype = annotation.Subtype?.Value ?? annotation.Kind.ToString();
+        string key = "annotations.kind." + subtype;
+        string text = session.Text(key);
+        return ReferenceEquals(text, key) || string.Equals(text, key, StringComparison.Ordinal) ? subtype : text;
     }
 
     /// <summary>
@@ -722,7 +731,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         {
             CosSnapshot? before = CaptureFields(field);
             field.SetValue(value);
-            RecordFields(FieldEditName, before, [field], mergeKey: field.Dictionary);
+            RecordFields(Session.Text(FieldEditName), before, [field], mergeKey: field.Dictionary);
         }
 
         InvalidateField(field);
@@ -751,7 +760,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         {
             CosSnapshot? before = CaptureFields(field);
             field.SetValue(value);
-            RecordFields(FieldEditName, before, [field], mergeKey: field.Dictionary);
+            RecordFields(Session.Text(FieldEditName), before, [field], mergeKey: field.Dictionary);
         }
 
         InvalidateField(field);
@@ -781,7 +790,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         {
             CosSnapshot? before = CaptureFields(field);
             field.SetSelectedIndices(indices);
-            RecordFields(FieldEditName, before, [field], mergeKey: field.Dictionary);
+            RecordFields(Session.Text(FieldEditName), before, [field], mergeKey: field.Dictionary);
         }
 
         InvalidateField(field);
@@ -828,7 +837,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
 
             if (changed.Count > 0)
             {
-                RecordFields("Reset form", before, all, mergeKey: null);
+                RecordFields(Session.Text("history.resetForm"), before, all, mergeKey: null);
             }
         }
 
@@ -860,7 +869,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         {
             CosSnapshot? before = CapturePage(page);
             annotation = create(page);
-            RecordPage("Add annotation", before, page, AreaOf(annotation, annotation.Rect), annotation.Dictionary);
+            RecordPage(Session.Text("history.addAnnotation"), before, page, AreaOf(annotation, annotation.Rect), annotation.Dictionary);
         }
 
         Reload(pageIndex, page);
@@ -877,7 +886,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <returns>Whether it moved.</returns>
     /// <remarks>ISO 32000-2 §12.5.2, through <see cref="PdfAnnotation.Move"/> (the appearance is kept).</remarks>
     public bool Move(AnnotationTarget target, double dx, double dy) =>
-        Edit(target, annotation => annotation.Move(dx, dy), regenerateAppearance: false, "Move annotation");
+        Edit(target, annotation => annotation.Move(dx, dy), regenerateAppearance: false, Session.Text("history.moveAnnotation"));
 
     /// <summary>
     /// Edits an annotation (not a widget or a locked one) through its setters and redraws it; the appearance is regenerated after a
@@ -889,7 +898,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <returns>Whether the annotation could be edited.</returns>
     /// <remarks>ISO 32000-2 §12.5.2 and §12.5.5.</remarks>
     public bool Edit(AnnotationTarget target, Action<PdfAnnotation> edit, bool regenerateAppearance = true) =>
-        Edit(target, edit, regenerateAppearance, "Edit annotation");
+        Edit(target, edit, regenerateAppearance, Session.Text("history.editAnnotation"));
 
     private bool Edit(AnnotationTarget target, Action<PdfAnnotation> edit, bool regenerateAppearance, string stepName)
     {
@@ -938,12 +947,33 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         {
             CosSnapshot? before = CapturePage(page);
             page.RemoveAnnotation(entry.Annotation);
-            RecordPage("Delete annotation", before, page, area: null);
+            RecordPage(Session.Text("history.deleteAnnotation"), before, page, area: null);
         }
 
         Reload(target.PageIndex, page);
         Invalidate(new PageInvalidatedEventArgs(target.PageIndex, null, DisplayLayers.Annotations));
         return true;
+    }
+
+    /// <summary>
+    /// Changes a loaded page's comments (replies, states, their text) through <paramref name="change"/>, recorded in <see cref="History"/>
+    /// as one step named <paramref name="stepName"/>; re-reads the page and redraws <paramref name="area"/>. Returns what the change
+    /// returns: an annotation it added, or <see langword="null"/>.
+    /// </summary>
+    internal PdfAnnotation? EditComments(int pageIndex, string stepName, PdfRectangle? area, Func<PdfPage, PdfAnnotation?> change)
+    {
+        PdfPage page = PageOf(pageIndex);
+        PdfAnnotation? added;
+        using (Session.BeginEdit())
+        {
+            CosSnapshot? before = CapturePage(page);
+            added = change(page);
+            RecordPage(stepName, before, page, area, added is null ? [] : [added.Dictionary]);
+        }
+
+        Reload(pageIndex, page);
+        Invalidate(new PageInvalidatedEventArgs(pageIndex, area, DisplayLayers.Annotations));
+        return added;
     }
 
     // ---- Internals ----
@@ -1153,7 +1183,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
                 field.Select(widget);
             }
 
-            RecordFields("Toggle field", before, [field], mergeKey: null);
+            RecordFields(Session.Text("history.toggleField"), before, [field], mergeKey: null);
         }
 
         InvalidateField(field);
@@ -1179,7 +1209,7 @@ public sealed class AnnotationLayer : IAccessibleElementSource
 
     // ---- History ----
 
-    private const string FieldEditName = "Edit field";
+    private const string FieldEditName = "history.editField";
 
     private bool Records => _history is { IsRestoring: false };
 

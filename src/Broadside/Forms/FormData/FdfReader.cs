@@ -40,6 +40,7 @@ internal static class FdfReader
     private static readonly CosName ClrFf = new("ClrFf");
     private static readonly CosName SetF = new("SetF");
     private static readonly CosName ClrF = new("ClrF");
+    private static readonly CosName UF = new("UF");
 
     /// <summary>Reads the file.</summary>
     /// <param name="bytes">The FDF file.</param>
@@ -118,6 +119,7 @@ internal static class FdfReader
         var fdf = (CosDictionary)objects.Resolve(catalog[Fdf]);
         var set = new FormDataSet(objects.Resolve);
         var walker = new FieldWalker(objects, streams, diagnostics, ReadEncoding(objects, fdf, diagnostics));
+        set.SourceFile = ReadSourceFile(objects, fdf);
         if (fdf.ContainsKey(Pages) || fdf.ContainsKey(JavaScript) || fdf.ContainsKey(EmbeddedFdfs))
         {
             diagnostics.Report(
@@ -151,6 +153,18 @@ internal static class FdfReader
         }
 
         return set;
+    }
+
+    /// <summary>The file specification of the FDF dictionary's <c>F</c> (Table 246): a string, or a dictionary's <c>UF</c> or <c>F</c> (§7.11.3).</summary>
+    private static string? ReadSourceFile(ObjectLoader loader, CosDictionary fdf)
+    {
+        CosObject entry = loader.Resolve(fdf.TryGetValue(AnnotationNames.F, out CosObject? f) ? f : null);
+        if (entry is CosDictionary specification)
+        {
+            entry = loader.Resolve(specification.TryGetValue(UF, out CosObject? unicode) ? unicode : specification.TryGetValue(AnnotationNames.F, out CosObject? name) ? name : null);
+        }
+
+        return entry is CosString text ? text.DecodeText() : null;
     }
 
     /// <summary>Whether <paramref name="value"/> is an FDF catalog: a dictionary whose <c>FDF</c> entry is a dictionary (Table 245).</summary>

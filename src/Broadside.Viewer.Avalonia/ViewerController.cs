@@ -29,19 +29,9 @@ internal sealed class ViewerController : IDisposable
 {
     internal static readonly TimeSpan FrameBudget = TimeSpan.FromMilliseconds(8);
     internal static readonly TimeSpan LongPress = TimeSpan.FromMilliseconds(500);
-    internal static readonly Color LightBackground = Color.FromRgb(0xE8, 0xE8, 0xEC);
-    internal static readonly Color DarkBackground = Color.FromRgb(0x2B, 0x2B, 0x2B);
     private static readonly TimeSpan IdleFrame = TimeSpan.FromMilliseconds(4);
     private static readonly TimeSpan RelayoutInterval = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan ClickInterval = TimeSpan.FromMilliseconds(350);
-    private static readonly IBrush LightBackgroundBrush = new ImmutableSolidColorBrush(LightBackground);
-    private static readonly IBrush DarkBackgroundBrush = new ImmutableSolidColorBrush(DarkBackground);
-    private static readonly IBrush ShadowBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x28, 0, 0, 0));
-    private static readonly IBrush SelectionBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x55, 0x33, 0x7A, 0xFF));
-    private static readonly IBrush MatchBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xD0, 0x00));
-    private static readonly IBrush CurrentMatchBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x99, 0xFF, 0x8C, 0x00));
-    private static readonly ImmutableSolidColorBrush HandleBrush = new ImmutableSolidColorBrush(Color.FromRgb(0x33, 0x7A, 0xFF));
-    private static readonly ImmutableSolidColorBrush ChromeBrush = new ImmutableSolidColorBrush(Color.FromArgb(0xC0, 0x33, 0x7A, 0xFF));
     private const double ClickSlop = 6;
     private const double TouchSlop = 10;
     private const double HandleReach = 28;
@@ -49,6 +39,8 @@ internal sealed class ViewerController : IDisposable
     private const DisplayLayers OverlayLayers = DisplayLayers.Annotations | DisplayLayers.FormFields;
     private const DisplayLayers AllLayers = DisplayLayers.Content | OverlayLayers;
 
+    private ViewerTheme? _theme;
+    private ThemeBrushes _brushes = new(ViewerTheme.Light);
     private readonly IViewerHost _host;
     private readonly SynchronizationContext? _ui;
     private readonly TimeProvider _time;
@@ -192,6 +184,26 @@ internal sealed class ViewerController : IDisposable
     /// <summary>Gets whether the open document draws with the dark-mode color filter (dark paper and surroundings).</summary>
     public bool IsDark => _session?.ColorFilter == ColorFilter.DarkMode;
 
+    /// <summary>
+    /// Gets or sets the app's theme (<see cref="ViewerOptions.Theme"/>), or <see langword="null"/> for Light, or Dark under smart dark
+    /// mode (#665). A change shows on the next paint.
+    /// </summary>
+    public ViewerTheme? Theme
+    {
+        get => _theme;
+        set
+        {
+            if (!Equals(_theme, value))
+            {
+                _theme = value;
+                _host.RequestPaint();
+            }
+        }
+    }
+
+    /// <summary>Gets the theme the view draws with now: the app's, or Light or Dark by the color filter.</summary>
+    public ViewerTheme EffectiveTheme => ViewerTheme.Resolve(_theme, IsDark);
+
     // ---- Documents ----
 
     /// <summary>Opens the session <paramref name="open"/> returns and shows the top of page 1 at fit-width once the view has a size.</summary>
@@ -271,6 +283,7 @@ internal sealed class ViewerController : IDisposable
         _tools = new AnnotationTools(_annotations, _selection);
         _tools.PreviewChanged += (_, _) => Wake(); // the preview is an overlay over the frame (ADR 0006)
         _tools.Changed += (_, _) => Wake();
+        _tools.EditingChanged += OnToolsEditingChanged; // a free text edit opens the field editor over its box (#752)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
         _filling = new FormFilling(_annotations);
         _filling.Changed += OnFillingChanged;
@@ -640,6 +653,13 @@ internal sealed class ViewerController : IDisposable
 
         if (TryGetPagePoint(x, y, out PagePoint point))
         {
+            if (clicks == 2 && AllowAnnotationEditing && _tools is { } editTools && _annotations!.HitTest(point) is { } freeText && editTools.BeginEdit(freeText))
+            {
+                // A double click on a free text edits its text in place (#752).
+                Wake();
+                return;
+            }
+
             if (_annotations!.HitTest(point) is { } target
                 && (AllowAnnotationEditing || _annotations.GetRole(target) != AnnotationRole.Annotation)
                 && _annotations.PointerDown(point))
@@ -944,6 +964,11 @@ internal sealed class ViewerController : IDisposable
     public bool EditorInput(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
+        if (_editor is { Kind: FieldEditorKind.FreeText })
+        {
+            return _tools?.SetEditText(text) ?? false;
+        }
+
         return _filling is { } filling && _editor is { } editor && filling.Target == editor.Target && filling.SetText(text);
     }
 
@@ -953,6 +978,14 @@ internal sealed class ViewerController : IDisposable
     /// </summary>
     public bool CommitFieldEdit()
     {
+        if (_editor is { Kind: FieldEditorKind.FreeText })
+        {
+            // The free text's text goes to Contents as one step of the edit history (#752).
+            bool committed = _tools?.CommitEdit() ?? false;
+            Wake();
+            return committed;
+        }
+
         bool done = _filling?.Commit() ?? false;
         Wake();
         return done;
@@ -961,6 +994,13 @@ internal sealed class ViewerController : IDisposable
     /// <summary>Abandons the editor's edit (Escape): the field keeps its value.</summary>
     public bool CancelFieldEdit()
     {
+        if (_editor is { Kind: FieldEditorKind.FreeText })
+        {
+            bool canceled = _tools?.CancelEdit() ?? false;
+            Wake();
+            return canceled;
+        }
+
         bool done = _filling?.Cancel() ?? false;
         Wake();
         return done;
@@ -969,6 +1009,12 @@ internal sealed class ViewerController : IDisposable
     /// <summary>Sets the editor's text and ends the edit (the text a native editor holds when it closes).</summary>
     public bool CommitFieldText(string? text)
     {
+        if (_editor is { Kind: FieldEditorKind.FreeText })
+        {
+            _tools?.SetEditText(text ?? string.Empty);
+            return CommitFieldEdit();
+        }
+
         if (_filling is null || _editor is null || _filling.Target != _editor.Target)
         {
             return false;
@@ -1372,6 +1418,12 @@ internal sealed class ViewerController : IDisposable
         Wake();
     }
 
+    private void OnToolsEditingChanged(object? sender, EventArgs e)
+    {
+        UpdateEditor();
+        Wake();
+    }
+
     private void UpdateEditor()
     {
         // What the form filling edits decides the editor: read-only fields, buttons and signatures take focus but open none.
@@ -1394,8 +1446,13 @@ internal sealed class ViewerController : IDisposable
             _ => null,
         };
 
+        if (editor is null && _tools?.Editing is { } freeText)
+        {
+            editor = new FieldEditor(freeText.Target, FieldEditorKind.FreeText, freeText.Text, true, false, null, [], -1) { FreeText = freeText };
+        }
+
         // The same field keeps its editor (a committed value does not reopen it).
-        if (editor?.Target == _editor?.Target && (editor is null) == (_editor is null))
+        if (editor?.Target == _editor?.Target && ReferenceEquals(editor?.FreeText, _editor?.FreeText) && (editor is null) == (_editor is null))
         {
             return;
         }
@@ -1407,7 +1464,7 @@ internal sealed class ViewerController : IDisposable
 
     private void PlaceEditor(in Viewport viewport)
     {
-        if (_editor is null || _annotations is null)
+        if (_editor is null || _annotations is null || _annotations.GetCount(_editor.Target.PageIndex) <= _editor.Target.Index)
         {
             return;
         }
@@ -1429,8 +1486,8 @@ internal sealed class ViewerController : IDisposable
     /// </summary>
     public void Draw(DrawingContext context, Size size)
     {
-        bool dark = IsDark;
-        context.FillRectangle(dark ? DarkBackgroundBrush : LightBackgroundBrush, new Rect(size));
+        ThemeBrushes brushes = UseTheme();
+        context.FillRectangle(brushes.Background, new Rect(size));
         if (_zoom is null || _input is null)
         {
             return;
@@ -1446,7 +1503,6 @@ internal sealed class ViewerController : IDisposable
         }
 
         ReadOnlySpan<FramePart> parts = _parts.AsSpan(0, count);
-        IBrush paper = dark ? Brushes.Black : Brushes.White;
 
         // Device pixels from here on: tiles are drawn one bitmap pixel per device pixel when sharp, scaled when not.
         using (context.PushTransform(Matrix.CreateScale(1 / _ratio, 1 / _ratio)))
@@ -1457,8 +1513,8 @@ internal sealed class ViewerController : IDisposable
                 if (part.Kind == FramePartKind.Paper)
                 {
                     Rect r = ToRect(part.Destination);
-                    context.FillRectangle(ShadowBrush, r.Inflate(_ratio));
-                    context.FillRectangle(paper, r);
+                    context.FillRectangle(brushes.Shadow, r.Inflate(_ratio));
+                    context.FillRectangle(brushes.Paper, r);
                 }
                 else if ((part.Tile.Layers & DisplayLayers.Content) != 0 && Surface.TryGetImage(part.Tile, out AvaloniaBitmap? image))
                 {
@@ -1499,6 +1555,18 @@ internal sealed class ViewerController : IDisposable
                 DrawChrome(context, focused, layout, viewport, 2);
             }
         }
+    }
+
+    // The theme's brushes (#665), made again only when the theme in force changes.
+    private ThemeBrushes UseTheme()
+    {
+        ViewerTheme theme = EffectiveTheme;
+        if (!ReferenceEquals(theme, _brushes.Theme))
+        {
+            _brushes = new ThemeBrushes(theme);
+        }
+
+        return _brushes;
     }
 
     private static void DrawTile(DrawingContext context, AvaloniaBitmap image, in LayoutRectangle destination)
@@ -1548,7 +1616,7 @@ internal sealed class ViewerController : IDisposable
 
             for (int i = 0; i < quads; i++)
             {
-                FillQuad(context, MatchBrush, layout, viewport, page.PageIndex, _quads[i]);
+                FillQuad(context, _brushes.SearchMatch, layout, viewport, page.PageIndex, _quads[i]);
             }
         }
 
@@ -1556,7 +1624,7 @@ internal sealed class ViewerController : IDisposable
         {
             foreach (Quad quad in current.Quads)
             {
-                FillQuad(context, CurrentMatchBrush, layout, viewport, current.PageIndex, quad);
+                FillQuad(context, _brushes.CurrentMatch, layout, viewport, current.PageIndex, quad);
             }
         }
     }
@@ -1586,7 +1654,7 @@ internal sealed class ViewerController : IDisposable
             for (int i = 0; i < quads; i++)
             {
                 Quad quad = _quads[i];
-                (Point a, Point b, Point c, Point d) = FillQuad(context, SelectionBrush, layout, viewport, page.PageIndex, quad);
+                (Point a, Point b, Point c, Point d) = FillQuad(context, _brushes.Selection, layout, viewport, page.PageIndex, quad);
                 if (page.PageIndex == start.PageIndex && i == 0)
                 {
                     DrawHandle(context, d, a);
@@ -1671,14 +1739,14 @@ internal sealed class ViewerController : IDisposable
     {
         // A stem along the selection's edge with a knob below it (touch only: a mouse drags the text itself).
         double radius = HandleRadius * _ratio;
-        context.DrawLine(new ImmutablePen(HandleBrush, 2 * _ratio), top, bottom);
-        context.DrawEllipse(HandleBrush, null, new Point(bottom.X, bottom.Y + radius), radius, radius);
+        context.DrawLine(new ImmutablePen(_brushes.Accent, 2 * _ratio), top, bottom);
+        context.DrawEllipse(_brushes.Accent, null, new Point(bottom.X, bottom.Y + radius), radius, radius);
     }
 
     private void DrawChrome(DrawingContext context, AnnotationTarget target, PageLayout layout, in Viewport viewport, double width)
     {
         LayoutRectangle box = _annotations!.GetScreenRectangle(target, layout, viewport);
-        context.DrawRectangle(null, new ImmutablePen(ChromeBrush, width * _ratio), ToRect(box).Inflate(_ratio));
+        context.DrawRectangle(null, new ImmutablePen(_brushes.Frame, width * _ratio), ToRect(box).Inflate(_ratio));
     }
 
     private bool TryBeginHandleDrag(double x, double y)
@@ -1807,6 +1875,9 @@ internal sealed class ViewerController : IDisposable
                 return true;
             case "Enter" when _tools is { Active: AnnotationToolKind.Polygon or AnnotationToolKind.PolyLine, GesturePage: not null } tools:
                 tools.Finish();
+                return true;
+            case "Escape" when _tools is { Editing: not null } editing:
+                editing.CancelEdit();
                 return true;
             case "Escape" when _tools is { GesturePage: not null } tools:
                 tools.PointerCancel();
@@ -2048,6 +2119,31 @@ internal sealed class ViewerController : IDisposable
         Close();
         _disposed = true;
         _closing.Dispose();
+    }
+
+    /// <summary>A theme's colors as the brushes the frame is drawn with.</summary>
+    private sealed class ThemeBrushes(ViewerTheme theme)
+    {
+        public ViewerTheme Theme { get; } = theme;
+
+        public IBrush Background { get; } = Brush(theme.Background);
+
+        public IBrush Paper { get; } = Brush(theme.Paper);
+
+        public IBrush Shadow { get; } = Brush(theme.Shadow);
+
+        public IBrush Selection { get; } = Brush(theme.Selection);
+
+        public IBrush SearchMatch { get; } = Brush(theme.SearchMatch);
+
+        public IBrush CurrentMatch { get; } = Brush(theme.CurrentMatch);
+
+        public ImmutableSolidColorBrush Accent { get; } = Brush(theme.Accent);
+
+        // A selected or focused annotation's frame: the accent, a little translucent.
+        public ImmutableSolidColorBrush Frame { get; } = Brush(ViewerTheme.WithAlpha(theme.Accent, 0xC0));
+
+        public static ImmutableSolidColorBrush Brush(uint argb) => new(Color.FromUInt32(argb));
     }
 }
 

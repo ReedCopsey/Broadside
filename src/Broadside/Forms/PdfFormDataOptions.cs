@@ -1,3 +1,5 @@
+using Broadside.Annotations;
+
 namespace Broadside.Forms;
 
 /// <summary>
@@ -36,6 +38,21 @@ public sealed class PdfFormDataOptions
     /// </summary>
     /// <remarks>ISO 32000-2 §12.7.8.3.1, Table 246.</remarks>
     public string? SourceFile { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether an imported annotation replaces the annotation of the same name (<c>NM</c>) on its page;
+    /// <see langword="true"/> by default. With <see langword="false"/> the annotation already there is kept, the file's copy (and its
+    /// pop-up) is skipped and listed in <see cref="PdfFormDataImport.AnnotationsSkipped"/>, and replies to it attach to the one kept.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.7.8.3.4 and §12.5.2 (Table 166, <c>NM</c>).</remarks>
+    public bool ReplaceExisting { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets which markup annotations an export writes; <see langword="null"/>, the default, for all. A pop-up is written when
+    /// the annotation it belongs to is.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.7.8.3.4 and §12.5.6.2.</remarks>
+    public Func<PdfAnnotation, bool>? AnnotationFilter { get; set; }
 
     /// <summary>Sets <see cref="Format"/>.</summary>
     /// <param name="format">The file format.</param>
@@ -80,6 +97,24 @@ public sealed class PdfFormDataOptions
     public PdfFormDataOptions WithSourceFile(string? file)
     {
         SourceFile = file;
+        return this;
+    }
+
+    /// <summary>Sets <see cref="ReplaceExisting"/>.</summary>
+    /// <param name="replace">Whether an imported annotation replaces the one of the same name on its page.</param>
+    /// <returns>This instance.</returns>
+    public PdfFormDataOptions WithReplaceExisting(bool replace = true)
+    {
+        ReplaceExisting = replace;
+        return this;
+    }
+
+    /// <summary>Sets <see cref="AnnotationFilter"/>: only the markup annotations it accepts are exported.</summary>
+    /// <param name="filter">The filter, or <see langword="null"/> for every markup annotation.</param>
+    /// <returns>This instance.</returns>
+    public PdfFormDataOptions WithAnnotationFilter(Func<PdfAnnotation, bool>? filter)
+    {
+        AnnotationFilter = filter;
         return this;
     }
 }

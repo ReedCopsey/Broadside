@@ -91,12 +91,21 @@ internal static partial class ViewerInterop
     [return: JSMarshalAs<JSType.Promise<JSType.Boolean>>]
     public static partial Task<bool> PickFile(string elementId);
 
+    /// <summary>Clicks the viewer's hidden data file input (XFDF, FDF); resolves to whether a file was picked (issue #663).</summary>
+    [JSImport("pickDataFile", Module)]
+    [return: JSMarshalAs<JSType.Promise<JSType.Boolean>>]
+    public static partial Task<bool> PickDataFile(string elementId);
+
     /// <summary>Hands the browser a file to download, through a <c>Blob</c>: the bytes are copied before the call returns (issue #664).</summary>
     [JSImport("download", Module)]
     public static partial void Download([JSMarshalAs<JSType.MemoryView>] Span<byte> bytes, string fileName, string mimeType);
 
     [JSImport("openEditor", Module)]
     public static partial void OpenEditor(int id, int kind, string value, int maxLength, [JSMarshalAs<JSType.Array<JSType.String>>] string[] options, string selected, string label, bool required);
+
+    /// <summary>Styles the open editor as a free text's appearance (#752): its font size in points, scaled to the box's rectangle in points.</summary>
+    [JSImport("styleEditor", Module)]
+    public static partial void StyleEditor(int id, double fontSize, string color, string align, double pointsWidth, double pointsHeight);
 
     [JSImport("closeEditor", Module)]
     public static partial void CloseEditor(int id);

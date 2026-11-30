@@ -78,14 +78,15 @@ public sealed partial class PdfView
         // A small modal window: the message, then Cancel (the default) and Apply.
         var dialog = new Window
         {
-            Title = confirmation.Title,
+            Title = confirmation.TitleFor(TextTable, TextCulture),
+            FlowDirection = ShellText.IsRightToLeft(this) ? global::Avalonia.Media.FlowDirection.RightToLeft : global::Avalonia.Media.FlowDirection.LeftToRight,
             SizeToContent = SizeToContent.WidthAndHeight,
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
         bool confirmed = false;
-        var apply = new Button { Content = "Apply", Margin = new Thickness(8, 0, 0, 0) };
-        var cancel = new Button { Content = "Cancel", IsDefault = true, IsCancel = true };
+        var apply = new Button { Content = ShellText.Get(this, "common.apply"), Margin = new Thickness(8, 0, 0, 0) };
+        var cancel = new Button { Content = ShellText.Get(this, "common.cancel"), IsDefault = true, IsCancel = true };
         apply.Click += (_, _) =>
         {
             confirmed = true;
@@ -95,8 +96,9 @@ public sealed partial class PdfView
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
         buttons.Children.Add(cancel);
         buttons.Children.Add(apply);
-        var text = new TextBlock { Text = confirmation.Message, TextWrapping = global::Avalonia.Media.TextWrapping.Wrap, MaxWidth = 420 };
-        AutomationProperties.SetName(text, confirmation.Message);
+        string message = confirmation.MessageFor(TextTable, TextCulture);
+        var text = new TextBlock { Text = message, TextWrapping = global::Avalonia.Media.TextWrapping.Wrap, MaxWidth = 420 };
+        AutomationProperties.SetName(text, message);
         var content = new StackPanel { Margin = new Thickness(16) };
         content.Children.Add(text);
         content.Children.Add(buttons);

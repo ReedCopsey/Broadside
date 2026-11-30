@@ -9,19 +9,19 @@ let interop = null;
 // intrinsic height instead: a bare viewer in normal flow is min(80vh, 600px) tall, while anything the host sets (a height, flex or grid
 // sizing, insets) still decides, as it would for any content. The rule has no specificity (:where), so a host's own rule always wins.
 const STYLE = `
-.bs-viewer{position:relative;overflow:hidden;touch-action:none;outline:none;background:#e6e6e6;user-select:none;-webkit-user-select:none}
+.bs-viewer{position:relative;overflow:hidden;touch-action:none;outline:none;background:var(--broadside-background,#e8e8ec);user-select:none;-webkit-user-select:none}
 :where(.bs-viewer){contain:size;contain-intrinsic-block-size:min(80vh,600px)}
-.bs-viewer:focus-visible{box-shadow:inset 0 0 0 2px #1a73e8}
+.bs-viewer:focus-visible{box-shadow:inset 0 0 0 2px var(--broadside-focus,#3584e4)}
 .bs-viewer>canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-.bs-viewer>.bs-status{position:absolute;left:12px;top:12px;font:14px system-ui,sans-serif;color:#333}
+.bs-viewer>.bs-status{position:absolute;inset-inline-start:12px;top:12px;font:14px system-ui,sans-serif;color:var(--broadside-chrome-text,#1f1f23)}
 .bs-a11y{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;color:transparent}
 .bs-a11y>section{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .bs-a11y [data-bs-node]{white-space:pre;line-height:1;font-size:8px;margin:0;padding:0}
 .bs-a11y [data-bs-box]{position:absolute}
 .bs-a11y :focus{outline:none}
-.bs-a11y :focus-visible{outline:2px solid #1a73e8;outline-offset:0}
-.bs-viewer>.bs-field{position:absolute;display:none;box-sizing:border-box;margin:0;padding:0 2px;border:1px solid #1a73e8;background:#fff;color:#000;font-family:Helvetica,Arial,sans-serif;resize:none;outline:none;user-select:text;-webkit-user-select:text;touch-action:auto}
-.bs-viewer>.bs-password{position:absolute;inset:0;margin:auto;max-width:360px;height:fit-content;box-sizing:border-box;padding:16px;background:#fff;color:#000;border:1px solid #888;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:11;font:14px system-ui,sans-serif;user-select:text;-webkit-user-select:text;touch-action:auto}
+.bs-a11y :focus-visible{outline:2px solid var(--broadside-focus,#3584e4);outline-offset:0}
+.bs-viewer>.bs-field{position:absolute;display:none;box-sizing:border-box;margin:0;padding:0 2px;border:1px solid var(--broadside-accent,#337aff);background:#fff;color:#000;font-family:Helvetica,Arial,sans-serif;resize:none;outline:none;user-select:text;-webkit-user-select:text;touch-action:auto}
+.bs-viewer>.bs-password{position:absolute;inset:0;margin:auto;max-width:360px;height:fit-content;box-sizing:border-box;padding:16px;background:var(--broadside-chrome,#f3f3f5);color:var(--broadside-chrome-text,#1f1f23);border:1px solid #888;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:11;font:14px system-ui,sans-serif;user-select:text;-webkit-user-select:text;touch-action:auto}
 .bs-password>p{margin:0 0 8px}
 .bs-password>input{display:block;box-sizing:border-box;width:100%;margin:0 0 12px;padding:4px}
 .bs-password>div{display:flex;justify-content:flex-end;gap:8px}`;
@@ -346,22 +346,39 @@ export function draw(id, commands) {
   d.searchHighlights = v.searchHighlights;
 }
 
+// The theme's colors as the host's computed CSS custom properties, with the light (or dark) defaults when a property is not set.
+function themeOf(v, dark) {
+  const s = getComputedStyle(v.host);
+  const read = (name, light, darkValue) => s.getPropertyValue(name).trim() || (dark ? darkValue : light);
+  return {
+    background: read("--broadside-background", "#e8e8ec", "#2b2b2b"),
+    paper: read("--broadside-paper", "#ffffff", "#000000"),
+    shadow: read("--broadside-shadow", "#00000028", "#00000028"),
+    selection: read("--broadside-selection", "#337aff55", "#337aff55"),
+    searchMatch: read("--broadside-search-match", "#ffd40066", "#ffd40066"),
+    currentMatch: read("--broadside-current-match", "#ff8c0099", "#ff8c0099"),
+    accent: read("--broadside-accent", "#337aff", "#337aff"),
+  };
+}
+
 // Returns the state of the link or field drawn live: "pressed", "hover" or "".
 function paint(v, c) {
   let link = "";
   let editor = false;
   v.searchHighlights = 0;
   const g = v.context;
-  // Dark mode (header 5, #219): the paper a page shows before its tiles arrive is black, as the filtered tiles' paper is.
+  // The theme's colors (#665), CSS custom properties the .NET side sets from the view's ViewerTheme (dark paper and surroundings
+  // under dark mode, header 5, #219) and an app may override with its own rule.
   const dark = c[5] === 1;
-  g.fillStyle = dark ? "#2b2b2b" : "#e6e6e6";
+  const theme = themeOf(v, dark);
+  g.fillStyle = theme.background;
   g.fillRect(0, 0, v.canvas.width, v.canvas.height);
   const records = c[0];
   for (let i = 0, o = 9; i < records; i++, o += 9) {
     switch (c[o]) {
       case 1:
-        g.fillStyle = dark ? "#000000" : "#ffffff";
-        g.shadowColor = "rgba(0,0,0,0.25)";
+        g.fillStyle = theme.paper;
+        g.shadowColor = theme.shadow;
         g.shadowBlur = 4;
         g.fillRect(c[o + 1], c[o + 2], c[o + 3], c[o + 4]);
         g.shadowBlur = 0;
@@ -375,7 +392,7 @@ function paint(v, c) {
       case 3:
       case 6:
       case 7:
-        g.fillStyle = c[o] === 3 ? "rgba(26,115,232,0.3)" : c[o] === 6 ? "rgba(255,200,0,0.4)" : "rgba(255,120,0,0.55)";
+        g.fillStyle = c[o] === 3 ? theme.selection : c[o] === 6 ? theme.searchMatch : theme.currentMatch;
         if (c[o] === 6) v.searchHighlights++;
         g.beginPath();
         g.moveTo(c[o + 1], c[o + 2]);
@@ -414,11 +431,14 @@ function paint(v, c) {
       }
       case 5: {
         const pressed = c[o + 5] === 2;
-        g.fillStyle = pressed ? "rgba(26,115,232,0.28)" : "rgba(26,115,232,0.12)";
+        g.fillStyle = theme.accent;
+        g.globalAlpha = pressed ? 0.28 : 0.12;
         g.fillRect(c[o + 1], c[o + 2], c[o + 3], c[o + 4]);
-        g.strokeStyle = "rgba(26,115,232,0.8)";
+        g.strokeStyle = theme.accent;
+        g.globalAlpha = 0.8;
         g.lineWidth = Math.max(1, Math.round(window.devicePixelRatio || 1));
         g.strokeRect(c[o + 1], c[o + 2], c[o + 3], c[o + 4]);
+        g.globalAlpha = 1;
         link = pressed ? "pressed" : "hover";
         break;
       }
@@ -470,6 +490,25 @@ export function pickFile(elementId) {
   });
 }
 
+// Issue #663: "Import data" clicks the viewer's hidden data input (XFDF, FDF), as pickFile does the PDF one.
+export function pickDataFile(elementId) {
+  const input = document.getElementById(elementId)?.querySelector("input.bs-data-input");
+  if (!input) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const done = (picked) => {
+      input.removeEventListener("change", changed);
+      input.removeEventListener("cancel", canceled);
+      resolve(picked);
+    };
+    const changed = () => done(input.files !== null && input.files.length > 0);
+    const canceled = () => done(false);
+    input.addEventListener("change", changed);
+    input.addEventListener("cancel", canceled);
+    input.value = "";
+    input.click();
+  });
+}
+
 // Issue #664: downloads a saved document. The bytes are a view over the WebAssembly heap, valid during the call only: slice() copies them.
 export function download(bytes, fileName, mimeType) {
   const url = URL.createObjectURL(new Blob([bytes.slice()], { type: mimeType }));
@@ -502,6 +541,11 @@ function placeEditor(v, x, y, w, h) {
   e.style.height = h / ratio + "px";
   const share = e.tagName === "INPUT" ? 0.65 : 0.35;
   e.style.fontSize = Math.max(8, Math.min((h / ratio) * share, 24)) + "px";
+  if (e.dataset.ftSize) {
+    // A free text's text area (#752): the page's points at the view's zoom.
+    const scale = Math.sqrt(((w / ratio) * (h / ratio)) / (Number(e.dataset.ftWidth) * Number(e.dataset.ftHeight)));
+    e.style.fontSize = Math.max(1, Number(e.dataset.ftSize) * scale) + "px";
+  }
 }
 
 async function makeEditor(v, id, tag) {
@@ -534,13 +578,20 @@ export async function openEditor(id, kind, value, maxLength, options, selected, 
   const tag = kind === 1 || kind === 3 ? "input" : kind === 2 ? "textarea" : "select";
   if (!v.editors) v.editors = {};
   let e = v.editors[tag];
+  v.pendingStyle = null;
   if (!e) {
+    v.opening = true;
     e = await makeEditor(v, id, tag);
+    v.opening = false;
     v.editors[tag] = e;
     v.host.appendChild(e);
   }
   if (v.editor && v.editor !== e) hideEditor(v);
   v.editor = e;
+  delete e.dataset.ftSize;
+  e.style.color = e.style.textAlign = e.style.fontFamily = "";
+  if (v.pendingStyle) applyFreeTextStyle(e, v.pendingStyle);
+  v.pendingStyle = null;
   v.host.dataset.fieldEditor = tag;
   e.setAttribute("aria-label", label);
   e.required = !!required;
@@ -568,6 +619,25 @@ export async function openEditor(id, kind, value, maxLength, options, selected, 
     e.focus({ preventScroll: true });
     if (tag !== "select") e.select();
   }
+}
+
+// Issue #752: the editor over a free text looks like its appearance (Helvetica, the DA color and justification).
+// The first open awaits the editor's creation, so a style that arrives meanwhile waits for it.
+export function styleEditor(id, fontSize, color, align, pointsWidth, pointsHeight) {
+  const v = viewers.get(id);
+  if (!v) return;
+  const style = { fontSize, color, align, pointsWidth, pointsHeight };
+  if (v.opening) v.pendingStyle = style;
+  else if (v.editor) applyFreeTextStyle(v.editor, style);
+}
+
+function applyFreeTextStyle(e, style) {
+  e.dataset.ftSize = String(style.fontSize);
+  e.dataset.ftWidth = String(style.pointsWidth);
+  e.dataset.ftHeight = String(style.pointsHeight);
+  e.style.color = style.color;
+  e.style.textAlign = style.align;
+  e.style.fontFamily = "Helvetica, Arial, sans-serif";
 }
 
 function hideEditor(v) {

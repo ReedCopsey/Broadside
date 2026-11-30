@@ -9,14 +9,6 @@ namespace Broadside.Viewer.Maui;
 /// </remarks>
 internal sealed class ViewerFrame
 {
-    internal static readonly SKColor Background = new(0xE8, 0xE8, 0xEC);
-    internal static readonly SKColor DarkBackground = new(0x2B, 0x2B, 0x2B);
-    internal static readonly SKColor SelectionColor = new(0x33, 0x7A, 0xFF, 0x55);
-    internal static readonly SKColor HandleColor = new(0x33, 0x7A, 0xFF);
-    internal static readonly SKColor ChromeColor = new(0x33, 0x7A, 0xFF, 0xC0);
-    internal static readonly SKColor SearchMatchColor = new(0xFF, 0xC8, 0x00, 0x66);
-    internal static readonly SKColor CurrentMatchColor = new(0xFF, 0x78, 0x00, 0x8C);
-
     private Item[] _items = new Item[64];
 
     public enum ItemKind
@@ -44,6 +36,12 @@ internal sealed class ViewerFrame
     /// <summary>Whether the pages are drawn with smart dark mode: the surroundings and the paper shown before tiles arrive turn dark.</summary>
     public bool IsDark { get; set; }
 
+    /// <summary>The app's theme (<see cref="ViewerOptions.Theme"/>), or null for <see cref="ViewerTheme.Light"/> and, under dark mode, <see cref="ViewerTheme.Dark"/> (#665).</summary>
+    public ViewerTheme? AppTheme { get; set; }
+
+    /// <summary>The colors the frame draws with.</summary>
+    public ViewerTheme Theme => ViewerTheme.Resolve(AppTheme, IsDark);
+
     public ReadOnlySpan<Item> Items => _items.AsSpan(0, Count);
 
     public void Add(in Item item)
@@ -61,13 +59,15 @@ internal sealed class ViewerFrame
         Array.Clear(_items, 0, Count);
         Count = 0;
         IsDark = false;
+        AppTheme = null;
         return this;
     }
 
     /// <summary>Draws the frame over the whole canvas (cleared to the viewer's background first, never left black).</summary>
     public void Draw(SKCanvas canvas, SKPaint paint, SKPathBuilder path)
     {
-        canvas.Clear(IsDark ? DarkBackground : Background);
+        ViewerTheme theme = Theme;
+        canvas.Clear(new SKColor(theme.Background));
         var sampling = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None);
         foreach (ref readonly Item item in Items)
         {
@@ -75,9 +75,9 @@ internal sealed class ViewerFrame
             {
                 case ItemKind.Paper:
                     paint.Reset();
-                    paint.Color = new SKColor(0, 0, 0, 0x28);
+                    paint.Color = new SKColor(theme.Shadow);
                     canvas.DrawRect(Snap(item.Destination with { Left = item.Destination.Left + 1, Top = item.Destination.Top + 2, Right = item.Destination.Right + 1, Bottom = item.Destination.Bottom + 2 }), paint);
-                    paint.Color = IsDark ? SKColors.Black : SKColors.White;
+                    paint.Color = new SKColor(theme.Paper);
                     canvas.DrawRect(Snap(item.Destination), paint);
                     break;
                 case ItemKind.Tile when item.Image is { } image:
@@ -88,10 +88,10 @@ internal sealed class ViewerFrame
                     paint.Reset();
                     paint.Color = item.Kind switch
                     {
-                        ItemKind.SearchMatch => SearchMatchColor,
-                        ItemKind.CurrentMatch => CurrentMatchColor,
+                        ItemKind.SearchMatch => new SKColor(theme.SearchMatch),
+                        ItemKind.CurrentMatch => new SKColor(theme.CurrentMatch),
                         ItemKind.ToolStroke => new SKColor(item.Color),
-                        _ => SelectionColor,
+                        _ => new SKColor(theme.Selection),
                     };
                     paint.IsAntialias = true;
                     path.Reset();
@@ -108,7 +108,7 @@ internal sealed class ViewerFrame
                     break;
                 case ItemKind.Chrome:
                     paint.Reset();
-                    paint.Color = ChromeColor;
+                    paint.Color = new SKColor(ViewerTheme.WithAlpha(theme.Accent, 0xC0));
                     paint.IsAntialias = true;
                     paint.Style = SKPaintStyle.Stroke;
                     paint.StrokeWidth = item.A.X;
@@ -116,7 +116,7 @@ internal sealed class ViewerFrame
                     break;
                 case ItemKind.Handle:
                     paint.Reset();
-                    paint.Color = HandleColor;
+                    paint.Color = new SKColor(theme.Accent);
                     paint.IsAntialias = true;
                     paint.Style = SKPaintStyle.Stroke;
                     paint.StrokeWidth = item.A.Y;

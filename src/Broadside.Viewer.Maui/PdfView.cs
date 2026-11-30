@@ -69,6 +69,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     private readonly AbsoluteLayout _editorLayer = new() { InputTransparent = true, CascadeInputTransparent = false };
     private View _canvas;
     private View? _editorView;
+    private FreeTextEdit? _editorFreeText;
     private IDispatcherTimer? _timer;
     private bool _framePending;
     private long _lastSemantics;
@@ -76,6 +77,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     private TaskCompletionSource<byte[]>? _capture;
     private int _openGeneration;
     private bool _disposed;
+    private ViewerOptions? _options;
     private EventHandler? _viewChanged;
 
     /// <summary>Creates an empty view; set <see cref="Source"/> or <see cref="Session"/> to show a document.</summary>
@@ -89,8 +91,9 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         _root.Add(_semantics);
         _root.Add(_editorLayer);
         Content = _root;
-        BackgroundColor = Microsoft.Maui.Graphics.Color.FromRgb(ViewerFrame.Background.Red, ViewerFrame.Background.Green, ViewerFrame.Background.Blue);
-        SemanticProperties.SetDescription(this, "Document");
+        _controller.AppTheme = () => Options?.Theme;
+        DocumentChanged += (_, _) => ApplyTheme();
+        ApplyTheme();
     }
 
     /// <summary>Raised when the page, page count, zoom or loading state changes.</summary>
@@ -175,7 +178,19 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     /// absent) decodes JPEG images with SkiaSharp's decoder (<c>Broadside.Rendering.Skia.SkiaImageDecoder</c>, bit-identical to the
     /// managed codec); <c>DocumentOptions.WithPlatformImageDecoder("skia", false)</c> turns it off.
     /// </remarks>
-    public ViewerOptions? Options { get; set; }
+    /// <remarks>
+    /// Its <see cref="ViewerOptions.Strings"/>, <see cref="ViewerOptions.Culture"/> and <see cref="ViewerOptions.Theme"/> also set the
+    /// text and colors of the view and of the toolbar, sidebar and panels bound to it (#665).
+    /// </remarks>
+    public ViewerOptions? Options
+    {
+        get => _options;
+        set
+        {
+            _options = value;
+            ApplyTheme();
+        }
+    }
 
     /// <summary>Gets what the view shows.</summary>
     public PdfViewState State => _controller.State;
@@ -397,6 +412,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
             _editorView = null;
         }
 
+        _editorFreeText = editor?.FreeText;
         if (editor is null)
         {
             return;
@@ -416,6 +432,11 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         }
 
         AbsoluteLayout.SetLayoutBounds((BindableObject)view, new Rect(x, y, Math.Max(width, 44), Math.Max(height, 28)));
+        if (_editorFreeText is { } freeText && view is Editor box)
+        {
+            box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
         if (!view.IsVisible)
         {
             view.IsVisible = true;
@@ -445,8 +466,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     private void ApplyColorFilter(ColorFilter? filter)
     {
         _controller.SetColorFilter(filter);
-        SKColor background = filter == Broadside.Rendering.ColorFilter.DarkMode ? ViewerFrame.DarkBackground : ViewerFrame.Background;
-        BackgroundColor = Microsoft.Maui.Graphics.Color.FromRgb(background.Red, background.Green, background.Blue);
+        ApplyTheme();
         Invalidate();
         _viewChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -684,6 +704,18 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         input.MaxLength = editor.MaxLength is int max && max > 0 ? max : int.MaxValue;
         input.BackgroundColor = Colors.White;
         input.TextColor = Colors.Black;
+        if (editor.FreeText is { } freeText && input is Editor box)
+        {
+            // A free text's editor (#752) looks like its appearance: a sans-serif face, the DA color and justification.
+            box.TextColor = Color.FromUint(freeText.TextColor);
+            box.HorizontalTextAlignment = freeText.Justification switch
+            {
+                Broadside.Annotations.PdfTextJustification.Centered => TextAlignment.Center,
+                Broadside.Annotations.PdfTextJustification.Right => TextAlignment.End,
+                _ => TextAlignment.Start,
+            };
+        }
+
         bool committed = false;
 
         // The form filling (#218) holds what is typed and writes it once when the edit ends (focus loss, Enter): filling a field here

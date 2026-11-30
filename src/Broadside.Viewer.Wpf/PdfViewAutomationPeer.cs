@@ -40,7 +40,7 @@ internal sealed class PdfViewAutomationPeer : FrameworkElementAutomationPeer, IS
     protected override string GetNameCore()
     {
         string name = base.GetNameCore();
-        return name.Length > 0 ? name : "Document";
+        return name.Length > 0 ? name : View.Text("a11y.document");
     }
 
     protected override bool IsControlElementCore() => true;
@@ -235,16 +235,16 @@ internal sealed class PdfViewAutomationPeer : FrameworkElementAutomationPeer, IS
 
         protected override string GetLocalizedControlTypeCore() => Node.Role switch
         {
-            AccessibleRole.Page => "page",
-            AccessibleRole.Section => "section",
-            AccessibleRole.Heading => Node.Level > 0 ? string.Create(CultureInfo.InvariantCulture, $"heading level {Node.Level}") : "heading",
-            AccessibleRole.Paragraph => "paragraph",
-            AccessibleRole.Note or AccessibleRole.Annotation => "comment",
-            AccessibleRole.Cell => "cell",
+            AccessibleRole.Page => _view.View.Text("a11y.role.page"),
+            AccessibleRole.Section => _view.View.Text("a11y.role.section"),
+            AccessibleRole.Heading => Node.Level > 0 ? _view.View.Text("a11y.role.headingLevel", Node.Level) : _view.View.Text("a11y.role.heading"),
+            AccessibleRole.Paragraph => _view.View.Text("a11y.role.paragraph"),
+            AccessibleRole.Note or AccessibleRole.Annotation => _view.View.Text("a11y.role.comment"),
+            AccessibleRole.Cell => _view.View.Text("a11y.role.cell"),
             _ => base.GetLocalizedControlTypeCore(),
         };
 
-        protected override string GetNameCore() => ReadingOrder.NameOf(Node);
+        protected override string GetNameCore() => ReadingOrder.NameOf(Node, _view.View);
 
         protected override string GetAutomationIdCore() => Node.Role == AccessibleRole.Page
             ? string.Create(CultureInfo.InvariantCulture, $"Page{Node.PageIndex + 1}")
@@ -252,7 +252,7 @@ internal sealed class PdfViewAutomationPeer : FrameworkElementAutomationPeer, IS
 
         protected override string GetClassNameCore() => Node.Role.ToString();
 
-        protected override string GetItemStatusCore() => Bridge is { } bridge ? ReadingOrder.StatusOf(bridge.GetStates(Node)) : string.Empty;
+        protected override string GetItemStatusCore() => Bridge is { } bridge ? ReadingOrder.StatusOf(bridge.GetStates(Node), _view.View) : string.Empty;
 
         protected override string GetItemTypeCore() => string.Empty;
 

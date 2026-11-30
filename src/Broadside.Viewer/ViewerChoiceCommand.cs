@@ -39,11 +39,15 @@ public sealed class ViewerChoiceCommand : ViewerCommand
     }
 
     /// <summary>Gets the choices, in the order shown.</summary>
-    public IReadOnlyList<string> Choices { get; }
+    public IReadOnlyList<string> Choices { get; private set; }
+
+    // Builds a built-in command's choices again in the view's table and culture (#665).
+    internal Func<IDocumentViewer, IReadOnlyList<string>>? ChoiceSource { get; init; }
 
     /// <summary>
     /// Gets or sets the selected choice's index, or -1 when none matches the view (a zoom between the presets). Setting it picks that
-    /// choice; setting it while the command is disabled, or to -1, does nothing.
+    /// choice; setting it while the command is disabled, or to -1, does nothing. A choice that does not stay selected (an action menu
+    /// such as <see cref="ViewerCommandIds.DataExport"/>) raises <see cref="ViewerCommand.Changed"/>, so a shell shows <see cref="Text"/> again.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The index is not -1 or a choice's.</exception>
     public int Selected
@@ -58,6 +62,10 @@ public sealed class ViewerChoiceCommand : ViewerCommand
             {
                 _select(value);
                 AfterRun();
+                if (_index != value)
+                {
+                    OnChanged(); // an action menu (the data export): the shell shows the command's text again, not the choice picked
+                }
             }
         }
     }
@@ -67,6 +75,22 @@ public sealed class ViewerChoiceCommand : ViewerCommand
     /// zoom as a percentage, for the built-in zoom).
     /// </summary>
     public string Text => _current;
+
+    internal override bool Localize(IDocumentViewer viewer)
+    {
+        bool changed = base.Localize(viewer);
+        if (ChoiceSource is { } source)
+        {
+            IReadOnlyList<string> choices = source(viewer);
+            if (!choices.SequenceEqual(Choices, StringComparer.Ordinal))
+            {
+                Choices = [.. choices];
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
 
     private protected override bool Update()
     {

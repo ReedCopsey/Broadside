@@ -39,7 +39,11 @@ public sealed partial class PdfThumbnailsPanel : UserControl
     /// <summary>Gets the number of thumbnails drawn so far.</summary>
     public int RenderedCount => _core.RenderedCount;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -75,7 +79,11 @@ public sealed partial class PdfOutlinePanel : UserControl
     /// <summary>Gets the number of outline rows shown.</summary>
     public int VisibleCount => _core.VisibleCount;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -119,7 +127,11 @@ public sealed partial class PdfSearchPanel : UserControl
         _core.Run(query);
     }
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -159,7 +171,11 @@ public sealed partial class PdfAttachmentsPanel : UserControl
     /// <summary>Gets the number of attachments listed.</summary>
     public int Count => _core.Count;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -192,13 +208,17 @@ public sealed partial class PdfLayersPanel : UserControl
     /// <summary>Gets the model the panel lays out, or <see langword="null"/> without a viewer.</summary>
     public ViewerSidebar? Sidebar => _core.Sidebar;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
-/// Every annotation and comment of the viewer's document, page by page, with its author, text and reply count (<see cref="AnnotationList"/>); a click selects it and shows it.
+/// Every annotation and comment of the viewer's document, page by page, as threads with author, text, reply count and review state (<see cref="AnnotationList"/>, <see cref="CommentThread"/>); a click selects it and shows it. The thread of the annotation selected in the view opens under it with its replies, the review states and a reply box (<see cref="CommentEditing"/>).
 /// </summary>
-/// <remarks>ISO 32000-2 §12.5 (annotations) and §12.5.6.2 (markup annotations). The logic is the viewer core's <see cref="ViewerSidebar"/>; <see cref="PdfSidebar"/> shows this panel as one of its tabs.</remarks>
+/// <remarks>ISO 32000-2 §12.5 (annotations), §12.5.6.2 (markup annotations) and §12.5.6.3 (annotation states). The logic is the viewer core's <see cref="ViewerSidebar"/>; <see cref="PdfSidebar"/> shows this panel as one of its tabs.</remarks>
 #pragma warning disable CA1010 // Uno's UIElement enumerates its children; the panel adds no collection of its own
 public sealed partial class PdfAnnotationsPanel : UserControl
 #pragma warning restore CA1010
@@ -228,7 +248,29 @@ public sealed partial class PdfAnnotationsPanel : UserControl
     /// <summary>Gets the number of annotations listed.</summary>
     public int Count => _core.Count;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    /// <summary>Gets the number of comment threads listed: the annotations that are no reply, review state or group member of another.</summary>
+    public int ThreadCount => _core.ThreadCount;
+
+    /// <summary>Gets the thread open under its annotation (the one selected in the view), or <see langword="null"/>.</summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2 and §12.5.6.3.</remarks>
+    public CommentThread? OpenThread => _core.Thread;
+
+    /// <summary>
+    /// Gets or sets the user's name, written as the author (<c>T</c>) of the replies and review states they add; <see langword="null"/>
+    /// (the default) writes none. The viewer never guesses it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172.</remarks>
+    public string? CommentAuthor
+    {
+        get => _core.Author;
+        set => _core.Author = value;
+    }
+
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -266,6 +308,17 @@ public sealed partial class PdfSidebar : UserControl
     /// <summary>Gets the model the panels lay out, or <see langword="null"/> without a viewer.</summary>
     public ViewerSidebar? Sidebar => _core.Sidebar;
 
+    /// <summary>
+    /// Gets or sets the user's name, written as the author (<c>T</c>) of the replies and review states they add in the comments tab;
+    /// <see langword="null"/> (the default) writes none. The viewer never guesses it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172.</remarks>
+    public string? CommentAuthor
+    {
+        get => _core.Annotations.Author;
+        set => _core.Annotations.Author = value;
+    }
+
     /// <summary>Gets or sets the tab shown (one panel of <see cref="SidebarPanels"/>).</summary>
     public SidebarPanels SelectedPanel
     {
@@ -273,5 +326,9 @@ public sealed partial class PdfSidebar : UserControl
         set => _core.Selected = value;
     }
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }

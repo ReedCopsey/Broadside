@@ -76,7 +76,8 @@ public sealed partial class PdfDocument
     /// <see cref="ValidateSignatures"/> reports the modification.
     /// </para>
     /// <para>
-    /// An annotation whose <c>NM</c> matches one on its page replaces it in place; others are added with <c>P</c> set
+    /// An annotation whose <c>NM</c> matches one on its page replaces it in place, or with
+    /// <see cref="PdfFormDataOptions.ReplaceExisting"/> <see langword="false"/> is skipped (with its pop-up); others are added with <c>P</c> set
     /// (§12.7.8.3.4). Replies named by <c>NM</c> (XFDF <c>inreplyto</c>) are resolved once every annotation is in. An annotation
     /// without an appearance gets one generated, and the PDF version its entries need is recorded for the next save (§7.5.2).
     /// </para>
@@ -102,7 +103,7 @@ public sealed partial class PdfDocument
         using FormDataSet set = format == PdfFormDataFormat.Fdf
             ? FdfReader.Read(bytes, Configuration, diagnostics)
             : XfdfReader.Read(bytes, diagnostics);
-        return FormDataImporter.Import(this, set, options?.IncludeFields ?? true, options?.IncludeAnnotations ?? true, options?.FieldNames, diagnostics);
+        return FormDataImporter.Import(this, set, options?.IncludeFields ?? true, options?.IncludeAnnotations ?? true, options?.FieldNames, options?.ReplaceExisting ?? true, diagnostics);
     }
 
     /// <summary>The format the first 1024 bytes show: <c>%FDF-</c> for FDF; <c>&lt;xfdf</c> or a byte order mark and <c>&lt;</c> for XFDF.</summary>

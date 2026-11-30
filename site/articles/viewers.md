@@ -165,6 +165,27 @@ session.OptionalContentState = layers.GetDefaultStates().With(layers.Groups[0], 
 
 Each control's full API (state and error events, layout options, selection, search and the rest) is in the [API reference](../api/readme.md).
 
+### Comments and review
+
+The comments panel lists annotations as threads. Replies (markup annotations whose `IRT` names another on the same page) and review states sit inside the thread of the annotation they answer, so only the roots are listed, each with its reply count and its latest review state in brackets. Selecting an annotation, in the panel or on the page, opens its thread under it: the replies in the order they were written, the review status buttons (Accepted, Rejected, Completed, Canceled, None) and a reply box. The user's own replies have a Delete button. Every reply, state and delete is one step in the view's `EditHistory`, so Ctrl+Z undoes it.
+
+The viewer never guesses who the user is. Set `CommentAuthor` on `PdfSidebar` or `PdfAnnotationsPanel` and it is written as the author (`T`) of the replies and states the user adds; without it, none is written.
+
+```xml
+<viewer:PdfSidebar Viewer="{Binding ElementName=View}" CommentAuthor="Ann" />
+```
+
+The models are in `Broadside.Viewer` for apps with their own UI. `CommentThread.Read` reads a thread from the live annotations: `Items` (the root, then the replies by creation date), `ReviewState` (the latest Review state across reviewers) and `StatesByAuthor`. `CommentEditing` replies, sets a state, edits a comment's text and deletes a reply through the layer:
+
+```csharp
+var comments = new CommentEditing(view.Annotations!, author: "Ann");
+comments.SetReviewState(target, PdfAnnotationStates.Accepted);
+comments.Reply(target, "Fixed in the next draft.");
+CommentThread thread = comments.Read(target);
+```
+
+The library writes the same entries without a viewer: `PdfPage.AddReply` adds a reply as a text annotation in reply to its parent, at the parent's rectangle with its icon hidden (`NoView`), and `PdfPage.AddState` adds a state (`State` and `StateModel`, Marked or Review) for the author in the options' `Title`. Both need PDF 1.5, and a save raises an older document. Deleting a thread's root removes its replies and states with it. A reply on another page or in an `IRT` cycle shows as an annotation of its own page, with the reader's diagnostics, and rich text (`RC`) shows as plain text; editing a comment's text writes `Contents` and removes `RC`.
+
 ## Undo and redo
 
 Every view keeps an undo history of the edits made through it: annotations added, edited, moved (a drag is one step) or deleted through its `AnnotationLayer`, and form field values committed, toggled or reset. Ctrl+Z (Cmd+Z on Apple platforms) undoes the latest edit; Ctrl+Y and Ctrl+Shift+Z redo it. Typing in a field that is not yet committed is abandoned by the first undo. The history is the `EditHistory` on the view's `Annotations.History` (which `FormFilling.History` reads too), and a toolbar shows Undo and Redo buttons when you add `ViewerCommandIds.Editing` to its items:
@@ -224,6 +245,28 @@ sealed class MyPrompt : IPasswordPrompt
 
 A canceled prompt fails the open with the `PdfPasswordException` it failed with, which a view raises as `Error`. The session never logs, caches or keeps the password: it builds a `PdfPassword` for one attempt and drops it, and the views clear their password boxes once they are read. A document encrypted for certificate recipients is never prompted for. A remote document is prompted for only when the options name no engine, because the password goes into the engine built from `DocumentOptions`.
 
+## Annotation and form data (XFDF, FDF)
+
+Review workflows move comments rather than whole PDFs, and form apps save filled values to load them back later. `DocumentDataExchange` does both over a view's annotation layer, through the library's `SaveFormData` and `ImportFormData` (ISO 32000-2 §12.7.8; XFDF follows Adobe's XFDF 3.0, ISO 19444-1). Every view exposes one as `DataExchange`:
+
+```csharp
+DocumentDataExchange data = view.DataExchange!;
+await data.SaveAnnotationsAsync(stream, ViewerDataFormat.Xfdf,
+    target => data.Layer.GetAnnotation(target) is PdfMarkupAnnotation { Title: "Ada" });  // only Ada's comments
+await data.SaveFormDataAsync(stream, ViewerDataFormat.Fdf);
+
+DataImportResult result = await data.ImportAsync(file, new DataImportOptions().WithReplaceExisting(true));
+// result.AnnotationsAdded, AnnotationsReplaced, AnnotationsSkipped, FieldsSet, Diagnostics
+```
+
+An import detects FDF or XFDF from the content and runs inside the session's edit gate. It is recorded as one step of the view's `EditHistory`, so a single undo reverts the whole import, and only the annotation and form field overlays of the pages it touched are drawn again. An annotation whose name (`NM`) is already on its page is skipped and counted by default; `WithReplaceExisting(true)` replaces it in place. Nothing is dropped silently: `Diagnostics` lists what the library repaired or skipped (an annotation on a page the document lacks, a value of the wrong type), the fields the document does not have, read-only fields and fields a signed signature field locks, which keep their values, and a file that names another source document (it is imported anyway). Scripts in an FDF file are kept as data and never run. In strict mode the first deviation throws and leaves the document as it was.
+
+Every view also implements `IDocumentDataFiles`: `ImportDataAsync` picks an `.xfdf` or `.fdf` file with the platform's picker and imports it with the view's `DataImportOptions`, and `SaveDataAsync` writes the annotations or the form data to a file the user picks (MAUI offers it through the share sheet, Blazor downloads it). A toolbar gets an Import button and an Export menu (annotations or form data, as XFDF or FDF) from `ViewerCommandIds.Data`:
+
+```csharp
+toolbar.Options = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.All, .. ViewerCommandIds.File, .. ViewerCommandIds.Data]);
+```
+
 ## Annotation tools
 
 Every view has `Tools`, an `AnnotationTools` over its annotation layer and text selection. Set `Active` and the next pointer gesture draws instead of panning or selecting: `Ink` and `Highlighter` draw freehand strokes, `Line`, `Arrow`, `Rectangle` and `Ellipse` follow a rubber band from press to release, `Polygon` and `PolyLine` take a vertex per tap and finish on a double tap or Enter, `Highlight`, `Underline`, `StrikeOut` and `Squiggly` mark the selected text (at once when text is already selected, otherwise the text you drag over), `Note`, `FreeText` and `Stamp` are placed with a tap, and `Eraser` removes what it touches. A pen's eraser end (or barrel button, where the platform reports one) erases whatever the tool. Escape abandons the gesture in progress.
@@ -240,7 +283,7 @@ tools.Changed += (_, _) => status.Text = tools.LastError ?? "";
 
 Each tool remembers its own style (`GetToolStyle`, `SetToolStyle`). Shift constrains a rectangle to a square, an ellipse to a circle and a line or polygon edge to 45°. While you draw, the view shows the stroke or rubber band as an overlay over the page; the finished annotation reaches the screen through the annotation layer, redrawing only the overlay tiles it covers. Ink strokes drawn within 1.5 seconds of each other on one page join one ink annotation and undo as one step, a drag of the eraser undoes as one step, and every other tool's annotation is one step in the view's `EditHistory`. Strokes are simplified to within half a pixel at the current zoom; a stroke that never moves is dropped, a second finger during a stroke cancels it, and a drag that leaves the page is clamped to its crop box. On a document whose permissions withhold annotating, or whose certification signature does not permit annotations (DocMDP `P` below 3), `IsReadOnly` is true and the tools add nothing.
 
-Free text is placed empty, at a default size on a tap or the size you drag; type its text through `Annotations.Edit(target, a => a.Contents = text)`. Pressure, custom stamp images and measurement tools are not part of this release.
+Free text is placed at a default size on a tap or the size you drag, and its text is typed in place: the view opens its field editor over the box, in the box's font size, color and justification. A tap with `FreeText` on an existing box, or a double click on one while `AllowAnnotationEditing` is on, edits its text again; `Tools.BeginEdit(target)` does so from code. Focus leaving the editor (or Tab in the browser) commits the text as one undo step, joined to the placement of a new box; Escape cancels, and removes a new box nothing was typed into. `Tools.Editing` describes the edit in progress for a custom shell, which feeds `SetEditText` and ends it with `CommitEdit` or `CancelEdit`. Pressure, custom stamp images and measurement tools are not part of this release.
 
 ## Redaction
 
@@ -307,11 +350,11 @@ await flow.SignAsync(output, new PdfCertificateSigner(certificate),
     new SigningRequest("Approver", 0, default, pad, null, "Approved", "Lab"));
 ```
 
-The document's permissions are enforced: a field locked by an earlier signature's field lock is listed with `IsLocked` and refused, a document certified with no changes permitted refuses both kinds, and one certified for form filling only refuses electronic signatures (an annotation would invalidate the certification). Problems with signatures already in the document do not block signing; they stay visible in the signatures panel. A document read through range requests is not signed in place: download it and open it locally first.
+The document's permissions are enforced: a field locked by an earlier signature's field lock is listed with `IsLocked` and refused, a document certified with no changes permitted refuses both kinds, and one certified for form filling only refuses electronic signatures (an annotation would invalidate the certification). Problems with signatures already in the document do not block signing; they stay visible in the signatures panel. A document read through range requests is fetched whole first, in one request (`PdfDocument.PrefetchAllAsync`), then signed like a local one: the signature is appended to the server's file, so its earlier signatures stay valid. The view then shows the signed file; saving it or uploading it is your app's choice. `PrepareSignature` still refuses a remote document.
 
 ## Page organizer
 
-`PdfPageOrganizer` is a thumbnail grid in every shell for reordering, rotating, inserting and deleting pages. Point its `Viewer` at a view. Drag thumbnails to reorder them. Ctrl+arrow (Cmd+arrow on Apple platforms) moves the selected pages and Delete removes them. A rotate button appears on hover, and a "+" between two thumbnails inserts a blank page there. "Insert from file" raises `OpenRequested`; give it the stream your file picker returns:
+`PdfPageOrganizer` is a thumbnail grid in every shell for reordering, rotating, inserting and deleting pages. Point its `Viewer` at a view. Drag thumbnails to reorder them. Ctrl+arrow (Cmd+arrow on Apple platforms) moves the selected pages and Delete removes them. A rotate button appears on hover, and a "+" between two thumbnails inserts a blank page there. Each thumbnail shows its page label, and holding a drag near the grid's top or bottom edge scrolls it. "Insert from file" raises `OpenRequested`; give it the stream your file picker returns:
 
 ```csharp
 organizer.Viewer = view;
@@ -332,4 +375,35 @@ await pages.ExtractAsync([4, 2], output);    // a new file with those pages, in 
 
 Each change raises `DocumentSession.PagesChanged`, with `OldToNew` mapping every old page index to its new one (-1 for a removed page). The views lay out again and keep the page in view anchored (`PageLayout.Anchor(previous, viewport, oldToNew)`). Tiles, text, annotations, search results and accessibility nodes of pages whose index changed are dropped and read again. A tile still rendering is dropped, never presented.
 
-A deleted page keeps its reference, so undoing the delete puts back the same page object with the attributes it inherited. Outline items and links that point at a deleted page are left as they are and reported when you save. Page labels are not renumbered. `Warning` is raised before a change that invalidates signatures and before a delete in a tagged document; set `Cancel` to refuse it. Remote documents cannot be edited (`CanEdit`).
+A deleted page keeps its reference, so undoing the delete puts back the same page object with the attributes it inherited. Outline items and links that point at a deleted page are left as they are and reported when you save. Page labels are not renumbered. `Warning` is raised before a change that invalidates signatures and before a delete in a tagged document; set `Cancel` to refuse it. The controls show the warning's `Message` above the grid until the user dismisses it. `Labels` and `GetPageLabel` give the labels the thumbnails show; they are read again after each change (`LabelsChanged`), since labels follow page indices. The MAUI `PdfThumbnailsPanel` follows page changes too. Remote documents cannot be edited (`CanEdit`).
+
+## Localization and theming
+
+Every piece of text a viewer shows (toolbar labels and tooltips, "3 of 12", "No matches", panel headings, dialog buttons, accessible names) comes from one table, looked up by a stable key such as `toolbar.zoomIn` or `search.status.current`. The English table is embedded in `Broadside.Viewer` (`ViewerStrings.resx`). Text from the document itself (outline titles, field names, the document's language) is shown as it is.
+
+Set the table, the culture and the colors on the view's `ViewerOptions`:
+
+```csharp
+var strings = ViewerStrings.Default
+    .With("toolbar.zoomIn", "Vergrößern")            // one string
+    .With(new MyTranslations());                      // an app table, asked first, key by key
+
+view.Options = new ViewerOptions()
+    .UseStrings(strings)
+    .WithCulture(CultureInfo.GetCultureInfo("de-DE")) // CurrentUICulture by default
+    .WithTheme(ViewerTheme.Light with { Accent = 0xFF00796B, Selection = 0x5500796B });
+```
+
+An app table implements `IViewerStrings.Get(key, culture, arguments)` and returns `null` for a key it does not have; the viewer then falls back to English for that key only. Texts are composite format strings (`{0} of {1}`), and their numbers and dates are formatted with the culture. A translation whose format items do not match the arguments shows the English text instead and writes a debug trace; nothing throws in UI code.
+
+The `qps-ploc` culture is a pseudo-locale for testing: every string comes out accented, bracketed and about 40 percent longer, so text that bypassed the table and layouts too tight for longer languages stand out. Translations ship as satellite assemblies (`Broadside.Viewer.resources.dll`) as they are contributed. English and `qps-ploc` are compiled in; a browser app that ships no translation saves the resource reader by turning the `Broadside.Viewer.ViewerStrings.UseTranslations` feature switch off (`<RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" />`).
+
+A right-to-left culture (Arabic, Hebrew, Persian, Urdu and others) lays the toolbar, the side panels, the page organizer and the dialogs out right to left. Pages are never mirrored. `ViewerStrings.IsRightToLeft(culture)` answers from the culture data, or from the language code in apps built with invariant globalization.
+
+`ViewerTheme` holds the ten colors a view draws with besides the pages' content, each `0xAARRGGBB`: `Background` (around the pages), `Paper`, `Shadow`, `Selection`, `SearchMatch`, `CurrentMatch`, `Focus`, `Chrome` and `ChromeText` (toolbar and panels), and `Accent` (selection handles, selected items). A view without a theme uses `ViewerTheme.Light`, and `ViewerTheme.Dark` while smart dark mode is on. `ViewerTheme.HighContrast` keeps selection and search highlights at a 3:1 contrast against the paper; the WPF view switches to it when Windows high contrast is on and the app set no theme. Toolbar and panels keep the platform's own look until the app sets a theme.
+
+The XAML shells (WPF, WinUI, Uno, Avalonia, MAUI) publish the active colors as brush resources on the view, toolbar and panels, under the keys in `ViewerThemeKeys` (`BroadsideViewerSelectionBrush` and so on), so styles can use them. The Blazor components write them as CSS custom properties (`--broadside-background`, `--broadside-paper`, `--broadside-shadow`, `--broadside-selection`, `--broadside-search-match`, `--broadside-current-match`, `--broadside-focus`, `--broadside-chrome`, `--broadside-chrome-text`, `--broadside-accent`) in a low-specificity rule, so a stylesheet of the app overrides them:
+
+```css
+.my-app .bs-viewer { --broadside-selection: #00796b55; }
+```

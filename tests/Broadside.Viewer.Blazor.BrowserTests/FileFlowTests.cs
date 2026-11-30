@@ -54,6 +54,45 @@ public sealed class FileFlowTests(BrowserHost host)
         await page.Context.CloseAsync();
     }
 
+    [Fact]
+    public async Task The_data_commands_export_xfdf_as_a_download_and_import_a_file_back()
+    {
+        BrowserHost.RequireApp();
+        IPage page = await OpenAsync();
+        await OpenPanelAsync(page);
+        ILocator export = page.Locator("[data-section=file-commands] select[data-command='data.export']");
+
+        IDownload download = await page.RunAndWaitForDownloadAsync(() => export.SelectOptionAsync("0")); // annotations as XFDF
+        Assert.EndsWith(".xfdf", download.SuggestedFilename, StringComparison.Ordinal);
+        Assert.Contains("<xfdf", await File.ReadAllTextAsync(await download.PathAsync(), TestContext.Current.CancellationToken), StringComparison.Ordinal);
+
+        // Issue #663: a note imported through the viewer's hidden data input shows up in the next export (the menu picks the same choice again).
+        string file = Path.Combine(Path.GetTempPath(), $"broadside-663-{Guid.NewGuid():N}.xfdf");
+        await File.WriteAllTextAsync(
+            file,
+            """<?xml version="1.0" encoding="UTF-8"?><xfdf xmlns="http://ns.adobe.com/xfdf/"><annots><text page="0" rect="100,100,120,120" name="browser-663" title="Test"><contents>Imported in the browser</contents></text></annots></xfdf>""",
+            TestContext.Current.CancellationToken);
+        try
+        {
+            await page.Locator(".bs-viewer input.bs-data-input").First.SetInputFilesAsync(file);
+            string exported = string.Empty;
+            for (int attempt = 0; attempt < 20 && !exported.Contains("browser-663", StringComparison.Ordinal); attempt++)
+            {
+                await page.WaitForTimeoutAsync(250);
+                IDownload again = await page.RunAndWaitForDownloadAsync(() => export.SelectOptionAsync("0"));
+                exported = await File.ReadAllTextAsync(await again.PathAsync(), TestContext.Current.CancellationToken);
+            }
+
+            Assert.Contains("browser-663", exported, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+
+        await page.Context.CloseAsync();
+    }
+
     private async Task<IPage> OpenAsync()
     {
         IBrowser browser = await host.GetBrowserAsync("chromium");

@@ -35,11 +35,12 @@ namespace Broadside.Viewer.Blazor;
 /// <para>Runs in the browser only (it imports a small JavaScript module from <c>_content/Broadside.Viewer.Blazor</c>).</para>
 /// </remarks>
 [SupportedOSPlatform("browser")]
-public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDisposable
+public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedViewer, IAsyncDisposable
 {
     private bool _dirty = true;
     private string? _renderedClass;
     private string? _renderedLabel;
+    private ViewerOptions? _renderedOptions;
     private ViewerController? _controller;
     private HttpClient? _ownedClient;
     private Uri? _openedSource;
@@ -237,9 +238,30 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
         {
             _colorFilter = value;
             _controller?.SetColorFilter(value);
+            RequestRender(); // the theme follows dark mode (#665)
             _viewChanged?.Invoke(this, EventArgs.Empty);
         }
     }
+
+    // ---- Text and theme (#665) ----
+
+    IViewerStrings IDocumentViewer.Strings => Strings;
+
+    System.Globalization.CultureInfo IDocumentViewer.Culture => Culture;
+
+    internal IViewerStrings Strings => Options?.Strings ?? _controller?.Session?.Strings ?? ViewerStrings.Default;
+
+    internal System.Globalization.CultureInfo Culture => Options?.Culture ?? _controller?.Session?.Culture ?? System.Globalization.CultureInfo.CurrentUICulture;
+
+    internal bool RightToLeft => ViewerStrings.IsRightToLeft(Culture);
+
+    /// <summary>The colors the view draws with: the options' theme, or the light or dark one by the color filter in force.</summary>
+    internal ViewerTheme Theme =>
+        ViewerTheme.Resolve(Options?.Theme, (_controller?.Session?.ColorFilter ?? _colorFilter ?? Options?.ColorFilter) == Broadside.Rendering.ColorFilter.DarkMode);
+
+    ViewerTheme IThemedViewer.Theme => Theme;
+
+    internal string Text(string key, params ReadOnlySpan<object?> arguments) => ViewerStrings.Resolve(Strings, key, Culture, arguments);
 
     /// <inheritdoc/>
     void IDocumentViewer.SetLayout(PageLayoutOptions options)
@@ -278,10 +300,12 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
             return;
         }
 
-        if (!string.Equals(Class, _renderedClass, StringComparison.Ordinal) || !string.Equals(Label, _renderedLabel, StringComparison.Ordinal))
+        if (!string.Equals(Class, _renderedClass, StringComparison.Ordinal) || !string.Equals(Label, _renderedLabel, StringComparison.Ordinal)
+            || !ReferenceEquals(Options, _renderedOptions))
         {
             _renderedClass = Class;
             _renderedLabel = Label;
+            _renderedOptions = Options; // its text, culture and theme (#665)
             _dirty = true;
         }
 
@@ -294,6 +318,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
         {
             _appliedColorFilter = _colorFilter = ColorFilter;
             _controller.SetColorFilter(ColorFilter);
+            _dirty = true;
             _viewChanged?.Invoke(this, EventArgs.Empty);
         }
 
@@ -350,14 +375,19 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
         builder.AddAttribute(2, "class", Class is null ? "bs-viewer" : "bs-viewer " + Class);
         builder.AddAttribute(3, "tabindex", "0");
         builder.AddAttribute(4, "role", "region");
-        builder.AddAttribute(5, "aria-label", Label ?? "PDF viewer");
+        builder.AddAttribute(5, "aria-label", Label ?? Text("viewer.name"));
         builder.AddAttribute(6, "aria-busy", _controller.State.IsLoading ? "true" : "false");
+
+        // The theme (#665): CSS custom properties with no specificity, so an app's own rule for them wins.
+        builder.OpenElement(17, "style");
+        builder.AddContent(18, ThemeCss.Rule(_controller.ElementId, Theme));
+        builder.CloseElement();
 
         builder.OpenElement(7, "canvas");
         builder.AddAttribute(8, "aria-hidden", "true");
         builder.CloseElement();
 
-        string? status = _error ?? (_controller.State.IsLoading ? "Loading…" : null);
+        string? status = _error ?? (_controller.State.IsLoading ? Text("viewer.loading") : null);
         if (status is not null)
         {
             builder.OpenElement(9, "div");
@@ -372,13 +402,14 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
         builder.AddAttribute(15, "role", "document");
         if (_controller.Bridge is { } bridge)
         {
-            builder.AddAttribute(16, "aria-label", bridge.Root.Name ?? Label ?? "Document");
+            builder.AddAttribute(16, "aria-label", bridge.Root.Name ?? Label ?? Text("a11y.document"));
             AccessibleText.Render(builder, _controller, bridge);
         }
 
         builder.CloseElement();
         RenderSignatureDialog(builder);
         RenderFileInput(builder); // issue #664
+        RenderDataInput(builder); // issue #663
         RenderPasswordPrompt(builder);
         RenderRedactionConfirmation(builder);
         builder.CloseElement();
@@ -477,7 +508,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IAsyncDi
         catch (Exception exception) when (exception is not OperationCanceledException)
 #pragma warning restore CA1031
         {
-            _error = string.Create(CultureInfo.InvariantCulture, $"The document could not be opened: {exception.Message}");
+            _error = Text("files.openError", exception.Message);
             ReportError(exception);
         }
 

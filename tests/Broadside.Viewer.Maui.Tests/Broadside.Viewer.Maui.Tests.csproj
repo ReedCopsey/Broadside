@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <!-- LocalizationTests (#665) create "ar", "he-IL" and "qps-ploc" under the repository's invariant globalization. -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+  </PropertyGroup>
+
   <!-- The MAUI shell's logic on net10.0 (no workload): gestures, keys and frames through the controller every platform shares (#226). -->
   <ItemGroup>
     <ProjectReference Include="../../src/Broadside.Viewer.Maui/Broadside.Viewer.Maui.csproj" SetTargetFramework="TargetFramework=net10.0" />

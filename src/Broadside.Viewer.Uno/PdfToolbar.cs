@@ -46,7 +46,7 @@ public sealed partial class PdfToolbar : UserControl
     /// <summary>Creates the toolbar; set <see cref="Viewer"/> to bind it to a view.</summary>
     public PdfToolbar()
     {
-        AutomationProperties.SetName(_bar, "Document toolbar");
+        AutomationProperties.SetName(_bar, ShellText.Get((IDocumentViewer?)null, "toolbar.name"));
         Content = _bar;
     }
 
@@ -95,9 +95,10 @@ public sealed partial class PdfToolbar : UserControl
         }
     }
 
-    // What decides the controls: which commands, where, and whether the bar shows. Item state alone updates the controls in place.
+    // What decides the controls: which commands, where, their labels (the view's language, #665), and whether the bar shows. Item
+    // state alone updates the controls in place.
     private string LayoutKey() =>
-        Toolbar is not { } toolbar ? string.Empty : string.Join('|', toolbar.Items.Select(item => item.Id + ":" + (int)item.Placement)) + "|" + toolbar.IsVisible;
+        Toolbar is not { } toolbar ? string.Empty : string.Join('|', toolbar.Items.Select(item => item.Id + ":" + (int)item.Placement + ":" + item.Label)) + "|" + toolbar.IsVisible;
 
     private void Rebuild()
     {
@@ -110,6 +111,8 @@ public sealed partial class PdfToolbar : UserControl
         _bar.PrimaryCommands.Clear();
         _bar.SecondaryCommands.Clear();
         _layout = LayoutKey();
+        ThemeResources.Follow(this, Viewer);
+        AutomationProperties.SetName(_bar, ShellText.Get(Viewer, "toolbar.name"));
         if (Toolbar is not { } toolbar)
         {
             return;
@@ -131,7 +134,7 @@ public sealed partial class PdfToolbar : UserControl
             AutomationProperties.SetName(control, command.Label);
             if (command.ToolTip is { } tip)
             {
-                ToolTipService.SetToolTip(control, command.Shortcut is { } shortcut ? $"{tip} ({shortcut})" : tip);
+                ToolTipService.SetToolTip(control, command.Shortcut is { } shortcut ? ShellText.Get(Viewer, "toolbar.toolTipWithShortcut", tip, shortcut) : tip);
             }
 
             (command.Placement == ViewerCommandPlacement.Overflow ? _bar.SecondaryCommands : _bar.PrimaryCommands).Add(element);
@@ -241,7 +244,7 @@ public sealed partial class PdfToolbar : UserControl
                 box.Text = command.Text;
             }
 
-            count.Text = command.PageCount > 0 ? $"/ {command.PageCount}" : string.Empty;
+            count.Text = command.PageCount > 0 ? ShellText.Get(Viewer, "toolbar.pageCount", command.PageCount) : string.Empty;
             ToolTipService.SetToolTip(box, command.Error ?? command.ToolTip);
         });
         return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { box, count } };
@@ -253,8 +256,8 @@ public sealed partial class PdfToolbar : UserControl
         AutomationProperties.SetName(box, command.Label);
         var previous = new Button { Content = "‹" };
         var next = new Button { Content = "›" };
-        AutomationProperties.SetName(previous, "Previous match");
-        AutomationProperties.SetName(next, "Next match");
+        AutomationProperties.SetName(previous, ShellText.Get(Viewer, "toolbar.previousMatch"));
+        AutomationProperties.SetName(next, ShellText.Get(Viewer, "toolbar.nextMatch"));
         var status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 };
         box.KeyDown += (_, e) =>
         {

@@ -21,7 +21,7 @@ public sealed class DarkModeTests
         await shell.SettleAsync();
         Assert.True(shell.Controller.LatestFrame.IsDark);
         Raster dark = shell.Draw();
-        Assert.Equal(ViewerColors.DarkBackground, dark[1, 1]);
+        Assert.Equal(ViewerTheme.Dark.Background, dark[1, 1]);
         (int darkSamples, int whiteSamples) = ViewerControllerTests.Count(dark, page);
         Assert.True(darkSamples > whiteSamples * 3, $"dark {darkSamples}, white {whiteSamples}");
         PdfCacheStatistics after = shell.Controller.Session.Document.CacheStatistics.DisplayLists;

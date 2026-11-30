@@ -28,12 +28,12 @@ namespace Broadside.Viewer;
 /// <see cref="PointerMove"/> allocates nothing.
 /// </para>
 /// </remarks>
-public sealed class AnnotationTools
+public sealed partial class AnnotationTools
 {
     /// <summary>How long after one ink stroke another on the same page joins the same ink annotation.</summary>
     public static readonly TimeSpan InkJoinWindow = TimeSpan.FromSeconds(1.5);
 
-    private const string DrawInk = "Draw ink";
+    private const string DrawInk = "history.drawInk";
     private const int EllipseSegments = 48;
     private const double Cos30 = 0.8660254037844386;
     private const double Sin30 = 0.5;
@@ -113,6 +113,7 @@ public sealed class AnnotationTools
         _layer = layer;
         _selection = selection;
         _previewArgs = new AnnotationToolPreviewEventArgs(_preview);
+        layer.HistoryRestoring += OnHistoryRestoring; // an undo or redo ends a free text edit in progress (#752)
     }
 
     private enum Gesture
@@ -306,13 +307,20 @@ public sealed class AnnotationTools
 
         if (IsReadOnly)
         {
-            Fail("The document does not permit adding or changing annotations (ISO 32000-2 §12.8.2.2).");
+            Fail(_layer.Session.Text("annotations.error.forbidden"));
             return false;
         }
 
         if (_pressed)
         {
             PointerCancel();
+        }
+
+        // A press elsewhere ends the free text edit in progress, keeping what was typed; the free text tool on a free text edits it (#752).
+        CommitEdit();
+        if (tool == AnnotationToolKind.FreeText && _layer.HitTest(point) is { } existing && BeginEdit(existing))
+        {
+            return true;
         }
 
         PathPoint at = Clamp(point.PageIndex, point.X, point.Y);
@@ -352,7 +360,7 @@ public sealed class AnnotationTools
                 break;
             case AnnotationToolKind.Eraser:
                 _gesture = Gesture.Erase;
-                _eraseGroup = _layer.History?.BeginGroup("Erase");
+                _eraseGroup = _layer.History?.BeginGroup(_layer.Session.Text("history.erase"));
                 EraseAt(at);
                 break;
             default:
@@ -549,7 +557,7 @@ public sealed class AnnotationTools
             AnnotationTarget? marked = redaction.MarkSelection() is [var mark, ..] ? mark : null;
             if (marked is null)
             {
-                Fail(redaction.LastError ?? "The selection could not be marked for redaction.");
+                Fail(redaction.LastError ?? _layer.Session.Text("redaction.error.selection"));
             }
             else
             {
@@ -562,7 +570,7 @@ public sealed class AnnotationTools
 
         if (IsReadOnly)
         {
-            Fail("The document does not permit adding or changing annotations (ISO 32000-2 §12.8.2.2).");
+            Fail(_layer.Session.Text("annotations.error.forbidden"));
             return null;
         }
 
@@ -632,7 +640,7 @@ public sealed class AnnotationTools
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (IsReadOnly)
         {
-            Fail("The document does not permit adding or changing annotations (ISO 32000-2 §12.8.2.2).");
+            Fail(_layer.Session.Text("annotations.error.forbidden"));
             return null;
         }
 
@@ -651,13 +659,13 @@ public sealed class AnnotationTools
         return Math.Sqrt((dx * dx) + (dy * dy));
     }
 
-    private static string Name(AnnotationToolKind kind) => kind switch
+    private string Name(AnnotationToolKind kind) => _layer.Session.Text(kind switch
     {
-        AnnotationToolKind.Underline => "Underline",
-        AnnotationToolKind.StrikeOut => "Strike out",
-        AnnotationToolKind.Squiggly => "Squiggly underline",
-        _ => "Highlight",
-    };
+        AnnotationToolKind.Underline => "history.underline",
+        AnnotationToolKind.StrikeOut => "history.strikeOut",
+        AnnotationToolKind.Squiggly => "history.squiggly",
+        _ => "history.highlight",
+    });
 
     // How far a tap may wander, and the eraser reaches: four pixels at the current zoom.
     private double Slop => 4 / _zoom;
@@ -844,7 +852,7 @@ public sealed class AnnotationTools
             {
                 if (_layer.History is { } history)
                 {
-                    _inkStep = before is not null && ReferenceEquals(before, _inkStep) ? history.JoinLast(before, DrawInk) ?? history.LastStep : history.LastStep;
+                    _inkStep = before is not null && ReferenceEquals(before, _inkStep) ? history.JoinLast(before, _layer.Session.Text(DrawInk)) ?? history.LastStep : history.LastStep;
                 }
 
                 _inkTime = now;
@@ -932,7 +940,13 @@ public sealed class AnnotationTools
 
                     PdfAnnotationOptions options = Options(kind, interior: false);
                     PdfRectangle box = rect;
-                    return TryAdd(page, p => p.AddFreeTextAnnotation(box, string.Empty, options));
+                    AnnotationTarget? placed = TryAdd(page, p => p.AddFreeTextAnnotation(box, string.Empty, options));
+                    if (placed is { } target)
+                    {
+                        StartEdit(target, isNew: true); // type the text in place (#752)
+                    }
+
+                    return placed;
                 }
 
             case AnnotationToolKind.Redact:
@@ -946,7 +960,7 @@ public sealed class AnnotationTools
                     AnnotationTarget? marked = redaction.MarkArea(page, rect);
                     if (marked is null)
                     {
-                        Fail(redaction.LastError ?? "The area could not be marked for redaction.");
+                        Fail(redaction.LastError ?? _layer.Session.Text("redaction.error.area"));
                     }
                     else
                     {
@@ -1010,7 +1024,7 @@ public sealed class AnnotationTools
         if (_layer.Edit(target, annotation => annotation.Dictionary[LineEndingsKey] = new CosArray { None, new CosName(ending.ToString()) })
             && added is not null && _layer.History is { } history)
         {
-            history.JoinLast(added, "Add annotation");
+            history.JoinLast(added, _layer.Session.Text("history.addAnnotation"));
         }
 
         _layer.Select(_layer.FindTarget(target.PageIndex, dictionary));
@@ -1085,7 +1099,7 @@ public sealed class AnnotationTools
     {
         if (!_layer.IsLoaded(pageIndex))
         {
-            Fail("The page is not loaded, so it cannot take an annotation yet.");
+            Fail(_layer.Session.Text("annotations.error.pageNotLoaded"));
             return null;
         }
 
@@ -1097,7 +1111,7 @@ public sealed class AnnotationTools
                 return added;
             }
 
-            Fail("The page cannot show the annotation.");
+            Fail(_layer.Session.Text("annotations.error.pageCannotShow"));
             return null;
         }
         catch (InvalidOperationException exception)

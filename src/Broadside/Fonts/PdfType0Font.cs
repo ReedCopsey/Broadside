@@ -110,6 +110,22 @@ public sealed class PdfType0Font : PdfFont
         return new CidGlyph(code, cid, glyphId, metrics.GetWidth(cid), metrics.GetVerticalMetrics(cid));
     }
 
+    /// <summary>
+    /// Reads the first code of <paramref name="text"/>, its CID and the glyph the non-embedded CIDFont's substitute draws it with
+    /// (<see cref="PdfCidFont.Substitute"/>), as <see cref="ReadGlyph"/> selects it but without the notdef and CID 0 fallbacks: the
+    /// glyphs <c>PdfDocument.EmbedFonts</c> embeds (issue #768).
+    /// </summary>
+    /// <returns>Whether the CIDFont is not embedded and its substitute has a glyph for the code.</returns>
+    internal bool TryReadSubstituteGlyph(ReadOnlySpan<byte> text, out CharacterCode code, out int cid, out int glyphId)
+    {
+        Type0FontState state = State;
+        code = state.Encoding.ReadCode(text);
+        cid = state.Encoding.GetCid(code);
+        glyphId = 0;
+        return state.Descendant is { IsEmbedded: false } descendant
+            && (descendant.TryGetGlyphId(cid, out glyphId) || TryGetSubstituteGlyphThroughToUnicode(descendant, state, code, out glyphId));
+    }
+
     /// <inheritdoc/>
     internal override bool IsVertical => WritingMode == WritingMode.Vertical;
 

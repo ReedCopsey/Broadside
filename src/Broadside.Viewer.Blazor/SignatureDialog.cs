@@ -32,7 +32,7 @@ public enum SignatureDialogResult
 [SupportedOSPlatform("browser")]
 public sealed class SignatureDialog : ComponentBase
 {
-    private static readonly string[] TabNames = ["Draw", "Type", "Image"];
+    private static readonly string[] TabKeys = ["signing.tab.draw", "signing.tab.type", "signing.tab.image"];
 
     private SignatureDialogModel? _subscribed;
 
@@ -44,6 +44,14 @@ public sealed class SignatureDialog : ComponentBase
     /// <summary>Gets or sets what runs when the dialog ends, with how.</summary>
     [Parameter]
     public EventCallback<SignatureDialogResult> OnCompleted { get; set; }
+
+    /// <summary>
+    /// Gets or sets the view the dialog signs in, whose table and culture name the dialog's text and whose culture sets its direction;
+    /// <see langword="null"/> uses <see cref="ViewerStrings.Default"/>. The <see cref="PdfViewer"/> sets it on the dialog it shows.
+    /// </summary>
+    /// <remarks>Not a spec feature. Issue #665.</remarks>
+    [Parameter]
+    public IDocumentViewer? Viewer { get; set; }
 
     /// <inheritdoc/>
     protected override void OnParametersSet()
@@ -65,27 +73,28 @@ public sealed class SignatureDialog : ComponentBase
         builder.AddAttribute(1, "class", "bs-signature-dialog");
         builder.AddAttribute(2, "role", "dialog");
         builder.AddAttribute(3, "aria-modal", "true");
-        builder.AddAttribute(4, "aria-label", "Add signature");
-        builder.AddAttribute(5, "style", "position:absolute;inset:0;margin:auto;max-width:440px;height:fit-content;background:#fff;color:#000;padding:12px;border:1px solid #888;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:10;font:14px system-ui,sans-serif");
+        builder.AddAttribute(4, "aria-label", Text("signing.title"));
+        builder.AddAttribute(19, "dir", Viewer?.IsRightToLeft() == true ? "rtl" : null); // the dialog follows the culture (#665)
+        builder.AddAttribute(5, "style", "position:absolute;inset:0;margin:auto;max-width:440px;height:fit-content;background:var(--broadside-chrome,#f3f3f5);color:var(--broadside-chrome-text,#1f1f23);padding:12px;border:1px solid #888;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:10;font:14px system-ui,sans-serif");
         if (model.Field is { } field)
         {
             builder.OpenElement(6, "div");
-            builder.AddContent(7, "Signature field: " + field.Name);
+            builder.AddContent(7, Text("signing.field", field.Name));
             builder.CloseElement();
         }
 
         builder.OpenElement(8, "div");
         builder.AddAttribute(9, "role", "tablist");
-        for (int i = 0; i < TabNames.Length; i++)
+        for (int i = 0; i < TabKeys.Length; i++)
         {
             int index = i;
             builder.OpenElement(10, "button");
-            builder.SetKey(TabNames[i]);
+            builder.SetKey(TabKeys[i]);
             builder.AddAttribute(11, "type", "button");
             builder.AddAttribute(12, "role", "tab");
             builder.AddAttribute(13, "aria-selected", (int)model.Kind == i ? "true" : "false");
             builder.AddAttribute(14, "onclick", EventCallback.Factory.Create(this, () => model.Kind = (SignatureInputKind)index));
-            builder.AddContent(15, TabNames[i]);
+            builder.AddContent(15, Text(TabKeys[i]));
             builder.CloseElement();
         }
 
@@ -100,8 +109,8 @@ public sealed class SignatureDialog : ComponentBase
                 break;
             case SignatureInputKind.Type:
                 builder.OpenElement(40, "input");
-                builder.AddAttribute(41, "aria-label", "Typed name");
-                builder.AddAttribute(42, "placeholder", "Your name");
+                builder.AddAttribute(41, "aria-label", Text("signing.typedName.name"));
+                builder.AddAttribute(42, "placeholder", Text("signing.yourName"));
                 builder.AddAttribute(43, "value", model.TypedName);
                 builder.AddAttribute(44, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, e => model.TypedName = e.Value as string ?? string.Empty));
                 builder.CloseElement();
@@ -116,19 +125,19 @@ public sealed class SignatureDialog : ComponentBase
                 builder.AddAttribute(52, "OnChange", EventCallback.Factory.Create<InputFileChangeEventArgs>(this, ReadImageAsync));
                 builder.CloseComponent();
                 builder.OpenElement(53, "div");
-                builder.AddContent(54, model.Image is null ? "No image chosen" : "Image chosen");
+                builder.AddContent(54, model.Image is null ? Text("signing.noImage") : Text("signing.imageChosen"));
                 builder.CloseElement();
                 break;
         }
 
         builder.CloseElement();
-        RenderText(builder, 60, "Reason", model.Reason, value => model.Reason = value);
-        RenderText(builder, 70, "Location", model.Location, value => model.Location = value);
+        RenderText(builder, 60, Text("signing.reason"), model.Reason, value => model.Reason = value);
+        RenderText(builder, 70, Text("signing.location"), model.Location, value => model.Location = value);
         builder.OpenElement(80, "div");
         builder.AddAttribute(81, "style", "display:flex;gap:8px;justify-content:flex-end;margin-top:8px");
-        RenderButton(builder, 82, SignatureDialogModel.ElectronicLabel, model.CanAddElectronic, SignatureDialogResult.Electronic);
-        RenderButton(builder, 88, SignatureDialogModel.DigitalLabel, model.CanSignDigitally, SignatureDialogResult.Digital);
-        RenderButton(builder, 94, "Cancel", enabled: true, SignatureDialogResult.Canceled);
+        RenderButton(builder, 82, Text("signing.electronic"), model.CanAddElectronic, SignatureDialogResult.Electronic);
+        RenderButton(builder, 88, Text("signing.digital"), model.CanSignDigitally, SignatureDialogResult.Digital);
+        RenderButton(builder, 94, Text("common.cancel"), enabled: true, SignatureDialogResult.Canceled);
         builder.CloseElement();
         builder.CloseElement();
     }
@@ -155,7 +164,7 @@ public sealed class SignatureDialog : ComponentBase
         SignaturePad pad = model.Pad;
         builder.OpenElement(20, "svg");
         builder.AddAttribute(21, "role", "img");
-        builder.AddAttribute(22, "aria-label", "Signature pad");
+        builder.AddAttribute(22, "aria-label", Text("signing.pad.name"));
         builder.AddAttribute(23, "width", pad.Width.ToString(CultureInfo.InvariantCulture));
         builder.AddAttribute(24, "height", pad.Height.ToString(CultureInfo.InvariantCulture));
         builder.AddAttribute(25, "style", "background:#fff;border:1px solid #888;touch-action:none;cursor:crosshair");
@@ -178,9 +187,12 @@ public sealed class SignatureDialog : ComponentBase
         builder.CloseElement();
         builder.OpenElement(37, "button");
         builder.AddAttribute(38, "onclick", EventCallback.Factory.Create(this, model.Clear));
-        builder.AddContent(39, "Clear");
+        builder.AddContent(39, Text("common.clear"));
         builder.CloseElement();
     }
+
+    private string Text(string key, params ReadOnlySpan<object?> arguments) =>
+        Viewer is { } viewer ? viewer.GetText(key, arguments) : ViewerStrings.Resolve(null, key, null, arguments);
 
     private void RenderText(RenderTreeBuilder builder, int sequence, string label, string? value, Action<string?> set)
     {

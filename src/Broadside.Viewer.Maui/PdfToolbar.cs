@@ -41,12 +41,13 @@ public sealed class PdfToolbar : ContentView, IDisposable
     private readonly Button _more;
     private readonly VerticalStackLayout _root;
     private readonly List<(ViewerCommand Command, EventHandler Handler)> _subscriptions = [];
+    private readonly PanelText _text = new();
     private string _layout = string.Empty;
 
     /// <summary>Creates the toolbar; set <see cref="Viewer"/> to bind it to a view.</summary>
     public PdfToolbar()
     {
-        _more = PanelKit.Button("⋯", "toolbar.more", () => _overflow.IsVisible = !_overflow.IsVisible, "More");
+        _more = _text.GlyphButton("⋯", "toolbar.more", () => _overflow.IsVisible = !_overflow.IsVisible, "toolbar.more");
         _root = new VerticalStackLayout
         {
             Spacing = 4,
@@ -98,6 +99,7 @@ public sealed class PdfToolbar : ContentView, IDisposable
 
         Toolbar = viewer is null ? null : new ViewerToolbar(viewer, Options);
         Toolbar?.Changed += OnToolbarChanged;
+        _text.Use(viewer, this);
         Rebuild();
     }
 
@@ -111,7 +113,7 @@ public sealed class PdfToolbar : ContentView, IDisposable
 
     // What decides the controls: which commands, where, and whether the bar shows. Item state alone updates the controls in place.
     private string LayoutKey() =>
-        Toolbar is not { } toolbar ? string.Empty : string.Join('|', toolbar.Items.Select(item => item.Id + ":" + (int)item.Placement)) + "|" + toolbar.IsVisible;
+        Toolbar is not { } toolbar ? string.Empty : string.Join('|', toolbar.Items.Select(item => item.Id + ":" + (int)item.Placement + ":" + item.Label)) + "|" + toolbar.IsVisible;
 
     private void Rebuild()
     {
@@ -149,6 +151,7 @@ public sealed class PdfToolbar : ContentView, IDisposable
             }
         }
 
+        _text.Use(toolbar.Viewer, this);
         if (_overflow.Children.Count > 0)
         {
             _bar.Children.Add(_more);
@@ -187,7 +190,7 @@ public sealed class PdfToolbar : ContentView, IDisposable
         SemanticProperties.SetDescription(view, command.Label);
         if (command.ToolTip is { } tip)
         {
-            ToolTipProperties.SetText(view, command.Shortcut is { } shortcut ? $"{tip} ({shortcut})" : tip);
+            ToolTipProperties.SetText(view, command.Shortcut is { } shortcut ? _text.Get("toolbar.toolTipWithShortcut", tip, shortcut) : tip);
         }
 
         return view;
@@ -214,7 +217,7 @@ public sealed class PdfToolbar : ContentView, IDisposable
         Follow(command, () =>
         {
             button.IsEnabled = command.IsEnabled;
-            PanelKit.Select([button], command.IsChecked ? button : null);
+            PanelKit.Select([button], command.IsChecked ? button : null, _text.Theme);
         });
         return button;
     }
@@ -262,7 +265,7 @@ public sealed class PdfToolbar : ContentView, IDisposable
                 entry.Text = command.Text;
             }
 
-            count.Text = command.PageCount > 0 ? $"/ {command.PageCount}" : string.Empty;
+            count.Text = command.PageCount > 0 ? _text.Get("toolbar.pageCount", command.PageCount) : string.Empty;
             ToolTipProperties.SetText(entry, command.Error ?? command.ToolTip ?? command.Label);
         });
         return new HorizontalStackLayout { Spacing = 4, Children = { entry, count } };
@@ -272,9 +275,9 @@ public sealed class PdfToolbar : ContentView, IDisposable
     {
         var entry = new Entry { MinimumWidthRequest = 140, Placeholder = command.Label, ReturnType = ReturnType.Search };
         SemanticProperties.SetDescription(entry, command.Label);
-        Button previous = PanelKit.Button("‹", "search.previous", command.Previous, "Previous match");
-        Button next = PanelKit.Button("›", "search.next", command.Next, "Next match");
-        var status = new Label { VerticalTextAlignment = TextAlignment.Center, TextColor = PanelKit.HintColor, FontSize = 12 };
+        Button previous = PanelKit.Button("‹", "search.previous", command.Previous, _text.Get("search.previousMatch"));
+        Button next = PanelKit.Button("›", "search.next", command.Next, _text.Get("search.nextMatch"));
+        var status = new Label { VerticalTextAlignment = TextAlignment.Center, TextColor = PanelKit.HintColorFor(_text.Theme), FontSize = 12 };
         entry.Completed += (_, _) =>
         {
             string text = entry.Text ?? string.Empty;

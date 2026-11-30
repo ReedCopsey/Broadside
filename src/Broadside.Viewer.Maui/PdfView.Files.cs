@@ -44,7 +44,7 @@ public sealed partial class PdfView : IDocumentFiles
         FileResult? file;
         try
         {
-            file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Open a PDF document", FileTypes = FilePickerFileType.Pdf }).ConfigureAwait(true);
+            file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = Text("files.openTitle"), FileTypes = FilePickerFileType.Pdf }).ConfigureAwait(true);
         }
 #pragma warning disable CA1031 // a picker the platform refuses (no permission) is reported like a failed open
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -142,7 +142,7 @@ public sealed partial class PdfView : IDocumentFiles
     {
         public async ValueTask<string?> RequestAsync(string? documentName, PdfPasswordFailure failure, int attempt, CancellationToken cancellationToken)
         {
-            var sheet = new PasswordDialog(documentName, failure, attempt);
+            var sheet = new PasswordDialog(documentName, failure, attempt, view);
             var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             sheet.Completed += (_, _) => completed.TrySetResult();
             using CancellationTokenRegistration closing = cancellationToken.Register(() => sheet.Finish(accept: false));

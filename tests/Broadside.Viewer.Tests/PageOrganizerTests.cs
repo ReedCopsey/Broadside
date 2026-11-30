@@ -351,6 +351,70 @@ public sealed class PageOrganizerTests
     }
 
     [Fact]
+    public async Task A_warning_carries_a_message_for_the_shells_to_show()
+    {
+        PdfDocument source = PdfDocument.Open(Numbered(2));
+        source.CreateStructureTree();
+        await using DocumentSession session = Open(Save(source));
+        using var organizer = new PageOrganizer(session);
+        string? message = null;
+        organizer.Warning += (_, e) => message = e.Message;
+
+        Assert.True(organizer.Delete([0]));
+
+        Assert.StartsWith("This document is tagged", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_organizer_reads_the_page_labels_and_reads_them_again_after_a_change()
+    {
+        await using DocumentSession session = Open(Corpus.Bytes("page-labels.pdf"));
+        using var organizer = new PageOrganizer(session);
+        int changes = 0;
+        organizer.LabelsChanged += (_, _) => changes++;
+
+        await WaitAsync(() => organizer.Labels is not null);
+        Assert.Equal(["i", "ii", "iii", "1", "2", "IV"], Enumerable.Range(0, 6).Select(organizer.GetPageLabel));
+        Assert.Equal("Cover", organizer.GetPageLabel(11));
+        Assert.Equal("13", organizer.GetPageLabel(12)); // past the table: a page number
+
+        // Labels follow page indices: a page inserted before page 1 is "i", and the last page's label goes to the new last page.
+        int seen = changes;
+        Assert.Equal(0, organizer.InsertBlank(0));
+        await WaitAsync(() => changes > seen);
+        Assert.Equal(13, organizer.Labels!.Count);
+        Assert.Equal("Cover", organizer.GetPageLabel(12));
+        Assert.Equal("i", organizer.GetPageLabel(0));
+    }
+
+    [Fact]
+    public async Task A_document_without_page_labels_is_labeled_by_page_numbers()
+    {
+        await using DocumentSession session = Open(Numbered(3));
+        using var organizer = new PageOrganizer(session);
+        Assert.Equal("2", organizer.GetPageLabel(1)); // before the read too
+
+        await WaitAsync(() => organizer.Labels is not null);
+
+        Assert.False(organizer.Labels!.HasLabels);
+        Assert.Equal(["1", "2", "3"], Enumerable.Range(0, 3).Select(organizer.GetPageLabel));
+    }
+
+    [Theory]
+    [InlineData(200, 400, 0)] // the middle stays
+    [InlineData(48, 400, 0)] // the edge zone's inner border
+    [InlineData(24, 400, -10)] // half way into the zone: half speed, up
+    [InlineData(0, 400, -20)]
+    [InlineData(-30, 400, -20)] // past the edge: full speed
+    [InlineData(376, 400, 10)]
+    [InlineData(450, 400, 20)]
+    [InlineData(10, 80, -10)] // a short viewport's zones are a quarter of it each: 20 long
+    [InlineData(10, 0, 0)] // no viewport
+    [InlineData(double.NaN, 400, 0)]
+    public void A_drag_near_an_edge_scrolls_toward_it_faster_the_nearer_it_is(double position, double length, double step) =>
+        Assert.Equal(step, PageOrganizer.GetAutoScrollStep(position, length), 6);
+
+    [Fact]
     public async Task An_annotation_edit_on_a_page_whose_deletion_is_undone_undoes_on_that_page()
     {
         await using DocumentSession session = Open(Numbered(3));

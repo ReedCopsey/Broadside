@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Broadside.Viewer;
 
 /// <summary>
@@ -17,7 +15,7 @@ public sealed class ViewerSearchCommand : ViewerCommand
     private string _query = string.Empty;
 
     internal ViewerSearchCommand(ViewerToolbar toolbar)
-        : base(ViewerCommandIds.Search, "Find")
+        : base(ViewerCommandIds.Search, toolbar.Viewer.GetText("toolbar.search"))
     {
         _toolbar = toolbar;
         Update();
@@ -79,14 +77,14 @@ public sealed class ViewerSearchCommand : ViewerCommand
         DocumentSearch? search = _toolbar.Viewer.Search;
         bool enabled = SetEnabled(search is not null && _toolbar.Viewer.Session is not null);
         string query = search?.Query ?? string.Empty;
-        string status = search is null ? string.Empty : Describe(search);
+        string status = search is null ? string.Empty : Describe(search, _toolbar.Viewer);
         bool changed = !string.Equals(status, _status, StringComparison.Ordinal) || !string.Equals(query, _query, StringComparison.Ordinal);
         _status = status;
         _query = query;
         return enabled | changed;
     }
 
-    private static string Describe(DocumentSearch search)
+    private static string Describe(DocumentSearch search, IDocumentViewer viewer)
     {
         if (search.Query.Length == 0)
         {
@@ -98,15 +96,15 @@ public sealed class ViewerSearchCommand : ViewerCommand
         {
             int current = search.CurrentIndex;
             return current >= 0
-                ? string.Create(CultureInfo.InvariantCulture, $"{current + 1} of {count}")
-                : string.Create(CultureInfo.InvariantCulture, $"{count} found");
+                ? viewer.GetText("search.status.current", current + 1, count)
+                : viewer.GetText("search.status.found", count);
         }
 
         if (!search.IsSearchComplete)
         {
-            return "Searching…";
+            return viewer.GetText("search.status.searching");
         }
 
-        return search.IsIndexComplete && !search.HasText ? "No text in this document" : "No matches";
+        return search.IsIndexComplete && !search.HasText ? viewer.GetText("search.status.noText") : viewer.GetText("search.status.noMatches");
     }
 }

@@ -23,14 +23,14 @@ namespace Broadside.Viewer.Uno;
 public sealed partial class SignatureDialog : ContentDialog
 #pragma warning restore CA1010
 {
-    private static readonly string[] TabNames = ["Draw", "Type", "Image"];
+    private static readonly string[] TabKeys = ["signing.tab.draw", "signing.tab.type", "signing.tab.image"];
 
     private readonly Canvas _pad;
-    private readonly Button[] _tabs = new Button[TabNames.Length];
+    private readonly Button[] _tabs = new Button[TabKeys.Length];
     private readonly FrameworkElement[] _panels;
-    private readonly TextBox _name = new() { PlaceholderText = "Your name", MinWidth = 260 };
+    private readonly TextBox _name = new() { MinWidth = 260 };
     private readonly TextBlock _preview = new() { FontStyle = Windows.UI.Text.FontStyle.Italic, FontSize = 30 };
-    private readonly TextBlock _imageStatus = new() { Text = "No image chosen" };
+    private readonly TextBlock _imageStatus = new();
 
     /// <summary>Initializes a new instance of the <see cref="SignatureDialog"/> class; set its <see cref="UIElement.XamlRoot"/> before showing it.</summary>
     /// <param name="model">The dialog's state.</param>
@@ -38,25 +38,30 @@ public sealed partial class SignatureDialog : ContentDialog
     {
         ArgumentNullException.ThrowIfNull(model);
         Model = model;
-        Title = "Add signature";
-        PrimaryButtonText = SignatureDialogModel.ElectronicLabel;
-        SecondaryButtonText = SignatureDialogModel.DigitalLabel;
-        CloseButtonText = "Cancel";
+        Title = Text("signing.title");
+        PrimaryButtonText = Text("signing.electronic");
+        SecondaryButtonText = Text("signing.digital");
+        CloseButtonText = Text("common.cancel");
+        FlowDirection = ViewerStrings.IsRightToLeft(model.Flow.Session.Culture ?? System.Globalization.CultureInfo.CurrentUICulture)
+            ? FlowDirection.RightToLeft
+            : FlowDirection.LeftToRight;
+        _name.PlaceholderText = Text("signing.yourName");
+        _imageStatus.Text = Text("signing.noImage");
         DefaultButton = ContentDialogButton.Primary;
 
         _pad = new Canvas { Width = model.Pad.Width, Height = model.Pad.Height, Background = new SolidColorBrush(Colors.White) };
-        AutomationProperties.SetName(_pad, "Signature pad");
+        AutomationProperties.SetName(_pad, Text("signing.pad.name"));
         _pad.PointerPressed += OnPadPressed;
         _pad.PointerMoved += OnPadMoved;
         _pad.PointerReleased += OnPadReleased;
         _pad.PointerCanceled += (_, _) => Model.Pad.PointerUp();
         _pad.PointerCaptureLost += (_, _) => Model.Pad.PointerUp();
-        var clear = new Button { Content = "Clear" };
+        var clear = new Button { Content = Text("common.clear") };
         clear.Click += (_, _) => Model.Clear();
 
-        AutomationProperties.SetName(_name, "Typed name");
+        AutomationProperties.SetName(_name, Text("signing.typedName.name"));
         _name.TextChanged += (_, _) => Model.TypedName = _name.Text;
-        var choose = new Button { Content = "Choose image..." };
+        var choose = new Button { Content = Text("signing.chooseImage") };
         choose.Click += async (_, _) => await ChooseImageAsync().ConfigureAwait(true);
 
         _panels =
@@ -66,24 +71,25 @@ public sealed partial class SignatureDialog : ContentDialog
             Stack(choose, _imageStatus),
         ];
         var tabRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        for (int i = 0; i < TabNames.Length; i++)
+        for (int i = 0; i < TabKeys.Length; i++)
         {
             int index = i;
-            _tabs[i] = new Button { Content = TabNames[i] };
-            AutomationProperties.SetName(_tabs[i], TabNames[i]);
+            string tab = Text(TabKeys[i]);
+            _tabs[i] = new Button { Content = tab };
+            AutomationProperties.SetName(_tabs[i], tab);
             _tabs[i].Click += (_, _) => SelectTab(index);
             tabRow.Children.Add(_tabs[i]);
         }
 
-        var reason = new TextBox { PlaceholderText = "Reason", Text = model.Reason ?? string.Empty };
+        var reason = new TextBox { PlaceholderText = Text("signing.reason"), Text = model.Reason ?? string.Empty };
         reason.TextChanged += (_, _) => Model.Reason = string.IsNullOrWhiteSpace(reason.Text) ? null : reason.Text;
-        var location = new TextBox { PlaceholderText = "Location", Text = model.Location ?? string.Empty };
+        var location = new TextBox { PlaceholderText = Text("signing.location"), Text = model.Location ?? string.Empty };
         location.TextChanged += (_, _) => Model.Location = string.IsNullOrWhiteSpace(location.Text) ? null : location.Text;
 
         var root = new StackPanel { Spacing = 8 };
         if (model.Field is { } field)
         {
-            root.Children.Add(new TextBlock { Text = $"Signature field: {field.Name}" });
+            root.Children.Add(new TextBlock { Text = Text("signing.field", field.Name) });
         }
 
         root.Children.Add(tabRow);
@@ -156,6 +162,9 @@ public sealed partial class SignatureDialog : ContentDialog
         e.Handled = true;
     }
 
+    // The dialog's text (#665), in the table and culture of the session it signs.
+    private string Text(string key, params ReadOnlySpan<object?> arguments) => ShellText.Get(Model.Flow.Session, key, arguments);
+
     private static double Pressure(Microsoft.UI.Input.PointerPoint point) =>
         point.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Pen ? point.Properties.Pressure : 0.5;
 
@@ -217,7 +226,7 @@ public sealed partial class SignatureDialog : ContentDialog
 
         if (Model.Image is null)
         {
-            _imageStatus.Text = "No image chosen";
+            _imageStatus.Text = Text("signing.noImage");
         }
 
         IsPrimaryButtonEnabled = Model.CanAddElectronic;

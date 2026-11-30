@@ -49,7 +49,7 @@ public sealed class ViewerControllerTests
 
         Raster frame = shell.Draw();
         LayoutRectangle page = shell.Layout.PageToViewport(viewport, 0, shell.Layout.GetPageMetrics(0).CropBox);
-        Assert.Equal(ViewerColors.Background, frame[1, 1]);
+        Assert.Equal(ViewerTheme.Light.Background, frame[1, 1]);
         (int dark, int white) = Count(frame, page);
 
         // Page 1's heading, objectives and text: plenty of black text on white paper, with every visible tile drawn sharp.
@@ -388,7 +388,7 @@ public sealed class ViewerControllerTests
         Assert.All(shown, t => Assert.True(t.IsReleased));
         Assert.Empty(shell.Controller.Surface.Retired);
         Raster frame = shell.Draw();
-        Assert.Equal(ViewerColors.Background, frame[frame.Width / 2, frame.Height / 2]);
+        Assert.Equal(ViewerTheme.Light.Background, frame[frame.Width / 2, frame.Height / 2]);
         Assert.Equal(0, shell.Controller.State.PageCount);
     });
 

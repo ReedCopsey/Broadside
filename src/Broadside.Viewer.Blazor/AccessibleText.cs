@@ -27,7 +27,7 @@ internal static class AccessibleText
             builder.AddAttribute(1, "id", pageId);
             builder.AddAttribute(2, "data-bs-page", pageIndex.ToString(CultureInfo.InvariantCulture));
             builder.AddAttribute(3, "tabindex", "-1");
-            builder.AddAttribute(4, "aria-label", page.Name ?? string.Create(CultureInfo.InvariantCulture, $"Page {pageIndex + 1}"));
+            builder.AddAttribute(4, "aria-label", page.Name ?? controller.Owner.Text("a11y.page", pageIndex + 1));
             int ordinal = 0;
             foreach (AccessibleNode child in page.Children)
             {

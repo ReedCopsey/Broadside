@@ -143,7 +143,7 @@ internal sealed class ThumbnailsCore : SidebarPanelCore
         for (int page = 0; page < count; page++)
         {
             int index = page;
-            SidebarThumbnailSlot slot = SidebarKit.Thumbnail(sidebar.GetPageLabel(page), () => sidebar.GoToPage(index));
+            SidebarThumbnailSlot slot = SidebarKit.Thumbnail(sidebar.GetPageLabel(page), Text("sidebar.pageHeading", sidebar.GetPageLabel(page)), () => sidebar.GoToPage(index));
             if (sidebar.GetThumbnail(page) is { } thumbnail)
             {
                 slot.SetImage(thumbnail);

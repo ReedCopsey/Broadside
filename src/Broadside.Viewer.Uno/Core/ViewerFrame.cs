@@ -70,6 +70,9 @@ internal sealed class ViewerFrame
     /// <summary>Gets or sets whether the pages are drawn with the dark-mode color filter (black paper, dark surroundings).</summary>
     public bool IsDark { get; set; }
 
+    /// <summary>Gets or sets the colors the frame is shown with (#665): the app's theme, or Light or Dark by <see cref="IsDark"/>.</summary>
+    public ViewerTheme Theme { get; set; } = ViewerTheme.Light;
+
     public ReadOnlySpan<FrameItem> Items => _items.AsSpan(0, Count);
 
     public void Add(in FrameItem item)
@@ -87,6 +90,7 @@ internal sealed class ViewerFrame
         Array.Clear(_items, 0, Count);
         Count = 0;
         IsDark = false;
+        Theme = ViewerTheme.Light;
     }
 
     /// <summary>Rounds a destination to whole device pixels, so neighboring tiles share their edges exactly and no seam shows.</summary>

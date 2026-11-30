@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Maui.Controls;
 
 namespace Broadside.Viewer.Maui;
@@ -14,12 +13,13 @@ public sealed class PdfAnnotationsPanel : ContentView
 {
     /// <summary>The <see cref="Viewer"/> property.</summary>
     public static readonly BindableProperty ViewerProperty =
-        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfAnnotationsPanel), null, propertyChanged: (b, _, n) => ((PdfAnnotationsPanel)b)._follower.Attach((PdfView?)n));
+        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfAnnotationsPanel), null, propertyChanged: (b, _, n) => ((PdfAnnotationsPanel)b).Attach((PdfView?)n));
 
     private readonly ViewerFollower _follower;
+    private readonly PanelText _text = new();
     private readonly Switch _show;
     private readonly Switch _move;
-    private readonly Label _addHeading = PanelKit.Heading("Add to the page in view");
+    private readonly Label _addHeading = PanelKit.Heading(ViewerStrings.Resolve(null, "annotationsPanel.addHeading", null));
     private readonly Button _highlight;
     private readonly Label _count = PanelKit.Hint(string.Empty, "annotation-count");
     private readonly VerticalStackLayout _list = new() { Spacing = 2, AutomationId = "annotation-list" };
@@ -31,21 +31,21 @@ public sealed class PdfAnnotationsPanel : ContentView
     public PdfAnnotationsPanel()
     {
         _follower = new ViewerFollower(OnDocumentChanged, () => _ = ReloadAsync());
-        (View showRow, _show) = PanelKit.Toggle("Show annotations and form fields", "annotations-show", true, value =>
+        (View showRow, _show) = _text.Toggle("annotationsPanel.show", "annotations-show", true, value =>
         {
             if (_follower.View is { } view)
             {
                 view.ShowAnnotations = value;
             }
         });
-        (View moveRow, _move) = PanelKit.Toggle("Drag to move annotations", "annotations-move", false, value =>
+        (View moveRow, _move) = _text.Toggle("annotationsPanel.move", "annotations-move", false, value =>
         {
             if (_follower.View is { } view)
             {
                 view.AllowAnnotationEditing = value;
             }
         });
-        _highlight = PanelKit.Button("Highlight selection", "annotate-highlight", HighlightSelection);
+        _highlight = _text.Button("annotationsPanel.highlight", "annotate-highlight", HighlightSelection);
         Content = new ScrollView
         {
             Content = new VerticalStackLayout
@@ -57,13 +57,13 @@ public sealed class PdfAnnotationsPanel : ContentView
                     moveRow,
                     _addHeading,
                     PanelKit.Wrap(
-                        PanelKit.Button("Note", "annotate-note", () => Add(AnnotationTool.Note)),
-                        PanelKit.Button("Box", "annotate-box", () => Add(AnnotationTool.Box)),
-                        PanelKit.Button("Text", "annotate-text", () => Add(AnnotationTool.Text)),
-                        PanelKit.Button("Stamp", "annotate-stamp", () => Add(AnnotationTool.Stamp)),
+                        _text.Button("annotationsPanel.note", "annotate-note", () => Add(AnnotationTool.Note)),
+                        _text.Button("annotationsPanel.box", "annotate-box", () => Add(AnnotationTool.Box)),
+                        _text.Button("annotationsPanel.text", "annotate-text", () => Add(AnnotationTool.Text)),
+                        _text.Button("annotationsPanel.stamp", "annotate-stamp", () => Add(AnnotationTool.Stamp)),
                         _highlight),
-                    PanelKit.Hint("Added through the viewer's annotation layer: the appearance is generated and only the tiles it touches redraw."),
-                    PanelKit.Heading("In the document"),
+                    _text.Hint("annotationsPanel.hint"),
+                    _text.Heading("annotationsPanel.inDocument"),
                     _count,
                     _list,
                 },
@@ -86,6 +86,12 @@ public sealed class PdfAnnotationsPanel : ContentView
     /// <returns>A task that completes when the list shows them.</returns>
     public Task RefreshAsync(CancellationToken cancellationToken = default) => ReloadAsync().WaitAsync(cancellationToken);
 
+    private void Attach(PdfView? view)
+    {
+        _text.Use(view, this);
+        _follower.Attach(view);
+    }
+
     private void OnDocumentChanged()
     {
         if (_follower.View is { } view)
@@ -101,13 +107,13 @@ public sealed class PdfAnnotationsPanel : ContentView
     {
         int generation = ++_generation;
         int page = _follower.CurrentPage;
-        _addHeading.Text = string.Create(CultureInfo.InvariantCulture, $"Add to page {page + 1}");
+        _addHeading.Text = _text.Get("annotationsPanel.addToPage", page + 1);
         _highlight.IsEnabled = true;
         if (_follower.View?.Annotations is not { } layer)
         {
             Follow(null);
             _list.Children.Clear();
-            _count.Text = "No document.";
+            _count.Text = _text.Get("sidebar.noDocument");
             return;
         }
 
@@ -115,7 +121,7 @@ public sealed class PdfAnnotationsPanel : ContentView
         {
             Follow(new AnnotationList(layer));
             _list.Children.Clear();
-            _count.Text = "Reading…";
+            _count.Text = _text.Get("sidebar.reading");
             try
             {
                 await _model!.RefreshAsync(CancellationToken.None).ConfigureAwait(true);
@@ -128,7 +134,7 @@ public sealed class PdfAnnotationsPanel : ContentView
             catch (Exception exception)
 #pragma warning restore CA1031
             {
-                _count.Text = "The annotations could not be read: " + exception.Message;
+                _count.Text = _text.Get("sidebar.annotations.error", exception.Message);
                 return;
             }
         }
@@ -159,27 +165,27 @@ public sealed class PdfAnnotationsPanel : ContentView
 
         IReadOnlyList<AnnotationListItem> items = model.Items;
         _count.Text = items.Count == 0
-            ? (model.IsComplete ? "No annotations." : "Reading…")
-            : string.Create(CultureInfo.InvariantCulture, $"{items.Count} in the document{(model.IsComplete ? string.Empty : " so far")}");
+            ? (model.IsComplete ? _text.Get("sidebar.annotations.empty") : _text.Get("sidebar.reading"))
+            : _text.Get(model.IsComplete ? "annotationsPanel.count" : "annotationsPanel.countPartial", items.Count);
         int page = -1;
         foreach (AnnotationListItem item in items)
         {
             if (item.Target.PageIndex != page)
             {
                 page = item.Target.PageIndex;
-                _list.Children.Add(PanelKit.Hint(string.Create(CultureInfo.InvariantCulture, $"Page {page + 1}")));
+                _list.Children.Add(PanelKit.Hint(_text.Get("sidebar.pageHeading", page + 1)));
             }
 
             var row = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }, ColumnSpacing = 6 };
-            string text = string.IsNullOrEmpty(item.Text) ? item.Kind : item.Kind + ": " + item.Text;
+            string text = string.IsNullOrEmpty(item.Text) ? item.Kind : _text.Get("sidebar.annotation.withText", item.Kind, item.Text);
             if (item.Author is { } author)
             {
-                text = author + " · " + text;
+                text = _text.Get("sidebar.annotation.withAuthor", author, text);
             }
 
             if (item.ReplyCount > 0)
             {
-                text += string.Create(CultureInfo.InvariantCulture, $" ({item.ReplyCount} repl{(item.ReplyCount == 1 ? "y" : "ies")})");
+                text += " " + _text.Get(item.ReplyCount == 1 ? "sidebar.annotation.replies.one" : "sidebar.annotation.replies.other", item.ReplyCount);
             }
 
             var show = new Button
@@ -193,7 +199,7 @@ public sealed class PdfAnnotationsPanel : ContentView
             row.Add(show);
             if (item.IsRemovable)
             {
-                Button remove = PanelKit.Button("×", "annotation-remove", () => Remove(item), "Remove " + item.Kind);
+                Button remove = PanelKit.Button("×", "annotation-remove", () => Remove(item), _text.Get("annotationsPanel.remove.name", item.Kind));
                 row.Add(remove, 1, 0);
             }
 

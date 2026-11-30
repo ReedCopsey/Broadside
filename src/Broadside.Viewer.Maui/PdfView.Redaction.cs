@@ -79,6 +79,10 @@ public sealed partial class PdfView
             element = element.Parent;
         }
 
-        return element is Page page && await page.DisplayAlertAsync(confirmation.Title, confirmation.Message, "Apply", "Cancel").ConfigureAwait(true);
+        return element is Page page && await page.DisplayAlertAsync(
+            confirmation.TitleFor(((IDocumentViewer)this).Strings, ((IDocumentViewer)this).Culture),
+            confirmation.MessageFor(((IDocumentViewer)this).Strings, ((IDocumentViewer)this).Culture),
+            Text("common.apply"),
+            Text("common.cancel")).ConfigureAwait(true);
     }
 }

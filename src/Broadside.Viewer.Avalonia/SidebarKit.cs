@@ -17,7 +17,6 @@ internal static class SidebarKit
     public static void SetRightToLeft(Control element, bool rightToLeft) =>
         element.FlowDirection = rightToLeft ? global::Avalonia.Media.FlowDirection.RightToLeft : global::Avalonia.Media.FlowDirection.LeftToRight;
 
-    private static readonly IBrush HintBrush = new SolidColorBrush(Color.FromRgb(0x6B, 0x6B, 0x73));
 
     public static Control Text(string text, SidebarTextStyle style = SidebarTextStyle.Normal, double indent = 0, string? automationId = null)
     {
@@ -31,7 +30,7 @@ internal static class SidebarKit
         };
         if (style == SidebarTextStyle.Hint)
         {
-            block.Foreground = HintBrush;
+            block.Opacity = 0.7; // a hint in the chrome's own text color (#665)
             block.FontSize = 12;
         }
 
@@ -95,7 +94,7 @@ internal static class SidebarKit
         return dock;
     }
 
-    public static SidebarThumbnailSlot Thumbnail(string label, Action click) => new(label, click);
+    public static SidebarThumbnailSlot Thumbnail(string label, string name, Action click) => new(label, name, click);
 
     public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit) => new(automationId, placeholder, submit);
 
@@ -139,13 +138,13 @@ internal sealed class SidebarThumbnailSlot
     private readonly Image _image = new() { Height = 120, Stretch = Stretch.Uniform };
     private readonly TextBlock _label;
 
-    public SidebarThumbnailSlot(string label, Action click)
+    public SidebarThumbnailSlot(string label, string name, Action click)
     {
         _label = new TextBlock { Text = label, HorizontalAlignment = HorizontalAlignment.Center };
         var stack = new StackPanel { Spacing = 2, Children = { _image, _label } };
         var button = new Button { Content = stack, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
         AutomationProperties.SetAutomationId(button, "thumbnail");
-        AutomationProperties.SetName(button, "Page " + label);
+        AutomationProperties.SetName(button, name);
         button.Click += (_, _) => click();
         Element = button;
     }

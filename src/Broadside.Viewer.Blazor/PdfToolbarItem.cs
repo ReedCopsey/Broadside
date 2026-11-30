@@ -22,6 +22,14 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
     [EditorRequired]
     public ViewerCommand? Command { get; set; }
 
+    /// <summary>
+    /// Gets or sets the view the command's toolbar drives, whose table and culture name the item's own buttons (the find box's
+    /// previous and next); <see langword="null"/> uses <see cref="ViewerStrings.Default"/>. A <see cref="PdfToolbar"/> sets it.
+    /// </summary>
+    /// <remarks>Not a spec feature. Issue #665.</remarks>
+    [Parameter]
+    public IDocumentViewer? Viewer { get; set; }
+
     /// <summary>Stops following the command.</summary>
     public void Dispose() => Follow(null);
 
@@ -175,8 +183,8 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
             }
         }));
         builder.CloseElement();
-        FindButton(builder, 91, search, "Previous match", "‹", search.Previous);
-        FindButton(builder, 92, search, "Next match", "›", search.Next);
+        FindButton(builder, 91, search, Text("toolbar.previousMatch"), "‹", search.Previous);
+        FindButton(builder, 92, search, Text("toolbar.nextMatch"), "›", search.Next);
         builder.OpenElement(93, "span");
         builder.AddAttribute(94, "class", "bs-toolbar-status");
         builder.AddAttribute(95, "role", "status");
@@ -213,4 +221,6 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
     }
 
     private void OnCommandChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    private string Text(string key) => Viewer?.GetText(key) ?? ViewerStrings.Resolve(null, key, null);
 }

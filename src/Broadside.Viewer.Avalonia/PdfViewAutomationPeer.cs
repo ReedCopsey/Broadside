@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -47,7 +46,7 @@ public sealed class PdfViewAutomationPeer : ControlAutomationPeer
 
     /// <inheritdoc/>
     protected override string? GetNameCore() =>
-        base.GetNameCore() is { Length: > 0 } name ? name : Controller.Bridge?.Root.Name is { Length: > 0 } title ? title : "Document";
+        base.GetNameCore() is { Length: > 0 } name ? name : Controller.Bridge?.Root.Name is { Length: > 0 } title ? title : ShellText.Get(Viewer, "a11y.document");
 
     /// <inheritdoc/>
     protected override IReadOnlyList<AutomationPeer>? GetChildrenCore()
@@ -209,17 +208,19 @@ public sealed class PdfViewAutomationPeer : ControlAutomationPeer
         // A page is named by its label (§12.4.2), else its number; a node by its name (alternate description first, else the text of name-from-content roles),
         // and a leaf without one by its text, so a screen reader reads every word once and in reading order.
         protected override string? GetNameCore() => Node.Role == AccessibleRole.Page
-            ? "Page " + (_owner.Controller.PageLabels is { } labels && Node.PageIndex < labels.Count ? labels.GetLabel(Node.PageIndex) : (Node.PageIndex + 1).ToString(CultureInfo.InvariantCulture))
+            ? (_owner.Controller.PageLabels is { } labels && Node.PageIndex < labels.Count
+                ? ShellText.Get(_owner.Viewer, "a11y.page", labels.GetLabel(Node.PageIndex))
+                : ShellText.Get(_owner.Viewer, "a11y.page", Node.PageIndex + 1))
             : Node.Name is { Length: > 0 } name ? name : Node.Children.Count == 0 ? Node.Text : null;
 
         protected override string GetLocalizedControlTypeCore() => Node.Role switch
         {
-            AccessibleRole.Heading => "heading",
-            AccessibleRole.Paragraph => "paragraph",
-            AccessibleRole.Page => "page",
-            AccessibleRole.Section => "section",
-            AccessibleRole.Annotation => "comment",
-            AccessibleRole.Note => "note",
+            AccessibleRole.Heading => ShellText.Get(_owner.Viewer, "a11y.role.heading"),
+            AccessibleRole.Paragraph => ShellText.Get(_owner.Viewer, "a11y.role.paragraph"),
+            AccessibleRole.Page => ShellText.Get(_owner.Viewer, "a11y.role.page"),
+            AccessibleRole.Section => ShellText.Get(_owner.Viewer, "a11y.role.section"),
+            AccessibleRole.Annotation => ShellText.Get(_owner.Viewer, "a11y.role.comment"),
+            AccessibleRole.Note => ShellText.Get(_owner.Viewer, "a11y.role.note"),
             _ => base.GetLocalizedControlTypeCore(),
         };
 
@@ -228,7 +229,7 @@ public sealed class PdfViewAutomationPeer : ControlAutomationPeer
         protected override AutomationLandmarkType? GetLandmarkTypeCore() =>
             Node.Role == AccessibleRole.Section ? AutomationLandmarkType.Region : null;
 
-        protected override string? GetItemStatusCore() => (States & AccessibleStates.Checked) != 0 ? "checked" : null;
+        protected override string? GetItemStatusCore() => (States & AccessibleStates.Checked) != 0 ? ShellText.Get(_owner.Viewer, "a11y.state.checked") : null;
 
         protected override AutomationPeer? GetParentCore() => _parent;
 

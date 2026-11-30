@@ -65,6 +65,8 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     private int _openGeneration;
     private bool _disposed;
     private EventHandler? _viewChanged;
+    private ViewerOptions? _options;
+    private ViewerTheme? _publishedTheme;
     private TopLevel? _scalingSource;
     private Cursor? _handCursor;
     private Cursor? _textCursor;
@@ -88,6 +90,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         InitializeSigning();
         PasswordPrompt = new DialogPrompt(this);
         AddHandler(PointerTouchPadGestureMagnifyEvent, OnMagnify, RoutingStrategies.Bubble);
+        ApplyTheme();
     }
 
     /// <summary>Raised when the page, page count, zoom or loading state changes.</summary>
@@ -153,9 +156,21 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     /// <summary>Gets or sets the options for documents opened from <see cref="Source"/> (fonts, credentials, threading, backend).</summary>
     /// <remarks>
     /// Without options a document opens with the defaults: tiles render on background threads with the software rasterizer, which
-    /// draws the same pixels on every platform.
+    /// draws the same pixels on every platform. Its <see cref="ViewerOptions.Strings"/> and <see cref="ViewerOptions.Culture"/> set the
+    /// view's text and the layout direction of the toolbar and panels bound to it; its <see cref="ViewerOptions.Theme"/> sets the colors
+    /// around and over the pages, published as brush resources under <see cref="ViewerThemeKeys"/> (#665).
     /// </remarks>
-    public ViewerOptions? Options { get; set; }
+    public ViewerOptions? Options
+    {
+        get => _options;
+        set
+        {
+            _options = value;
+            Controller.Theme = value?.Theme;
+            ApplyTheme();
+            _viewChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>Gets what the viewer shows.</summary>
     public PdfViewState State => Controller.State;
@@ -301,7 +316,29 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     DocumentSession? IDocumentViewer.Session => CurrentSession;
 
     /// <inheritdoc/>
+    IViewerStrings IDocumentViewer.Strings => Options?.Strings ?? CurrentSession?.Strings ?? ViewerStrings.Default;
+
+    /// <inheritdoc/>
+    System.Globalization.CultureInfo IDocumentViewer.Culture => Options?.Culture ?? CurrentSession?.Culture ?? System.Globalization.CultureInfo.CurrentUICulture;
+
+    /// <inheritdoc/>
     int IDocumentViewer.PageIndex => State.PageIndex;
+
+    // The view's text table and culture (#665), for its own dialogs.
+    private IViewerStrings TextTable => ((IDocumentViewer)this).Strings;
+
+    private System.Globalization.CultureInfo TextCulture => ((IDocumentViewer)this).Culture;
+
+    // Publishes the theme in force as brush resources (#665) when it changed: the app's, or Light or Dark by the color filter.
+    private void ApplyTheme()
+    {
+        ViewerTheme theme = Controller.EffectiveTheme;
+        if (!ReferenceEquals(theme, _publishedTheme))
+        {
+            _publishedTheme = theme;
+            ThemeResources.Apply(Resources, theme);
+        }
+    }
 
     /// <inheritdoc/>
     int IDocumentViewer.PageCount => State.PageCount;
@@ -342,6 +379,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         else if (change.Property == ColorFilterProperty)
         {
             Controller.SetColorFilter(ColorFilter);
+            ApplyTheme();
             InvalidateVisual();
             _viewChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -870,6 +908,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
 
         public void StateChanged(PdfViewState state)
         {
+            viewer.ApplyTheme();
             viewer.StateChanged?.Invoke(viewer, new PdfViewStateChangedEventArgs(state));
             viewer._viewChanged?.Invoke(viewer, EventArgs.Empty);
         }

@@ -47,6 +47,7 @@ public sealed class PdfThumbnailsPanel : ContentControl, IDisposable
         if (change.Property == ViewerProperty)
         {
             _core.Bind(Viewer);
+            ThemeResources.Follow(this, Viewer); // the view's direction and theme (#665)
         }
     }
 }
@@ -92,6 +93,7 @@ public sealed class PdfOutlinePanel : ContentControl, IDisposable
         if (change.Property == ViewerProperty)
         {
             _core.Bind(Viewer);
+            ThemeResources.Follow(this, Viewer); // the view's direction and theme (#665)
         }
     }
 }
@@ -145,6 +147,7 @@ public sealed class PdfSearchPanel : ContentControl, IDisposable
         if (change.Property == ViewerProperty)
         {
             _core.Bind(Viewer);
+            ThemeResources.Follow(this, Viewer); // the view's direction and theme (#665)
         }
     }
 }
@@ -194,6 +197,7 @@ public sealed class PdfAttachmentsPanel : ContentControl, IDisposable
         if (change.Property == ViewerProperty)
         {
             _core.Bind(Viewer);
+            ThemeResources.Follow(this, Viewer); // the view's direction and theme (#665)
         }
     }
 }
@@ -236,6 +240,7 @@ public sealed class PdfLayersPanel : ContentControl, IDisposable
         if (change.Property == ViewerProperty)
         {
             _core.Bind(Viewer);
+            ThemeResources.Follow(this, Viewer); // the view's direction and theme (#665)
         }
     }
 }
@@ -281,6 +286,7 @@ public sealed class PdfAnnotationsPanel : ContentControl, IDisposable
         if (change.Property == ViewerProperty)
         {
             _core.Bind(Viewer);
+            ThemeResources.Follow(this, Viewer); // the view's direction and theme (#665)
         }
     }
 }
@@ -335,6 +341,7 @@ public sealed class PdfSidebar : ContentControl, IDisposable
         if (change.Property == ViewerProperty)
         {
             _core.Bind(Viewer);
+            ThemeResources.Follow(this, Viewer); // the view's direction and theme (#665)
         }
     }
 }

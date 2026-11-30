@@ -175,14 +175,14 @@ internal sealed class Shell : IViewerHost, ITileImageFactory, IDisposable
         int width = Math.Max((int)frame.Width, 16);
         int height = Math.Max((int)frame.Height, 16);
         var pixels = new Pixels(width, height);
-        Array.Fill(pixels.Data, frame.IsDark ? 0xFF2B2B2Bu : Background);
+        Array.Fill(pixels.Data, frame.Theme.Background); // the view fills its surface with the frame's theme (#665)
         foreach (ViewerFrame.Item item in frame.Items)
         {
             LayoutRectangle d = item.Destination;
             switch (item.Kind)
             {
                 case ViewerFrame.ItemKind.Paper:
-                    pixels.Fill(d, frame.IsDark ? 0xFF000000u : 0xFFFFFFFFu);
+                    pixels.Fill(d, frame.Theme.Paper);
                     break;
                 case ViewerFrame.ItemKind.Tile when item.Image is TestImage image:
                     pixels.Blit(d, image);

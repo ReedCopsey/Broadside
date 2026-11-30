@@ -47,6 +47,9 @@ internal sealed class ViewerFrame
     /// <summary>Gets or sets whether the pages are drawn in dark mode (black paper, dark surroundings).</summary>
     public bool IsDark { get; set; }
 
+    /// <summary>Gets or sets the theme the frame is drawn in: its background, paper, highlights and handles (#665).</summary>
+    public ViewerTheme Theme { get; set; } = ViewerTheme.Light;
+
     /// <summary>Gets how many items the frame holds.</summary>
     public int Count { get; private set; }
 

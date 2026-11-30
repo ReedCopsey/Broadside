@@ -11,12 +11,19 @@ internal sealed class FileFlows
     private DocumentSession? _announced;
 
     /// <summary>The prompt's message: why the password is asked for, and for which document.</summary>
-    public static string PasswordMessage(string? documentName, PdfPasswordFailure failure, int attempt)
+    public static string PasswordMessage(string? documentName, PdfPasswordFailure failure, int attempt, IViewerStrings? strings = null, System.Globalization.CultureInfo? culture = null)
     {
-        string named = documentName is { Length: > 0 } name ? $"“{name}”" : "this document";
-        return failure == PdfPasswordFailure.Incorrect || attempt > 1
-            ? $"The password is incorrect. Enter the password for {named} again."
-            : $"{char.ToUpperInvariant(named[0])}{named[1..]} is protected by a password. Enter it to open the document.";
+        culture ??= System.Globalization.CultureInfo.CurrentUICulture;
+        string named = documentName is { Length: > 0 } name
+            ? ViewerStrings.Resolve(strings, "password.quotedName", culture, name)
+            : ViewerStrings.Resolve(strings, "password.thisDocument", culture);
+        if (failure == PdfPasswordFailure.Incorrect || attempt > 1)
+        {
+            return ViewerStrings.Resolve(strings, "password.retry", culture, named);
+        }
+
+        string capitalized = named.Length == 0 ? named : char.ToUpper(named[0], culture) + named[1..];
+        return ViewerStrings.Resolve(strings, "password.prompt", culture, capitalized);
     }
 
     /// <summary>The options a <c>Source</c> opens with: the app's, with the view's prompt set when they name none.</summary>

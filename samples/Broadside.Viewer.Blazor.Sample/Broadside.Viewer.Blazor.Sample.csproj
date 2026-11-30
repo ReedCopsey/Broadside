@@ -26,6 +26,8 @@
     <!-- A plain static site: the host serves files as they are, so no precompressed .br/.gz copies. -->
     <CompressionEnabled>false</CompressionEnabled>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Cultures by name without culture data (?culture=ar, ?culture=qps-ploc, #665): text and direction come from the viewer's table. -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
     <!-- [JSExport] benchmark hooks (RenderStats) need the generated interop's unsafe code. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <BroadsideAot Condition="'$(BroadsideAot)' == ''">true</BroadsideAot>

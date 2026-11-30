@@ -52,7 +52,7 @@ public sealed class ViewerControllerTests
 
         using SKBitmap frame = shell.Draw();
         LayoutRectangle page = shell.Layout.PageToViewport(viewport, 0, shell.Layout.GetPageMetrics(0).CropBox);
-        Assert.Equal(ViewerFrame.Background, frame.GetPixel(1, 1));
+        Assert.Equal(new SKColor(ViewerTheme.Light.Background), frame.GetPixel(1, 1));
         int dark = 0;
         int white = 0;
         for (int y = (int)page.Y + 4; y < Math.Min(page.Bottom, frame.Height) - 4; y += 3)
@@ -288,7 +288,7 @@ public sealed class ViewerControllerTests
         using (SKBitmap frame = shell.Draw())
         {
             // The background around the page and the page's own text: nothing black, nothing blank.
-            Assert.Equal(ViewerFrame.Background, frame.GetPixel(0, 0));
+            Assert.Equal(new SKColor(ViewerTheme.Light.Background), frame.GetPixel(0, 0));
             int dark = 0;
             int black = 0;
             for (int y = 0; y < frame.Height; y += 4)
@@ -434,7 +434,7 @@ public sealed class ViewerControllerTests
         shell.Controller.Frame();
         Assert.Empty(shell.Controller.Surface.Retired);
         using SKBitmap frame = shell.Draw();
-        Assert.Equal(ViewerFrame.Background, frame.GetPixel(frame.Width / 2, frame.Height / 2));
+        Assert.Equal(new SKColor(ViewerTheme.Light.Background), frame.GetPixel(frame.Width / 2, frame.Height / 2));
     });
 
     private static int TileItems(Shell shell) => CountItems(shell, _ => true);

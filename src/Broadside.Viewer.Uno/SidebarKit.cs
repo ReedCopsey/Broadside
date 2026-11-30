@@ -105,7 +105,7 @@ internal static class SidebarKit
         return grid;
     }
 
-    public static SidebarThumbnailSlot Thumbnail(string label, Action click) => new(label, click);
+    public static SidebarThumbnailSlot Thumbnail(string label, string name, Action click) => new(label, name, click);
 
     public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit) => new(automationId, placeholder, submit);
 
@@ -147,7 +147,7 @@ internal sealed class SidebarThumbnailSlot
     private readonly Image _image = new() { Height = 120, Stretch = Stretch.Uniform };
     private readonly TextBlock _label;
 
-    public SidebarThumbnailSlot(string label, Action click)
+    public SidebarThumbnailSlot(string label, string name, Action click)
     {
         _label = new TextBlock { Text = label, HorizontalAlignment = HorizontalAlignment.Center };
         var stack = new StackPanel { Spacing = 2 };
@@ -155,7 +155,7 @@ internal sealed class SidebarThumbnailSlot
         stack.Children.Add(_label);
         var button = new Button { Content = stack, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
         AutomationProperties.SetAutomationId(button, "thumbnail");
-        AutomationProperties.SetName(button, "Page " + label);
+        AutomationProperties.SetName(button, name);
         button.Click += (_, _) => click();
         Element = button;
     }

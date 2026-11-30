@@ -42,7 +42,7 @@ public sealed partial class PdfView
             return;
         }
 
-        var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement));
+        var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement), this);
         INavigation navigation = Navigation;
         dialog.Completed += async (_, _) =>
         {

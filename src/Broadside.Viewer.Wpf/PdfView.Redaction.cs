@@ -73,9 +73,13 @@ public sealed partial class PdfView
     private Task<bool> ShowRedactionConfirmationAsync(RedactionConfirmation confirmation)
     {
         Window? owner = Window.GetWindow(this);
+        IDocumentViewer viewer = this;
+        string message = confirmation.MessageFor(viewer.Strings, viewer.Culture);
+        string title = confirmation.TitleFor(viewer.Strings, viewer.Culture);
+        MessageBoxOptions flow = viewer.IsRightToLeft() ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : MessageBoxOptions.None;
         MessageBoxResult answer = owner is null
-            ? MessageBox.Show(confirmation.Message, confirmation.Title, MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel)
-            : MessageBox.Show(owner, confirmation.Message, confirmation.Title, MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
+            ? MessageBox.Show(message, title, MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel, flow)
+            : MessageBox.Show(owner, message, title, MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel, flow);
         return Task.FromResult(answer == MessageBoxResult.OK);
     }
 }

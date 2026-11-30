@@ -5,6 +5,12 @@
     controller both heads share. The shell's framework-free sources (src/Broadside.Viewer.Uno/Core) are compiled in, so the tests
     need neither the Uno SDK nor a running Uno host; the Uno control itself is driven end to end by the sample's UI tests.
   -->
+  <PropertyGroup>
+    <!-- The localization tests (#665) create right-to-left and pseudo-locale cultures; the repository builds with invariant
+         globalization, which only allows them when cultures need not be predefined. -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+  </PropertyGroup>
+
   <ItemGroup>
     <Compile Include="../../src/Broadside.Viewer.Uno/Core/**/*.cs" LinkBase="Core" />
     <ProjectReference Include="../../src/Broadside.Viewer/Broadside.Viewer.csproj" />

@@ -6,6 +6,11 @@
     compiled into this assembly instead of referencing the net10.0-windows package; the control, its automation peers and the sample
     are tested on the Windows runner by tests/Broadside.Viewer.WinUI.UITests.
   -->
+  <PropertyGroup>
+    <!-- LocalizationTests (#665) create right-to-left and pseudo-locale cultures under the repository's invariant globalization. -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+  </PropertyGroup>
+
   <ItemGroup>
     <Compile Include="../../src/Broadside.Viewer.WinUI/Shell/**/*.cs" LinkBase="Shell" />
   </ItemGroup>

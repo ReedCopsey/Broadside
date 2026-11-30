@@ -99,10 +99,11 @@ public sealed partial class PdfViewer
         builder.AddAttribute(41, "class", "bs-redaction-dialog");
         builder.AddAttribute(42, "role", "alertdialog");
         builder.AddAttribute(43, "aria-modal", "true");
-        builder.AddAttribute(44, "aria-label", pending.Confirmation.Title);
-        builder.AddAttribute(45, "style", "position:absolute;inset:0;margin:auto;max-width:420px;height:fit-content;background:#fff;color:#000;padding:12px;border:1px solid #888;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:10;font:14px system-ui,sans-serif");
+        builder.AddAttribute(44, "aria-label", pending.Confirmation.TitleFor(Strings, Culture));
+        builder.AddAttribute(59, "dir", RightToLeft ? "rtl" : null); // the dialog follows the culture (#665)
+        builder.AddAttribute(45, "style", "position:absolute;inset:0;margin:auto;max-width:420px;height:fit-content;background:var(--broadside-chrome,#f3f3f5);color:var(--broadside-chrome-text,#1f1f23);padding:12px;border:1px solid #888;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:10;font:14px system-ui,sans-serif");
         builder.OpenElement(46, "p");
-        builder.AddContent(47, pending.Confirmation.Message);
+        builder.AddContent(47, pending.Confirmation.MessageFor(Strings, Culture));
         builder.CloseElement();
         builder.OpenElement(48, "div");
         builder.AddAttribute(49, "style", "display:flex;gap:8px;justify-content:flex-end");
@@ -110,12 +111,12 @@ public sealed partial class PdfViewer
         builder.AddAttribute(51, "type", "button");
         builder.AddAttribute(52, "autofocus", true);
         builder.AddAttribute(53, "onclick", EventCallback.Factory.Create(this, () => AnswerRedaction(false)));
-        builder.AddContent(54, "Cancel");
+        builder.AddContent(54, Text("common.cancel"));
         builder.CloseElement();
         builder.OpenElement(55, "button");
         builder.AddAttribute(56, "type", "button");
         builder.AddAttribute(57, "onclick", EventCallback.Factory.Create(this, () => AnswerRedaction(true)));
-        builder.AddContent(58, "Apply");
+        builder.AddContent(58, Text("common.apply"));
         builder.CloseElement();
         builder.CloseElement();
         builder.CloseElement();

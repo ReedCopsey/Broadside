@@ -9,22 +9,11 @@ namespace Broadside.Viewer.Wpf;
 /// <summary>Turns tiles into WPF images and draws a <see cref="ViewerFrame"/> into a <see cref="DrawingContext"/>.</summary>
 internal static class FrameRenderer
 {
-    internal static readonly Color Background = Color.FromRgb(0xE8, 0xE8, 0xEC);
-    internal static readonly Color DarkBackground = Color.FromRgb(0x2B, 0x2B, 0x2B);
+    // The light and dark themes' backgrounds, as the tests compare pixels with them.
+    internal static Color Background => ThemeBrushes.ToColor(ViewerTheme.Light.Background);
 
-    private static readonly Brush BackgroundBrush = Freeze(new SolidColorBrush(Background));
-    private static readonly Brush DarkBackgroundBrush = Freeze(new SolidColorBrush(DarkBackground));
-    private static readonly Brush PaperBrush = Freeze(new SolidColorBrush(Colors.White));
-    private static readonly Brush DarkPaperBrush = Freeze(new SolidColorBrush(Colors.Black));
-    private static readonly Brush ShadowBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x28, 0, 0, 0)));
-    private static readonly Brush SelectionBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x55, 0x33, 0x7A, 0xFF)));
-    private static readonly Brush SearchBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x60, 0xFF, 0xD4, 0x00)));
-    private static readonly Brush CurrentSearchBrush = Freeze(new SolidColorBrush(Color.FromArgb(0x80, 0xFF, 0x8A, 0x00)));
-    private static readonly Brush HandleBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x33, 0x7A, 0xFF)));
-    private static readonly Brush ChromeBrush = Freeze(new SolidColorBrush(Color.FromArgb(0xC0, 0x33, 0x7A, 0xFF)));
+    internal static Color DarkBackground => ThemeBrushes.ToColor(ViewerTheme.Dark.Background);
 
-    /// <summary>Copies a presented tile's pixels (premultiplied BGRA) into a frozen bitmap, which any thread may hand to the UI thread.</summary>
-    /// <remarks>ISO 32000-2 §8.3.2.2 (device space): one tile pixel is one device pixel, so the bitmap claims 96 DPI and is drawn at its pixel size divided by the view's pixel ratio.</remarks>
     public static unsafe object CreateImage(Bitmap pixels)
     {
         ArgumentNullException.ThrowIfNull(pixels);
@@ -57,14 +46,15 @@ internal static class FrameRenderer
         return image;
     }
 
-    /// <summary>The view's background before a frame (and around the pages).</summary>
-    public static Brush BackgroundFor(bool dark) => dark ? DarkBackgroundBrush : BackgroundBrush;
-
-    /// <summary>Draws <paramref name="frame"/> over a <paramref name="width"/> × <paramref name="height"/> (DIPs) area at <paramref name="ratio"/> pixels per DIP.</summary>
-    public static void Draw(DrawingContext context, ViewerFrame? frame, double width, double height, double ratio)
+    /// <summary>
+    /// Draws <paramref name="frame"/> over a <paramref name="width"/> × <paramref name="height"/> (DIPs) area at <paramref name="ratio"/>
+    /// pixels per DIP, in <paramref name="theme"/>'s colors (the light or dark theme, by the frame, when it is null).
+    /// </summary>
+    public static void Draw(DrawingContext context, ViewerFrame? frame, double width, double height, double ratio, ViewerTheme? theme)
     {
         bool dark = frame?.IsDark ?? false;
-        context.DrawRectangle(BackgroundFor(dark), null, new Rect(0, 0, width, height));
+        ThemeBrushes brushes = ThemeBrushes.For(ViewerTheme.Resolve(theme, dark));
+        context.DrawRectangle(brushes.Background, null, new Rect(0, 0, width, height));
         if (frame is null || frame.Count == 0 || ratio <= 0)
         {
             return;
@@ -78,20 +68,20 @@ internal static class FrameRenderer
             {
                 case ViewerFrame.ItemKind.Paper:
                     Rect paper = Snap(item.Destination);
-                    context.DrawRectangle(ShadowBrush, null, new Rect(paper.X + 1, paper.Y + 2, paper.Width, paper.Height));
-                    context.DrawRectangle(dark ? DarkPaperBrush : PaperBrush, null, paper);
+                    context.DrawRectangle(brushes.Shadow, null, new Rect(paper.X + 1, paper.Y + 2, paper.Width, paper.Height));
+                    context.DrawRectangle(brushes.Paper, null, paper);
                     break;
                 case ViewerFrame.ItemKind.Tile when item.Image is ImageSource image:
                     context.DrawImage(image, Snap(item.Destination));
                     break;
                 case ViewerFrame.ItemKind.SearchMatch:
-                    context.DrawGeometry(SearchBrush, null, Quad(item));
+                    context.DrawGeometry(brushes.SearchMatch, null, Quad(item));
                     break;
                 case ViewerFrame.ItemKind.CurrentSearchMatch:
-                    context.DrawGeometry(CurrentSearchBrush, null, Quad(item));
+                    context.DrawGeometry(brushes.CurrentMatch, null, Quad(item));
                     break;
                 case ViewerFrame.ItemKind.Selection:
-                    context.DrawGeometry(SelectionBrush, null, Quad(item));
+                    context.DrawGeometry(brushes.Selection, null, Quad(item));
                     break;
                 case ViewerFrame.ItemKind.ToolStroke when item.Image is uint argb:
                     var ink = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
@@ -99,16 +89,16 @@ internal static class FrameRenderer
                     context.DrawGeometry(ink, null, Quad(item));
                     break;
                 case ViewerFrame.ItemKind.Chrome:
-                    var chrome = new Pen(ChromeBrush, item.A.X);
+                    var chrome = new Pen(brushes.AccentFrame, item.A.X);
                     chrome.Freeze();
                     context.DrawRectangle(null, chrome, ToRect(item.Destination));
                     break;
                 case ViewerFrame.ItemKind.Handle:
-                    var stem = new Pen(HandleBrush, item.A.Y);
+                    var stem = new Pen(brushes.Accent, item.A.Y);
                     stem.Freeze();
                     LayoutRectangle d = item.Destination;
                     context.DrawLine(stem, new Point(d.X, d.Y), new Point(d.X, d.Bottom));
-                    context.DrawEllipse(HandleBrush, null, new Point(d.X, item.B.Y), item.A.X, item.A.X);
+                    context.DrawEllipse(brushes.Accent, null, new Point(d.X, item.B.Y), item.A.X, item.A.X);
                     break;
             }
         }
@@ -140,12 +130,5 @@ internal static class FrameRenderer
         double left = Math.Round(r.X);
         double top = Math.Round(r.Y);
         return new Rect(left, top, Math.Max(0, Math.Round(r.Right) - left), Math.Max(0, Math.Round(r.Bottom) - top));
-    }
-
-    private static T Freeze<T>(T freezable)
-        where T : Freezable
-    {
-        freezable.Freeze();
-        return freezable;
     }
 }

@@ -171,13 +171,13 @@ internal sealed class Shell : IViewerHost, IDisposable
     {
         ViewerFrame frame = Controller.LatestFrame;
         var raster = new Raster(Math.Max((int)frame.Width, 16), Math.Max((int)frame.Height, 16));
-        raster.Fill(new LayoutRectangle(0, 0, raster.Width, raster.Height), frame.IsDark ? ViewerColors.DarkBackground : ViewerColors.Background);
+        raster.Fill(new LayoutRectangle(0, 0, raster.Width, raster.Height), frame.Theme.Background);
         foreach (FrameItem item in frame.Items)
         {
             switch (item.Kind)
             {
                 case FrameItemKind.Paper:
-                    raster.Fill(item.Bounds, frame.IsDark ? ViewerColors.DarkPaper : ViewerColors.Paper);
+                    raster.Fill(item.Bounds, frame.Theme.Paper);
                     break;
                 case FrameItemKind.Tile when item.Pixels is { } pixels:
                     raster.DrawTile(item.Bounds, pixels);

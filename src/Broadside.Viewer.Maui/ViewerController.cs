@@ -341,6 +341,9 @@ internal sealed class ViewerController : IDisposable
     /// <summary>Whether the open document is drawn with smart dark mode (the frame's background and paper turn dark with it).</summary>
     public bool IsDark => _session?.ColorFilter == ColorFilter.DarkMode;
 
+    /// <summary>Gets or sets where the frames read the app's theme from (the view's <see cref="ViewerOptions.Theme"/>, #665).</summary>
+    public Func<ViewerTheme?>? AppTheme { get; set; }
+
     public void SetLayoutOptions(PageLayoutOptions? options)
     {
         if (Same(options, _layoutOptions))
@@ -982,6 +985,7 @@ internal sealed class ViewerController : IDisposable
             blank.Width = _width * _ratio;
             blank.Height = _height * _ratio;
             blank.IsDark = _colorFilter == ColorFilter.DarkMode;
+            blank.AppTheme = AppTheme?.Invoke();
             Presenter.Publish(blank, Surface.Retired);
             _host.RequestPaint();
             return false;
@@ -1328,6 +1332,7 @@ internal sealed class ViewerController : IDisposable
         frame.Width = viewport.Width;
         frame.Height = viewport.Height;
         frame.IsDark = IsDark;
+        frame.AppTheme = AppTheme?.Invoke();
         int count = _zoom.GetFrame(_parts);
         if (count > _parts.Length)
         {

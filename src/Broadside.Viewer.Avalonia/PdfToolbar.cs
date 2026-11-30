@@ -45,8 +45,8 @@ public sealed class PdfToolbar : ContentControl, IDisposable
     public PdfToolbar()
     {
         _more = new Button { Content = "⋯", Flyout = new Flyout { Content = _overflowPanel } };
-        ToolTip.SetTip(_more, "More");
-        AutomationProperties.SetName(_more, "More");
+        ToolTip.SetTip(_more, ShellText.Get((IDocumentViewer?)null, "toolbar.more"));
+        AutomationProperties.SetName(_more, ShellText.Get((IDocumentViewer?)null, "toolbar.more"));
         AutomationProperties.SetAutomationId(_more, "toolbar.more");
         AutomationProperties.SetControlTypeOverride(this, global::Avalonia.Automation.Peers.AutomationControlType.ToolBar);
         Content = _bar;
@@ -115,9 +115,10 @@ public sealed class PdfToolbar : ContentControl, IDisposable
         }
     }
 
-    // What decides the controls: which commands, where, and whether the bar shows. Item state alone updates the controls in place.
+    // What decides the controls: which commands, where, their labels (the view's language, #665), and whether the bar shows. Item
+    // state alone updates the controls in place.
     private string LayoutKey() =>
-        Toolbar is not { } toolbar ? string.Empty : string.Join('|', toolbar.Items.Select(item => item.Id + ":" + (int)item.Placement)) + "|" + toolbar.IsVisible;
+        Toolbar is not { } toolbar ? string.Empty : string.Join('|', toolbar.Items.Select(item => item.Id + ":" + (int)item.Placement + ":" + item.Label)) + "|" + toolbar.IsVisible;
 
     private void Rebuild()
     {
@@ -130,6 +131,11 @@ public sealed class PdfToolbar : ContentControl, IDisposable
         _bar.Children.Clear();
         _overflowPanel.Children.Clear();
         _layout = LayoutKey();
+        ThemeResources.Follow(this, Viewer);
+        string more = ShellText.Get(Viewer, "toolbar.more");
+        ToolTip.SetTip(_more, more);
+        AutomationProperties.SetName(_more, more);
+        AutomationProperties.SetName(this, ShellText.Get(Viewer, "toolbar.name"));
         if (Toolbar is not { } toolbar)
         {
             return;
@@ -176,7 +182,7 @@ public sealed class PdfToolbar : ContentControl, IDisposable
         AutomationProperties.SetName(control, command.Label);
         if (command.ToolTip is { } tip)
         {
-            ToolTip.SetTip(control, command.Shortcut is { } shortcut ? $"{tip} ({shortcut})" : tip);
+            ToolTip.SetTip(control, command.Shortcut is { } shortcut ? ShellText.Get(Viewer, "toolbar.toolTipWithShortcut", tip, shortcut) : tip);
         }
 
         return control;
@@ -271,7 +277,7 @@ public sealed class PdfToolbar : ContentControl, IDisposable
                 box.Text = command.Text;
             }
 
-            count.Text = command.PageCount > 0 ? $"/ {command.PageCount}" : string.Empty;
+            count.Text = command.PageCount > 0 ? ShellText.Get(Viewer, "toolbar.pageCount", command.PageCount) : string.Empty;
             ToolTip.SetTip(box, command.Error ?? command.ToolTip);
         });
         return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { box, count } };
@@ -283,9 +289,9 @@ public sealed class PdfToolbar : ContentControl, IDisposable
         AutomationProperties.SetName(box, command.Label);
         var previous = new Button { Content = "‹" };
         var next = new Button { Content = "›" };
-        AutomationProperties.SetName(previous, "Previous match");
-        AutomationProperties.SetName(next, "Next match");
-        var status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Foreground = Brushes.Gray };
+        AutomationProperties.SetName(previous, ShellText.Get(Viewer, "toolbar.previousMatch"));
+        AutomationProperties.SetName(next, ShellText.Get(Viewer, "toolbar.nextMatch"));
+        var status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Opacity = 0.6 }; // a hint in the chrome's own text color (#665)
         box.KeyDown += (_, e) =>
         {
             if (e.Key != Key.Enter)

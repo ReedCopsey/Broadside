@@ -14,20 +14,21 @@ internal sealed class PasswordDialog : Window
 {
     private bool _accepted;
 
-    public PasswordDialog(string? documentName, PdfPasswordFailure failure, int attempt)
+    public PasswordDialog(string? documentName, PdfPasswordFailure failure, int attempt, IDocumentViewer viewer)
     {
-        Title = "Password required";
+        Title = viewer.GetText("password.title");
+        FlowDirection = viewer.IsRightToLeft() ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
-        Message = new TextBlock { Text = FileFlows.PasswordMessage(documentName, failure, attempt), TextWrapping = TextWrapping.Wrap, MaxWidth = 360, Margin = new Thickness(0, 0, 0, 8) };
+        Message = new TextBlock { Text = FileFlows.PasswordMessage(documentName, failure, attempt, viewer.Strings, viewer.Culture), TextWrapping = TextWrapping.Wrap, MaxWidth = 360, Margin = new Thickness(0, 0, 0, 8) };
         Box = new PasswordBox { MinWidth = 260 };
-        AutomationProperties.SetName(Box, "Password");
-        OkButton = new Button { Content = "OK", Padding = new Thickness(16, 4, 16, 4), IsDefault = true };
+        AutomationProperties.SetName(Box, viewer.GetText("password.box.name"));
+        OkButton = new Button { Content = viewer.GetText("common.ok"), Padding = new Thickness(16, 4, 16, 4), IsDefault = true };
         OkButton.Click += (_, _) => Finish(accept: true);
-        var cancel = new Button { Content = "Cancel", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
+        var cancel = new Button { Content = viewer.GetText("common.cancel"), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
         cancel.Click += (_, _) => Finish(accept: false);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
         buttons.Children.Add(OkButton);

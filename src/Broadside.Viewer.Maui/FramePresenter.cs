@@ -23,6 +23,9 @@ internal sealed class FramePresenter : IDisposable
     private bool _disposed;
 
     /// <summary>The newest published frame (tests and diagnostics; read on the UI thread).</summary>
+    /// <summary>The theme background (0xAARRGGBB) drawn before the first frame (#665).</summary>
+    public uint Background { get; set; } = ViewerTheme.Light.Background;
+
     internal ViewerFrame? Latest
     {
         get
@@ -90,7 +93,7 @@ internal sealed class FramePresenter : IDisposable
         {
             if (frame is null)
             {
-                canvas.Clear(ViewerFrame.Background);
+                canvas.Clear(new SKColor(Background));
             }
             else
             {

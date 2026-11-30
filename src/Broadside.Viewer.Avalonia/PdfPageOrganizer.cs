@@ -48,12 +48,15 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
     private const double ThumbnailHeight = 150;
     private const double GapWidth = 18;
     private const double DragThreshold = 4;
-    private static readonly IBrush SelectedBrush = new SolidColorBrush(Color.FromArgb(0x40, 0x35, 0x84, 0xE4));
-    private static readonly IBrush FocusBrush = new SolidColorBrush(Color.FromRgb(0x35, 0x84, 0xE4));
-    private static readonly IBrush PlaceholderBrush = new SolidColorBrush(Color.FromRgb(0xE8, 0xE8, 0xEC));
     private static readonly Vector Dpi = new(96, 96);
 
     private readonly WrapPanel _grid = new() { Orientation = Orientation.Horizontal };
+
+    // The theme's brushes (#665), recolored in place when the view's theme changes: the selection is the focus color, faint.
+    private readonly SolidColorBrush _selectedBrush = new(Color.FromUInt32(ViewerTheme.WithAlpha(ViewerTheme.Light.Focus, 0x40)));
+    private readonly SolidColorBrush _focusBrush = new(Color.FromUInt32(ViewerTheme.Light.Focus));
+    private readonly SolidColorBrush _placeholderBrush = new(Color.FromUInt32(ViewerTheme.Light.Background));
+    private readonly StackPanel _commands;
     private readonly Button _rotateLeft;
     private readonly Button _rotateRight;
     private readonly Button _delete;
@@ -71,23 +74,22 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
     public PdfPageOrganizer()
     {
         Focusable = true;
-        _rotateLeft = CommandButton("↺", "Rotate left", "organizer.rotate-left", () => RotateSelected(-1));
-        _rotateRight = CommandButton("↻", "Rotate right", "organizer.rotate-right", () => RotateSelected(1));
-        _delete = CommandButton("Delete", "Delete pages", "organizer.delete", () => DeleteSelected());
-        _insertBlank = CommandButton("Blank page", "Insert a blank page", "organizer.insert-blank", () => InsertBlank(InsertionPoint()));
-        _insertFile = CommandButton("From file…", "Insert pages from a file", "organizer.insert-file", () => _ = InsertFromFileAsync(InsertionPoint()));
+        _rotateLeft = CommandButton("↺", "organizer.rotate-left", () => RotateSelected(-1));
+        _rotateRight = CommandButton("↻", "organizer.rotate-right", () => RotateSelected(1));
+        _delete = CommandButton(string.Empty, "organizer.delete", () => DeleteSelected());
+        _insertBlank = CommandButton(string.Empty, "organizer.insert-blank", () => InsertBlank(InsertionPoint()));
+        _insertFile = CommandButton(string.Empty, "organizer.insert-file", () => _ = InsertFromFileAsync(InsertionPoint()));
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Margin = new Thickness(4) };
+        _commands = commands;
         commands.Children.AddRange([_rotateLeft, _rotateRight, _delete, _insertBlank, _insertFile]);
         AutomationProperties.SetControlTypeOverride(commands, global::Avalonia.Automation.Peers.AutomationControlType.ToolBar);
-        AutomationProperties.SetName(commands, "Page commands");
         DockPanel.SetDock(commands, Dock.Top);
-        AutomationProperties.SetName(_grid, "Pages");
         var scroll = new ScrollViewer { Content = _grid, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         var root = new DockPanel();
         root.Children.Add(commands);
         root.Children.Add(scroll);
         Content = root;
-        AutomationProperties.SetName(this, "Page organizer");
+        Localize();
         UpdateCommands();
     }
 
@@ -207,6 +209,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
                 view.PropertyChanged += OnViewPropertyChanged;
             }
 
+            Localize();
             Sync();
         }
     }
@@ -265,11 +268,9 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         return result;
     }
 
-    private static Button CommandButton(string text, string name, string id, Action run)
+    private static Button CommandButton(string text, string id, Action run)
     {
         var button = new Button { Content = text };
-        ToolTip.SetTip(button, name);
-        AutomationProperties.SetName(button, name);
         AutomationProperties.SetAutomationId(button, id);
         button.Click += (_, e) =>
         {
@@ -279,7 +280,38 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         return button;
     }
 
-    private static string Number(int pageIndex) => (pageIndex + 1).ToString(CultureInfo.InvariantCulture);
+    private string Number(int pageIndex) => (pageIndex + 1).ToString(Viewer is IDocumentViewer viewer ? viewer.Culture : CultureInfo.CurrentCulture);
+
+    // The organizer's text (#665), in the bound view's table and culture.
+    private string Text(string key, params ReadOnlySpan<object?> arguments) => ShellText.Get(Viewer, key, arguments);
+
+    private static void SetName(Control control, string name)
+    {
+        ToolTip.SetTip(control, name);
+        AutomationProperties.SetName(control, name);
+    }
+
+    // Names the commands and pages in the view's language, lays the chrome out in its direction and colors it with its theme (#665).
+    private void Localize()
+    {
+        SetName(_rotateLeft, Text("organizer.rotateLeft"));
+        SetName(_rotateRight, Text("organizer.rotateRight"));
+        _delete.Content = Text("common.delete");
+        SetName(_delete, Text("organizer.delete.name"));
+        _insertBlank.Content = Text("organizer.insertBlank");
+        SetName(_insertBlank, Text("organizer.insertBlank.name"));
+        _insertFile.Content = Text("organizer.insertFile");
+        SetName(_insertFile, Text("organizer.insertFile.name"));
+        AutomationProperties.SetName(_commands, Text("organizer.commands.name"));
+        AutomationProperties.SetName(_grid, Text("organizer.pages.name"));
+        AutomationProperties.SetName(this, Text("organizer.name"));
+        _commands.FlowDirection = ShellText.IsRightToLeft(Viewer) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        ViewerTheme theme = ViewerThemeKeys.Resolve(Viewer?.Options?.Theme, Viewer);
+        _selectedBrush.Color = Color.FromUInt32(ViewerTheme.WithAlpha(theme.Focus, 0x40));
+        _focusBrush.Color = Color.FromUInt32(theme.Focus);
+        _placeholderBrush.Color = Color.FromUInt32(theme.Background);
+        ThemeResources.Apply(Resources, theme);
+    }
 
     // The gap new pages go in: after the focused page, or after the last one.
     private int InsertionPoint() =>
@@ -395,7 +427,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 VerticalContentAlignment = VerticalAlignment.Center,
             };
-            string gapName = index < pages.Length ? "Insert a blank page before page " + Number(index) : "Insert a blank page at the end";
+            string gapName = index < pages.Length ? Text("organizer.gap.before", Number(index)) : Text("organizer.gap.end");
             AutomationProperties.SetName(gap, gapName);
             ToolTip.SetTip(gap, gapName);
             gap.Click += (_, e) =>
@@ -430,9 +462,9 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         {
             bool selected = organizer?.Selected.Contains(thumbnail.PageIndex) == true;
             bool focused = organizer?.FocusedPage == thumbnail.PageIndex;
-            thumbnail.Frame.Background = selected ? SelectedBrush : Brushes.Transparent;
-            thumbnail.Frame.BorderBrush = focused ? FocusBrush : Brushes.Transparent;
-            AutomationProperties.SetHelpText(thumbnail.Frame, selected ? "Selected" : null);
+            thumbnail.Frame.Background = selected ? _selectedBrush : Brushes.Transparent;
+            thumbnail.Frame.BorderBrush = focused ? _focusBrush : Brushes.Transparent;
+            AutomationProperties.SetHelpText(thumbnail.Frame, selected ? Text("organizer.selected") : null);
         }
     }
 
@@ -569,7 +601,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         _dropGap = gap;
         if ((uint)gap < (uint)_gaps.Count)
         {
-            _gaps[gap].Background = FocusBrush;
+            _gaps[gap].Background = _focusBrush;
         }
     }
 
@@ -689,14 +721,14 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
     private sealed class Thumbnail : IDisposable
     {
         private readonly TextBlock _label = new() { HorizontalAlignment = HorizontalAlignment.Center, FontSize = 12 };
+        private readonly Border _placeholder;
         private PdfPageOrganizer? _owner;
 
         public Thumbnail()
         {
             Image = new Image { Width = ThumbnailWidth - 8, Height = ThumbnailHeight - 28, Stretch = Stretch.Uniform };
-            var placeholder = new Border { Background = PlaceholderBrush, Child = Image, HorizontalAlignment = HorizontalAlignment.Center };
+            _placeholder = new Border { Child = Image, HorizontalAlignment = HorizontalAlignment.Center };
             Rotate = new Button { Content = "↻", IsVisible = false, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(2) };
-            ToolTip.SetTip(Rotate, "Rotate clockwise");
             Rotate.Click += (_, e) =>
             {
                 if (_owner?.Organizer is { CanEdit: true } organizer)
@@ -706,7 +738,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
 
                 e.Handled = true;
             };
-            var stack = new StackPanel { Spacing = 2, Children = { placeholder, _label } };
+            var stack = new StackPanel { Spacing = 2, Children = { _placeholder, _label } };
             var layers = new Grid { Children = { stack, Rotate } };
             Frame = new Border
             {
@@ -747,10 +779,12 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         {
             _owner = owner;
             PageIndex = pageIndex;
-            string number = Number(pageIndex);
+            string number = owner.Number(pageIndex);
             _label.Text = number;
-            AutomationProperties.SetName(Frame, "Page " + number);
-            AutomationProperties.SetName(Rotate, "Rotate page " + number + " clockwise");
+            _placeholder.Background = owner._placeholderBrush;
+            ToolTip.SetTip(Rotate, owner.Text("organizer.rotate.toolTip"));
+            AutomationProperties.SetName(Frame, owner.Text("organizer.page.name", number));
+            AutomationProperties.SetName(Rotate, owner.Text("organizer.rotatePage.name", number));
             Rotate.IsVisible = false;
         }
 

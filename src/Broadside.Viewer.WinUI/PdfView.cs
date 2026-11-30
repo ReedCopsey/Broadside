@@ -55,10 +55,10 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     private readonly Canvas _surface = new();
     private readonly Canvas _editorLayer = new();
     private readonly FrameLayers _layers;
-    private readonly SolidColorBrush _lightBackground = new(ColorHelper.FromArgb(0xFF, 0xE8, 0xE8, 0xEC));
-    private readonly SolidColorBrush _darkBackground = new(ColorHelper.FromArgb(0xFF, 0x2B, 0x2B, 0x2B));
     private readonly RectangleGeometry _clip = new();
     private DocumentSession? _session;
+    private ViewerOptions? _options;
+    private ViewerTheme? _publishedTheme;
     private PageLayoutOptions? _layoutOptions;
     private ColorFilter? _colorFilter;
     private PdfViewAutomationPeer? _peer;
@@ -77,7 +77,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
         _controller = new ViewerController(new Host(this), new WriteableTileImageFactory());
         InitializeSigning();
         PasswordPrompt = new DialogPrompt(this);
-        _surface.Background = _lightBackground;
+        _surface.Background = new SolidColorBrush(ThemeBrushes.ToColor(ViewerTheme.Light.Background));
         _surface.Clip = _clip;
         _layers = new FrameLayers(_surface);
         var root = new Grid();
@@ -86,7 +86,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
         Content = root;
         IsTabStop = true;
         UseSystemFocusVisuals = false;
-        AutomationProperties.SetName(this, "Document");
+        AutomationProperties.SetName(this, Text("a11y.document"));
 
         _surface.PointerPressed += OnPointerPressed;
         _surface.PointerMoved += OnPointerMoved;
@@ -178,7 +178,16 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     }
 
     /// <summary>Gets or sets the options for documents opened from <see cref="Source"/> (default: background rendering with the software rasterizer).</summary>
-    public ViewerOptions? Options { get; set; }
+    public ViewerOptions? Options
+    {
+        get => _options;
+        set
+        {
+            _options = value;
+            _controller.Theme = value?.Theme;
+            AutomationProperties.SetName(this, Text("a11y.document"));
+        }
+    }
 
     /// <summary>Gets what the view shows.</summary>
     public PdfViewState State => _controller.State;
@@ -295,6 +304,12 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
 
     /// <inheritdoc/>
     void IDocumentViewer.SetLayout(PageLayoutOptions options) => LayoutOptions = options;
+
+    /// <inheritdoc/>
+    IViewerStrings IDocumentViewer.Strings => Options?.Strings ?? CurrentSession?.Strings ?? ViewerStrings.Default;
+
+    /// <inheritdoc/>
+    System.Globalization.CultureInfo IDocumentViewer.Culture => Options?.Culture ?? CurrentSession?.Culture ?? System.Globalization.CultureInfo.CurrentUICulture;
 
     /// <summary>Closes the document and releases the tiles.</summary>
     public void Dispose()
@@ -461,9 +476,34 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
 
     private void Present(ViewerFrame frame)
     {
-        _surface.Background = frame.IsDark ? _darkBackground : _lightBackground;
+        _controller.Theme = Options?.Theme; // an app may set the theme on options it already gave the view
         _layers.Apply(frame, _controller.PixelRatio);
+        ThemeBrushes brushes = _layers.Brushes;
+        _surface.Background = brushes.Background;
+        if (!ReferenceEquals(brushes.Theme, _publishedTheme))
+        {
+            _publishedTheme = brushes.Theme;
+            brushes.Publish(Resources);
+            ThemeChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    // ---- Text and theme (#665) ----
+
+    /// <summary>Raised when the theme the view draws with changes: the chrome bound to the view restyles itself.</summary>
+    internal event EventHandler? ThemeChanged;
+
+    /// <summary>Gets the theme the app chose (<see cref="ViewerOptions.Theme"/>), or null.</summary>
+    internal ViewerTheme? ExplicitTheme => Options?.Theme;
+
+    /// <summary>Gets the theme in force: the app's, or the light or dark theme by the color filter.</summary>
+    internal ViewerTheme ActiveTheme => ViewerTheme.Resolve(ExplicitTheme, _controller.ColorFilter == Broadside.Rendering.ColorFilter.DarkMode);
+
+    /// <summary>Gets the view's text for a key, in its table and culture.</summary>
+    internal string Text(string key, params ReadOnlySpan<object?> arguments) => this.GetText(key, arguments);
+
+    /// <summary>Gets the view as the viewer interface its text and culture are read through.</summary>
+    private IDocumentViewer Viewer => this;
 
     // ---- Documents ----
 
@@ -632,7 +672,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
             }
         };
         input.LostFocus += (_, _) => Close(commit: true);
-        AutomationProperties.SetName(input, "Form field");
+        AutomationProperties.SetName(input, Text("a11y.formField"));
         return input;
     }
 
@@ -676,7 +716,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
                 Focus(FocusState.Programmatic);
             }
         };
-        AutomationProperties.SetName(choice, "Form field");
+        AutomationProperties.SetName(choice, Text("a11y.formField"));
         return choice;
     }
 
@@ -736,7 +776,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
                 Close(commit: true);
             }
         });
-        AutomationProperties.SetName(list, "Form field");
+        AutomationProperties.SetName(list, Text("a11y.formField"));
         return list;
 
         static bool Contains(DependencyObject ancestor, DependencyObject? element)

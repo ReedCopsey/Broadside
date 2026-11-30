@@ -1,4 +1,3 @@
-using System.Globalization;
 using Broadside.Rendering;
 using Microsoft.Maui.Controls;
 
@@ -16,37 +15,39 @@ public sealed class PdfViewSettingsPanel : ContentView
     public static readonly BindableProperty ViewerProperty =
         BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfViewSettingsPanel), null, propertyChanged: (b, _, n) => ((PdfViewSettingsPanel)b).Attach((PdfView?)n));
 
-    private static readonly (PageLayoutMode Mode, string Title, string Id)[] Modes =
+    private static readonly (PageLayoutMode Mode, string Key, string Id)[] Modes =
     [
-        (PageLayoutMode.Continuous, "Continuous", "layout-continuous"),
-        (PageLayoutMode.SinglePage, "Single page", "layout-single"),
-        (PageLayoutMode.TwoUp, "Two-up", "layout-two-up"),
-        (PageLayoutMode.TwoUpContinuous, "Two-up continuous", "layout-two-up-continuous"),
-        (PageLayoutMode.Horizontal, "Horizontal", "layout-horizontal"),
+        (PageLayoutMode.Continuous, "layout.continuous", "layout-continuous"),
+        (PageLayoutMode.SinglePage, "layout.singlePage", "layout-single"),
+        (PageLayoutMode.TwoUp, "layout.twoUp", "layout-two-up"),
+        (PageLayoutMode.TwoUpContinuous, "layout.twoUpContinuous", "layout-two-up-continuous"),
+        (PageLayoutMode.Horizontal, "layout.horizontal", "layout-horizontal"),
     ];
+
+    private readonly PanelText _text = new();
 
     private readonly Button[] _modes;
     private readonly Switch _cover;
     private readonly Switch _dark;
     private readonly Switch _gpu;
     private readonly Label _rotation = new() { AutomationId = "rotation-value", VerticalTextAlignment = TextAlignment.Center, MinimumWidthRequest = 48, HorizontalTextAlignment = TextAlignment.Center };
-    private readonly Label _zoom = PanelKit.Heading("Zoom");
+    private readonly Label _zoom = PanelKit.Heading(ViewerStrings.Resolve(null, "toolbar.zoom", null));
     private PdfView? _view;
     private bool _updating;
 
     /// <summary>Creates the panel; set <see cref="Viewer"/> to the view it sets up.</summary>
     public PdfViewSettingsPanel()
     {
-        _modes = [.. Modes.Select(m => PanelKit.Button(m.Title, m.Id, () => SetLayout(LayoutChanges.Copy(_view?.LayoutOptions).WithMode(m.Mode))))];
-        (View coverRow, _cover) = PanelKit.Toggle("Cover page alone (two-up)", "layout-cover", false, value => SetLayout(LayoutChanges.Copy(_view?.LayoutOptions).WithCover(value)));
-        (View darkRow, _dark) = PanelKit.Toggle("Dark mode", "view-dark-mode", false, value =>
+        _modes = [.. Modes.Select(m => _text.Button(m.Key, m.Id, () => SetLayout(LayoutChanges.Copy(_view?.LayoutOptions).WithMode(m.Mode))))];
+        (View coverRow, _cover) = _text.Toggle("settings.cover", "layout-cover", false, value => SetLayout(LayoutChanges.Copy(_view?.LayoutOptions).WithCover(value)));
+        (View darkRow, _dark) = _text.Toggle("toolbar.darkMode", "view-dark-mode", false, value =>
         {
             if (_view is not null && !_updating)
             {
                 _view.ColorFilter = value ? ColorFilter.DarkMode : ColorFilter.None;
             }
         });
-        (View gpuRow, _gpu) = PanelKit.Toggle("Compose on the GPU", "view-gpu", true, value =>
+        (View gpuRow, _gpu) = _text.Toggle("settings.gpu", "view-gpu", true, value =>
         {
             if (_view is not null && !_updating)
             {
@@ -61,35 +62,35 @@ public sealed class PdfViewSettingsPanel : ContentView
                 Spacing = 6,
                 Children =
                 {
-                    PanelKit.Heading("Page layout"),
+                    _text.Heading("toolbar.layout"),
                     PanelKit.Wrap(_modes),
                     coverRow,
-                    PanelKit.Heading("Appearance"),
+                    _text.Heading("settings.appearance"),
                     darkRow,
-                    PanelKit.Hint("Smart dark mode inverts the lightness of text and drawings and keeps their hue; images keep their colors. The tiles are redrawn from the cached display lists."),
-                    PanelKit.Heading("Renderer"),
+                    _text.Hint("settings.darkMode.hint"),
+                    _text.Heading("settings.renderer"),
                     gpuRow,
-                    PanelKit.Hint("Tiles render off the UI thread with SkiaSharp; they are composed on the GPU (Metal, OpenGL ES or Direct3D) or on the CPU."),
-                    PanelKit.Heading("Rotation"),
+                    _text.Hint("settings.renderer.hint"),
+                    _text.Heading("settings.rotation"),
                     new HorizontalStackLayout
                     {
                         Spacing = 6,
                         Children =
                         {
-                            PanelKit.Button("⟲ Left", "rotate-left", () => SetLayout(LayoutChanges.Rotate(_view?.LayoutOptions, -1)), "Rotate left"),
+                            _text.Button("settings.rotateLeft", "rotate-left", () => SetLayout(LayoutChanges.Rotate(_view?.LayoutOptions, -1)), "settings.rotateLeft.name"),
                             _rotation,
-                            PanelKit.Button("Right ⟳", "rotate-right", () => SetLayout(LayoutChanges.Rotate(_view?.LayoutOptions, 1)), "Rotate right"),
+                            _text.Button("settings.rotateRight", "rotate-right", () => SetLayout(LayoutChanges.Rotate(_view?.LayoutOptions, 1)), "settings.rotateRight.name"),
                         },
                     },
-                    PanelKit.Hint("A view rotation added to every page's own; the file is not changed."),
+                    _text.Hint("settings.rotation.hint"),
                     _zoom,
                     PanelKit.Wrap(
-                        PanelKit.Button("−", "zoom-out", () => _view?.ZoomBy(1 / 1.25), "Zoom out"),
-                        PanelKit.Button("+", "zoom-in", () => _view?.ZoomBy(1.25), "Zoom in"),
-                        PanelKit.Button("Fit width", "zoom-fit-width", () => _view?.ZoomTo(ZoomMode.FitWidth)),
-                        PanelKit.Button("Fit page", "zoom-fit-page", () => _view?.ZoomTo(ZoomMode.FitPage)),
-                        PanelKit.Button("Actual size", "zoom-actual", () => _view?.ZoomTo(ZoomMode.ActualSize))),
-                    PanelKit.Hint("Pinch, double-tap, Ctrl or ⌘ with the wheel or trackpad, and + / − on a keyboard zoom too."),
+                        _text.GlyphButton("−", "zoom-out", () => _view?.ZoomBy(1 / 1.25), "toolbar.zoomOut"),
+                        _text.GlyphButton("+", "zoom-in", () => _view?.ZoomBy(1.25), "toolbar.zoomIn"),
+                        _text.Button("zoom.fitWidth", "zoom-fit-width", () => _view?.ZoomTo(ZoomMode.FitWidth)),
+                        _text.Button("zoom.fitPage", "zoom-fit-page", () => _view?.ZoomTo(ZoomMode.FitPage)),
+                        _text.Button("zoom.actualSize", "zoom-actual", () => _view?.ZoomTo(ZoomMode.ActualSize))),
+                    _text.Hint("settings.zoom.hint"),
                 },
             },
         };
@@ -108,11 +109,13 @@ public sealed class PdfViewSettingsPanel : ContentView
         _view?.StateChanged -= OnStateChanged;
         _view = view;
         _view?.StateChanged += OnStateChanged;
+        _text.Use(view, this);
+        _zoom.Text = _text.Get("toolbar.zoom");
         Update();
     }
 
     private void OnStateChanged(object? sender, PdfViewStateChangedEventArgs e) =>
-        _zoom.Text = e.State.PageCount > 0 ? string.Create(CultureInfo.InvariantCulture, $"Zoom {e.State.Zoom * 100:0}%") : "Zoom";
+        _zoom.Text = e.State.PageCount > 0 ? _text.Get("settings.zoomValue", e.State.Zoom * 100) : _text.Get("toolbar.zoom");
 
     private void SetLayout(PageLayoutOptions options)
     {
@@ -127,11 +130,11 @@ public sealed class PdfViewSettingsPanel : ContentView
     {
         _updating = true;
         PageLayoutOptions layout = _view?.LayoutOptions ?? new PageLayoutOptions();
-        PanelKit.Select(_modes, _modes[Array.FindIndex(Modes, m => m.Mode == layout.Mode) is int i and >= 0 ? i : 0]);
+        PanelKit.Select(_modes, _modes[Array.FindIndex(Modes, m => m.Mode == layout.Mode) is int i and >= 0 ? i : 0], _text.Theme);
         _cover.IsToggled = layout.ShowCover;
         _dark.IsToggled = _view?.ColorFilter == ColorFilter.DarkMode;
         _gpu.IsToggled = _view?.UseHardwareAcceleration ?? true;
-        _rotation.Text = layout.Rotation.ToString(CultureInfo.InvariantCulture) + "°";
+        _rotation.Text = _text.Get("settings.rotationValue", layout.Rotation);
         _updating = false;
     }
 }

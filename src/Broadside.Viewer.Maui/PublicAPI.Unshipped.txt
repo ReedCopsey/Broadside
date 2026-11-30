@@ -9,11 +9,24 @@ Broadside.Viewer.Maui.PdfToolbar.PdfToolbar() -> void
 Broadside.Viewer.Maui.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolbar?
 Broadside.Viewer.Maui.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Maui.PdfToolbar.Viewer.set -> void
+Broadside.Viewer.Maui.PdfView.ActiveTheme.get -> Broadside.Viewer.ViewerTheme!
 Broadside.Viewer.Maui.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
 Broadside.Viewer.Maui.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Maui.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Maui.PdfView.PasswordPrompt.set -> void
 Broadside.Viewer.Maui.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Maui.SignatureDialog.SignatureDialog(Broadside.Viewer.SignatureDialogModel! model, Broadside.Viewer.IDocumentViewer? viewer) -> void
+Broadside.Viewer.Maui.ViewerThemeKeys
+const Broadside.Viewer.Maui.ViewerThemeKeys.AccentBrush = "BroadsideViewerAccentBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.BackgroundBrush = "BroadsideViewerBackgroundBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.ChromeBrush = "BroadsideViewerChromeBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.ChromeTextBrush = "BroadsideViewerChromeTextBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.CurrentMatchBrush = "BroadsideViewerCurrentMatchBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.FocusBrush = "BroadsideViewerFocusBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.PaperBrush = "BroadsideViewerPaperBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.SearchMatchBrush = "BroadsideViewerSearchMatchBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.SelectionBrush = "BroadsideViewerSelectionBrush" -> string!
+const Broadside.Viewer.Maui.ViewerThemeKeys.ShadowBrush = "BroadsideViewerShadowBrush" -> string!
 static readonly Broadside.Viewer.Maui.PdfToolbar.ItemTemplateProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Broadside.Viewer.Maui.PdfToolbar.OptionsProperty -> Microsoft.Maui.Controls.BindableProperty!
 static readonly Broadside.Viewer.Maui.PdfToolbar.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!

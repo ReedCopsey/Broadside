@@ -7,7 +7,8 @@ namespace Broadside.Viewer.Avalonia;
 /// <content>Opening, saving and the password prompt (issue #664).</content>
 public sealed partial class PdfView : IDocumentFiles
 {
-    private static readonly FilePickerFileType PdfFiles = new("PDF documents") { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
+    // The pickers' file type, named in the view's language (#665).
+    private FilePickerFileType PdfFiles() => new(ShellText.Get(this, "files.pdfDocuments")) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"] };
 
     private readonly FileFlows _files = new();
     private Task _opening = Task.CompletedTask;
@@ -59,7 +60,7 @@ public sealed partial class PdfView : IDocumentFiles
         else
         {
             IReadOnlyList<IStorageFile> files = TopLevel.GetTopLevel(this)?.StorageProvider is { CanOpen: true } storage
-                ? await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Open a PDF document", FileTypeFilter = [PdfFiles] }).ConfigureAwait(true)
+                ? await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = ShellText.Get(this, "files.openTitle"), FileTypeFilter = [PdfFiles()] }).ConfigureAwait(true)
                 : [];
             file = files.Count > 0 ? files[0] : null;
             path = file?.TryGetLocalPath();
@@ -135,7 +136,7 @@ public sealed partial class PdfView : IDocumentFiles
         else
         {
             file = TopLevel.GetTopLevel(this)?.StorageProvider is { CanSave: true } storage
-                ? await storage.SaveFilePickerAsync(new FilePickerSaveOptions { Title = "Save the PDF document", SuggestedFileName = suggested, DefaultExtension = "pdf", FileTypeChoices = [PdfFiles], ShowOverwritePrompt = true }).ConfigureAwait(true)
+                ? await storage.SaveFilePickerAsync(new FilePickerSaveOptions { Title = ShellText.Get(this, "files.saveTitle"), SuggestedFileName = suggested, DefaultExtension = "pdf", FileTypeChoices = [PdfFiles()], ShowOverwritePrompt = true }).ConfigureAwait(true)
                 : null;
             path = file?.TryGetLocalPath();
         }
@@ -178,7 +179,7 @@ public sealed partial class PdfView : IDocumentFiles
     {
         public async ValueTask<string?> RequestAsync(string? documentName, PdfPasswordFailure failure, int attempt, CancellationToken cancellationToken)
         {
-            var dialog = new PasswordDialog(documentName, failure, attempt);
+            var dialog = new PasswordDialog(documentName, failure, attempt, view);
             using CancellationTokenRegistration closing = cancellationToken.Register(() => dialog.Finish(accept: false));
             if (view.ShowPasswordDialog is { } show)
             {

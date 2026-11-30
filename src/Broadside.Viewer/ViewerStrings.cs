@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-using System.Collections.Frozen;
 using System.Diagnostics;
 using System.Globalization;
 using System.Resources;
@@ -30,11 +28,9 @@ public sealed class ViewerStrings : IViewerStrings
     public const string PseudoCultureName = "qps-ploc";
 
     private static readonly ResourceManager Resources = new("Broadside.Viewer.ViewerStrings", typeof(ViewerStrings).Assembly);
-    private static readonly ConcurrentDictionary<string, CompositeFormat?> Formats = new(StringComparer.Ordinal);
-
     // Languages written right to left, by ISO 639 code: the fallback when the runtime has no culture data (invariant globalization).
-    private static readonly FrozenSet<string> RightToLeftLanguages =
-        FrozenSet.Create(StringComparer.OrdinalIgnoreCase, "ar", "arc", "ckb", "dv", "fa", "ha-Arab", "he", "iw", "ks", "ku-Arab", "pa-Arab", "ps", "sd", "syr", "ug", "ur", "yi");
+    // A plain array, not a frozen set: the browser build pays for every collection type it pulls in.
+    private static readonly string[] RightToLeftLanguages = ["ar", "arc", "ckb", "dv", "fa", "ha-Arab", "he", "iw", "ks", "ku-Arab", "pa-Arab", "ps", "sd", "syr", "ug", "ur", "yi"];
 
     private readonly IViewerStrings? _first;
     private readonly ViewerStrings? _rest;
@@ -88,7 +84,7 @@ public sealed class ViewerStrings : IViewerStrings
             {
                 if (string.Equals(table._key, key, StringComparison.Ordinal))
                 {
-                    return Format(table._text!, key, culture, arguments);
+                    return Format(table._text!, key, culture, arguments, Lookup(key, CultureInfo.InvariantCulture));
                 }
             }
             else if (table._first is not null)
@@ -150,13 +146,13 @@ public sealed class ViewerStrings : IViewerStrings
         for (CultureInfo current = culture; !string.IsNullOrEmpty(current.Name); current = current.Parent)
         {
             string name = current.Name;
-            if (RightToLeftLanguages.Contains(name))
+            if (IsRightToLeftLanguage(name))
             {
                 return true;
             }
 
             int dash = name.IndexOf('-', StringComparison.Ordinal);
-            if (dash > 0 && RightToLeftLanguages.Contains(name[..dash]) && !name.Contains("-Latn", StringComparison.OrdinalIgnoreCase))
+            if (dash > 0 && IsRightToLeftLanguage(name[..dash]) && !name.Contains("-Latn", StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
@@ -255,22 +251,23 @@ public sealed class ViewerStrings : IViewerStrings
         return english ?? template;
     }
 
+    private static bool IsRightToLeftLanguage(string name)
+    {
+        foreach (string language in RightToLeftLanguages)
+        {
+            if (string.Equals(language, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static bool TryFormat(string template, CultureInfo culture, ReadOnlySpan<object?> arguments, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? text)
     {
-        CompositeFormat? format = Formats.GetOrAdd(template, static template =>
-        {
-            try
-            {
-                return CompositeFormat.Parse(template);
-            }
-            catch (FormatException)
-            {
-                return null;
-            }
-        });
-
         // A text with fewer items than arguments is as wrong as one with more: the translation dropped or invented a value.
-        if (format is null || format.MinimumArgumentCount != arguments.Length)
+        if (CountItems(template) != arguments.Length)
         {
             text = null;
             return false;
@@ -278,7 +275,7 @@ public sealed class ViewerStrings : IViewerStrings
 
         try
         {
-            text = string.Format(culture, format, arguments);
+            text = string.Format(culture, template, arguments);
             return true;
         }
         catch (FormatException)
@@ -288,15 +285,70 @@ public sealed class ViewerStrings : IViewerStrings
         }
     }
 
+    // The arguments a composite format string needs (its highest item index plus one), or -1 when it is malformed.
+    private static int CountItems(string template)
+    {
+        int count = 0;
+        for (int i = 0; i < template.Length; i++)
+        {
+            char c = template[i];
+            if (c == '}')
+            {
+                if (i + 1 < template.Length && template[i + 1] == '}')
+                {
+                    i++;
+                    continue;
+                }
+
+                return -1;
+            }
+
+            if (c != '{')
+            {
+                continue;
+            }
+
+            if (i + 1 < template.Length && template[i + 1] == '{')
+            {
+                i++;
+                continue;
+            }
+
+            int index = 0;
+            int j = i + 1;
+            int digits = 0;
+            while (j < template.Length && char.IsAsciiDigit(template[j]))
+            {
+                index = (index * 10) + (template[j] - '0');
+                j++;
+                digits++;
+                if (digits > 6)
+                {
+                    return -1;
+                }
+            }
+
+            int close = template.IndexOf('}', j);
+            if (digits == 0 || close < 0)
+            {
+                return -1;
+            }
+
+            count = Math.Max(count, index + 1);
+            i = close;
+        }
+
+        return count;
+    }
+
     // The pseudo-locale: letters accented, the text lengthened by about 40 percent and bracketed, format items kept, so a test or a
     // screenshot shows text that bypassed the table and layouts too tight for longer languages.
     private static string Pseudolocalize(string english)
     {
-        const string Plain = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        const string Accented = "àƀçđéƒĝĥîĵķĺɱñöþǫŕšţûṽŵẋýžÀƁÇĐÉƑĜĤÎĴĶĹṀÑÖÞǪŔŠŢÛṼŴẊÝŽ";
+        const string plain = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const string accented = "àƀçđéƒĝĥîĵķĺɱñöþǫŕšţûṽŵẋýžÀƁÇĐÉƑĜĤÎĴĶĹṀÑÖÞǪŔŠŢÛṼŴẊÝŽ";
         var builder = new StringBuilder(english.Length * 2);
         builder.Append('[');
-        int letters = 0;
         int depth = 0;
         for (int i = 0; i < english.Length; i++)
         {
@@ -326,11 +378,10 @@ public sealed class ViewerStrings : IViewerStrings
                 continue;
             }
 
-            int index = depth == 0 ? Plain.IndexOf(c, StringComparison.Ordinal) : -1;
+            int index = depth == 0 ? plain.IndexOf(c, StringComparison.Ordinal) : -1;
             if (index >= 0)
             {
-                builder.Append(Accented[index]);
-                letters++;
+                builder.Append(accented[index]);
             }
             else
             {
@@ -339,7 +390,7 @@ public sealed class ViewerStrings : IViewerStrings
         }
 
         builder.Append(' ');
-        builder.Append('·', Math.Max(1, (letters * 2) / 5));
+        builder.Append('·', Math.Max(1, ((english.Length * 2) + 4) / 5));
         builder.Append(']');
         return builder.ToString();
     }

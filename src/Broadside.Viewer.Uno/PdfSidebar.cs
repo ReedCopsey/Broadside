@@ -39,7 +39,11 @@ public sealed partial class PdfThumbnailsPanel : UserControl
     /// <summary>Gets the number of thumbnails drawn so far.</summary>
     public int RenderedCount => _core.RenderedCount;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -75,7 +79,11 @@ public sealed partial class PdfOutlinePanel : UserControl
     /// <summary>Gets the number of outline rows shown.</summary>
     public int VisibleCount => _core.VisibleCount;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -119,7 +127,11 @@ public sealed partial class PdfSearchPanel : UserControl
         _core.Run(query);
     }
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -159,7 +171,11 @@ public sealed partial class PdfAttachmentsPanel : UserControl
     /// <summary>Gets the number of attachments listed.</summary>
     public int Count => _core.Count;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -192,7 +208,11 @@ public sealed partial class PdfLayersPanel : UserControl
     /// <summary>Gets the model the panel lays out, or <see langword="null"/> without a viewer.</summary>
     public ViewerSidebar? Sidebar => _core.Sidebar;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -228,7 +248,11 @@ public sealed partial class PdfAnnotationsPanel : UserControl
     /// <summary>Gets the number of annotations listed.</summary>
     public int Count => _core.Count;
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }
 
 /// <summary>
@@ -273,5 +297,9 @@ public sealed partial class PdfSidebar : UserControl
         set => _core.Selected = value;
     }
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        ThemeResources.Follow(this, viewer); // the view's direction and theme (#665)
+    }
 }

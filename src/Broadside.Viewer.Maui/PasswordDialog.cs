@@ -16,17 +16,21 @@ internal sealed class PasswordDialog : ContentPage
     private bool _accepted;
     private bool _finished;
 
-    public PasswordDialog(string? documentName, PdfPasswordFailure failure, int attempt)
+    public PasswordDialog(string? documentName, PdfPasswordFailure failure, int attempt, IDocumentViewer? viewer = null)
     {
-        Title = "Password required";
+        IViewerStrings? strings = viewer?.Strings;
+        System.Globalization.CultureInfo? culture = viewer?.Culture;
+        string Text(string key) => ViewerStrings.Resolve(strings, key, culture);
+        Title = Text("password.title");
+        FlowDirection = ViewerStrings.IsRightToLeft(culture ?? System.Globalization.CultureInfo.CurrentUICulture) ? Microsoft.Maui.FlowDirection.RightToLeft : Microsoft.Maui.FlowDirection.LeftToRight;
         On<iOS>().SetModalPresentationStyle(UIModalPresentationStyle.PageSheet);
-        Message = new Label { Text = FileFlows.PasswordMessage(documentName, failure, attempt), LineBreakMode = Microsoft.Maui.LineBreakMode.WordWrap };
-        Box = new Entry { IsPassword = true, Placeholder = "Password", AutomationId = "password", ReturnType = Microsoft.Maui.ReturnType.Done };
-        SemanticProperties.SetDescription(Box, "Password");
+        Message = new Label { Text = FileFlows.PasswordMessage(documentName, failure, attempt, strings, culture), LineBreakMode = Microsoft.Maui.LineBreakMode.WordWrap };
+        Box = new Entry { IsPassword = true, Placeholder = Text("password.box.name"), AutomationId = "password", ReturnType = Microsoft.Maui.ReturnType.Done };
+        SemanticProperties.SetDescription(Box, Text("password.box.name"));
         Box.Completed += (_, _) => Finish(accept: true);
-        OkButton = new Button { Text = "OK", AutomationId = "password-ok" };
+        OkButton = new Button { Text = Text("common.ok"), AutomationId = "password-ok" };
         OkButton.Clicked += (_, _) => Finish(accept: true);
-        var cancel = new Button { Text = "Cancel", AutomationId = "password-cancel" };
+        var cancel = new Button { Text = Text("common.cancel"), AutomationId = "password-cancel" };
         cancel.Clicked += (_, _) => Finish(accept: false);
         var buttons = new HorizontalStackLayout { Spacing = 8, HorizontalOptions = LayoutOptions.End, Children = { cancel, OkButton } };
         Content = new VerticalStackLayout { Padding = 20, Spacing = 12, Children = { Message, Box, buttons } };

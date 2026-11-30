@@ -26,6 +26,8 @@ internal sealed partial class PdfViewAutomationPeer : FrameworkElementAutomation
 
     internal ViewerController Controller => _view.Controller;
 
+    internal PdfView View => _view;
+
     /// <summary>The peer of a node (one per node, so UI Automation sees a stable element).</summary>
     internal AccessibleNodeAutomationPeer PeerFor(AccessibleNode node) => _peers.GetValue(node, n => new AccessibleNodeAutomationPeer(this, n));
 

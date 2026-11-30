@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
 
@@ -14,9 +13,10 @@ public sealed class PdfSignaturesPanel : ContentView
 {
     /// <summary>The <see cref="Viewer"/> property.</summary>
     public static readonly BindableProperty ViewerProperty =
-        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfSignaturesPanel), null, propertyChanged: (b, _, n) => ((PdfSignaturesPanel)b)._follower.Attach((PdfView?)n));
+        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfSignaturesPanel), null, propertyChanged: (b, _, n) => ((PdfSignaturesPanel)b).Attach((PdfView?)n));
 
     private readonly ViewerFollower _follower;
+    private readonly PanelText _text = new();
     private readonly Label _status = PanelKit.Hint(string.Empty, "signature-status");
     private readonly VerticalStackLayout _list = new() { Spacing = 12, AutomationId = "signature-list" };
     private int _generation;
@@ -34,7 +34,7 @@ public sealed class PdfSignaturesPanel : ContentView
                 {
                     _status,
                     _list,
-                    PanelKit.Hint("Integrity (the signed byte ranges against the CMS digest) and the certificate chain. No trust anchors are configured, so a chain that ends at a root the platform does not know is indeterminate rather than valid."),
+                    _text.Hint("signatures.hint"),
                 },
             },
         };
@@ -47,6 +47,12 @@ public sealed class PdfSignaturesPanel : ContentView
         set => SetValue(ViewerProperty, value);
     }
 
+    private void Attach(PdfView? view)
+    {
+        _text.Use(view, this);
+        _follower.Attach(view);
+    }
+
     /// <summary>Validates the signatures again (an edit after signing shows as a signature that no longer covers the whole file once saved).</summary>
     /// <param name="cancellationToken">Cancels the validation; the panel shows no results then.</param>
     /// <returns>A task that completes when the panel shows the results.</returns>
@@ -56,21 +62,21 @@ public sealed class PdfSignaturesPanel : ContentView
         _list.Children.Clear();
         if (_follower.View?.CurrentSession?.Document is not { } document)
         {
-            _status.Text = "No document.";
+            _status.Text = _text.Get("sidebar.noDocument");
             return;
         }
 
-        _status.Text = "Validating…";
+        _status.Text = _text.Get("signatures.validating");
         IReadOnlyList<SignatureRow> rows;
         try
         {
-            rows = await SignatureStatus.ValidateAsync(document, cancellationToken).ConfigureAwait(true);
+            rows = await SignatureStatus.ValidateAsync(document, cancellationToken, _text).ConfigureAwait(true);
         }
         catch (PdfRangeNotLoadedException)
         {
             if (generation == _generation)
             {
-                _status.Text = "Validating the signatures needs the whole file.";
+                _status.Text = _text.Get("signatures.needsWholeFile");
             }
 
             return;
@@ -81,7 +87,7 @@ public sealed class PdfSignaturesPanel : ContentView
         {
             if (generation == _generation)
             {
-                _status.Text = "The signatures could not be validated: " + exception.Message;
+                _status.Text = _text.Get("signatures.error", exception.Message);
             }
 
             return;
@@ -93,13 +99,13 @@ public sealed class PdfSignaturesPanel : ContentView
         }
 
         _status.Text = rows.Count == 0
-            ? "This document has no signed signature fields."
-            : string.Create(CultureInfo.InvariantCulture, $"{rows.Count} signed field(s)");
+            ? _text.Get("signatures.empty")
+            : _text.Get("signatures.count", rows.Count);
         foreach (SignatureRow row in rows)
         {
             var badge = new Label
             {
-                Text = row.Status,
+                Text = _text.Get("signatures.status." + row.Status),
                 AutomationId = "signature-badge",
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
@@ -116,7 +122,7 @@ public sealed class PdfSignaturesPanel : ContentView
             var header = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) } };
             header.Add(new Label { Text = row.FieldName, FontAttributes = FontAttributes.Bold, LineBreakMode = LineBreakMode.TailTruncation });
             header.Add(badge, 1, 0);
-            var card = new VerticalStackLayout { Spacing = 4, Children = { header, PanelKit.Facts(row.Facts) } };
+            var card = new VerticalStackLayout { Spacing = 4, Children = { header, PanelKit.Facts(row.Facts, theme: _text.Theme) } };
             foreach (string problem in row.Problems)
             {
                 card.Children.Add(PanelKit.Hint(problem));

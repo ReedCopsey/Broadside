@@ -11,6 +11,32 @@ namespace Broadside.Viewer.Wpf;
 /// <summary>The side panels' controls: WPF's own, with automation names and IDs (the UI tests find them by those).</summary>
 internal static class SidebarKit
 {
+    /// <summary>
+    /// Lays a panel out in its view's reading direction and publishes the view's theme brushes in its resources; with a theme the app
+    /// chose, the panel's background and text take the theme's chrome colors (#665).
+    /// </summary>
+    public static void Follow(Control panel, IDocumentViewer? viewer)
+    {
+        SetRightToLeft(panel, viewer?.IsRightToLeft() ?? false);
+        if (viewer is not PdfView view)
+        {
+            return;
+        }
+
+        ThemeBrushes brushes = ThemeBrushes.For(view.ActiveTheme);
+        brushes.Publish(panel.Resources);
+        if (view.ExplicitTheme is not null)
+        {
+            panel.Background = brushes.Chrome;
+            panel.Foreground = brushes.ChromeText;
+        }
+        else
+        {
+            panel.ClearValue(Control.BackgroundProperty);
+            panel.ClearValue(Control.ForegroundProperty);
+        }
+    }
+
     /// <summary>Lays an element and its children out right to left, or left to right (#665). Pages are never mirrored.</summary>
     public static void SetRightToLeft(FrameworkElement element, bool rightToLeft) =>
         element.FlowDirection = rightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
@@ -103,7 +129,7 @@ internal static class SidebarKit
         return dock;
     }
 
-    public static SidebarThumbnailSlot Thumbnail(string label, Action click) => new(label, click);
+    public static SidebarThumbnailSlot Thumbnail(string label, string name, Action click) => new(label, name, click);
 
     public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit) => new(automationId, placeholder, submit);
 
@@ -146,13 +172,13 @@ internal sealed class SidebarThumbnailSlot
     private readonly Image _image = new() { Height = 120, Stretch = Stretch.Uniform };
     private readonly TextBlock _label;
 
-    public SidebarThumbnailSlot(string label, Action click)
+    public SidebarThumbnailSlot(string label, string name, Action click)
     {
         _label = new TextBlock { Text = label, HorizontalAlignment = HorizontalAlignment.Center };
         var stack = new StackPanel { Children = { _image, _label } };
         var button = new Button { Content = stack, HorizontalContentAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 4) };
         AutomationProperties.SetAutomationId(button, "thumbnail");
-        AutomationProperties.SetName(button, "Page " + label);
+        AutomationProperties.SetName(button, name);
         button.Click += (_, _) => click();
         Element = button;
     }

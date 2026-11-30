@@ -14,6 +14,17 @@ Broadside.Viewer.Wpf.PdfView.OpenFileAsync(System.Threading.CancellationToken ca
 Broadside.Viewer.Wpf.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Wpf.PdfView.PasswordPrompt.set -> void
 Broadside.Viewer.Wpf.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Wpf.ViewerThemeKeys
+const Broadside.Viewer.Wpf.ViewerThemeKeys.AccentBrush = "BroadsideViewerAccentBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.BackgroundBrush = "BroadsideViewerBackgroundBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.ChromeBrush = "BroadsideViewerChromeBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.ChromeTextBrush = "BroadsideViewerChromeTextBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.CurrentMatchBrush = "BroadsideViewerCurrentMatchBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.FocusBrush = "BroadsideViewerFocusBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.PaperBrush = "BroadsideViewerPaperBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.SearchMatchBrush = "BroadsideViewerSearchMatchBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.SelectionBrush = "BroadsideViewerSelectionBrush" -> string!
+const Broadside.Viewer.Wpf.ViewerThemeKeys.ShadowBrush = "BroadsideViewerShadowBrush" -> string!
 static readonly Broadside.Viewer.Wpf.PdfToolbar.ItemTemplateSelectorProperty -> System.Windows.DependencyProperty!
 static readonly Broadside.Viewer.Wpf.PdfToolbar.OptionsProperty -> System.Windows.DependencyProperty!
 static readonly Broadside.Viewer.Wpf.PdfToolbar.ViewerProperty -> System.Windows.DependencyProperty!

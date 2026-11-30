@@ -29,19 +29,9 @@ internal sealed class ViewerController : IDisposable
 {
     internal static readonly TimeSpan FrameBudget = TimeSpan.FromMilliseconds(8);
     internal static readonly TimeSpan LongPress = TimeSpan.FromMilliseconds(500);
-    internal static readonly Color LightBackground = Color.FromRgb(0xE8, 0xE8, 0xEC);
-    internal static readonly Color DarkBackground = Color.FromRgb(0x2B, 0x2B, 0x2B);
     private static readonly TimeSpan IdleFrame = TimeSpan.FromMilliseconds(4);
     private static readonly TimeSpan RelayoutInterval = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan ClickInterval = TimeSpan.FromMilliseconds(350);
-    private static readonly IBrush LightBackgroundBrush = new ImmutableSolidColorBrush(LightBackground);
-    private static readonly IBrush DarkBackgroundBrush = new ImmutableSolidColorBrush(DarkBackground);
-    private static readonly IBrush ShadowBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x28, 0, 0, 0));
-    private static readonly IBrush SelectionBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x55, 0x33, 0x7A, 0xFF));
-    private static readonly IBrush MatchBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x66, 0xFF, 0xD0, 0x00));
-    private static readonly IBrush CurrentMatchBrush = new ImmutableSolidColorBrush(Color.FromArgb(0x99, 0xFF, 0x8C, 0x00));
-    private static readonly ImmutableSolidColorBrush HandleBrush = new ImmutableSolidColorBrush(Color.FromRgb(0x33, 0x7A, 0xFF));
-    private static readonly ImmutableSolidColorBrush ChromeBrush = new ImmutableSolidColorBrush(Color.FromArgb(0xC0, 0x33, 0x7A, 0xFF));
     private const double ClickSlop = 6;
     private const double TouchSlop = 10;
     private const double HandleReach = 28;
@@ -49,6 +39,8 @@ internal sealed class ViewerController : IDisposable
     private const DisplayLayers OverlayLayers = DisplayLayers.Annotations | DisplayLayers.FormFields;
     private const DisplayLayers AllLayers = DisplayLayers.Content | OverlayLayers;
 
+    private ViewerTheme? _theme;
+    private ThemeBrushes _brushes = new(ViewerTheme.Light);
     private readonly IViewerHost _host;
     private readonly SynchronizationContext? _ui;
     private readonly TimeProvider _time;
@@ -191,6 +183,26 @@ internal sealed class ViewerController : IDisposable
 
     /// <summary>Gets whether the open document draws with the dark-mode color filter (dark paper and surroundings).</summary>
     public bool IsDark => _session?.ColorFilter == ColorFilter.DarkMode;
+
+    /// <summary>
+    /// Gets or sets the app's theme (<see cref="ViewerOptions.Theme"/>), or <see langword="null"/> for Light, or Dark under smart dark
+    /// mode (#665). A change shows on the next paint.
+    /// </summary>
+    public ViewerTheme? Theme
+    {
+        get => _theme;
+        set
+        {
+            if (!Equals(_theme, value))
+            {
+                _theme = value;
+                _host.RequestPaint();
+            }
+        }
+    }
+
+    /// <summary>Gets the theme the view draws with now: the app's, or Light or Dark by the color filter.</summary>
+    public ViewerTheme EffectiveTheme => ViewerTheme.Resolve(_theme, IsDark);
 
     // ---- Documents ----
 
@@ -1429,8 +1441,8 @@ internal sealed class ViewerController : IDisposable
     /// </summary>
     public void Draw(DrawingContext context, Size size)
     {
-        bool dark = IsDark;
-        context.FillRectangle(dark ? DarkBackgroundBrush : LightBackgroundBrush, new Rect(size));
+        ThemeBrushes brushes = UseTheme();
+        context.FillRectangle(brushes.Background, new Rect(size));
         if (_zoom is null || _input is null)
         {
             return;
@@ -1446,7 +1458,6 @@ internal sealed class ViewerController : IDisposable
         }
 
         ReadOnlySpan<FramePart> parts = _parts.AsSpan(0, count);
-        IBrush paper = dark ? Brushes.Black : Brushes.White;
 
         // Device pixels from here on: tiles are drawn one bitmap pixel per device pixel when sharp, scaled when not.
         using (context.PushTransform(Matrix.CreateScale(1 / _ratio, 1 / _ratio)))
@@ -1457,8 +1468,8 @@ internal sealed class ViewerController : IDisposable
                 if (part.Kind == FramePartKind.Paper)
                 {
                     Rect r = ToRect(part.Destination);
-                    context.FillRectangle(ShadowBrush, r.Inflate(_ratio));
-                    context.FillRectangle(paper, r);
+                    context.FillRectangle(brushes.Shadow, r.Inflate(_ratio));
+                    context.FillRectangle(brushes.Paper, r);
                 }
                 else if ((part.Tile.Layers & DisplayLayers.Content) != 0 && Surface.TryGetImage(part.Tile, out AvaloniaBitmap? image))
                 {
@@ -1499,6 +1510,18 @@ internal sealed class ViewerController : IDisposable
                 DrawChrome(context, focused, layout, viewport, 2);
             }
         }
+    }
+
+    // The theme's brushes (#665), made again only when the theme in force changes.
+    private ThemeBrushes UseTheme()
+    {
+        ViewerTheme theme = EffectiveTheme;
+        if (!ReferenceEquals(theme, _brushes.Theme))
+        {
+            _brushes = new ThemeBrushes(theme);
+        }
+
+        return _brushes;
     }
 
     private static void DrawTile(DrawingContext context, AvaloniaBitmap image, in LayoutRectangle destination)
@@ -1548,7 +1571,7 @@ internal sealed class ViewerController : IDisposable
 
             for (int i = 0; i < quads; i++)
             {
-                FillQuad(context, MatchBrush, layout, viewport, page.PageIndex, _quads[i]);
+                FillQuad(context, _brushes.SearchMatch, layout, viewport, page.PageIndex, _quads[i]);
             }
         }
 
@@ -1556,7 +1579,7 @@ internal sealed class ViewerController : IDisposable
         {
             foreach (Quad quad in current.Quads)
             {
-                FillQuad(context, CurrentMatchBrush, layout, viewport, current.PageIndex, quad);
+                FillQuad(context, _brushes.CurrentMatch, layout, viewport, current.PageIndex, quad);
             }
         }
     }
@@ -1586,7 +1609,7 @@ internal sealed class ViewerController : IDisposable
             for (int i = 0; i < quads; i++)
             {
                 Quad quad = _quads[i];
-                (Point a, Point b, Point c, Point d) = FillQuad(context, SelectionBrush, layout, viewport, page.PageIndex, quad);
+                (Point a, Point b, Point c, Point d) = FillQuad(context, _brushes.Selection, layout, viewport, page.PageIndex, quad);
                 if (page.PageIndex == start.PageIndex && i == 0)
                 {
                     DrawHandle(context, d, a);
@@ -1671,14 +1694,14 @@ internal sealed class ViewerController : IDisposable
     {
         // A stem along the selection's edge with a knob below it (touch only: a mouse drags the text itself).
         double radius = HandleRadius * _ratio;
-        context.DrawLine(new ImmutablePen(HandleBrush, 2 * _ratio), top, bottom);
-        context.DrawEllipse(HandleBrush, null, new Point(bottom.X, bottom.Y + radius), radius, radius);
+        context.DrawLine(new ImmutablePen(_brushes.Accent, 2 * _ratio), top, bottom);
+        context.DrawEllipse(_brushes.Accent, null, new Point(bottom.X, bottom.Y + radius), radius, radius);
     }
 
     private void DrawChrome(DrawingContext context, AnnotationTarget target, PageLayout layout, in Viewport viewport, double width)
     {
         LayoutRectangle box = _annotations!.GetScreenRectangle(target, layout, viewport);
-        context.DrawRectangle(null, new ImmutablePen(ChromeBrush, width * _ratio), ToRect(box).Inflate(_ratio));
+        context.DrawRectangle(null, new ImmutablePen(_brushes.Frame, width * _ratio), ToRect(box).Inflate(_ratio));
     }
 
     private bool TryBeginHandleDrag(double x, double y)
@@ -2048,6 +2071,31 @@ internal sealed class ViewerController : IDisposable
         Close();
         _disposed = true;
         _closing.Dispose();
+    }
+
+    /// <summary>A theme's colors as the brushes the frame is drawn with.</summary>
+    private sealed class ThemeBrushes(ViewerTheme theme)
+    {
+        public ViewerTheme Theme { get; } = theme;
+
+        public IBrush Background { get; } = Brush(theme.Background);
+
+        public IBrush Paper { get; } = Brush(theme.Paper);
+
+        public IBrush Shadow { get; } = Brush(theme.Shadow);
+
+        public IBrush Selection { get; } = Brush(theme.Selection);
+
+        public IBrush SearchMatch { get; } = Brush(theme.SearchMatch);
+
+        public IBrush CurrentMatch { get; } = Brush(theme.CurrentMatch);
+
+        public ImmutableSolidColorBrush Accent { get; } = Brush(theme.Accent);
+
+        // A selected or focused annotation's frame: the accent, a little translucent.
+        public ImmutableSolidColorBrush Frame { get; } = Brush(ViewerTheme.WithAlpha(theme.Accent, 0xC0));
+
+        public static ImmutableSolidColorBrush Brush(uint argb) => new(Color.FromUInt32(argb));
     }
 }
 

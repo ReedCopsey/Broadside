@@ -77,7 +77,7 @@ public sealed class ViewerFeatureTests
         Assert.Equal(misses, session.Document.CacheStatistics.DisplayLists.Misses);
         using (SKBitmap frame = shell.Draw())
         {
-            Assert.Equal(ViewerFrame.DarkBackground, frame.GetPixel(1, 1));
+            Assert.Equal(new SKColor(ViewerTheme.Dark.Background), frame.GetPixel(1, 1));
             LayoutRectangle page = shell.Layout.PageToViewport(shell.Viewport, 0, shell.Layout.GetPageMetrics(0).CropBox);
             int black = 0;
             int white = 0;
@@ -102,7 +102,7 @@ public sealed class ViewerFeatureTests
         shell.Controller.SetColorFilter(ColorFilter.None);
         await shell.SettleAsync();
         using SKBitmap light = shell.Draw();
-        Assert.Equal(ViewerFrame.Background, light.GetPixel(1, 1));
+        Assert.Equal(new SKColor(ViewerTheme.Light.Background), light.GetPixel(1, 1));
     });
 
     [Fact]

@@ -79,10 +79,11 @@ public sealed partial class PdfView
 
         var dialog = new ContentDialog
         {
-            Title = confirmation.Title,
-            Content = new TextBlock { Text = confirmation.Message, TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap },
-            PrimaryButtonText = "Apply",
-            CloseButtonText = "Cancel",
+            Title = confirmation.TitleFor(Viewer.Strings, Viewer.Culture),
+            Content = new TextBlock { Text = confirmation.MessageFor(Viewer.Strings, Viewer.Culture), TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap },
+            PrimaryButtonText = Text("common.apply"),
+            CloseButtonText = Text("common.cancel"),
+            FlowDirection = Viewer.IsRightToLeft() ? Microsoft.UI.Xaml.FlowDirection.RightToLeft : Microsoft.UI.Xaml.FlowDirection.LeftToRight,
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = root,
         };

@@ -155,6 +155,20 @@ Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect) -> Broadside.
 Broadside.PdfPage.AddRedactAnnotation(Broadside.PdfRectangle rect, Broadside.PdfRedactionOptions! options) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfQuadrilateral>! quadrilaterals) -> Broadside.Annotations.PdfRedactAnnotation!
 Broadside.PdfPage.AddRedactAnnotation(System.Collections.Generic.IReadOnlyList<Broadside.Annotations.PdfQuadrilateral>! quadrilaterals, Broadside.PdfRedactionOptions! options) -> Broadside.Annotations.PdfRedactAnnotation!
+Broadside.PdfPage.AddReply(Broadside.Annotations.PdfMarkupAnnotation! parent, string! text, Broadside.Annotations.PdfAnnotationOptions? options = null) -> Broadside.Annotations.PdfTextAnnotation!
+Broadside.PdfPage.AddState(Broadside.Annotations.PdfMarkupAnnotation! parent, Broadside.Annotations.PdfAnnotationStateModel model, string! state, Broadside.Annotations.PdfAnnotationOptions? options = null) -> Broadside.Annotations.PdfTextAnnotation!
+Broadside.Annotations.PdfAnnotationStateModel
+Broadside.Annotations.PdfAnnotationStateModel.Marked = 0 -> Broadside.Annotations.PdfAnnotationStateModel
+Broadside.Annotations.PdfAnnotationStateModel.Review = 1 -> Broadside.Annotations.PdfAnnotationStateModel
+Broadside.Annotations.PdfAnnotationStates
+const Broadside.Annotations.PdfAnnotationStates.Accepted = "Accepted" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Cancelled = "Cancelled" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Completed = "Completed" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Marked = "Marked" -> string!
+const Broadside.Annotations.PdfAnnotationStates.None = "None" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Rejected = "Rejected" -> string!
+const Broadside.Annotations.PdfAnnotationStates.Unmarked = "Unmarked" -> string!
+static Broadside.Annotations.PdfAnnotationStates.GetModel(string? state) -> Broadside.Annotations.PdfAnnotationStateModel?
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>! areas) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>! areas, Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
 Broadside.PdfRedactionImageMode

@@ -101,7 +101,7 @@ internal sealed record VersionedFeature(string Name, string Clause, PdfVersion M
 /// <item><term><see cref="AnnotationBorderStyle"/></term><description>1.2 (§12.5.4, Table 168, <c>BS</c>)</description></item>
 /// <item><term><see cref="AnnotationTypes13"/></term><description>1.3 (§12.5.6.1, Table 171: FreeText, Line, Square, Circle, Highlight, Underline, StrikeOut, Stamp, Ink, Popup)</description></item>
 /// <item><term><see cref="AnnotationTypes14"/></term><description>1.4 (Table 171, Squiggly; Table 166, <c>NM</c>; Tables 178, 180 and 181, <c>IC</c>)</description></item>
-/// <item><term><see cref="AnnotationTypes15"/></term><description>1.5 (Table 171, Polygon and PolyLine; Table 172, <c>Subj</c> and <c>CreationDate</c>)</description></item>
+/// <item><term><see cref="AnnotationTypes15"/></term><description>1.5 (Table 171, Polygon and PolyLine; Table 172, <c>Subj</c>, <c>CreationDate</c> and <c>IRT</c>; Table 175, <c>State</c> and <c>StateModel</c>)</description></item>
 /// <item><term><see cref="RedactAnnotation"/></term><description>1.7 (§12.5.6.23, Table 195)</description></item>
 /// <item><term><see cref="PageBoundaries"/></term><description>1.3 (§7.7.3.3, Table 31, <c>BleedBox</c>, <c>TrimBox</c>, <c>ArtBox</c>)</description></item>
 /// <item><term><see cref="RenderingIntentOperator"/></term><description>1.1 (§8.4.4, Table 56, <c>ri</c>)</description></item>
@@ -312,10 +312,13 @@ internal static class VersionedFeatures
         "ISO 32000-2 §12.5.6.1, Table 171; §12.5.2, Table 166; Tables 178, 180 and 181",
         Pdf14);
 
-    /// <summary>Gets the Polygon, PolyLine and Caret annotation types and a markup annotation's subject and creation date (<c>Subj</c>, <c>CreationDate</c>): PDF 1.5.</summary>
+    /// <summary>
+    /// Gets the Polygon, PolyLine and Caret annotation types, a markup annotation's subject, creation date and reply target
+    /// (<c>Subj</c>, <c>CreationDate</c>, <c>IRT</c>) and a text annotation's state (<c>State</c>, <c>StateModel</c>): PDF 1.5.
+    /// </summary>
     public static VersionedFeature AnnotationTypes15 { get; } = new(
-        "a Polygon, PolyLine or Caret annotation, or a markup annotation's subject or creation date (Subj, CreationDate)",
-        "ISO 32000-2 §12.5.6.1, Table 171; §12.5.6.2, Table 172",
+        "a Polygon, PolyLine or Caret annotation, a markup annotation's subject, creation date or reply target (Subj, CreationDate, IRT), or an annotation state (State, StateModel)",
+        "ISO 32000-2 §12.5.6.1, Table 171; §12.5.6.2, Table 172; §12.5.6.3, Table 174; §12.5.6.4, Table 175",
         Pdf15);
 
     /// <summary>Gets the Redact annotation type: PDF 1.7.</summary>

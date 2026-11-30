@@ -66,6 +66,10 @@ Broadside.Viewer.WinUI.PdfAnnotationsPanel.Sidebar.get -> Broadside.Viewer.Viewe
 Broadside.Viewer.WinUI.PdfAnnotationsPanel.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.WinUI.PdfAnnotationsPanel.Viewer.set -> void
 Broadside.Viewer.WinUI.PdfAnnotationsPanel.Count.get -> int
+Broadside.Viewer.WinUI.PdfAnnotationsPanel.CommentAuthor.get -> string?
+Broadside.Viewer.WinUI.PdfAnnotationsPanel.CommentAuthor.set -> void
+Broadside.Viewer.WinUI.PdfAnnotationsPanel.OpenThread.get -> Broadside.Viewer.CommentThread?
+Broadside.Viewer.WinUI.PdfAnnotationsPanel.ThreadCount.get -> int
 static readonly Broadside.Viewer.WinUI.PdfAnnotationsPanel.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
 Broadside.Viewer.WinUI.PdfSidebar
 Broadside.Viewer.WinUI.PdfSidebar.PdfSidebar() -> void
@@ -74,6 +78,8 @@ Broadside.Viewer.WinUI.PdfSidebar.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
 Broadside.Viewer.WinUI.PdfSidebar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.WinUI.PdfSidebar.Viewer.set -> void
 Broadside.Viewer.WinUI.PdfSidebar.AttachmentOpening -> System.EventHandler<Broadside.Viewer.AttachmentOpeningEventArgs!>?
+Broadside.Viewer.WinUI.PdfSidebar.CommentAuthor.get -> string?
+Broadside.Viewer.WinUI.PdfSidebar.CommentAuthor.set -> void
 Broadside.Viewer.WinUI.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.WinUI.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.WinUI.PdfSidebar.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!

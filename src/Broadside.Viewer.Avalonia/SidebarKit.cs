@@ -93,7 +93,7 @@ internal static class SidebarKit
 
     public static SidebarThumbnailSlot Thumbnail(string label, Action click) => new(label, click);
 
-    public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit) => new(automationId, placeholder, submit);
+    public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit, string go = "Find") => new(automationId, placeholder, submit, go);
 
     public static SidebarTabs Tabs(IReadOnlyList<(string Name, string AutomationId, Control Content)> tabs) => new(tabs);
 
@@ -159,12 +159,12 @@ internal sealed class SidebarThumbnailSlot
     public void SetCurrent(bool current) => _label.FontWeight = current ? FontWeight.Bold : FontWeight.Normal;
 }
 
-/// <summary>A text box that submits on Enter and with a Find button.</summary>
+/// <summary>A text box that submits on Enter and with a button (Find by default).</summary>
 internal sealed class SidebarQueryBox
 {
     private readonly TextBox _box;
 
-    public SidebarQueryBox(string automationId, string placeholder, Action<string> submit)
+    public SidebarQueryBox(string automationId, string placeholder, Action<string> submit, string go = "Find")
     {
         _box = new TextBox { PlaceholderText = placeholder };
         AutomationProperties.SetAutomationId(_box, automationId);
@@ -177,7 +177,7 @@ internal sealed class SidebarQueryBox
                 e.Handled = true;
             }
         };
-        var find = (Button)SidebarKit.Button("Find", automationId + "-go", () => submit(Text), small: true);
+        var find = (Button)SidebarKit.Button(go, automationId + "-go", () => submit(Text), small: true);
         var dock = new DockPanel();
         DockPanel.SetDock(find, Dock.Right);
         dock.Children.Add(find);

@@ -62,7 +62,11 @@ Broadside.Viewer.Blazor.PdfLayersPanel.Viewer.get -> Broadside.Viewer.IDocumentV
 Broadside.Viewer.Blazor.PdfLayersPanel.Viewer.set -> void
 Broadside.Viewer.Blazor.PdfAnnotationsPanel
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.PdfAnnotationsPanel() -> void
+Broadside.Viewer.Blazor.PdfAnnotationsPanel.CommentAuthor.get -> string?
+Broadside.Viewer.Blazor.PdfAnnotationsPanel.CommentAuthor.set -> void
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.Dispose() -> void
+Broadside.Viewer.Blazor.PdfAnnotationsPanel.OpenThread.get -> Broadside.Viewer.CommentThread?
+Broadside.Viewer.Blazor.PdfAnnotationsPanel.ThreadCount.get -> int
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.Model.get -> Broadside.Viewer.ViewerSidebar?
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.Model.set -> void
 Broadside.Viewer.Blazor.PdfAnnotationsPanel.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
@@ -78,6 +82,8 @@ Broadside.Viewer.Blazor.PdfSidebar.AttachmentOpening.get -> Microsoft.AspNetCore
 Broadside.Viewer.Blazor.PdfSidebar.AttachmentOpening.set -> void
 Broadside.Viewer.Blazor.PdfSidebar.Class.get -> string?
 Broadside.Viewer.Blazor.PdfSidebar.Class.set -> void
+Broadside.Viewer.Blazor.PdfSidebar.CommentAuthor.get -> string?
+Broadside.Viewer.Blazor.PdfSidebar.CommentAuthor.set -> void
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanel.set -> void
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.SidebarPanels>

@@ -946,6 +946,27 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         return true;
     }
 
+    /// <summary>
+    /// Changes a loaded page's comments (replies, states, their text) through <paramref name="change"/>, recorded in <see cref="History"/>
+    /// as one step named <paramref name="stepName"/>; re-reads the page and redraws <paramref name="area"/>. Returns what the change
+    /// returns: an annotation it added, or <see langword="null"/>.
+    /// </summary>
+    internal PdfAnnotation? EditComments(int pageIndex, string stepName, PdfRectangle? area, Func<PdfPage, PdfAnnotation?> change)
+    {
+        PdfPage page = PageOf(pageIndex);
+        PdfAnnotation? added;
+        using (Session.BeginEdit())
+        {
+            CosSnapshot? before = CapturePage(page);
+            added = change(page);
+            RecordPage(stepName, before, page, area, added is null ? [] : [added.Dictionary]);
+        }
+
+        Reload(pageIndex, page);
+        Invalidate(new PageInvalidatedEventArgs(pageIndex, area, DisplayLayers.Annotations));
+        return added;
+    }
+
     // ---- Internals ----
 
     private static bool CanEdit(in Entry entry) =>

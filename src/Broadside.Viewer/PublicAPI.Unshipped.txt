@@ -156,6 +156,43 @@ Broadside.Viewer.AnnotationListItem.Target.get -> Broadside.Viewer.AnnotationTar
 Broadside.Viewer.AnnotationListItem.Target.init -> void
 Broadside.Viewer.AnnotationListItem.Text.get -> string?
 Broadside.Viewer.AnnotationListItem.Text.init -> void
+Broadside.Viewer.CommentEditing
+Broadside.Viewer.CommentEditing.Author.get -> string?
+Broadside.Viewer.CommentEditing.CommentEditing(Broadside.Viewer.AnnotationLayer! layer, string? author = null) -> void
+Broadside.Viewer.CommentEditing.Delete(Broadside.Viewer.CommentItem! comment) -> bool
+Broadside.Viewer.CommentEditing.EditText(Broadside.Viewer.CommentItem! comment, string! text) -> bool
+Broadside.Viewer.CommentEditing.Layer.get -> Broadside.Viewer.AnnotationLayer!
+Broadside.Viewer.CommentEditing.Read(Broadside.Viewer.AnnotationTarget root) -> Broadside.Viewer.CommentThread!
+Broadside.Viewer.CommentEditing.Reply(Broadside.Viewer.AnnotationTarget parent, string! text) -> Broadside.Annotations.PdfTextAnnotation?
+Broadside.Viewer.CommentEditing.SetReviewState(Broadside.Viewer.AnnotationTarget parent, string! state) -> Broadside.Annotations.PdfTextAnnotation?
+Broadside.Viewer.CommentItem
+Broadside.Viewer.CommentItem.Annotation.get -> Broadside.Annotations.PdfAnnotation!
+Broadside.Viewer.CommentItem.Annotation.init -> void
+Broadside.Viewer.CommentItem.Author.get -> string?
+Broadside.Viewer.CommentItem.Author.init -> void
+Broadside.Viewer.CommentItem.CommentItem(Broadside.Annotations.PdfAnnotation! Annotation, int PageIndex, Broadside.Viewer.AnnotationTarget? Target, string? Author, string? Text, string? RichText, Broadside.PdfDate? Created, Broadside.PdfDate? Modified, bool IsMine) -> void
+Broadside.Viewer.CommentItem.Created.get -> Broadside.PdfDate?
+Broadside.Viewer.CommentItem.Created.init -> void
+Broadside.Viewer.CommentItem.IsMine.get -> bool
+Broadside.Viewer.CommentItem.IsMine.init -> void
+Broadside.Viewer.CommentItem.Modified.get -> Broadside.PdfDate?
+Broadside.Viewer.CommentItem.Modified.init -> void
+Broadside.Viewer.CommentItem.PageIndex.get -> int
+Broadside.Viewer.CommentItem.PageIndex.init -> void
+Broadside.Viewer.CommentItem.RichText.get -> string?
+Broadside.Viewer.CommentItem.RichText.init -> void
+Broadside.Viewer.CommentItem.Target.get -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.CommentItem.Target.init -> void
+Broadside.Viewer.CommentItem.Text.get -> string?
+Broadside.Viewer.CommentItem.Text.init -> void
+Broadside.Viewer.CommentThread
+Broadside.Viewer.CommentThread.Items.get -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.CommentItem!>!
+Broadside.Viewer.CommentThread.ReviewState.get -> string?
+Broadside.Viewer.CommentThread.Root.get -> Broadside.Viewer.AnnotationTarget
+Broadside.Viewer.CommentThread.StatesByAuthor.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static Broadside.Viewer.CommentThread.FindRoot(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.AnnotationTarget target) -> Broadside.Viewer.AnnotationTarget?
+static Broadside.Viewer.CommentThread.IsRoot(Broadside.Annotations.PdfAnnotation! annotation) -> bool
+static Broadside.Viewer.CommentThread.Read(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.AnnotationTarget root, string? author = null) -> Broadside.Viewer.CommentThread!
 Broadside.Viewer.AttachmentAction
 Broadside.Viewer.AttachmentAction.Open = 0 -> Broadside.Viewer.AttachmentAction
 Broadside.Viewer.AttachmentAction.Save = 1 -> Broadside.Viewer.AttachmentAction

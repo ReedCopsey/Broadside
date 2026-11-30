@@ -314,6 +314,117 @@
   <data name="common.show" xml:space="preserve">
     <value>Show</value>
   </data>
+  <data name="design.alignment" xml:space="preserve">
+    <value>Alignment</value>
+  </data>
+  <data name="design.alignment.center" xml:space="preserve">
+    <value>Center</value>
+  </data>
+  <data name="design.alignment.left" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="design.alignment.right" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="design.borderWidth" xml:space="preserve">
+    <value>Border width</value>
+  </data>
+  <data name="design.choices" xml:space="preserve">
+    <value>Choices (one per line)</value>
+  </data>
+  <data name="design.defaultCaption" xml:space="preserve">
+    <value>Button</value>
+  </data>
+  <data name="design.defaultValue" xml:space="preserve">
+    <value>Default value</value>
+  </data>
+  <data name="design.duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="design.error.exportValue" xml:space="preserve">
+    <value>An export value cannot be empty.</value>
+  </data>
+  <data name="design.error.failed" xml:space="preserve">
+    <value>The change could not be made: {0}</value>
+  </data>
+  <data name="design.error.hierarchy" xml:space="preserve">
+    <value>A field keeps its parent: change only the last part of its name.</value>
+  </data>
+  <data name="design.error.name" xml:space="preserve">
+    <value>Another field already has that name.</value>
+  </data>
+  <data name="design.error.readOnly" xml:space="preserve">
+    <value>The document's permissions do not allow changing its form.</value>
+  </data>
+  <data name="design.error.signed" xml:space="preserve">
+    <value>A signed signature field cannot be moved, resized, deleted or edited.</value>
+  </data>
+  <data name="design.error.xfa" xml:space="preserve">
+    <value>This form is an XFA form: its fields cannot be designed without breaking it.</value>
+  </data>
+  <data name="design.exportValue" xml:space="preserve">
+    <value>Export value</value>
+  </data>
+  <data name="design.fontSize" xml:space="preserve">
+    <value>Font size (0 = auto)</value>
+  </data>
+  <data name="design.hidden" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="design.kind.checkBox" xml:space="preserve">
+    <value>Check box</value>
+  </data>
+  <data name="design.kind.comboBox" xml:space="preserve">
+    <value>Combo box</value>
+  </data>
+  <data name="design.kind.listBox" xml:space="preserve">
+    <value>List box</value>
+  </data>
+  <data name="design.kind.multilineText" xml:space="preserve">
+    <value>Multi-line text field</value>
+  </data>
+  <data name="design.kind.pushButton" xml:space="preserve">
+    <value>Button</value>
+  </data>
+  <data name="design.kind.radioGroup" xml:space="preserve">
+    <value>Radio buttons</value>
+  </data>
+  <data name="design.kind.signature" xml:space="preserve">
+    <value>Signature field</value>
+  </data>
+  <data name="design.kind.text" xml:space="preserve">
+    <value>Text field</value>
+  </data>
+  <data name="design.maxLength" xml:space="preserve">
+    <value>Maximum length</value>
+  </data>
+  <data name="design.name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="design.off" xml:space="preserve">
+    <value>Fill form</value>
+  </data>
+  <data name="design.pane.empty" xml:space="preserve">
+    <value>Select a field to edit its properties.</value>
+  </data>
+  <data name="design.pane.title" xml:space="preserve">
+    <value>Field properties</value>
+  </data>
+  <data name="design.readOnly" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="design.required" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="design.select" xml:space="preserve">
+    <value>Select fields</value>
+  </data>
+  <data name="design.tooltip" xml:space="preserve">
+    <value>Tooltip</value>
+  </data>
+  <data name="design.warning.locked" xml:space="preserve">
+    <value>A signature locks this field: changing it invalidates that signature.</value>
+  </data>
   <data name="files.dataFilter" xml:space="preserve">
     <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>
   </data>
@@ -404,6 +515,9 @@
   <data name="history.deleteAnnotation" xml:space="preserve">
     <value>Delete annotation</value>
   </data>
+  <data name="history.deleteField" xml:space="preserve">
+    <value>Delete field</value>
+  </data>
   <data name="history.deletePage" xml:space="preserve">
     <value>Delete page</value>
   </data>
@@ -416,6 +530,9 @@
   <data name="history.drawInk" xml:space="preserve">
     <value>Draw ink</value>
   </data>
+  <data name="history.duplicateField" xml:space="preserve">
+    <value>Duplicate field</value>
+  </data>
   <data name="history.editAnnotation" xml:space="preserve">
     <value>Edit annotation</value>
   </data>
@@ -424,6 +541,9 @@
   </data>
   <data name="history.editField" xml:space="preserve">
     <value>Edit field</value>
+  </data>
+  <data name="history.editFieldProperties" xml:space="preserve">
+    <value>Edit field properties</value>
   </data>
   <data name="history.erase" xml:space="preserve">
     <value>Erase</value>
@@ -446,17 +566,26 @@
   <data name="history.moveAnnotation" xml:space="preserve">
     <value>Move annotation</value>
   </data>
+  <data name="history.moveField" xml:space="preserve">
+    <value>Move field</value>
+  </data>
   <data name="history.movePage" xml:space="preserve">
     <value>Move page</value>
   </data>
   <data name="history.movePages" xml:space="preserve">
     <value>Move pages</value>
   </data>
+  <data name="history.placeField" xml:space="preserve">
+    <value>Add field</value>
+  </data>
   <data name="history.reply" xml:space="preserve">
     <value>Reply</value>
   </data>
   <data name="history.resetForm" xml:space="preserve">
     <value>Reset form</value>
+  </data>
+  <data name="history.resizeField" xml:space="preserve">
+    <value>Resize field</value>
   </data>
   <data name="history.rotatePage" xml:space="preserve">
     <value>Rotate page</value>
@@ -1183,6 +1312,12 @@
   </data>
   <data name="toolbar.download.toolTip" xml:space="preserve">
     <value>Download the document</value>
+  </data>
+  <data name="toolbar.formDesign" xml:space="preserve">
+    <value>Design form</value>
+  </data>
+  <data name="toolbar.formDesign.toolTip" xml:space="preserve">
+    <value>Fill the form, or place, move and edit its fields</value>
   </data>
   <data name="toolbar.layout" xml:space="preserve">
     <value>Page layout</value>

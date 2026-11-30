@@ -103,6 +103,14 @@ Broadside.Viewer.Wpf.PdfView.Redaction.get -> Broadside.Viewer.RedactionSession?
 Broadside.Viewer.Wpf.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
 Broadside.Viewer.Wpf.PdfView.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Wpf.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Wpf.PdfFormDesignerPane
+Broadside.Viewer.Wpf.PdfFormDesignerPane.Apply() -> bool
+Broadside.Viewer.Wpf.PdfFormDesignerPane.PdfFormDesignerPane() -> void
+Broadside.Viewer.Wpf.PdfFormDesignerPane.Shown.get -> Broadside.Viewer.FormFieldProperties?
+Broadside.Viewer.Wpf.PdfFormDesignerPane.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Wpf.PdfFormDesignerPane.Viewer.set -> void
+Broadside.Viewer.Wpf.PdfView.FormDesigner.get -> Broadside.Viewer.FormDesigner?
+static readonly Broadside.Viewer.Wpf.PdfFormDesignerPane.ViewerProperty -> System.Windows.DependencyProperty!
 Broadside.Viewer.Wpf.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.Wpf.PdfView.ShowSignatureDialog(Broadside.Viewer.SignaturePlacement? placement = null) -> void
 Broadside.Viewer.Wpf.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!

@@ -78,6 +78,14 @@ public static class ViewerCommandIds
     /// <remarks>ISO 32000-2 §12.7.8; Adobe XFDF 3.0 (ISO 19444-1).</remarks>
     public const string DataExport = "data.export";
 
+    /// <summary>
+    /// Design form: fill the form, select fields, or place a field of one of the <see cref="FormFieldKind"/> values (a
+    /// <see cref="ViewerChoiceCommand"/> over the view's <see cref="IDocumentViewer.FormDesigner"/>). Not in <see cref="All"/>: an app
+    /// that designs forms adds it (<see cref="Design"/>). Enabled when the view has a form designer.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.7. Issue #678.</remarks>
+    public const string FormDesign = "form.design";
+
     /// <summary>Gets every built-in identifier of the default toolbar, in the default order.</summary>
     public static IReadOnlyList<string> All { get; } =
         [PagePrevious, PageNext, PageNumber, ZoomOut, ZoomIn, ZoomMode, LayoutMode, Rotate, Search, DarkMode];
@@ -102,4 +110,11 @@ public static class ViewerCommandIds
     /// </summary>
     /// <remarks>Issue #663.</remarks>
     public static IReadOnlyList<string> Data { get; } = [DataImport, DataExport];
+
+    /// <summary>
+    /// Gets the built-in form design command, <see cref="FormDesign"/>: left out of the default toolbar, and accepted by
+    /// <see cref="ViewerToolbarOptions.WithItems"/> and <see cref="ViewerToolbar.CreateBuiltIn"/>.
+    /// </summary>
+    /// <remarks>Issue #678.</remarks>
+    public static IReadOnlyList<string> Design { get; } = [FormDesign];
 }

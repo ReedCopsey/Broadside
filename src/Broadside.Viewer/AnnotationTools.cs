@@ -133,6 +133,9 @@ public sealed partial class AnnotationTools
     /// <summary>Raised when the gesture's preview changes or ends: draw <see cref="AnnotationToolPreviewEventArgs.Preview"/> over the frame.</summary>
     public event EventHandler<AnnotationToolPreviewEventArgs>? PreviewChanged;
 
+    /// <summary>Gets the layer the tools add annotations to.</summary>
+    internal AnnotationLayer Layer => _layer;
+
     /// <summary>Gets the names of the standard rubber stamps (Table 184), for a stamp picker.</summary>
     /// <remarks>ISO 32000-2 §12.5.6.12, Table 184 (<c>Name</c>).</remarks>
     public static IReadOnlyList<string> StandardStampNames { get; } =
@@ -1199,7 +1202,7 @@ public sealed partial class AnnotationTools
     internal static bool ForbidsAnnotations(PdfDocument document) =>
         (document.Permissions & PdfPermissions.Annotate) == 0 || CertificationForbidsAnnotations(document);
 
-    private static bool CertificationForbidsAnnotations(PdfDocument document)
+    internal static bool CertificationForbidsAnnotations(PdfDocument document)
     {
         // Table 263: a certification signature named by the catalog's Perms; Table 257: its DocMDP reference's P (default 2), where only
         // 3 permits annotations.

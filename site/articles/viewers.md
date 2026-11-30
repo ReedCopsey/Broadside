@@ -285,6 +285,24 @@ Each tool remembers its own style (`GetToolStyle`, `SetToolStyle`). Shift constr
 
 Free text is placed at a default size on a tap or the size you drag, and its text is typed in place: the view opens its field editor over the box, in the box's font size, color and justification. A tap with `FreeText` on an existing box, or a double click on one while `AllowAnnotationEditing` is on, edits its text again; `Tools.BeginEdit(target)` does so from code. Focus leaving the editor (or Tab in the browser) commits the text as one undo step, joined to the placement of a new box; Escape cancels, and removes a new box nothing was typed into. `Tools.Editing` describes the edit in progress for a custom shell, which feeds `SetEditText` and ends it with `CommitEdit` or `CancelEdit`. Pressure, custom stamp images and measurement tools are not part of this release.
 
+## Form designer
+
+Every view has `FormDesigner`, a `FormDesigner` over its annotation layer and annotation tools. Set `IsDesigning` and form fields stop taking input: a press on a widget selects it for design, a drag moves it, and eight handles resize it (Shift keeps the aspect ratio). Set `Placing` to a `FormFieldKind` (`Text`, `MultilineText`, `CheckBox`, `RadioGroup`, `ComboBox`, `ListBox`, `PushButton`, `Signature`) and the next rubber band places that field, or a tap places it at a default size; placing names it `Text1`, `Text2`, `CheckBox1` and so on, and creates the document's interactive form on first use. Arrow keys nudge the selected widget by one point (Shift: ten), Delete removes it, and Escape steps back. The toolbar's `ViewerCommandIds.FormDesign` command (in `ViewerCommandIds.Design`, not in the default toolbar) switches between filling the form, selecting fields and placing each kind.
+
+```csharp
+FormDesigner designer = view.FormDesigner!;
+designer.Placing = FormFieldKind.Text;                       // turns design mode on
+AnnotationTarget field = designer.Place(0, new PdfRectangle(72, 700, 272, 724), FormFieldKind.Text, "city")!.Value;
+FormFieldProperties properties = designer.GetProperties(field)!;
+designer.SetProperties(field, properties with { Tooltip = "City", IsRequired = true, MaxLength = 40 });
+designer.Duplicate(field, 0, -30);                           // a radio button joins its group; other fields are copied
+designer.Changed += (_, _) => status.Text = designer.LastError ?? designer.Warning ?? "";
+```
+
+Each shell has a `PdfFormDesignerPane` bound to the view (`Viewer`): it shows the selected field's `FormFieldProperties` (name, tooltip, required, read-only, hidden, font size, border width, alignment, maximum length, choices one per line with `export|shown` for a different export value, export and default values) and applies them, and duplicates or deletes the widget. `SetProperties` maps onto `PdfFieldOptions` semantics and the field flags, then regenerates the widgets' appearances; a name can change its last part only (renaming under another parent is refused), and a name another field has is refused. Deleting the only widget of a field removes the field (`PdfAcroForm.RemoveField`, which also takes it out of the calculation order); deleting one widget of several removes just that one. Every change is one step in the view's `EditHistory`.
+
+Design mode does not start on a form with an XFA resource, since editing the AcroForm under XFA breaks it, or on a document whose permissions withhold annotating. A signed signature field cannot be moved, resized, deleted or edited, and a field a signature locks shows `Warning`. A document whose `NeedAppearances` is true keeps it. Tab order, field scripts (format, validate, calculate) and barcode fields are not part of the designer.
+
 ## Redaction
 
 Every view has a redaction mode: mark content, review the marks, then apply them so the content underneath is really removed. Marks are ordinary Redact annotations, so they undo and redo with Ctrl+Z and Ctrl+Y, move, resize and delete like any other annotation, and survive an ordinary save, so a review can span sessions.

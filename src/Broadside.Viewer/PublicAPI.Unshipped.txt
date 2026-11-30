@@ -571,6 +571,83 @@ Broadside.Viewer.AnnotationToolStyle.Opacity.get -> double
 Broadside.Viewer.AnnotationToolStyle.Opacity.init -> void
 Broadside.Viewer.AnnotationToolStyle.Width.get -> double
 Broadside.Viewer.AnnotationToolStyle.Width.init -> void
+Broadside.Viewer.IDocumentViewer.FormDesigner.get -> Broadside.Viewer.FormDesigner?
+const Broadside.Viewer.ViewerCommandIds.FormDesign = "form.design" -> string!
+static Broadside.Viewer.ViewerCommandIds.Design.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Viewer.FormDesigner
+Broadside.Viewer.FormDesigner.FormDesigner(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.AnnotationTools! tools, Broadside.Viewer.EditHistory? history = null) -> void
+Broadside.Viewer.FormDesigner.Changed -> System.EventHandler?
+Broadside.Viewer.FormDesigner.Layer.get -> Broadside.Viewer.AnnotationLayer!
+Broadside.Viewer.FormDesigner.IsDesigning.get -> bool
+Broadside.Viewer.FormDesigner.IsDesigning.set -> void
+Broadside.Viewer.FormDesigner.Placing.get -> Broadside.Viewer.FormFieldKind?
+Broadside.Viewer.FormDesigner.Placing.set -> void
+Broadside.Viewer.FormDesigner.Selected.get -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.FormDesigner.LastError.get -> string?
+Broadside.Viewer.FormDesigner.Warning.get -> string?
+Broadside.Viewer.FormDesigner.Zoom.get -> double
+Broadside.Viewer.FormDesigner.Zoom.set -> void
+Broadside.Viewer.FormDesigner.Constrain.get -> bool
+Broadside.Viewer.FormDesigner.Constrain.set -> void
+Broadside.Viewer.FormDesigner.GesturePage.get -> int?
+Broadside.Viewer.FormDesigner.PointerDown(in Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.FormDesigner.PointerMove(in Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.FormDesigner.PointerUp(in Broadside.Viewer.PagePoint point) -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.FormDesigner.PointerCancel() -> void
+Broadside.Viewer.FormDesigner.KeyDown(Broadside.Viewer.InputKey key, Broadside.Viewer.InputModifiers modifiers) -> bool
+Broadside.Viewer.FormDesigner.Select(Broadside.Viewer.AnnotationTarget? widget) -> void
+Broadside.Viewer.FormDesigner.GetChromeQuads(Broadside.Viewer.PageLayout! layout, in Broadside.Viewer.Viewport viewport, System.Span<Broadside.Graphics.Quad> destination) -> int
+Broadside.Viewer.FormDesigner.Place(int pageIndex, Broadside.PdfRectangle area, Broadside.Viewer.FormFieldKind kind, string? name = null) -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.FormDesigner.GetKind(Broadside.Viewer.AnnotationTarget widget) -> Broadside.Viewer.FormFieldKind?
+Broadside.Viewer.FormDesigner.GetProperties(Broadside.Viewer.AnnotationTarget widget) -> Broadside.Viewer.FormFieldProperties?
+Broadside.Viewer.FormDesigner.SetProperties(Broadside.Viewer.AnnotationTarget widget, Broadside.Viewer.FormFieldProperties! properties) -> bool
+Broadside.Viewer.FormDesigner.Resize(Broadside.Viewer.AnnotationTarget widget, Broadside.PdfRectangle area) -> bool
+Broadside.Viewer.FormDesigner.Move(Broadside.Viewer.AnnotationTarget widget, double dx, double dy) -> bool
+Broadside.Viewer.FormDesigner.Delete(Broadside.Viewer.AnnotationTarget widget) -> bool
+Broadside.Viewer.FormDesigner.Duplicate(Broadside.Viewer.AnnotationTarget widget, double dx, double dy) -> Broadside.Viewer.AnnotationTarget?
+const Broadside.Viewer.FormDesigner.HandleSize = 8 -> double
+const Broadside.Viewer.FormDesigner.NudgeDistance = 1 -> double
+Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldKind.Text = 0 -> Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldKind.MultilineText = 1 -> Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldKind.CheckBox = 2 -> Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldKind.RadioGroup = 3 -> Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldKind.ComboBox = 4 -> Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldKind.ListBox = 5 -> Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldKind.PushButton = 6 -> Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldKind.Signature = 7 -> Broadside.Viewer.FormFieldKind
+Broadside.Viewer.FormFieldProperties
+Broadside.Viewer.FormFieldProperties.FormFieldProperties(string! Name, string? Tooltip, bool IsRequired, bool IsReadOnly, bool IsHidden, double FontSize, Broadside.Annotations.PdfDeviceColor? TextColor, Broadside.Annotations.PdfDeviceColor? BorderColor, Broadside.Annotations.PdfDeviceColor? Background, double BorderWidth, Broadside.Annotations.PdfTextJustification Alignment, int? MaxLength, System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfChoiceOption!>? Choices, string? ExportValue, string? DefaultValue) -> void
+Broadside.Viewer.FormFieldProperties.Name.get -> string!
+Broadside.Viewer.FormFieldProperties.Name.init -> void
+Broadside.Viewer.FormFieldProperties.Tooltip.get -> string?
+Broadside.Viewer.FormFieldProperties.Tooltip.init -> void
+Broadside.Viewer.FormFieldProperties.IsRequired.get -> bool
+Broadside.Viewer.FormFieldProperties.IsRequired.init -> void
+Broadside.Viewer.FormFieldProperties.IsReadOnly.get -> bool
+Broadside.Viewer.FormFieldProperties.IsReadOnly.init -> void
+Broadside.Viewer.FormFieldProperties.IsHidden.get -> bool
+Broadside.Viewer.FormFieldProperties.IsHidden.init -> void
+Broadside.Viewer.FormFieldProperties.FontSize.get -> double
+Broadside.Viewer.FormFieldProperties.FontSize.init -> void
+Broadside.Viewer.FormFieldProperties.TextColor.get -> Broadside.Annotations.PdfDeviceColor?
+Broadside.Viewer.FormFieldProperties.TextColor.init -> void
+Broadside.Viewer.FormFieldProperties.BorderColor.get -> Broadside.Annotations.PdfDeviceColor?
+Broadside.Viewer.FormFieldProperties.BorderColor.init -> void
+Broadside.Viewer.FormFieldProperties.Background.get -> Broadside.Annotations.PdfDeviceColor?
+Broadside.Viewer.FormFieldProperties.Background.init -> void
+Broadside.Viewer.FormFieldProperties.BorderWidth.get -> double
+Broadside.Viewer.FormFieldProperties.BorderWidth.init -> void
+Broadside.Viewer.FormFieldProperties.Alignment.get -> Broadside.Annotations.PdfTextJustification
+Broadside.Viewer.FormFieldProperties.Alignment.init -> void
+Broadside.Viewer.FormFieldProperties.MaxLength.get -> int?
+Broadside.Viewer.FormFieldProperties.MaxLength.init -> void
+Broadside.Viewer.FormFieldProperties.Choices.get -> System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfChoiceOption!>?
+Broadside.Viewer.FormFieldProperties.Choices.init -> void
+Broadside.Viewer.FormFieldProperties.ExportValue.get -> string?
+Broadside.Viewer.FormFieldProperties.ExportValue.init -> void
+Broadside.Viewer.FormFieldProperties.DefaultValue.get -> string?
+Broadside.Viewer.FormFieldProperties.DefaultValue.init -> void
 Broadside.Viewer.RedactionConfirmation
 Broadside.Viewer.RedactionConfirmation.CoversFormFields.get -> bool
 Broadside.Viewer.RedactionConfirmation.CoversFormFields.init -> void

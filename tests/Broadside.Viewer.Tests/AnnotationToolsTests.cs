@@ -566,7 +566,7 @@ public sealed class AnnotationToolsTests
         return f.Tools.PointerUp(new PagePoint(page, x1, y1));
     }
 
-    private static AnnotationTarget? Drag(Fixture f, int page, double x0, double y0, double x1, double y1)
+    internal static AnnotationTarget? Drag(Fixture f, int page, double x0, double y0, double x1, double y1)
     {
         f.Tools.PointerDown(new PagePoint(page, x0, y0), PointerKind.Mouse);
         f.Tools.PointerMove(new PagePoint(page, (x0 + x1) / 2, (y0 + y1) / 2));
@@ -574,7 +574,7 @@ public sealed class AnnotationToolsTests
         return f.Tools.PointerUp(new PagePoint(page, x1, y1));
     }
 
-    private static AnnotationTarget? Tap(Fixture f, int page, double x, double y)
+    internal static AnnotationTarget? Tap(Fixture f, int page, double x, double y)
     {
         f.Tools.PointerDown(new PagePoint(page, x, y), PointerKind.Touch);
         return f.Tools.PointerUp(new PagePoint(page, x, y));

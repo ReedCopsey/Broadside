@@ -50,6 +50,61 @@ public sealed class AnnotationToolRoutingTests
         Assert.Equal(1, layer.GetCount(0));
     });
 
+    [Fact]
+    public void A_free_text_opens_the_field_editor_in_place_commits_as_one_step_and_escape_cancels() => UiThread.Run(async () =>
+    {
+        // #752: the tool's box opens the field editor overlay as a free text editor; its commit is one step, Escape cancels.
+        using Shell shell = await Shell.OpenAsync(Blank());
+        AnnotationTools tools = shell.Controller.Tools!;
+        AnnotationLayer layer = shell.Controller.Annotations!;
+        tools.Active = AnnotationToolKind.FreeText;
+        (double x, double y) = shell.ToView(0, 100, 600);
+        shell.Controller.PointerDown(1, PointerKind.Touch, x, y, 1, InputModifiers.None);
+        shell.Controller.PointerUp(1, x, y);
+        await shell.SettleAsync();
+        FieldEditor? editor = shell.Editors[^1];
+        Assert.NotNull(editor);
+        Assert.Equal(FieldEditorKind.FreeText, editor.Kind);
+        Assert.True(editor.IsMultiline);
+        Assert.Same(tools.Editing, editor.FreeText);
+
+        shell.Controller.EditorInput("Reviewed");
+        Assert.True(shell.Controller.CommitFieldText("Reviewed"));
+        shell.Controller.EndFieldEdit();
+        Assert.Null(shell.Editors[^1]);
+        Assert.Equal("Reviewed", layer.GetAnnotation(new AnnotationTarget(0, 0)).Contents);
+        Assert.True(shell.Controller.KeyDown("z", InputModifiers.Control));
+        Assert.Equal(0, layer.GetCount(0));
+        Assert.True(shell.Controller.KeyDown("y", InputModifiers.Control));
+        Assert.Equal(1, layer.GetCount(0));
+
+        // A double click edits an existing box when annotation editing is on; Escape keeps its text.
+        shell.Controller.AllowAnnotationEditing = true;
+        (double ix, double iy) = shell.ToView(0, 150, 580);
+        for (int click = 1; click <= 2; click++)
+        {
+            shell.Controller.PointerDown(1 + click, PointerKind.Mouse, ix, iy, click, InputModifiers.None);
+            shell.Controller.PointerUp(1 + click, ix, iy);
+        }
+        await shell.SettleAsync();
+        Assert.Equal(FieldEditorKind.FreeText, shell.Editors[^1]?.Kind);
+        Assert.False(tools.Editing!.IsNew);
+        shell.Controller.EditorInput("discarded");
+        Assert.True(shell.Controller.KeyDown("Escape", InputModifiers.None));
+        Assert.Null(tools.Editing);
+        Assert.Null(shell.Editors[^1]);
+        Assert.Equal("Reviewed", layer.GetAnnotation(new AnnotationTarget(0, 0)).Contents);
+
+        // Canceling a box just placed, with nothing typed, removes it.
+        tools.Active = AnnotationToolKind.FreeText;
+        (double nx, double ny) = shell.ToView(0, 100, 300);
+        shell.Controller.PointerDown(3, PointerKind.Touch, nx, ny, 1, InputModifiers.None);
+        shell.Controller.PointerUp(3, nx, ny);
+        Assert.Equal(2, layer.GetCount(0));
+        Assert.True(shell.Controller.CancelFieldEdit());
+        Assert.Equal(1, layer.GetCount(0));
+    });
+
     private static byte[] Blank()
     {
         using var document = PdfDocument.Create();

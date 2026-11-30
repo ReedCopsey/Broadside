@@ -601,7 +601,8 @@ internal static class AnnotationAppearances
 
         PdfDefaultAppearance? appearance = annotation.DefaultAppearance is { } da ? PdfDefaultAppearance.Parse(Encoding.Latin1.GetBytes(da)) : null;
         double size = appearance is { FontSize: > 0 and <= 1_000 } ? appearance.FontSize : 12;
-        PdfCanvasFont font = TextFont(document, Standard14Font.Helvetica, text);
+        // The font must cover the characters drawn: the line breaks are not drawn, they start new lines (#752).
+        PdfCanvasFont font = TextFont(document, Standard14Font.Helvetica, text.ReplaceLineEndings(" "));
         double padding = (stroke is not null ? width : 0) + 2;
         double left = rect.Left + padding, right = rect.Right - padding, top = rect.Top - padding;
         if (!(right > left))

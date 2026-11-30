@@ -76,6 +76,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     private ViewerOptions? _options;
     private ViewerTheme? _shownTheme;
     private FrameworkElement? _editorView;
+    private FreeTextEdit? _editorFreeText;
     private DispatcherTimerLike? _timer;
     private bool _framePending;
     private InputModifiers _modifiers;
@@ -599,6 +600,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             Focus(FocusState.Programmatic);
         }
 
+        _editorFreeText = editor?.FreeText;
         if (editor is null)
         {
             return;
@@ -621,6 +623,11 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
         Canvas.SetTop(view, y);
         view.Width = Math.Max(width, 44);
         view.Height = Math.Max(height, 28);
+        if (_editorFreeText is { } freeText && view is TextBox box)
+        {
+            box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
         if (view.Visibility != Visibility.Visible)
         {
             view.Visibility = Visibility.Visible;
@@ -745,6 +752,21 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             MinHeight = 0,
         };
         AutomationProperties.SetName(input, ShellText.Get(this, editor.IsPassword ? "forms.passwordField" : "forms.textField"));
+        if (editor.FreeText is { } freeText)
+        {
+            TextBox freeTextBox = input;
+            // A free text's editor (#752) looks like its appearance: a sans-serif face, the DA color and justification.
+            uint argb = freeText.TextColor;
+            freeTextBox.FontFamily = new FontFamily("Arial");
+            freeTextBox.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+            freeTextBox.TextAlignment = freeText.Justification switch
+            {
+                Broadside.Annotations.PdfTextJustification.Centered => TextAlignment.Center,
+                Broadside.Annotations.PdfTextJustification.Right => TextAlignment.Right,
+                _ => TextAlignment.Left,
+            };
+        }
+
         bool committed = false;
         void Commit()
         {
@@ -766,6 +788,12 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             else if (e.Key == VirtualKey.Escape)
             {
                 e.Handled = true;
+                if (editor.Kind == FieldEditorKind.FreeText)
+                {
+                    committed = true; // Escape abandons the free text's edit (#752)
+                    _controller.CancelFieldEdit();
+                }
+
                 _controller.EndFieldEdit();
             }
         };

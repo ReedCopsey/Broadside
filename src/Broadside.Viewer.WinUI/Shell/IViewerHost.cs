@@ -40,6 +40,9 @@ internal enum FieldEditorKind
 
     /// <summary>A combo box or list box.</summary>
     Choice,
+
+    /// <summary>The text of a free text annotation, edited in place (#752).</summary>
+    FreeText,
 }
 
 /// <summary>A focused form field's editor: what the host shows over the widget.</summary>
@@ -57,4 +60,7 @@ internal sealed record FieldEditor(
 {
     /// <summary>Gets the options picked, ascending: one at most unless <see cref="IsMultiSelect"/> (§12.7.5.4, MultiSelect).</summary>
     public IReadOnlyList<int> SelectedIndices { get; init; } = SelectedIndex >= 0 ? [SelectedIndex] : [];
+
+    /// <summary>Gets the free text edit a <see cref="FieldEditorKind.FreeText"/> editor shows: its font size, color and justification (#752).</summary>
+    public FreeTextEdit? FreeText { get; init; }
 }

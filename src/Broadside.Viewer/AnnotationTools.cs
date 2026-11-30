@@ -28,7 +28,7 @@ namespace Broadside.Viewer;
 /// <see cref="PointerMove"/> allocates nothing.
 /// </para>
 /// </remarks>
-public sealed class AnnotationTools
+public sealed partial class AnnotationTools
 {
     /// <summary>How long after one ink stroke another on the same page joins the same ink annotation.</summary>
     public static readonly TimeSpan InkJoinWindow = TimeSpan.FromSeconds(1.5);
@@ -113,6 +113,7 @@ public sealed class AnnotationTools
         _layer = layer;
         _selection = selection;
         _previewArgs = new AnnotationToolPreviewEventArgs(_preview);
+        layer.HistoryRestoring += OnHistoryRestoring; // an undo or redo ends a free text edit in progress (#752)
     }
 
     private enum Gesture
@@ -313,6 +314,13 @@ public sealed class AnnotationTools
         if (_pressed)
         {
             PointerCancel();
+        }
+
+        // A press elsewhere ends the free text edit in progress, keeping what was typed; the free text tool on a free text edits it (#752).
+        CommitEdit();
+        if (tool == AnnotationToolKind.FreeText && _layer.HitTest(point) is { } existing && BeginEdit(existing))
+        {
+            return true;
         }
 
         PathPoint at = Clamp(point.PageIndex, point.X, point.Y);
@@ -932,7 +940,13 @@ public sealed class AnnotationTools
 
                     PdfAnnotationOptions options = Options(kind, interior: false);
                     PdfRectangle box = rect;
-                    return TryAdd(page, p => p.AddFreeTextAnnotation(box, string.Empty, options));
+                    AnnotationTarget? placed = TryAdd(page, p => p.AddFreeTextAnnotation(box, string.Empty, options));
+                    if (placed is { } target)
+                    {
+                        StartEdit(target, isNew: true); // type the text in place (#752)
+                    }
+
+                    return placed;
                 }
 
             case AnnotationToolKind.Redact:

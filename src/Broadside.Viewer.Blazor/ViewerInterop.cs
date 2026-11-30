@@ -98,6 +98,10 @@ internal static partial class ViewerInterop
     [JSImport("openEditor", Module)]
     public static partial void OpenEditor(int id, int kind, string value, int maxLength, [JSMarshalAs<JSType.Array<JSType.String>>] string[] options, string selected, string label, bool required);
 
+    /// <summary>Styles the open editor as a free text's appearance (#752): its font size in points, scaled to the box's rectangle in points.</summary>
+    [JSImport("styleEditor", Module)]
+    public static partial void StyleEditor(int id, double fontSize, string color, string align, double pointsWidth, double pointsHeight);
+
     [JSImport("closeEditor", Module)]
     public static partial void CloseEditor(int id);
 

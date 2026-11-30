@@ -1,0 +1,20 @@
+﻿Contents Edited in place
+second line
+DA /Helv 14 Tf 0.2 0.4 0.6 rg
+0.2 0.4 0.6 RG
+1 w
+72.5 600.5 199 99 re
+S
+q
+75 603 194 94 re
+W
+n
+0.2 0.4 0.6 rg
+BT
+/F1 14 Tf
+75 686.948 Td
+(Edited in place) Tj
+0 -16.8 Td
+(second line) Tj
+ET
+Q

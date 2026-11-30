@@ -13,6 +13,7 @@
     <button @onclick="AddNote" data-action="add-note">Note</button>
     <button @onclick="AddBox" data-action="add-box">Box</button>
     <button @onclick="AddText" data-action="add-text">Text</button>
+    <button @onclick="EditText" disabled="@(_lastText is null)" data-action="edit-text">Edit text</button>
     <button @onclick="AddStamp" data-action="add-stamp">Stamp</button>
     <button @onclick="HighlightSelection" disabled="@(Demo.Viewer?.Selection is not { IsEmpty: false })" data-action="highlight">Highlight selection</button>
   </div>
@@ -54,6 +55,7 @@
   private int _loadedPage = -1;
   private int _loadedVersion = -1;
   private int _added;
+  private AnnotationTarget? _lastText;
 
   [Parameter] public bool ShowAnnotations { get; set; }
   [Parameter] public EventCallback<bool> ShowAnnotationsChanged { get; set; }
@@ -114,7 +116,33 @@
   private void AddBox() => Add((page, at) => page.AddSquareAnnotation(new PdfRectangle(at.X, at.Y - 60, at.X + 120, at.Y),
       new PdfAnnotationOptions().WithColor(new PdfDeviceColor(0.85, 0.1, 0.1)).WithInteriorColor(new PdfDeviceColor(1, 0.9, 0.9)).WithOpacity(0.6).WithContents("Box")));
 
-  private void AddText() => Add((page, at) => page.AddFreeTextAnnotation(new PdfRectangle(at.X, at.Y - 40, at.X + 180, at.Y), "Typed with Broadside",
+  // Edits the text box added last in place, in the viewer's field editor (#752); a double click does the same while dragging is on.
+  private void EditText()
+  {
+    if (_lastText is not { } target || Demo.Viewer?.Tools is not { } tools)
+    {
+      return;
+    }
+
+    if (!tools.BeginEdit(target))
+    {
+      Demo.Report(tools.LastError ?? "The text box cannot be edited.");
+      return;
+    }
+
+    void Ended(object? sender, EventArgs e)
+    {
+      if (tools.Editing is null)
+      {
+        tools.EditingChanged -= Ended;
+        Demo.MarkEdited(); // the list shows the committed text
+      }
+    }
+
+    tools.EditingChanged += Ended;
+  }
+
+  private void AddText() => _lastText = Add((page, at) => page.AddFreeTextAnnotation(new PdfRectangle(at.X, at.Y - 40, at.X + 180, at.Y), "Typed with Broadside",
       new PdfAnnotationOptions().WithColor(new PdfDeviceColor(0.1, 0.3, 0.8))));
 
   private void AddStamp() => Add((page, at) => page.AddStampAnnotation(new PdfRectangle(at.X, at.Y - 50, at.X + 160, at.Y), "Approved",
@@ -149,11 +177,11 @@
   }
 
   // New annotations go near the top-left of the page in view, each one a little lower than the last.
-  private void Add(Func<PdfPage, PathPoint, PdfAnnotation> create)
+  private AnnotationTarget? Add(Func<PdfPage, PathPoint, PdfAnnotation> create)
   {
     if (Demo.Viewer?.Annotations is not { } layer)
     {
-      return;
+      return null;
     }
 
     int page = Demo.CurrentPage;
@@ -169,6 +197,8 @@
       Demo.Viewer.Reveal(page, layer.GetRectangle(target));
       Demo.MarkEdited();
     }
+
+    return added;
   }
 
   private void Show(Item item)

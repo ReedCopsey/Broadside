@@ -419,6 +419,16 @@ Broadside.Viewer.EditHistoryOptions.WithLimit(int steps) -> Broadside.Viewer.Edi
 Broadside.Viewer.EditHistoryOptions.WithMergeWindow(System.TimeSpan window) -> Broadside.Viewer.EditHistoryOptions!
 Broadside.Viewer.FormFilling.History.get -> Broadside.Viewer.EditHistory?
 Broadside.Viewer.FormFilling.History.set -> void
+Broadside.Viewer.FreeTextEdit
+Broadside.Viewer.FreeTextEdit.FontSize.get -> double
+Broadside.Viewer.FreeTextEdit.GetScale(double screenWidth, double screenHeight) -> double
+Broadside.Viewer.FreeTextEdit.IsNew.get -> bool
+Broadside.Viewer.FreeTextEdit.Justification.get -> Broadside.Annotations.PdfTextJustification
+Broadside.Viewer.FreeTextEdit.OriginalText.get -> string!
+Broadside.Viewer.FreeTextEdit.Rect.get -> Broadside.PdfRectangle
+Broadside.Viewer.FreeTextEdit.Target.get -> Broadside.Viewer.AnnotationTarget
+Broadside.Viewer.FreeTextEdit.Text.get -> string!
+Broadside.Viewer.FreeTextEdit.TextColor.get -> uint
 Broadside.Viewer.IEditStep
 Broadside.Viewer.IEditStep.Name.get -> string!
 Broadside.Viewer.IEditStep.Redo(Broadside.PdfDocument! document) -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.PageInvalidation>!
@@ -467,9 +477,14 @@ Broadside.Viewer.AnnotationTools.Active.get -> Broadside.Viewer.AnnotationToolKi
 Broadside.Viewer.AnnotationTools.Active.set -> void
 Broadside.Viewer.AnnotationTools.AnnotationTools(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.TextSelection! selection, Broadside.Viewer.EditHistory? history = null) -> void
 Broadside.Viewer.AnnotationTools.ApplyToSelection() -> Broadside.Viewer.AnnotationTarget?
+Broadside.Viewer.AnnotationTools.BeginEdit(Broadside.Viewer.AnnotationTarget target) -> bool
+Broadside.Viewer.AnnotationTools.CancelEdit() -> bool
 Broadside.Viewer.AnnotationTools.Changed -> System.EventHandler?
+Broadside.Viewer.AnnotationTools.CommitEdit() -> bool
 Broadside.Viewer.AnnotationTools.Constrain.get -> bool
 Broadside.Viewer.AnnotationTools.Constrain.set -> void
+Broadside.Viewer.AnnotationTools.Editing.get -> Broadside.Viewer.FreeTextEdit?
+Broadside.Viewer.AnnotationTools.EditingChanged -> System.EventHandler?
 Broadside.Viewer.AnnotationTools.Finish() -> Broadside.Viewer.AnnotationTarget?
 Broadside.Viewer.AnnotationTools.GesturePage.get -> int?
 Broadside.Viewer.AnnotationTools.GetToolStyle(Broadside.Viewer.AnnotationToolKind kind) -> Broadside.Viewer.AnnotationToolStyle!
@@ -485,6 +500,7 @@ Broadside.Viewer.AnnotationTools.PointerUp(in Broadside.Viewer.PagePoint point) 
 Broadside.Viewer.AnnotationTools.Preview.get -> Broadside.Viewer.AnnotationToolPreview?
 Broadside.Viewer.AnnotationTools.PreviewChanged -> System.EventHandler<Broadside.Viewer.AnnotationToolPreviewEventArgs!>?
 Broadside.Viewer.AnnotationTools.Redaction.get -> Broadside.Viewer.RedactionSession!
+Broadside.Viewer.AnnotationTools.SetEditText(string! text) -> bool
 Broadside.Viewer.AnnotationTools.SetToolStyle(Broadside.Viewer.AnnotationToolKind kind, Broadside.Viewer.AnnotationToolStyle! style) -> void
 Broadside.Viewer.AnnotationTools.StampName.get -> string!
 Broadside.Viewer.AnnotationTools.StampName.set -> void

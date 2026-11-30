@@ -522,6 +522,11 @@ function placeEditor(v, x, y, w, h) {
   e.style.height = h / ratio + "px";
   const share = e.tagName === "INPUT" ? 0.65 : 0.35;
   e.style.fontSize = Math.max(8, Math.min((h / ratio) * share, 24)) + "px";
+  if (e.dataset.ftSize) {
+    // A free text's text area (#752): the page's points at the view's zoom.
+    const scale = Math.sqrt(((w / ratio) * (h / ratio)) / (Number(e.dataset.ftWidth) * Number(e.dataset.ftHeight)));
+    e.style.fontSize = Math.max(1, Number(e.dataset.ftSize) * scale) + "px";
+  }
 }
 
 async function makeEditor(v, id, tag) {
@@ -554,13 +559,20 @@ export async function openEditor(id, kind, value, maxLength, options, selected, 
   const tag = kind === 1 || kind === 3 ? "input" : kind === 2 ? "textarea" : "select";
   if (!v.editors) v.editors = {};
   let e = v.editors[tag];
+  v.pendingStyle = null;
   if (!e) {
+    v.opening = true;
     e = await makeEditor(v, id, tag);
+    v.opening = false;
     v.editors[tag] = e;
     v.host.appendChild(e);
   }
   if (v.editor && v.editor !== e) hideEditor(v);
   v.editor = e;
+  delete e.dataset.ftSize;
+  e.style.color = e.style.textAlign = e.style.fontFamily = "";
+  if (v.pendingStyle) applyFreeTextStyle(e, v.pendingStyle);
+  v.pendingStyle = null;
   v.host.dataset.fieldEditor = tag;
   e.setAttribute("aria-label", label);
   e.required = !!required;
@@ -588,6 +600,25 @@ export async function openEditor(id, kind, value, maxLength, options, selected, 
     e.focus({ preventScroll: true });
     if (tag !== "select") e.select();
   }
+}
+
+// Issue #752: the editor over a free text looks like its appearance (Helvetica, the DA color and justification).
+// The first open awaits the editor's creation, so a style that arrives meanwhile waits for it.
+export function styleEditor(id, fontSize, color, align, pointsWidth, pointsHeight) {
+  const v = viewers.get(id);
+  if (!v) return;
+  const style = { fontSize, color, align, pointsWidth, pointsHeight };
+  if (v.opening) v.pendingStyle = style;
+  else if (v.editor) applyFreeTextStyle(v.editor, style);
+}
+
+function applyFreeTextStyle(e, style) {
+  e.dataset.ftSize = String(style.fontSize);
+  e.dataset.ftWidth = String(style.pointsWidth);
+  e.dataset.ftHeight = String(style.pointsHeight);
+  e.style.color = style.color;
+  e.style.textAlign = style.align;
+  e.style.fontFamily = "Helvetica, Arial, sans-serif";
 }
 
 function hideEditor(v) {

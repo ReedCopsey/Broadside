@@ -1,7 +1,8 @@
 // Broadside Blazor page organizer: the browser half of PdfPageOrganizer (issue #654). It forwards the grid's keys (with its column
 // count, so up and down move a row) to the viewer core's PageOrganizer and prevents the browser's default only for a key it handled,
 // tracks the column count as the grid resizes, and runs HTML5 drag and drop of thumbnails: the gap under the pointer is computed from
-// the cell's box and shown as a drop indicator. Everything else (selection, edits, rendering) runs in .NET. No dependencies.
+// the cell's box and shown as a drop indicator; a drag held near the grid's top or bottom edge scrolls it (the step comes from the
+// viewer core's PageOrganizer.GetAutoScrollStep, issue #755). Everything else (selection, edits, rendering) runs in .NET. No dependencies.
 
 const organizers = new Map();
 let interop = null;
@@ -53,13 +54,35 @@ function showGap(o, gap) {
   else if (cells.length > 0) cells[cells.length - 1].classList.add("bs-drop-after");
 }
 
+// Scrolls the grid a step while a drag is held near its top or bottom edge; stops once the pointer leaves the edge or the drag ends.
+function autoScroll(o, x) {
+  const step = () => {
+    const box = o.grid.getBoundingClientRect();
+    const delta = o.dragging ? x.AutoScrollStep(o.pointerY - box.top, o.grid.clientHeight) : 0;
+    const before = o.grid.scrollTop;
+    if (delta !== 0) o.grid.scrollTop = before + delta;
+    if (delta === 0 || o.grid.scrollTop === before) {
+      clearInterval(o.scroller);
+      o.scroller = 0;
+    }
+  };
+  if (!o.scroller && x.AutoScrollStep(o.pointerY - o.grid.getBoundingClientRect().top, o.grid.clientHeight) !== 0) {
+    o.scroller = setInterval(step, 30);
+  }
+}
+
+function stopAutoScroll(o) {
+  if (o.scroller) clearInterval(o.scroller);
+  o.scroller = 0;
+}
+
 export async function attach(id, elementId) {
   const x = await exportsOf();
   const grid = document.getElementById(elementId);
   if (!grid) return;
   const abort = new AbortController();
   const signal = abort.signal;
-  const o = { grid, abort, gap: -1, dragging: false, observer: null };
+  const o = { grid, abort, gap: -1, dragging: false, observer: null, pointerY: 0, scroller: 0 };
   organizers.set(id, o);
 
   grid.addEventListener("keydown", (e) => {
@@ -79,6 +102,8 @@ export async function attach(id, elementId) {
   }, { signal });
   grid.addEventListener("dragover", (e) => {
     if (!o.dragging) return;
+    o.pointerY = e.clientY;
+    autoScroll(o, x);
     const gap = gapAt(grid, e);
     if (gap < 0) return;
     e.preventDefault();
@@ -93,11 +118,13 @@ export async function attach(id, elementId) {
     e.preventDefault();
     const gap = gapAt(grid, e);
     o.dragging = false;
+    stopAutoScroll(o);
     showGap(o, -1);
     if (gap >= 0) x.OnDrop(id, gap);
   }, { signal });
   grid.addEventListener("dragend", () => {
     o.dragging = false;
+    stopAutoScroll(o);
     showGap(o, -1);
     x.OnDragEnd(id);
   }, { signal });
@@ -112,6 +139,7 @@ export function detach(id) {
   if (!o) return;
   o.abort.abort();
   o.observer?.disconnect();
+  stopAutoScroll(o);
   organizers.delete(id);
 }
 

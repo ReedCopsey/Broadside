@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace Broadside.Viewer.Avalonia.Tests;
 
@@ -228,6 +229,106 @@ public sealed class PageOrganizerViewTests
             Assert.Equal(5, organizer.Thumbnails.Count);
             Assert.Equal(5, viewer.Viewer.State.PageCount);
             Assert.Equal(5, viewer.Layout.PageCount);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public Task Thumbnails_show_and_are_named_by_their_page_labels() => Ui.RunAsync(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(File.ReadAllBytes(ViewerHarness.CorpusFile("page-labels.pdf")), ViewerHarness.Options(ViewerThreading.Cooperative));
+        using ViewerHarness viewer = await OpenAsync(session);
+        using var organizer = new PdfPageOrganizer { Viewer = viewer.Viewer };
+        Window window = Show(organizer);
+        try
+        {
+            await UntilAsync(viewer, () => organizer.Labels[0] == "i");
+            Assert.Equal(["i", "ii", "iii", "1", "2", "IV"], organizer.Labels.Take(6));
+            Assert.Equal("Page IV", AutomationProperties.GetName(organizer.Thumbnails[5]));
+            Assert.Equal("Rotate page Cover clockwise", AutomationProperties.GetName(organizer.RotateButtons[11]));
+            Assert.Equal("Insert a blank page before page ii", AutomationProperties.GetName(organizer.Gaps[1]));
+
+            // A page inserted first takes the first label; the labels are read again for the new page list.
+            Assert.Equal(0, organizer.InsertBlank(0));
+            await UntilAsync(viewer, () => organizer.Labels.Count == 13 && organizer.Labels[12] == "Cover");
+            Assert.Equal("i", organizer.Labels[0]);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public Task A_drag_near_the_bottom_edge_scrolls_the_grid_and_the_drop_follows() => Ui.RunAsync(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(Numbered(30), ViewerHarness.Options(ViewerThreading.Cooperative));
+        using ViewerHarness viewer = await OpenAsync(session);
+        using var organizer = new PdfPageOrganizer { Viewer = viewer.Viewer };
+        Window window = Show(organizer);
+        try
+        {
+            ScrollViewer scroller = organizer.Scroller;
+            Assert.True(scroller.Extent.Height > scroller.Viewport.Height);
+            Point from = Center(window, organizer, 0);
+            Point bottom = scroller.TranslatePoint(new Point(scroller.Viewport.Width / 2, scroller.Viewport.Height - 2), window)!.Value;
+            window.MouseDown(from, MouseButton.Left);
+            window.MouseMove(new Point(from.X, from.Y + 20), RawInputModifiers.LeftMouseButton);
+            Assert.False(organizer.AutoScrolling); // not near an edge
+            window.MouseMove(bottom, RawInputModifiers.LeftMouseButton);
+            Assert.True(organizer.AutoScrolling);
+            int gap = organizer.DropGap;
+
+            Assert.True(organizer.AutoScrollTick());
+            Assert.True(organizer.AutoScrollTick());
+            Assert.True(scroller.Offset.Y > 0);
+            while (organizer.AutoScrollTick())
+            {
+            }
+
+            Assert.False(organizer.AutoScrolling); // stopped at the end
+            Assert.Equal(scroller.Extent.Height - scroller.Viewport.Height, scroller.Offset.Y, 3);
+            Assert.True(organizer.DropGap > gap);
+
+            // The pointer leaves the edge: scrolling stops; the drop goes to the gap under it.
+            window.MouseUp(bottom, MouseButton.Left);
+            Assert.False(organizer.AutoScrolling);
+            Assert.NotEqual(1, Widths(session)[0]);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public Task A_warning_of_the_organizer_shows_above_the_grid_until_dismissed() => Ui.RunAsync(async () =>
+    {
+        using PdfDocument tagged = PdfDocument.Open(Numbered(3));
+        tagged.CreateStructureTree();
+        using var file = new MemoryStream();
+        tagged.Save(file);
+        await using DocumentSession session = DocumentSession.Open(file.ToArray(), ViewerHarness.Options(ViewerThreading.Cooperative));
+        using ViewerHarness viewer = await OpenAsync(session);
+        using var organizer = new PdfPageOrganizer { Viewer = viewer.Viewer };
+        Window window = Show(organizer);
+        try
+        {
+            Assert.Null(organizer.WarningText);
+            organizer.Organizer!.Select(0);
+            Assert.True(organizer.RotateSelected(1));
+            Assert.Null(organizer.WarningText); // a rotation leaves the structure as it is
+
+            Assert.True(organizer.DeleteSelected());
+            Assert.StartsWith("This document is tagged", organizer.WarningText, StringComparison.Ordinal);
+
+            Button dismiss = ((Control)window.Content!).GetVisualDescendants().OfType<Button>()
+                .Single(button => AutomationProperties.GetAutomationId(button) == "organizer.dismiss-warning");
+            dismiss.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Null(organizer.WarningText);
         }
         finally
         {

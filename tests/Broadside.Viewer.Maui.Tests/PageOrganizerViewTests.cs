@@ -257,6 +257,105 @@ public sealed class PageOrganizerViewTests
     private static int[] LayoutWidths(Shell shell) =>
         [.. Enumerable.Range(0, shell.Layout.PageCount).Select(page => (int)Math.Round(shell.Layout.GetPageMetrics(page).Width))];
 
+    [Fact]
+    public void Thumbnails_show_and_are_described_by_their_page_labels() => UiThread.Run(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(File.ReadAllBytes(Shell.CorpusFile("page-labels.pdf")), Shell.Options());
+        using PdfView view = await ShowAsync(session);
+        var control = new PdfPageOrganizer { Viewer = view };
+        await UntilAsync(view, () => control.Items[0].Label == "i");
+        Assert.Equal(["i", "ii", "iii", "1", "2", "IV"], control.Items.Take(6).Select(item => item.Label));
+        Assert.Equal("Page IV", control.Items[5].Description);
+        Assert.Equal("Rotate page Cover clockwise", control.Items[11].RotateDescription);
+        Assert.Equal("Insert a blank page before page ii", control.Items[1].InsertDescription);
+        Label number = ((IVisualTreeElement)control.CreateCell(3)).GetVisualTreeDescendants().OfType<Label>().Single();
+        Assert.Equal("1", number.Text);
+
+        Assert.Equal(0, control.InsertBlank(0));
+        await UntilAsync(view, () => control.Items.Count == 13 && control.Items[12].Label == "Cover");
+        Assert.Equal("i", control.Items[0].Label);
+    });
+
+    [Fact]
+    public void A_drag_held_near_an_edge_scrolls_the_grid_a_row_toward_it() => UiThread.Run(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(Numbered(20), Shell.Options());
+        using PdfView view = await ShowAsync(session);
+        var control = new PdfPageOrganizer { Viewer = view };
+        int columns = control.Columns;
+
+        Assert.Equal(-1, control.AutoScrollTarget(8, 300, 600)); // the middle
+        Assert.Equal(8 + columns, control.AutoScrollTarget(8, 590, 600)); // near the bottom: a row down
+        Assert.Equal(8 - columns, control.AutoScrollTarget(8, 5, 600)); // near the top: a row up
+        Assert.Equal(0, control.AutoScrollTarget(0, 5, 600)); // not before the first page
+        Assert.Equal(19, control.AutoScrollTarget(19, 590, 600)); // nor past the last
+    });
+
+    [Fact]
+    public void A_warning_of_the_organizer_shows_above_the_grid_until_dismissed() => UiThread.Run(async () =>
+    {
+        byte[] bytes;
+        using (PdfDocument tagged = PdfDocument.Open(Numbered(3)))
+        {
+            tagged.CreateStructureTree();
+            using var file = new MemoryStream();
+            tagged.Save(file);
+            bytes = file.ToArray();
+        }
+
+        await using DocumentSession session = DocumentSession.Open(bytes, Shell.Options());
+        using PdfView view = await ShowAsync(session);
+        var control = new PdfPageOrganizer { Viewer = view };
+        Assert.Null(control.WarningText);
+        control.Select(0);
+        Assert.True(control.RotateSelected(1));
+        Assert.Null(control.WarningText); // a rotation leaves the structure as it is
+        Assert.True(control.DeleteSelected());
+        Assert.StartsWith("This document is tagged", control.WarningText, StringComparison.Ordinal);
+
+        Find<Button>(control, "organizer-dismiss-warning").SendClicked();
+        Assert.Null(control.WarningText);
+        await SettleAsync(view);
+    });
+
+    [Fact]
+    public void The_thumbnails_panel_follows_page_changes_and_keeps_the_thumbnails_of_pages_that_only_moved() => UiThread.Run(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(Numbered(3), Shell.Options());
+        using PdfView view = await ShowAsync(session);
+        var panel = new PdfThumbnailsPanel { Viewer = view };
+        await panel.ShowAsync();
+        await UntilAsync(view, () => panel.RenderedCount == 3);
+        EditHistory history = view.Annotations!.History!;
+        using var organizer = new PageOrganizer(session, history);
+        ImageSource first = panel.Items[0].Image!;
+
+        // A move: the panel lists the pages in their new order; the moved page keeps its thumbnail.
+        Assert.True(organizer.Move([0], 3));
+        Assert.Same(first, panel.Items[2].Image);
+        Assert.Equal(3, panel.PageCount);
+
+        // A rotation draws the page again.
+        Assert.True(organizer.Rotate([2], 1));
+        Assert.NotSame(first, panel.Items[2].Image);
+        await UntilAsync(view, () => panel.RenderedCount == 3);
+
+        Assert.True(organizer.Delete([1]));
+        await UntilAsync(view, () => panel.PageCount == 2);
+        Assert.Equal(["1", "2"], panel.Items.Select(item => item.Label));
+
+        Assert.Equal(2, organizer.InsertBlank(2));
+        await UntilAsync(view, () => panel.PageCount == 3);
+
+        while (history.Undo())
+        {
+        }
+
+        await UntilAsync(view, () => panel.PageCount == 3 && panel.RenderedCount == 3);
+        Assert.Equal([1, 2, 3], Widths(session));
+        await SettleAsync(view);
+    });
+
     /// <summary>A document of <paramref name="count"/> pages, page n being n × 100 (× scale) points wide, so a page's width names it.</summary>
     private static byte[] Numbered(int count, int scale = 1)
     {

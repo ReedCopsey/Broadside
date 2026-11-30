@@ -138,6 +138,34 @@ internal sealed class OrganizerGrid(double cellWidth, double cellHeight, double 
     }
 
     /// <summary>
+    /// Returns the scroll offset after one step of the scrolling a drag near the top or bottom edge does
+    /// (<see cref="PageOrganizer.GetAutoScrollStep"/>), kept between the top and the end of the content.
+    /// </summary>
+    /// <param name="offset">The scroll offset now.</param>
+    /// <param name="pointer">The pointer's y in the viewport (it may be outside).</param>
+    /// <param name="viewport">The viewport's height.</param>
+    /// <param name="scrollable">The largest offset: the content's height less the viewport's.</param>
+    /// <returns>The new offset; <paramref name="offset"/> when the pointer is not near an edge or the grid cannot scroll further.</returns>
+    public static double AutoScroll(double offset, double pointer, double viewport, double scrollable) =>
+        Math.Clamp(offset + PageOrganizer.GetAutoScrollStep(pointer, viewport), 0, Math.Max(0, scrollable));
+
+    /// <summary>Returns a page's label (ISO 32000-2 §12.4.2) as the organizer read it, or the page's number without an organizer.</summary>
+    /// <param name="organizer">The organizer, or <see langword="null"/>.</param>
+    /// <param name="page">The zero-based page.</param>
+    /// <returns>The label.</returns>
+    public static string Label(PageOrganizer? organizer, int page) =>
+        organizer?.GetPageLabel(page) ?? (page + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Returns the accessible name of a gap's insert button, naming the page by its label.</summary>
+    /// <param name="organizer">The organizer, or <see langword="null"/>.</param>
+    /// <param name="gapIndex">A gap index from 0 to <paramref name="pageCount"/>.</param>
+    /// <param name="pageCount">The number of pages.</param>
+    /// <returns>The name.</returns>
+    public static string GapName(PageOrganizer? organizer, int gapIndex, int pageCount) => gapIndex < pageCount
+        ? "Insert a blank page before page " + Label(organizer, gapIndex)
+        : "Insert a blank page after page " + Label(organizer, pageCount - 1);
+
+    /// <summary>
     /// Returns the pages a drag that starts on <paramref name="pressed"/> moves: the selection when the page is in it, the page alone
     /// otherwise; in page order.
     /// </summary>

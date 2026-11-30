@@ -95,6 +95,41 @@ public sealed class PageOrganizerViewTests(BrowserHost host)
             "src => document.querySelector(\"" + Grid + " [data-page='0'] img\")?.getAttribute('src') === src", first, Wait);
     }
 
+    [Fact]
+    public async Task A_drag_held_near_the_grids_bottom_edge_scrolls_it()
+    {
+        BrowserHost.RequireApp();
+        IBrowser browser = await host.GetBrowserAsync("chromium");
+        await using IBrowserContext context = await browser.NewContextAsync(new BrowserNewContextOptions { ViewportSize = new ViewportSize { Width = 1280, Height = 700 } });
+        IPage page = await context.NewPageAsync();
+        await page.GotoAsync(host.AppAddress.ToString());
+        await page.WaitForFunctionAsync(
+            "() => { const v = document.querySelector('.bs-viewer'); return v && Number(v.dataset.pageCount) > 2 && Number(v.dataset.tilesPresented) > 0; }", null, Wait);
+        await page.Locator("[data-panel-button=pages]").ClickAsync();
+        await page.Locator("[data-action=organize-pages]").CheckAsync();
+        ILocator grid = page.Locator(Grid);
+        await grid.WaitForAsync();
+
+        // Blank pages until the grid scrolls (no more than 40).
+        for (int i = 0; i < 40 && await grid.EvaluateAsync<bool>("g => g.scrollHeight <= g.clientHeight + 20"); i++)
+        {
+            int before = await grid.EvaluateAsync<int>("g => g.querySelectorAll('[role=option]').length");
+            await page.Locator(Grid + " .bs-organizer-end").ClickAsync();
+            await WaitForCountAsync(page, before + 1);
+        }
+
+        Assert.True(await grid.EvaluateAsync<bool>("g => g.scrollHeight > g.clientHeight + 20"), "The grid does not scroll.");
+        await grid.EvaluateAsync("g => { g.scrollTop = 0; }");
+        LocatorBoundingBoxResult from = (await Option(page, 0).BoundingBoxAsync())!;
+        LocatorBoundingBoxResult box = (await grid.BoundingBoxAsync())!;
+        await page.Mouse.MoveAsync(from.X + (from.Width / 2), from.Y + (from.Height / 2));
+        await page.Mouse.DownAsync();
+        await page.Mouse.MoveAsync(from.X + (from.Width / 2), from.Y + (from.Height / 2) + 30, new MouseMoveOptions { Steps = 3 });
+        await page.Mouse.MoveAsync(box.X + (box.Width / 2), box.Y + box.Height - 4, new MouseMoveOptions { Steps = 5 });
+        await page.WaitForFunctionAsync($"() => document.querySelector('{Grid}').scrollTop > 40", null, Wait);
+        await page.Mouse.UpAsync();
+    }
+
     private static ILocator Option(IPage page, int index) => page.Locator($"{Grid} [data-page='{index}'] [role=option]");
 
     private static Task<IJSHandle> WaitForCountAsync(IPage page, int count) =>

@@ -60,5 +60,8 @@ internal static partial class OrganizerInterop
     [JSExport]
     internal static void OnColumns(int id, int columns) => Get(id)?.SetColumns(columns);
 
+    [JSExport]
+    internal static double AutoScrollStep(double position, double length) => PageOrganizer.GetAutoScrollStep(position, length);
+
     private static PdfPageOrganizer? Get(int id) => Organizers.GetValueOrDefault(id);
 }

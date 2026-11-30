@@ -5,6 +5,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Broadside.TestSupport;
 
 namespace Broadside.Viewer.Wpf.Tests;
 
@@ -153,6 +154,102 @@ public sealed class PageOrganizerViewTests
             Assert.All(session.Document.Pages, page => Assert.Equal(0, page.Rotation));
             Assert.Equal(3, view.State.PageCount);
             Assert.Equal(3, organizer.Thumbnails.Count);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public void Thumbnails_show_and_are_named_by_their_page_labels() => Sta.Run(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(Corpus.Bytes("page-labels.pdf"), Shell.Options());
+        using PdfView view = await ShowAsync(session);
+        using var organizer = new PdfPageOrganizer { Viewer = view };
+        Window window = Show(organizer);
+        try
+        {
+            await UntilAsync(view, () => organizer.Labels[0] == "i");
+            Assert.Equal(["i", "ii", "iii", "1", "2", "IV"], organizer.Labels.Take(6));
+            Assert.Equal("Page IV", AutomationProperties.GetName(organizer.Thumbnails[5]));
+            Assert.Equal("Rotate page Cover clockwise", AutomationProperties.GetName(organizer.RotateButtons[11]));
+            Assert.Equal("Insert a blank page before page ii", AutomationProperties.GetName(organizer.Gaps[1]));
+
+            Assert.Equal(0, organizer.InsertBlank(0));
+            await UntilAsync(view, () => organizer.Labels.Count == 13 && organizer.Labels[12] == "Cover");
+            Assert.Equal("i", organizer.Labels[0]);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public void A_drag_near_the_bottom_edge_scrolls_the_grid_and_the_drop_follows() => Sta.Run(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(Numbered(30), Shell.Options());
+        using PdfView view = await ShowAsync(session);
+        using var organizer = new PdfPageOrganizer { Viewer = view };
+        Window window = Show(organizer);
+        try
+        {
+            window.UpdateLayout();
+            ScrollViewer scroller = organizer.Scroller;
+            Assert.True(scroller.ScrollableHeight > 0);
+            Rect first = organizer.FrameBounds(0);
+            var from = new Point(first.Left + (first.Width / 2), first.Top + (first.Height / 2));
+            organizer.PressThumbnail(0, from, ModifierKeys.None);
+            organizer.DragThumbnail(new Point(from.X, from.Y + 20));
+            Assert.False(organizer.AutoScrolling); // not near an edge
+            var bottom = new Point(scroller.ViewportWidth / 2, scroller.ViewportHeight - 2); // the grid starts at the viewport's top
+            organizer.DragThumbnail(bottom);
+            Assert.True(organizer.AutoScrolling);
+            int gap = organizer.DropGap;
+
+            Assert.True(organizer.AutoScrollTick());
+            Assert.True(scroller.VerticalOffset > 0);
+            while (organizer.AutoScrollTick())
+            {
+            }
+
+            Assert.False(organizer.AutoScrolling); // stopped at the end
+            Assert.Equal(scroller.ScrollableHeight, scroller.VerticalOffset, 3);
+            Assert.True(organizer.DropGap > gap);
+            organizer.ReleaseThumbnail(new Point(bottom.X, bottom.Y + scroller.VerticalOffset));
+            Assert.NotEqual(1, Widths(session)[0]);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    [Fact]
+    public void A_warning_of_the_organizer_shows_above_the_grid_until_dismissed() => Sta.Run(async () =>
+    {
+        byte[] bytes;
+        using (PdfDocument tagged = PdfDocument.Open(Numbered(3)))
+        {
+            tagged.CreateStructureTree();
+            using var file = new MemoryStream();
+            tagged.Save(file);
+            bytes = file.ToArray();
+        }
+
+        await using DocumentSession session = DocumentSession.Open(bytes, Shell.Options());
+        using PdfView view = await ShowAsync(session);
+        using var organizer = new PdfPageOrganizer { Viewer = view };
+        Window window = Show(organizer);
+        try
+        {
+            Assert.Null(organizer.WarningText);
+            organizer.Organizer!.Select(0);
+            Assert.True(organizer.RotateSelected(1));
+            Assert.Null(organizer.WarningText); // a rotation leaves the structure as it is
+            Assert.True(organizer.DeleteSelected());
+            Assert.StartsWith("This document is tagged", organizer.WarningText, StringComparison.Ordinal);
         }
         finally
         {

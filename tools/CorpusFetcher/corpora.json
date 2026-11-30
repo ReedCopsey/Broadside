@@ -75,6 +75,25 @@
       "notes": "Direct download, no form required as of 2026-10-09. Extracted as-is, including the GWG documentation PDFs."
     },
     {
+      "id": "resvg",
+      "description": "resvg SVG test suite (crates/resvg/tests): about 1,600 single-feature SVG files on a 200 x 200 view box, each with the PNG resvg renders at 300 px wide, plus the fonts and images the tests refer to. The SVG import comparison (issue #749) imports each file, rasterizes it and compares it with the PNG.",
+      "license": "Apache-2.0 OR MIT (resvg repository, LICENSE-APACHE and LICENSE-MIT); used under MIT. The fonts under fonts/ carry their own licenses (SIL OFL 1.1, Apache-2.0, MIT), with the license texts beside them.",
+      "kind": "git-sparse",
+      "homepage": "https://github.com/linebender/resvg/tree/main/crates/resvg/tests",
+      "urls": [
+        "https://github.com/linebender/resvg/archive/e627252fd9378872e71ec69b0dd1511d2200e744.zip"
+      ],
+      "ref": "e627252fd9378872e71ec69b0dd1511d2200e744",
+      "sha256": [
+        "9fec7cae5f745a37362fdc84980d93a91f369be5cb4f7e928ce5c45dc2f7ccc1"
+      ],
+      "stripPrefix": 1,
+      "subpath": "crates/resvg/tests",
+      "extensions": [".svg", ".svgz", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".css", ".ttf", ".otf", ".txt", ".md"],
+      "approximateSize": "archive 11 MB; about 3,700 files, 14 MB on disk",
+      "notes": "Pinned to main on 2026-11-30; the archive's SHA-256 is checked before extraction. The PNGs are resvg's own renders (its regression references); the upstream resvg-test-suite repository holds the hand-checked ones but is no longer updated. Untrusted input like every corpus: the comparison reads images only from inside corpus/resvg/."
+    },
+    {
       "id": "safedocs",
       "description": "DARPA SafeDocs / Digital Corpora CC-MAIN-2021-31-PDF-UNTRUNCATED: ~7.9 million untruncated PDFs re-fetched from the Common Crawl July/August 2021 crawl, packaged 1000 per zip (7,933 zips of 1.0-2.8 GB each) under zipfiles/NNNN-NNNN/NNNN.zip.",
       "license": "Common Crawl terms of use (https://commoncrawl.org/terms-of-use) apply to the PDFs; Digital Corpora's own metadata is CC0 (https://digitalcorpora.org/about-digitalcorpora/terms-of-use/). Files are third-party web content: use for testing only.",

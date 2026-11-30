@@ -467,6 +467,13 @@ internal sealed partial class SvgImporter
                 return;
             }
 
+            // A focal circle equal to the end circle (SVG 2 leaves it undefined; resvg draws the first stop inside, the last outside):
+            // a radial shading needs two different circles (ISO 32000-2 §8.7.4.5.4), so the focal circle shrinks by a hair.
+            if (fr == r && fx == cx && fy == cy)
+            {
+                fr = r * (1 - 1e-4);
+            }
+
             int periods = 1;
             if (gradient.Spread is "repeat" or "reflect")
             {

@@ -1,6 +1,6 @@
 # CorpusFetcher
 
-Downloads real-world PDF test corpora into the gitignored `corpus/` folder at the repository root. Corpus tests (`tests/`) read from there; nothing in `corpus/` is ever committed.
+Downloads real-world test corpora (PDFs, and the resvg SVG suite) into the gitignored `corpus/` folder at the repository root. Corpus tests (`tests/`) read from there; nothing in `corpus/` is ever committed.
 
 ## Usage
 
@@ -41,6 +41,7 @@ One entry per corpus:
 | `urls` | Download locations. For `git-sparse`, `https://github.com/<org>/<repo>/archive/<sha>.zip` or a Gitiles `+archive/<sha>.tar.gz`. |
 | `homepage` | Where to read about the corpus. |
 | `ref` | The commit SHA the archive is pinned to (required for `git-sparse`). |
+| `sha256` | Optional: the lower-case hex SHA-256 of each download, one per `urls` entry. A download that does not match is deleted before anything is extracted, and the corpus fails. |
 | `stripPrefix` | Leading path components to drop (1 for GitHub archives, which wrap everything in `repo-sha/`; 0 for Gitiles). |
 | `subpath` | Only entries under this path are kept. |
 | `extensions` | Only files with these extensions are kept (case-insensitive). `.link` files are never written; their first line is parsed as a URL and recorded in the lock. |
@@ -48,7 +49,7 @@ One entry per corpus:
 | `manual` | `true`: never downloaded, the URL and notes are printed instead. |
 | `notes` | Anything else, including when the ref was pinned. |
 
-To bump a corpus, change `ref` and the URL together; the next run sees the ref mismatch and re-fetches.
+To bump a corpus, change `ref` and the URL together (and `sha256`, when the entry has one); the next run sees the ref mismatch and re-fetches.
 
 ## `corpus/manifest.lock.json`
 
@@ -87,6 +88,7 @@ Written after each corpus:
 | `pdfium-tests` | pdfium.googlesource.com/pdfium_tests @ PDFium DEPS revision | BSD-3-Clause; third_party/ varies | 318 MB tar.gz, PDFs only kept |
 | `qpdf` | qpdf/qpdf `qpdf/qtest/qpdf` | Apache-2.0 | 21 MB archive, 628 PDFs (~35 MB) |
 | `bfo-pdfa-testsuite` | bfosupport/pdfa-testsuite | No license file; community test suite by BFO | 340 KB |
+| `resvg` | linebender/resvg `crates/resvg/tests` @ pinned commit, archive SHA-256 checked | Apache-2.0 OR MIT (used under MIT); fonts OFL 1.1, Apache-2.0, MIT | 11 MB archive, 1,817 SVGs with reference PNGs (14 MB) |
 | `isartor` | pdfa.org Isartor test suite | PDF Association terms of use; manual (403 to automated clients); also inside `verapdf-corpus` | ~8 MB |
 
 None of these files may be committed to this repository or shipped in a package. Tests that snapshot rendering output of a corpus file must store only hashes or our own renders.

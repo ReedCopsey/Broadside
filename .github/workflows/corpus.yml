@@ -20,7 +20,7 @@ env:
 
 jobs:
   # Fetches every corpus that is not manual (tools/CorpusFetcher/corpora.json), then runs every test in the
-  # Category=Corpus trait: the open-and-walk gate (#47), the veraPDF agreement, the per-area real-world sweeps,
+  # Category=Corpus trait: the open-and-walk gate (#47), the veraPDF agreement, the per-area real-world sweeps, the resvg comparison (#749),
   # the content interpreter gate (#80) and the rendering gate (#138). The gate's per-file detail is uploaded for diffing and benchmark picking.
   corpus-gates:
     runs-on: ubuntu-latest

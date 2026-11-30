@@ -159,6 +159,12 @@ internal static class Program
             {
                 return $"corpus '{entry.Id}' has a negative stripPrefix";
             }
+
+            if (entry.Sha256 is { } hashes
+                && (hashes.Count != entry.Urls.Count || hashes.Exists(static hash => hash.Length != 64 || !hash.All(char.IsAsciiHexDigitLower))))
+            {
+                return $"corpus '{entry.Id}' needs one lower-case hex SHA-256 per url";
+            }
         }
 
         return null;

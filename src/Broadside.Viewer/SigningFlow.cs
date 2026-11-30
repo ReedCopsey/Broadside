@@ -256,20 +256,37 @@ public sealed class SigningFlow
     /// The field is locked (<see cref="SignatureFieldItem.IsLocked"/>), the document's signatures permit no changes
     /// (<see cref="CanSign"/>), or a signature is already being made.
     /// </exception>
-    /// <exception cref="NotSupportedException">The session reads a remote document through range requests: download it and open it locally first.</exception>
+    /// <exception cref="HttpRequestException">The session reads a remote document and fetching it failed.</exception>
+    /// <exception cref="IOException">The session reads a remote document that changed on the server since it was opened.</exception>
     /// <remarks>
+    /// <para>
     /// ISO 32000-2 §12.8.1 and §12.8.3; through <see cref="PdfDocument.SignAsync"/>, which writes the revision and leaves the
     /// document as it was when the signer throws (the exception is rethrown: a shell reports it through its <c>Error</c> event).
     /// Validation problems of signatures already made do not block signing. An encrypted document is signed with its own encryption.
     /// The appearance's image, created before the signer is asked, stays in the document as an unreachable object if the signer
     /// fails, until a save with <see cref="PdfSaveOptions.RemoveUnreachableObjects"/>.
+    /// </para>
+    /// <para>
+    /// A remote document, read through HTTP range requests, is fetched whole first (<see cref="PdfDocument.PrefetchAllAsync"/>, one
+    /// request, while <see cref="IsSigning"/> is set), then signed as a local one: the revision is appended to the server's file, byte
+    /// for byte, so its earlier signatures stay valid, and edits not saved yet are in it. <paramref name="output"/> receives the whole
+    /// signed file; saving it or uploading it is the app's choice (issue #753).
+    /// </para>
     /// </remarks>
     public async Task SignAsync(Stream output, IPdfSigner signer, SigningRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(signer);
         ArgumentNullException.ThrowIfNull(request);
-        BeginSigning(request);
+        if (Session.IsRemote)
+        {
+            await FetchRemoteAsync(request, cancellationToken).ConfigureAwait(true);
+        }
+        else
+        {
+            BeginSigning(request);
+        }
+
         try
         {
             using (Session.BeginEdit())
@@ -303,13 +320,21 @@ public sealed class SigningFlow
     /// <returns>The prepared signature.</returns>
     /// <exception cref="ArgumentException">The request names a field the document has no unsigned signature field for.</exception>
     /// <exception cref="InvalidOperationException">The field is locked, the document's signatures permit no changes, or a signature is being made.</exception>
-    /// <exception cref="NotSupportedException">The session reads a remote document through range requests.</exception>
+    /// <exception cref="NotSupportedException">
+    /// The session reads a remote document through range requests: sign it with <see cref="SignAsync(Stream, IPdfSigner, SigningRequest, CancellationToken)"/>,
+    /// which fetches it first.
+    /// </exception>
     /// <remarks>ISO 32000-2 §12.8.1 and §12.8.3; through <see cref="PdfDocument.PrepareSignature"/>, inside the session's edit gate.</remarks>
     public PdfPreparedSignature PrepareSignature(Stream output, X509Certificate2 certificate, SigningRequest request, IReadOnlyList<X509Certificate2>? chain = null)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(certificate);
         ArgumentNullException.ThrowIfNull(request);
+        if (Session.IsRemote)
+        {
+            throw new NotSupportedException("A document read through range requests is fetched whole before it is signed: sign it with SignAsync.");
+        }
+
         BeginSigning(request);
         try
         {
@@ -514,16 +539,44 @@ public sealed class SigningFlow
 
     private void BeginSigning(SigningRequest request)
     {
+        ThrowIfSigning();
+        CheckRequest(request);
+        _signing = true;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Begins signing a remote document (issue #753): fetches the whole file under the signing flag, so nothing else edits or signs
+    /// meanwhile, then checks the request against the document, all of whose bytes are now at hand.
+    /// </summary>
+    private async Task FetchRemoteAsync(SigningRequest request, CancellationToken cancellationToken)
+    {
+        ThrowIfSigning();
+        ObjectDisposedException.ThrowIf(Session.IsClosed, Session);
+        _signing = true;
+        Changed?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            await Session.Document.PrefetchAllAsync(cancellationToken).ConfigureAwait(true);
+            CheckRequest(request);
+        }
+        catch
+        {
+            EndSigning();
+            throw;
+        }
+    }
+
+    private void ThrowIfSigning()
+    {
         if (_signing)
         {
             throw new InvalidOperationException("A digital signature is already being made.");
         }
+    }
 
-        if (Session.IsRemote)
-        {
-            throw new NotSupportedException("A document read through range requests is downloaded and opened locally before it is signed.");
-        }
-
+    private void CheckRequest(SigningRequest request)
+    {
         if (request.FieldName is { } name)
         {
             SignatureFieldItem field = Fields.FirstOrDefault(field => field.Name == name)
@@ -534,13 +587,10 @@ public sealed class SigningFlow
             }
         }
 
-        if (!CanSign)
+        if (Session.IsClosed || LeastPermissions() == PdfCertificationPermissions.NoChanges)
         {
             throw new InvalidOperationException("The document's certification signature or a signed field lock permits no changes (ISO 32000-2 §12.8.2.2, P 1).");
         }
-
-        _signing = true;
-        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private void EndSigning()

@@ -137,10 +137,10 @@ public sealed class SignatureDialogModel
     public bool CanAddElectronic => HasSignature && Flow.CanPlaceElectronic;
 
     /// <summary>
-    /// Gets a value indicating whether <see cref="DigitalLabel"/> is enabled: the document permits another signature, the field is not
-    /// locked, and the document is local (a remote one is opened locally first).
+    /// Gets a value indicating whether <see cref="DigitalLabel"/> is enabled: the document permits another signature and the field is
+    /// not locked. A remote document is fetched whole when it is signed (issue #753).
     /// </summary>
-    public bool CanSignDigitally => Flow.CanSign && Field is not { IsLocked: true } && !Flow.Session.IsRemote;
+    public bool CanSignDigitally => Flow.CanSign && Field is not { IsLocked: true };
 
     /// <summary>Clears the current tab.</summary>
     public void Clear()

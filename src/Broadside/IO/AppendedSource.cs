@@ -33,6 +33,9 @@ internal sealed class AppendedSource : PdfSource
     /// <inheritdoc/>
     public override long Length => _originalLength + _appended.Length;
 
+    /// <summary>Gets the file the update was appended to.</summary>
+    public PdfSource Original => _original;
+
     /// <inheritdoc/>
     public override int InitialWindow => _original.InitialWindow;
 

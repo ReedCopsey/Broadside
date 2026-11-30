@@ -62,6 +62,7 @@ internal sealed class HttpRangeSource : PdfSource
     private readonly EntityTagHeaderValue? _entityTag;
     private long[] _boundaries = [];
     private long _stamp;
+    private byte[]? _whole; // the whole file, once FetchAllAsync fetched it (issue #753)
 
     private HttpRangeSource(HttpClient client, Uri uri, long length, RangeSourceSettings settings, EntityTagHeaderValue? entityTag)
     {
@@ -181,6 +182,37 @@ internal sealed class HttpRangeSource : PdfSource
     }
 
     /// <summary>
+    /// Fetches the whole file in one request and keeps it, outside the block cache and its limit, until the source is disposed: every
+    /// read afterwards is served from memory and never misses. Issue #753: signing writes an incremental update after every byte of the
+    /// original (ISO 32000-2 §7.5.6), so a remote document is fetched whole before it is signed.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>A task that completes when the file is held.</returns>
+    /// <exception cref="IOException">The server did not answer with the same file (its entity tag or length changed).</exception>
+    /// <exception cref="NotSupportedException">The file is too large to hold in one array.</exception>
+    public async Task FetchAllAsync(CancellationToken cancellationToken)
+    {
+        if (Volatile.Read(ref _whole) is not null)
+        {
+            return;
+        }
+
+        if (_length > Array.MaxLength)
+        {
+            throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture, $"The remote file holds {_length} bytes, more than one array can hold."));
+        }
+
+        byte[] whole = _length == 0 ? [] : await RequestAsync(0, _length, cancellationToken).ConfigureAwait(false);
+        lock (_gate)
+        {
+            ThrowIfDisposed();
+            _whole ??= whole;
+            _blocks.Clear();
+            _recency.Clear();
+        }
+    }
+
+    /// <summary>
     /// Returns the bytes up to the next object or cross-reference section, plus room for the token after <c>endobj</c>, which the
     /// object loader reads to know the object ended.
     /// </summary>
@@ -282,7 +314,13 @@ internal sealed class HttpRangeSource : PdfSource
             return ReadOnlyMemory<byte>.Empty;
         }
 
-        byte[] window = GC.AllocateUninitializedArray<byte>((int)Math.Min(Math.Max(minimumLength, 1), _length - offset));
+        int length = (int)Math.Min(Math.Max(minimumLength, 1), _length - offset);
+        if (Volatile.Read(ref _whole) is { } whole)
+        {
+            return whole.AsMemory((int)offset, length);
+        }
+
+        byte[] window = GC.AllocateUninitializedArray<byte>(length);
         CopyOrFetch(offset, window);
         return window;
     }
@@ -296,6 +334,7 @@ internal sealed class HttpRangeSource : PdfSource
             {
                 _blocks.Clear();
                 _recency.Clear();
+                _whole = null;
             }
         }
 
@@ -332,6 +371,12 @@ internal sealed class HttpRangeSource : PdfSource
         lock (_gate)
         {
             ThrowIfDisposed();
+            if (_whole is { } whole)
+            {
+                whole.AsSpan((int)offset, destination.Length).CopyTo(destination);
+                return true;
+            }
+
             long position = offset;
             int copied = 0;
             while (copied < destination.Length)
@@ -357,7 +402,7 @@ internal sealed class HttpRangeSource : PdfSource
     /// <summary>Fetches the blocks covering <paramref name="length"/> bytes at <paramref name="offset"/> that are not cached.</summary>
     private async Task FetchAsync(long offset, long length, CancellationToken cancellationToken)
     {
-        if (length <= 0)
+        if (length <= 0 || Volatile.Read(ref _whole) is not null)
         {
             return;
         }

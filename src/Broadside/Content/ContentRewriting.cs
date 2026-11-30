@@ -84,6 +84,27 @@ internal static class ContentRewriting
     }
 
     /// <summary>
+    /// Runs <paramref name="editor"/> over <paramref name="content"/>, a tiling pattern's cell or a Type 3 glyph description of
+    /// <paramref name="stream"/> (<see cref="ContentInterpreter.RunStream"/>), and returns the rewritten bytes, or
+    /// <see langword="null"/> when the editor made no edits. The stream is not changed: the caller stores the result
+    /// (<see cref="StoreUnfiltered"/>) where it belongs.
+    /// </summary>
+    internal static byte[]? Rewrite(ReadOnlyMemory<byte> content, CosStream stream, CosReference? reference, CosDictionary? resources, ContentRunKind kind,
+        PdfDocument document, ContentEditor editor, ContentOptions options)
+    {
+        ContentProcessor processor = editor.Begin(content, parts: null);
+        try
+        {
+            ContentInterpreter.RunStream(content.Span, stream, reference, resources, kind, document, processor, options);
+            return editor.Finish() ? editor.Output.ToArray() : null;
+        }
+        finally
+        {
+            editor.End();
+        }
+    }
+
+    /// <summary>
     /// Runs <paramref name="editor"/> over <paramref name="content"/> as a page's only stream and returns the rewritten bytes (the
     /// content itself when there are no edits); for fuzzing and benchmarks, which have content without a page around it.
     /// </summary>

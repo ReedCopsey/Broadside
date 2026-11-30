@@ -69,10 +69,22 @@ internal static class CffSubsetter
     /// <summary>Writes the subset of a bare CFF program that draws <paramref name="glyphs"/>, glyph 0 and their accent components.</summary>
     /// <param name="program">The CFF program (Type 2 charstrings).</param>
     /// <param name="glyphs">The original glyph ids; ids past the glyph count are ignored.</param>
+    /// <param name="keys">
+    /// The CIDs the subset's charset gives the glyphs, with its ROS, instead of their original glyph ids (issue #768: a substitute
+    /// embedded under a CIDFont's own CIDs); <paramref name="glyphs"/> is then ignored, a glyph several CIDs share is written once
+    /// per CID, and <see cref="SubsetProgram.Glyphs"/> lists the original glyph of each new glyph in CID order.
+    /// </param>
     /// <returns>The subset, or <see langword="null"/> when the program is not a usable CFF font with Type 2 charstrings, or an INDEX
-    /// it copies from has overlapping objects.</returns>
-    public static SubsetProgram? Subset(ReadOnlyMemory<byte> program, IEnumerable<int> glyphs)
+    /// it copies from has overlapping objects, or <paramref name="keys"/> is given for a name-keyed font that must stay name-keyed
+    /// (its glyphs use <c>endchar</c> accents).</returns>
+    public static SubsetProgram? Subset(ReadOnlyMemory<byte> program, IEnumerable<int> glyphs, CffCidKeys? keys = null)
     {
+        (int Cid, int Glyph)[]? keyed = keys is null ? null : [.. keys.Cids.Where(pair => pair.Cid > 0).OrderBy(pair => pair.Cid)];
+        if (keyed is not null)
+        {
+            glyphs = keyed.Select(pair => pair.Glyph);
+        }
+
         if (CffFont.Read(program, new FontProgramContext()) is not { OutlinesUnsupported: null } font || font.GlyphCount == 0)
         {
             return null;
@@ -136,11 +148,16 @@ internal static class CffSubsetter
 
         if (!font.IsCidKeyed && (accents || reach.All))
         {
-            return NameKeyed(font, top, kept, reach);
+            return keyed is null ? NameKeyed(font, top, kept, reach) : null;
+        }
+
+        if (keyed is not null && keyed.Any(pair => (uint)pair.Glyph >= (uint)glyphCount))
+        {
+            return null;
         }
 
         // The Font DICTs the kept glyphs use, in FDArray order, and their Private DICTs.
-        int[] order = [.. kept];
+        int[] order = keyed is null ? [.. kept] : [0, .. keyed.Select(pair => pair.Glyph)];
         List<Entry>[] fontDicts;
         byte[][] fontDictBytes;
         if (font.IsCidKeyed)
@@ -176,9 +193,11 @@ internal static class CffSubsetter
         // Strings: only the ROS's (SIDs 391 and 392); no copied entry names a string.
         bool flat = reach.Flattened;
         byte[] nameIndex = Index([Encoding.Latin1.GetBytes(font.Name ?? "Font")]);
-        byte[] stringIndex = Index(["Adobe"u8.ToArray(), "Identity"u8.ToArray()]);
+        byte[] stringIndex = keys is null
+            ? Index(["Adobe"u8.ToArray(), "Identity"u8.ToArray()])
+            : Index([Encoding.Latin1.GetBytes(keys.Registry), Encoding.Latin1.GetBytes(keys.Ordering)]);
         byte[] globalIndex = flat ? Index([]) : Subroutines(data, font.GlobalSubrs, reach.Global, reach.All) ?? Index([]);
-        byte[] charset = Charset(order);
+        byte[] charset = Charset(keyed is null ? order : [0, .. keyed.Select(pair => pair.Cid)]);
         byte[] fdSelect = FdSelect(order, font, newDict);
         var glyphPrograms = new List<byte[]>(order.Length);
         foreach (int glyph in order)
@@ -188,7 +207,7 @@ internal static class CffSubsetter
 
         byte[] charStrings = Index(glyphPrograms);
         byte[] topBytes = tops.Get(data, 0).ToArray();
-        int cidCount = glyphCount;
+        int cidCount = keyed is null ? glyphCount : (keyed.Length == 0 ? 1 : keyed[^1].Cid + 1);
 
         // Each used Font DICT's Private DICT, followed by its pruned local subroutines.
         var privateBlocks = new List<(byte[] Dict, byte[]? Subrs)>();
@@ -205,7 +224,7 @@ internal static class CffSubsetter
             var dict = new List<byte>();
             Int32(dict, 391);
             Int32(dict, 392);
-            Int32(dict, 0);
+            Int32(dict, keys?.Supplement ?? 0);
             dict.AddRange((ReadOnlySpan<byte>)[12, 30]);
             dict.AddRange(Raw(topBytes, top.Where(entry => TopKept.Contains(entry.Operator) || (font.IsCidKeyed && entry.Operator == OpFontMatrix))));
             Int32(dict, cidCount);
@@ -366,7 +385,7 @@ internal static class CffSubsetter
         return false;
     }
 
-    /// <summary>A format 2 charset (5176 §13): each new glyph's CID, its original glyph id, as ranges of consecutive ids.</summary>
+    /// <summary>A format 2 charset (5176 §13): each new glyph's CID (its original glyph id, or the CID it is keyed by), as ranges of consecutive ids.</summary>
     private static byte[] Charset(int[] order)
     {
         var charset = new List<byte> { 2 };
@@ -822,3 +841,14 @@ internal static class CffSubsetter
         }
     }
 }
+
+/// <summary>
+/// The CIDs a CID-keyed CFF subset gives its glyphs, and its ROS (Adobe TN 5176 §18, Table 10): a substitute embedded under a
+/// CIDFont's own CIDs and character collection (issue #768, ISO 32000-2 §9.7.4.2).
+/// </summary>
+/// <param name="Cids">Each CID (above 0) and the original glyph id it selects; CIDs are distinct.</param>
+/// <param name="Registry">The ROS registry (the CIDFont's <c>CIDSystemInfo</c> <c>Registry</c>).</param>
+/// <param name="Ordering">The ROS ordering.</param>
+/// <param name="Supplement">The ROS supplement.</param>
+/// <remarks>ISO 32000-2 §9.7.4.2 and §9.9.2: the subset of a font embedded under a CIDFont's CIDs.</remarks>
+internal sealed record CffCidKeys(IReadOnlyList<(int Cid, int Glyph)> Cids, string Registry, string Ordering, int Supplement);

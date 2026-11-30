@@ -216,15 +216,11 @@ internal sealed class SharedFontSubset
     /// </summary>
     public static SharedFontSubset? Create(PdfDocument document, EmbeddedProgram source, FontProgram program, FontCharacterMap cmap, Dictionary<int, int> glyphs, out string? problem)
     {
-        SfntFile? sfnt = source.Sfnt;
-        int fsType = sfnt is not null && sfnt.TryGetTable(SfntFile.Tag("OS/2"), out ReadOnlyMemory<byte> os2) && os2.Length >= 10 ? BinaryPrimitives.ReadUInt16BigEndian(os2.Span[8..]) : 0;
-        if ((fsType & 0x000F) == RestrictedLicence)
+        if ((problem = EmbeddingRestriction(source.Sfnt, out bool subsettable)) is not null)
         {
-            problem = "its OS/2 fsType is 2 (restricted licence embedding): the font's licence does not allow embedding it";
             return null;
         }
 
-        bool subsettable = (fsType & NoSubsetting) == 0;
         if (Subset(source, subsettable ? glyphs.Values : Enumerable.Range(0, program.GlyphCount)) is not { } subset)
         {
             problem = source.Outlines == EmbeddedOutlines.TrueType
@@ -235,6 +231,19 @@ internal sealed class SharedFontSubset
 
         problem = null;
         return new SharedFontSubset(document, source, program, cmap, subsettable, subset, glyphs);
+    }
+
+    /// <summary>
+    /// Why a program's <c>OS/2</c> <c>fsType</c> forbids embedding it (restricted licence), else <see langword="null"/>, and whether
+    /// it allows subsetting it.
+    /// </summary>
+    internal static string? EmbeddingRestriction(SfntFile? sfnt, out bool subsettable)
+    {
+        int fsType = sfnt is not null && sfnt.TryGetTable(SfntFile.Tag("OS/2"), out ReadOnlyMemory<byte> os2) && os2.Length >= 10 ? BinaryPrimitives.ReadUInt16BigEndian(os2.Span[8..]) : 0;
+        subsettable = (fsType & NoSubsetting) == 0;
+        return (fsType & 0x000F) == RestrictedLicence
+            ? "its OS/2 fsType is 2 (restricted licence embedding): the font's licence does not allow embedding it"
+            : null;
     }
 
     /// <summary>Whether the font's objects are still the document's: nobody removed or replaced them.</summary>
@@ -524,7 +533,7 @@ internal sealed class SharedFontSubset
         value == Math.Floor(value) && Math.Abs(value) < int.MaxValue ? new CosInteger((long)value) : new CosReal(value);
 
     /// <summary>Six capital letters derived from the glyph set, so the same subset gets the same tag and different ones differ (§9.9.2).</summary>
-    private static string SubsetTag(int[] glyphs)
+    internal static string SubsetTag(int[] glyphs)
     {
         byte[] bytes = new byte[glyphs.Length * 4];
         for (int index = 0; index < glyphs.Length; index++)

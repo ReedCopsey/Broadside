@@ -91,6 +91,9 @@ public sealed class CMap
     /// <remarks>ISO 32000-2 §9.7.5.2.</remarks>
     public bool IsIdentity => _isIdentity;
 
+    /// <summary>Gets the codespace ranges, shortest codes first (§9.7.6.2): a ToUnicode CMap written for the font's codes uses them (issue #768).</summary>
+    internal IReadOnlyList<CodespaceRange> Codespace => _codespace;
+
     /// <summary>Parses a CMap file, such as the data of an embedded CMap stream.</summary>
     /// <param name="data">The CMap file, decoded.</param>
     /// <param name="context">Limits, reading mode and the diagnostics sink; <see langword="null"/> for a lenient stand-alone parse.</param>

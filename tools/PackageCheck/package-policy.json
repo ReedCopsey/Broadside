@@ -27,6 +27,14 @@
         "licenses/ijg/README.ijg"
       ]
     },
+    "Broadside.Layout": {
+      "license": "MIT AND Apache-2.0",
+      "files": [
+        "THIRD-PARTY-NOTICES.txt",
+        "licenses/zxing/LICENSE",
+        "licenses/zxing/NOTICE"
+      ]
+    },
     "Broadside.Fonts.Standard14": {
       "license": "MIT AND OFL-1.1 AND BSD-3-Clause AND Apache-2.0",
       "files": [

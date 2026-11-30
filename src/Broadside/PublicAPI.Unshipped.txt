@@ -734,6 +734,61 @@ Broadside.Signatures.PdfSignatureRemovalOptions.RemoveFields.get -> bool
 Broadside.Signatures.PdfSignatureRemovalOptions.RemoveFields.set -> void
 Broadside.Signatures.PdfSignatureRemovalOptions.RemoveSecurityStore.get -> bool
 Broadside.Signatures.PdfSignatureRemovalOptions.RemoveSecurityStore.set -> void
+Broadside.Signatures.PdfSignatureProblem.IsWarning.get -> bool
+Broadside.Signatures.PdfSignatureProblemKind.TrustedListExpired = 26 -> Broadside.Signatures.PdfSignatureProblemKind
+Broadside.Signatures.PdfSignatureValidation.IsQualified.get -> bool
+Broadside.Signatures.PdfSignatureValidation.TrustService.get -> Broadside.Signatures.PdfTrustService?
+Broadside.Signatures.PdfSignatureValidationOptions.TrustedList.get -> Broadside.Signatures.PdfTrustedList?
+Broadside.Signatures.PdfSignatureValidationOptions.TrustedList.set -> void
+Broadside.Signatures.PdfSignatureValidationOptions.WithTrustedList(Broadside.Signatures.PdfTrustedList? trustedList) -> Broadside.Signatures.PdfSignatureValidationOptions!
+Broadside.Signatures.PdfTrustedList
+Broadside.Signatures.PdfTrustedList.IssuedAt.get -> System.DateTimeOffset
+Broadside.Signatures.PdfTrustedList.NextUpdate.get -> System.DateTimeOffset?
+Broadside.Signatures.PdfTrustedList.PdfTrustedList(string! territoryCode, System.DateTimeOffset issuedAt, System.DateTimeOffset? nextUpdate, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustService!>! services, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustedListProblem!>! problems) -> void
+Broadside.Signatures.PdfTrustedList.Problems.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfTrustedListProblem!>!
+Broadside.Signatures.PdfTrustedList.Save(System.IO.Stream! cache) -> void
+Broadside.Signatures.PdfTrustedList.Services.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfTrustService!>!
+Broadside.Signatures.PdfTrustedList.TerritoryCode.get -> string!
+static Broadside.Signatures.PdfTrustedList.OpenSnapshot(System.IO.Stream! cache) -> Broadside.Signatures.PdfTrustedList!
+Broadside.Signatures.PdfTrustedListProblem
+Broadside.Signatures.PdfTrustedListProblem.Message.get -> string!
+Broadside.Signatures.PdfTrustedListProblem.PdfTrustedListProblem(string? territoryCode, string! message) -> void
+Broadside.Signatures.PdfTrustedListProblem.TerritoryCode.get -> string?
+override Broadside.Signatures.PdfTrustedListProblem.ToString() -> string!
+Broadside.Signatures.PdfTrustService
+Broadside.Signatures.PdfTrustService.AdditionalInformation.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Signatures.PdfTrustService.Certificates.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Broadside.Signatures.PdfTrustService.History.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfTrustServiceStatusChange!>!
+Broadside.Signatures.PdfTrustService.IsGrantedAt(System.DateTimeOffset time) -> bool
+Broadside.Signatures.PdfTrustService.PdfTrustService(string! territoryCode, string! providerName, string! serviceName, string! serviceType, System.Collections.Generic.IEnumerable<System.Security.Cryptography.X509Certificates.X509Certificate2!>! certificates, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustServiceStatusChange!>! history, System.Collections.Generic.IEnumerable<string!>! qualifiers, System.Collections.Generic.IEnumerable<string!>! additionalInformation) -> void
+Broadside.Signatures.PdfTrustService.ProviderName.get -> string!
+Broadside.Signatures.PdfTrustService.Qualifiers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Signatures.PdfTrustService.ServiceName.get -> string!
+Broadside.Signatures.PdfTrustService.ServiceType.get -> string!
+Broadside.Signatures.PdfTrustService.StatusAt(System.DateTimeOffset time) -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustService.TerritoryCode.get -> string!
+const Broadside.Signatures.PdfTrustService.QualifiedCertificateAuthorityType = "http://uri.etsi.org/TrstSvc/Svctype/CA/QC" -> string!
+const Broadside.Signatures.PdfTrustService.QualifiedTimestampAuthorityType = "http://uri.etsi.org/TrstSvc/Svctype/TSA/QTST" -> string!
+override Broadside.Signatures.PdfTrustService.ToString() -> string!
+Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.AccreditationCeased = 10 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.AccreditationRevoked = 11 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.Accredited = 9 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.DeprecatedAtNationalLevel = 4 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.Granted = 1 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.NotListed = 0 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.RecognizedAtNationalLevel = 3 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.SupervisionCeased = 7 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.SupervisionInCessation = 6 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.SupervisionRevoked = 8 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.UnderSupervision = 5 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.Withdrawn = 2 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatusChange
+Broadside.Signatures.PdfTrustServiceStatusChange.PdfTrustServiceStatusChange(string! statusIdentifier, System.DateTimeOffset startsAt) -> void
+Broadside.Signatures.PdfTrustServiceStatusChange.StartsAt.get -> System.DateTimeOffset
+Broadside.Signatures.PdfTrustServiceStatusChange.Status.get -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatusChange.StatusIdentifier.get -> string!
+override Broadside.Signatures.PdfTrustServiceStatusChange.ToString() -> string!
 Broadside.Signatures.PdfSignatureRemovalOptions.WithIncludeDocumentTimestamps(bool include) -> Broadside.Signatures.PdfSignatureRemovalOptions!
 Broadside.Signatures.PdfSignatureRemovalOptions.WithRemoveFields(bool remove) -> Broadside.Signatures.PdfSignatureRemovalOptions!
 Broadside.Signatures.PdfSignatureRemovalOptions.WithRemoveSecurityStore(bool remove) -> Broadside.Signatures.PdfSignatureRemovalOptions!

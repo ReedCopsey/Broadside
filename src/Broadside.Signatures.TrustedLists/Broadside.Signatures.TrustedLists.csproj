@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>EU trusted lists for Broadside's signature validation: verifies and reads ETSI TS 119 612 trusted lists (one list offline, or the European Commission's list of trusted lists and the member states' lists it points to, fetched through an HttpClient the caller passes), so qualified certification authorities become trust anchors at the times their status was granted. Wire it in with PdfSignatureValidationOptions.WithTrustedList(...). Kept out of the core because XML signatures need System.Security.Cryptography.Xml and System.Xml. No native dependencies.</Description>
+    <RootNamespace>Broadside.Signatures</RootNamespace>
+    <!-- Not published yet: nothing to validate against until its first release. -->
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Broadside/Broadside.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Microsoft-shipped, no native component (ADR 0001)">
+    <PackageReference Include="System.Security.Cryptography.Xml" />
+  </ItemGroup>
+
+</Project>

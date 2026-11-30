@@ -27,7 +27,8 @@ public enum PdfSignatureStatus
 /// <summary>A reason a signature is not <see cref="PdfSignatureStatus.Valid"/>.</summary>
 /// <remarks>
 /// ISO 32000-2 §12.8.1 and §12.8.3; RFC 5652 §5.4 and §5.6; RFC 5280 §6.1. The kinds before <see cref="SubFilterUnsupported"/> make a
-/// signature <see cref="PdfSignatureStatus.Invalid"/>; the others make it <see cref="PdfSignatureStatus.Indeterminate"/>.
+/// signature <see cref="PdfSignatureStatus.Invalid"/>; <see cref="TrustedListExpired"/> is a warning that leaves the status as it is
+/// (<see cref="PdfSignatureProblem.IsWarning"/>); the others make it <see cref="PdfSignatureStatus.Indeterminate"/>.
 /// </remarks>
 public enum PdfSignatureProblemKind
 {
@@ -145,6 +146,13 @@ public enum PdfSignatureProblemKind
     /// <see cref="PdfSignatureValidation.Timestamp"/> holds the reasons.
     /// </summary>
     TimestampInvalid,
+
+    /// <summary>
+    /// A warning, not a reason the signature is not valid: the trusted list that made the path's anchor trusted was used after its next
+    /// update was due (<see cref="PdfTrustedList.NextUpdate"/>), so a newer list may say otherwise (ETSI TS 119 612, <c>NextUpdate</c>;
+    /// ISO 32000-2 §12.8.3.4).
+    /// </summary>
+    TrustedListExpired,
 }
 
 /// <summary>One reason a signature is not valid, with what was found.</summary>
@@ -164,6 +172,15 @@ public sealed class PdfSignatureProblem
     /// <summary>Gets what was found, for a person to read.</summary>
     /// <remarks>ISO 32000-2 §12.8.1.</remarks>
     public string Message { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether this is a warning (<see cref="PdfSignatureProblemKind.TrustedListExpired"/>) that does not affect
+    /// <see cref="PdfSignatureValidation.Status"/>.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.8.1.</remarks>
+    public bool IsWarning => IsWarningKind(Kind);
+
+    internal static bool IsWarningKind(PdfSignatureProblemKind kind) => kind == PdfSignatureProblemKind.TrustedListExpired;
 
     /// <inheritdoc/>
     public override string ToString() => $"{Kind}: {Message}";
@@ -196,8 +213,11 @@ public sealed class PdfSignatureValidation
         IReadOnlyList<PdfCertificateRevocation> revocations,
         int? signedRevision = null,
         PdfCertificationPermissions? certificationPermissions = null,
-        IReadOnlyList<PdfModification>? modifications = null)
+        IReadOnlyList<PdfModification>? modifications = null,
+        PdfTrustService? trustService = null,
+        bool isQualified = false)
     {
+        TrustService = trustService;
         Field = field;
         FieldName = field.FullyQualifiedName;
         SubFilter = subFilter;
@@ -208,6 +228,7 @@ public sealed class PdfSignatureValidation
         CertificatePath = certificatePath;
         Problems = problems;
         Status = StatusOf(problems);
+        IsQualified = isQualified && Status == PdfSignatureStatus.Valid;
         ValidationTime = validationTime;
         Timestamp = timestamp;
         Revocations = revocations;
@@ -228,7 +249,10 @@ public sealed class PdfSignatureValidation
     /// <remarks>ISO 32000-2 §12.8.1.</remarks>
     public PdfSignatureStatus Status { get; }
 
-    /// <summary>Gets the reasons the signature is not valid; empty when it is.</summary>
+    /// <summary>
+    /// Gets the reasons the signature is not valid, and warnings (<see cref="PdfSignatureProblem.IsWarning"/>) that leave it valid; empty when
+    /// it is valid without warnings.
+    /// </summary>
     /// <remarks>ISO 32000-2 §12.8.1.</remarks>
     public IReadOnlyList<PdfSignatureProblem> Problems { get; }
 
@@ -287,9 +311,32 @@ public sealed class PdfSignatureValidation
     /// <remarks>ISO 32000-2 §12.8.3.4.6; RFC 5280 §6.1.3 (a)(3); RFC 6960.</remarks>
     public IReadOnlyList<PdfCertificateRevocation> Revocations { get; }
 
-    /// <summary>Valid without problems, Invalid with one of the kinds before <see cref="PdfSignatureProblemKind.SubFilterUnsupported"/>.</summary>
+    /// <summary>
+    /// Gets the trust service of <see cref="PdfSignatureValidationOptions.TrustedList"/> whose certificate is the anchor the path reached,
+    /// or <see langword="null"/> when the path reached no anchor from a trusted list.
+    /// </summary>
+    /// <remarks>ETSI TS 119 612, <c>TSPService</c>; ISO 32000-2 §12.8.3.3.1 and §12.8.3.4.</remarks>
+    public PdfTrustService? TrustService { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the signature is a qualified electronic signature by the trusted list: it is
+    /// <see cref="PdfSignatureStatus.Valid"/>; <see cref="TrustService"/> is a qualified certification authority granted at
+    /// <see cref="ValidationTime"/>; the signer's certificate is qualified (its QC statements hold <c>id-etsi-qcs-QcCompliance</c>, or the
+    /// service's qualifiers hold <c>QCStatement</c>), is for electronic signatures (its <c>QcType</c> is <c>id-etsi-qct-esign</c>, or the
+    /// service's qualifiers hold <c>QCForESig</c>, or its additional information <c>ForeSignatures</c>), and its key is in a qualified device
+    /// (its QC statements hold <c>id-etsi-qcs-QcSSCD</c>, or the qualifiers hold <c>QCWithQSCD</c> or <c>QCWithSSCD</c>); and no qualifier
+    /// says otherwise (<c>NotQualified</c>, <c>QCNoQSCD</c>, <c>QCNoSSCD</c>, <c>QCForESeal</c>, <c>QCForWSA</c>). The qualifications'
+    /// criteria lists are not evaluated.
+    /// </summary>
+    /// <remarks>ETSI TS 119 612 (the <c>Qualifications</c> extension) and ETSI EN 319 412-5 (QC statements); RFC 3739 §3.2.6; ISO 32000-2
+    /// §12.8.3.4.</remarks>
+    public bool IsQualified { get; }
+
+    /// <summary>
+    /// Valid without problems other than warnings, Invalid with one of the kinds before <see cref="PdfSignatureProblemKind.SubFilterUnsupported"/>.
+    /// </summary>
     internal static PdfSignatureStatus StatusOf(IReadOnlyList<PdfSignatureProblem> problems) =>
-        problems.Count == 0 ? PdfSignatureStatus.Valid
+        problems.All(static problem => problem.IsWarning) ? PdfSignatureStatus.Valid
         : problems.Any(static problem => problem.Kind < PdfSignatureProblemKind.SubFilterUnsupported) ? PdfSignatureStatus.Invalid
         : PdfSignatureStatus.Indeterminate;
 
@@ -321,5 +368,5 @@ public sealed class PdfSignatureValidation
         PdfCertificationPermissions? certificationPermissions,
         IReadOnlyList<PdfModification> modifications,
         IReadOnlyList<PdfSignatureProblem> problems) =>
-        new(Field, SubFilter, ByteRange, CoversWholeFile, DigestAlgorithm, SignerCertificate, CertificatePath, [.. Problems, .. problems], ValidationTime, Timestamp, Revocations, signedRevision, certificationPermissions, modifications);
+        new(Field, SubFilter, ByteRange, CoversWholeFile, DigestAlgorithm, SignerCertificate, CertificatePath, [.. Problems, .. problems], ValidationTime, Timestamp, Revocations, signedRevision, certificationPermissions, modifications, TrustService, IsQualified);
 }

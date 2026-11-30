@@ -18,6 +18,12 @@ Archive(http);
 await SignExternally(certificate, root);
 await SignDeferred(certificate, root);
 Validate(root, services.Requests);
+if (Environment.GetEnvironmentVariable("BROADSIDE_LOTL_CERTIFICATES") is { Length: > 0 } lotlCertificates)
+{
+    // Opt-in: fetches the EU's lists over the network, so the sample runs it only when given the list of trusted lists' signers.
+    await ValidateWithEuTrustedLists(lotlCertificates);
+}
+
 RemoveSignatures();
 Sample.Finish();
 
@@ -159,6 +165,33 @@ static void Validate(X509Certificate2 root, int requests)
         using PdfDocument signed = PdfDocument.Open(file);
         Sample.Expect(signed.ValidateSignatures(new PdfSignatureValidationOptions().WithTrustAnchors(root))[0].Status == PdfSignatureStatus.Valid, file);
     }
+}
+
+static async Task ValidateWithEuTrustedLists(string lotlCertificatesPem)
+{
+    #region trusted-lists
+    // The certificates the European Commission publishes in the Official Journal for the list of trusted lists.
+    X509Certificate2Collection lotlSigners = [];
+    lotlSigners.ImportFromPemFile(lotlCertificatesPem);
+
+    // Fetched once, verified, and saved: the snapshot is not verified again, so keep it where only your app can write.
+    using var http = new HttpClient();
+    PdfTrustedList trustedList = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+        .WithLotlSigningCertificates(lotlSigners)
+        .WithTerritories("BE", "DE", "FR"));
+    using (FileStream cache = File.Create("eu-trusted-lists.bin"))
+    {
+        trustedList.Save(cache);
+    }
+
+    using PdfDocument document = await PdfDocument.OpenAsync("signed-b-lta.pdf");
+    foreach (PdfSignatureValidation signature in await document.ValidateSignaturesAsync(new PdfSignatureValidationOptions().WithTrustedList(trustedList)))
+    {
+        Console.WriteLine($"{signature.FieldName}: {signature.Status}, qualified: {signature.IsQualified}, by {signature.TrustService?.ProviderName}");
+    }
+    #endregion
+
+    Sample.Expect(trustedList.Services.Count > 0, "the territories' lists were read");
 }
 
 static void RemoveSignatures()

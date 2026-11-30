@@ -19,6 +19,7 @@ The [API reference](../api/readme.md) is generated from the XML documentation of
 | `Broadside.Fonts.Cmaps` | `net10.0` | The whole public API. |
 | `Broadside.Layout` | `net10.0` | The whole public API. |
 | `Broadside.Layout.Hyphenation` | `net10.0` | The whole public API. |
+| `Broadside.Signatures.TrustedLists` | `net10.0` | The whole public API. |
 | `Broadside.Viewer` | `net10.0` | The whole public API. |
 | `Broadside.Viewer.Avalonia` | `net10.0` | The whole public API. It depends on Avalonia 12.1.4 and runs on Windows, macOS and Linux desktops. |
 | `Broadside.Viewer.Blazor` | `net10.0` | The whole public API. It runs in the browser only. |

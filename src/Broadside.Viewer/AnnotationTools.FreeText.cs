@@ -87,8 +87,14 @@ public sealed partial class AnnotationTools
             return false;
         }
 
+        return WriteText(found, text, placed);
+    }
+
+    // Apart from CommitEdit so its closure is allocated only on a write: a press calls CommitEdit, and PointerDown allocates nothing.
+    private bool WriteText(AnnotationTarget target, string text, IEditStep? placed)
+    {
         IEditStep? before = _layer.History?.LastStep;
-        bool done = _layer.Edit(found, annotation => annotation.Contents = text);
+        bool done = _layer.Edit(target, annotation => annotation.Contents = text);
         if (done && placed is not null && ReferenceEquals(before, placed) && _layer.History is { } history)
         {
             history.JoinLast(placed, AddAnnotation);

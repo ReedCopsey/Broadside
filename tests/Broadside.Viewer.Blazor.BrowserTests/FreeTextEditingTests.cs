@@ -35,18 +35,20 @@ public sealed class FreeTextEditingTests(BrowserHost host)
         Assert.Equal("left", await editor.EvaluateAsync<string>("e => e.style.textAlign"));
         Assert.StartsWith("Helvetica", await editor.EvaluateAsync<string>("e => e.style.fontFamily"), StringComparison.Ordinal);
 
-        // Tab commits the text to the annotation: the panel's list shows it.
+        // Tab commits the text to the annotation: the next edit starts from it.
         await editor.FillAsync("Edited in place");
         await editor.PressAsync("Tab");
         await page.WaitForFunctionAsync("() => document.querySelector('.bs-viewer')?.dataset.fieldEditor === undefined", null, Wait);
-        await page.WaitForFunctionAsync("() => [...document.querySelectorAll('[data-sheet=annotate] small')].some(s => s.textContent === 'Edited in place')", null, Wait);
-
-        // Escape abandons an edit: the text stays.
         await page.Locator("[data-action=edit-text]").ClickAsync();
         await page.WaitForFunctionAsync("() => document.querySelector('.bs-viewer')?.dataset.fieldEditor === 'textarea'", null, Wait);
+        Assert.Equal("Edited in place", await editor.InputValueAsync());
+
+        // Escape abandons an edit: the text stays.
         await editor.FillAsync("never written");
         await editor.PressAsync("Escape");
         await page.WaitForFunctionAsync("() => document.querySelector('.bs-viewer')?.dataset.fieldEditor === undefined", null, Wait);
-        Assert.False(await page.EvaluateAsync<bool>("() => [...document.querySelectorAll('[data-sheet=annotate] small')].some(s => s.textContent === 'never written')"));
+        await page.Locator("[data-action=edit-text]").ClickAsync();
+        await page.WaitForFunctionAsync("() => document.querySelector('.bs-viewer')?.dataset.fieldEditor === 'textarea'", null, Wait);
+        Assert.Equal("Edited in place", await editor.InputValueAsync());
     }
 }

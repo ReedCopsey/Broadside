@@ -321,6 +321,7 @@ Font	CidToGidMapInvalid	Warning	ISO 32000-2 §9.7.3, §9.7.4, §9.7.6.1
 Font	FontSubstituted	Information	ISO 32000-2 §9.6.2.2, §9.8.1, §9.8.2
 Font	FontProgramNotFound	Information	ISO 32000-2 §9.6.2.2, §9.8.1, §9.8.2
 Font	FontSubstituteUnreadable	Information	ISO 32000-2 §9.6.2.2, §9.8.1, §9.8.2
+Font	FontNotEmbeddable	Warning	ISO 32000-2 §9.9.1, §9.9.2
 Font	FontTypeInvalid	Warning	ISO 32000-2 §9.5, §9.6, §9.8
 Font	FontSubtypeInvalid	Warning	ISO 32000-2 §9.5, §9.6, §9.8
 Font	FontBaseFontMissing	Warning	ISO 32000-2 §9.5, §9.6, §9.8

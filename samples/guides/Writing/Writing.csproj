@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/Broadside/Broadside.csproj" />
     <ProjectReference Include="../../../src/Broadside.Layout/Broadside.Layout.csproj" />
+    <ProjectReference Include="../../../src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
   </ItemGroup>
 
   <ItemGroup>

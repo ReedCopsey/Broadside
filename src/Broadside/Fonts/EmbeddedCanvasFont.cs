@@ -120,6 +120,16 @@ internal sealed class EmbeddedCanvasFont : PdfCanvasFont
         return created;
     }
 
+    /// <summary>
+    /// Adds a subset of <paramref name="glyphs"/> of a program as a font of its own, which no other text shares or grows (issue #669:
+    /// a font whose widths differ from the program's keeps them in its own CIDFont); <see langword="null"/> with the reason when the
+    /// program cannot be embedded.
+    /// </summary>
+    public static SharedFontSubset? EmbedUnshared(PdfDocument document, FontResolution resolution, Dictionary<int, int> glyphs, out string? problem) =>
+        Prepare(document, resolution, cff: true, out problem) is { } prepared
+            ? SharedFontSubset.Create(document, prepared.Source, prepared.Program, prepared.Map, glyphs, out problem)
+            : null;
+
     /// <summary>The program to embed, its parsed form and its Unicode map; <see langword="null"/> with the reason when it cannot be embedded.</summary>
     private static (EmbeddedProgram Source, FontProgram Program, FontCharacterMap Map)? Prepare(PdfDocument document, FontResolution resolution, bool cff, out string? problem)
     {

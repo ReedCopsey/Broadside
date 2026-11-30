@@ -112,6 +112,34 @@ A font whose license forbids embedding (its `OS/2` `fsType`) is refused with an 
 
 Conformance: [ISO 32000-2 §9.7 (Type 0 fonts), §9.8 (font descriptors), §9.9 (embedded font programs), §9.10 (ToUnicode)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
+## Emoji and color fonts
+
+Emoji fonts keep their colors in tables a PDF font cannot carry: `COLR` and `CPAL` (vector layers and gradients, Noto Color Emoji, Segoe UI Emoji), `sbix` (PNG images, Apple Color Emoji) and `CBDT`/`CBLC` (PNG images, the bitmap build of Noto Color Emoji). `EmbedFont` translates them: each glyph that has color data is written once to a companion Type 3 font whose glyph procedure draws it, and the other glyphs stay in the subset Type 0 font. Showing text switches between the two inside a run without moving anything, and each glyph extracts as the characters it was shown for, a whole ZWJ sequence included:
+
+<!-- snippet: samples/guides/Writing/Program.cs#color-fonts -->
+```csharp
+using PdfDocument document = PdfDocument.Create();
+byte[] program = File.ReadAllBytes("NotoColorEmoji.ttf"); // COLR/CPAL, sbix or CBDT/CBLC color glyphs
+PdfCanvasFont emoji = document.EmbedFont(program); // ColorGlyphs.Auto: glyphs with color data go to Type 3 fonts
+using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
+{
+    canvas.BeginText();
+    canvas.SetFont(emoji, 32);
+    canvas.MoveText(72, 700);
+    canvas.ShowText(emoji.Shape("😀 👨‍👩‍👧", TextShaping.Default)); // shaping joins the ZWJ sequence into one glyph
+    canvas.EndText();
+}
+
+document.Save("emoji.pdf");
+```
+<!-- endsnippet -->
+
+`PdfCanvasFont.HasColorGlyphs` says whether a font draws color glyphs; `EmbedFont(program, ColorGlyphs.Monochrome)` embeds the outlines only. In flow layout, give the emoji font as a fallback (`FontFamily.FromPrograms(...).WithFallback(FontFamily.FromPrograms(emoji))`) and runs of emoji pick it up.
+
+`COLR` version 0 layers are filled in palette 0's colors. Version 1 gradients become axial and radial shadings (stops with varying alpha through a soft mask) and composite modes become blend modes; a sweep gradient or a Porter-Duff mode is drawn as close as PDF allows and recorded as `ColorGlyphApproximated`. A bitmap glyph is its image from the strike for the font size (the largest at most four times the size). A malformed color table falls back to the outlines with a `ColorGlyphTableInvalid` warning, which strict mode throws; `SVG ` glyphs are not translated (`ColorGlyphTableUnsupported`). Type 3 fonts are allowed in PDF/A.
+
+Conformance: [ISO 32000-2 §9.6.4 (Type 3 fonts), §9.10.3 (ToUnicode)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
+
 ## Embedding missing fonts
 
 A PDF that names a font without embedding it looks different on every machine, and print shops, archives and e-filing portals often reject it. `EmbedFonts` embeds every non-embedded Type 1 and TrueType font as a subset of the program the document's font resolvers draw it with, without converting the document to PDF/A. Configure where the programs come from: `UseStandard14Fonts()` (package `Broadside.Fonts.Standard14`) for Helvetica, Times, Courier, Symbol and ZapfDingbats, `UseSystemFontResolver` for the machine's fonts, or `UseFontResolver` for your own.

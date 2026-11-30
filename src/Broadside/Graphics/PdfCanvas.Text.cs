@@ -198,7 +198,7 @@ public sealed partial class PdfCanvas
             }
         }
 
-        WriteShown(font, glyphs, "Tj", !Register(font, glyphs, text), text);
+        WriteShown(font, glyphs, "Tj", !Register(font, glyphs, text, _font.Size), text);
     }
 
     /// <summary>Shows text with an explicit adjustment after each character (<c>TJ</c>): positive moves the next glyph left (closer), negative right.</summary>
@@ -226,7 +226,7 @@ public sealed partial class PdfCanvas
             glyphs[index] = glyphs[index] with { Adjustment = adjustments[index] };
         }
 
-        WriteShown(font, glyphs, "Tj", !Register(font, glyphs, text), text);
+        WriteShown(font, glyphs, "Tj", !Register(font, glyphs, text, _font.Size), text);
     }
 
     /// <summary>Shows shaped text (<c>Tj</c>, or <c>TJ</c> where glyph advances differ from glyph widths) at the current text position.</summary>
@@ -283,7 +283,7 @@ public sealed partial class PdfCanvas
             raised |= Math.Round(shaped[index].YOffset, 4) != 0;
         }
 
-        bool exact = Register(font, text) && !(text.IsRightToLeft && shaped.Length > 1);
+        bool exact = Register(font, text, _font.Size) && !(text.IsRightToLeft && shaped.Length > 1);
         double leading = shaped.IsEmpty ? 0 : -Math.Round(shaped[0].XOffset, 9);
         if (!raised)
         {
@@ -334,7 +334,16 @@ public sealed partial class PdfCanvas
     {
         PdfCanvasFont font = ThrowIfCannotShow();
         List<(CanvasGlyph Glyph, double Adjustment)> glyphs = Encode(font, text, nameof(text));
-        WriteShown(font, glyphs, "'", !Register(font, glyphs, text), text);
+        bool replaced = !Register(font, glyphs, text, _font.Size);
+        if (NeedsCompanions(font, glyphs))
+        {
+            // The glyphs switch fonts, which one operator cannot: the next line first, then Tj runs.
+            _writer.Operator("T*");
+            WriteShown(font, glyphs, "Tj", replaced, text);
+            return;
+        }
+
+        WriteShown(font, glyphs, "'", replaced, text);
     }
 
     /// <summary>Sets the word and character spacing, moves to the next line and shows text there (<c>"</c>).</summary>
@@ -349,10 +358,20 @@ public sealed partial class PdfCanvas
         PdfCanvasFont font = ThrowIfCannotShow();
         ThrowIfNotFinite(wordSpacing, characterSpacing);
         List<(CanvasGlyph Glyph, double Adjustment)> glyphs = Encode(font, text, nameof(text));
-        bool replaced = !Register(font, glyphs, text);
+        bool replaced = !Register(font, glyphs, text, _font.Size);
         BeginActualText(replaced, text);
-        _writer.Number(wordSpacing).Number(characterSpacing);
-        WriteShown(font, glyphs, "\"");
+        if (NeedsCompanions(font, glyphs))
+        {
+            // As " does (Table 107: aw Tw ac Tc string '), with the glyphs written in Tj runs that switch fonts.
+            _writer.Number(wordSpacing).Operator("Tw").Number(characterSpacing).Operator("Tc").Operator("T*");
+            WriteShown(font, glyphs, "Tj");
+        }
+        else
+        {
+            _writer.Number(wordSpacing).Number(characterSpacing);
+            WriteShown(font, glyphs, "\"");
+        }
+
         EndActualText(replaced);
     }
 
@@ -371,14 +390,14 @@ public sealed partial class PdfCanvas
     }
 
     /// <summary>Records every glyph of <paramref name="text"/> (one per scalar value) with its character; whether <c>ToUnicode</c> gives each one back.</summary>
-    private static bool Register(PdfCanvasFont font, List<(CanvasGlyph Glyph, double Adjustment)> glyphs, ReadOnlySpan<char> text)
+    private static bool Register(PdfCanvasFont font, List<(CanvasGlyph Glyph, double Adjustment)> glyphs, ReadOnlySpan<char> text, double fontSize)
     {
         bool exact = true;
         int index = 0;
         int glyph = 0;
         foreach (Rune rune in text.EnumerateRunes())
         {
-            exact &= font.OnShown(glyphs[glyph++].Glyph, text.Slice(index, rune.Utf16SequenceLength));
+            exact &= font.OnShown(glyphs[glyph++].Glyph, text.Slice(index, rune.Utf16SequenceLength), fontSize);
             index += rune.Utf16SequenceLength;
         }
 
@@ -389,7 +408,7 @@ public sealed partial class PdfCanvas
     /// Records every glyph of shaped text with the text of its cluster (the first glyph of a cluster gets it, the others none);
     /// whether <c>ToUnicode</c> gives the whole text back in logical order.
     /// </summary>
-    private static bool Register(PdfCanvasFont font, ShapedText text)
+    private static bool Register(PdfCanvasFont font, ShapedText text, double fontSize)
     {
         ReadOnlySpan<ShapedGlyph> shaped = text.Glyphs;
         int count = shaped.Length;
@@ -416,7 +435,7 @@ public sealed partial class PdfCanvas
             int cluster = shaped[visual].Cluster;
             bool first = logical == 0 || shaped[reversed ? visual + 1 : visual - 1].Cluster != cluster;
             ReadOnlySpan<char> source = first && ends[logical] > cluster ? text.Text.AsSpan(cluster, ends[logical] - cluster) : default;
-            exact &= font.OnShown(text.CanvasGlyphs[visual], source) && !source.IsEmpty;
+            exact &= font.OnShown(text.CanvasGlyphs[visual], source, fontSize) && !source.IsEmpty;
         }
 
         return exact;
@@ -454,9 +473,89 @@ public sealed partial class PdfCanvas
 
     /// <summary>
     /// Writes the glyphs as one string and <paramref name="op"/>, or, when any adjustment (or, for <c>Tj</c>, the
-    /// <paramref name="leading"/> number before the first glyph) is not 0, as a <c>TJ</c> array.
+    /// <paramref name="leading"/> number before the first glyph) is not 0, as a <c>TJ</c> array; glyphs in companion fonts (color
+    /// glyphs) through <see cref="WriteSwitching"/>, as <c>Tj</c> runs.
     /// </summary>
     private void WriteShown(PdfCanvasFont font, List<(CanvasGlyph Glyph, double Adjustment)> glyphs, string op, double leading = 0)
+    {
+        if (NeedsCompanions(font, glyphs))
+        {
+            WriteSwitching(font, glyphs, leading);
+            return;
+        }
+
+        WriteRun(font.CodeLength, glyphs, op, leading);
+    }
+
+    /// <summary>Whether a glyph of <paramref name="glyphs"/> is written in a companion font of <paramref name="font"/> (a color glyph's Type 3 font).</summary>
+    private bool NeedsCompanions(PdfCanvasFont font, List<(CanvasGlyph Glyph, double Adjustment)> glyphs)
+    {
+        if (!font.HasCompanionFonts)
+        {
+            return false;
+        }
+
+        foreach ((CanvasGlyph glyph, double _) in glyphs)
+        {
+            if (font.GetCompanion(glyph, _font.Size, out _) is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Writes glyphs some of which are in companion fonts (issue #685): one <c>Tj</c> or <c>TJ</c> per run of glyphs in one font,
+    /// each preceded by <c>Tf</c> selecting that font at the current size, and the canvas's font selected again at the end. Every
+    /// glyph keeps its code's width (the companion's <c>Widths</c> equal the font's), so the advances are those of one run.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §9.3.1 (<c>Tf</c>), §9.4.3 (<c>Tj</c>, <c>TJ</c>) and §9.6.4.</remarks>
+    private void WriteSwitching(PdfCanvasFont font, List<(CanvasGlyph Glyph, double Adjustment)> glyphs, double leading)
+    {
+        CosReference current = font.Reference;
+        int start = 0;
+        while (start < glyphs.Count)
+        {
+            CosReference? target = font.GetCompanion(glyphs[start].Glyph, _font.Size, out _);
+            var run = new List<(CanvasGlyph Glyph, double Adjustment)>();
+            int end = start;
+            while (end < glyphs.Count)
+            {
+                (CanvasGlyph glyph, double adjustment) = glyphs[end];
+                CosReference? companion = font.GetCompanion(glyph, _font.Size, out byte code);
+                if (!Equals(companion, target))
+                {
+                    break;
+                }
+
+                run.Add((companion is null ? glyph : glyph with { Code = code }, adjustment));
+                end++;
+            }
+
+            CosReference selected = target ?? font.Reference;
+            if (!selected.Equals(current))
+            {
+                _writer.Name(_resources.Name(CanvasResources.Font, "F", selected)).Number(_font.Size).Operator("Tf");
+                current = selected;
+            }
+
+            WriteRun(target is null ? font.CodeLength : 1, run, "Tj", start == 0 ? leading : 0);
+            start = end;
+        }
+
+        if (!current.Equals(font.Reference))
+        {
+            _writer.Name(_resources.Name(CanvasResources.Font, "F", font.Reference)).Number(_font.Size).Operator("Tf");
+        }
+    }
+
+    /// <summary>
+    /// Writes glyphs of one font as one string and <paramref name="op"/>, or, when any adjustment (or, for <c>Tj</c>, the
+    /// <paramref name="leading"/> number before the first glyph) is not 0, as a <c>TJ</c> array.
+    /// </summary>
+    private void WriteRun(int codeLength, List<(CanvasGlyph Glyph, double Adjustment)> glyphs, string op, double leading)
     {
         bool adjusted = op == "Tj" && Math.Round(leading, 4) != 0;
         foreach ((CanvasGlyph _, double adjustment) in glyphs)
@@ -464,10 +563,10 @@ public sealed partial class PdfCanvas
             adjusted |= Math.Round(adjustment, 4) != 0;
         }
 
-        bool hexadecimal = font.CodeLength > 1;
+        bool hexadecimal = codeLength > 1;
         if (!adjusted || op != "Tj")
         {
-            _writer.String(Bytes(font, glyphs, 0, glyphs.Count), hexadecimal).Operator(op);
+            _writer.String(Bytes(codeLength, glyphs, 0, glyphs.Count), hexadecimal).Operator(op);
         }
         else
         {
@@ -482,14 +581,14 @@ public sealed partial class PdfCanvas
             {
                 if (Math.Round(glyphs[index].Adjustment, 4) != 0)
                 {
-                    _writer.String(Bytes(font, glyphs, start, index + 1 - start), hexadecimal).Number(glyphs[index].Adjustment);
+                    _writer.String(Bytes(codeLength, glyphs, start, index + 1 - start), hexadecimal).Number(glyphs[index].Adjustment);
                     start = index + 1;
                 }
             }
 
             if (start < glyphs.Count)
             {
-                _writer.String(Bytes(font, glyphs, start, glyphs.Count - start), hexadecimal);
+                _writer.String(Bytes(codeLength, glyphs, start, glyphs.Count - start), hexadecimal);
             }
 
             _writer.EndArray().Operator("TJ");
@@ -497,9 +596,8 @@ public sealed partial class PdfCanvas
     }
 
     /// <summary>The character codes of a run of glyphs, each in the font's code length, high byte first.</summary>
-    private static byte[] Bytes(PdfCanvasFont font, List<(CanvasGlyph Glyph, double Adjustment)> glyphs, int start, int count)
+    private static byte[] Bytes(int length, List<(CanvasGlyph Glyph, double Adjustment)> glyphs, int start, int count)
     {
-        int length = font.CodeLength;
         byte[] bytes = new byte[count * length];
         for (int index = 0; index < count; index++)
         {

@@ -106,6 +106,7 @@ Broadside.Viewer.ViewerStrings.Get(string! key, System.Globalization.CultureInfo
 static Broadside.Viewer.ViewerStrings.IsRightToLeft(System.Globalization.CultureInfo! culture) -> bool
 const Broadside.Viewer.ViewerStrings.PseudoCultureName = "qps-ploc" -> string!
 static Broadside.Viewer.ViewerStrings.Resolve(Broadside.Viewer.IViewerStrings? strings, string! key, System.Globalization.CultureInfo? culture, params System.ReadOnlySpan<object?> arguments) -> string!
+const Broadside.Viewer.ViewerStrings.UseTranslationsSwitch = "Broadside.Viewer.ViewerStrings.UseTranslations" -> string!
 Broadside.Viewer.ViewerStrings.With(Broadside.Viewer.IViewerStrings! fallbackFirst) -> Broadside.Viewer.ViewerStrings!
 Broadside.Viewer.ViewerStrings.With(string! key, string! text) -> Broadside.Viewer.ViewerStrings!
 Broadside.Viewer.ViewerText

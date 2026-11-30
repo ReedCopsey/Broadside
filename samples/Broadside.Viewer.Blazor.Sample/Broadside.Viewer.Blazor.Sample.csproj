@@ -38,6 +38,11 @@
     <BroadsideAotProfile Condition="'$(BroadsideAotProfile)' == ''">$(MSBuildThisFileDirectory)hot-aot.aotprofile;$(MSBuildThisFileDirectory)hot-aot-worker.aotprofile</BroadsideAotProfile>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- No viewer translations ship with the demo: English and qps-ploc are compiled in, so trimming drops the resource reader (#665). -->
+    <RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" />
+  </ItemGroup>
+
   <!-- The WebAssembly SDK publishes in a nested build that clears _IsPublishing and sets _WasmIsPublishing instead. -->
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true' Or '$(_WasmIsPublishing)' == 'true'">
     <RunAOTCompilation Condition="'$(BroadsideAot)' == 'true' Or '$(BroadsideAot)' == 'hot'">true</RunAOTCompilation>

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Resources;
 using System.Text;
@@ -27,7 +28,12 @@ public sealed class ViewerStrings : IViewerStrings
     /// <summary>The name of the pseudo-localization culture: <c>qps-ploc</c>. Its text is the English text, accented and lengthened.</summary>
     public const string PseudoCultureName = "qps-ploc";
 
-    private static readonly ResourceManager Resources = new("Broadside.Viewer.ViewerStrings", typeof(ViewerStrings).Assembly);
+    /// <summary>
+    /// The name of the feature switch that turns the satellite-assembly translations off (<c>false</c>), so trimming removes the
+    /// resource reader: English and the pseudo-locale are compiled in and need none. A browser app that ships no translation sets it
+    /// with <c>&lt;RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" /&gt;</c>.
+    /// </summary>
+    public const string UseTranslationsSwitch = "Broadside.Viewer.ViewerStrings.UseTranslations";
     // Languages written right to left, by ISO 639 code: the fallback when the runtime has no culture data (invariant globalization).
     // A plain array, not a frozen set: the browser build pays for every collection type it pulls in.
     private static readonly string[] RightToLeftLanguages = ["ar", "arc", "ckb", "dv", "fa", "ha-Arab", "he", "iw", "ks", "ku-Arab", "pa-Arab", "ps", "sd", "syr", "ug", "ur", "yi"];
@@ -84,7 +90,7 @@ public sealed class ViewerStrings : IViewerStrings
             {
                 if (string.Equals(table._key, key, StringComparison.Ordinal))
                 {
-                    return Format(table._text!, key, culture, arguments, Lookup(key, CultureInfo.InvariantCulture));
+                    return Format(table._text!, key, culture, arguments, EnglishStrings.Get(key));
                 }
             }
             else if (table._first is not null)
@@ -185,8 +191,8 @@ public sealed class ViewerStrings : IViewerStrings
     private static string? BuiltIn(string key, CultureInfo culture, ReadOnlySpan<object?> arguments)
     {
         bool pseudo = IsPseudo(culture);
-        string? text = pseudo ? null : Lookup(key, culture);
-        string? english = Lookup(key, CultureInfo.InvariantCulture);
+        string? text = pseudo || !UseTranslations || IsEnglish(culture) ? null : Translations.Lookup(key, culture);
+        string? english = EnglishStrings.Get(key);
         if (english is null)
         {
             return text is null ? null : Format(text, key, culture, arguments);
@@ -200,19 +206,31 @@ public sealed class ViewerStrings : IViewerStrings
         return Format(text ?? english, key, culture, arguments, english);
     }
 
-    private static string? Lookup(string key, CultureInfo culture)
+    [FeatureSwitchDefinition(UseTranslationsSwitch)]
+    private static bool UseTranslations => !AppContext.TryGetSwitch(UseTranslationsSwitch, out bool enabled) || enabled;
+
+    private static bool IsEnglish(CultureInfo culture) =>
+        culture.Name.Length == 0 || culture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+
+    // The satellite assemblies' translations (Broadside.Viewer.resources.dll), read only when a non-English culture asks.
+    private static class Translations
     {
-        try
+        private static readonly ResourceManager Resources = new("Broadside.Viewer.ViewerStrings", typeof(ViewerStrings).Assembly);
+
+        public static string? Lookup(string key, CultureInfo culture)
         {
-            return Resources.GetString(key, culture);
-        }
-        catch (MissingManifestResourceException)
-        {
-            return null;
-        }
-        catch (MissingSatelliteAssemblyException)
-        {
-            return null;
+            try
+            {
+                return Resources.GetString(key, culture);
+            }
+            catch (MissingManifestResourceException)
+            {
+                return null;
+            }
+            catch (MissingSatelliteAssemblyException)
+            {
+                return null;
+            }
         }
     }
 
@@ -264,7 +282,7 @@ public sealed class ViewerStrings : IViewerStrings
         return false;
     }
 
-    private static bool TryFormat(string template, CultureInfo culture, ReadOnlySpan<object?> arguments, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? text)
+    private static bool TryFormat(string template, CultureInfo culture, ReadOnlySpan<object?> arguments, [NotNullWhen(true)] out string? text)
     {
         // A text with fewer items than arguments is as wrong as one with more: the translation dropped or invented a value.
         if (CountItems(template) != arguments.Length)

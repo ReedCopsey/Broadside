@@ -9,6 +9,16 @@
     <ProjectReference Include="../Broadside.Rendering/Broadside.Rendering.csproj" />
   </ItemGroup>
 
+  <ItemGroup Label="The viewer's text (#665)">
+    <!--
+      ViewerStrings.resx is the English source translators work from; EnglishStrings.g.cs is compiled from it (ViewerStringsTests
+      checks they agree and rewrites the file with BROADSIDE_UPDATE_STRINGS=1), so English needs no resource reader. Translations
+      (ViewerStrings.<culture>.resx) build into satellite assemblies as usual.
+    -->
+    <EmbeddedResource Remove="ViewerStrings.resx" />
+    <None Include="ViewerStrings.resx" />
+  </ItemGroup>
+
   <ItemGroup Label="The core's glyph pairing (issue #633): the viewer cannot see the core's internals, so it compiles the same source">
     <Compile Include="../Broadside/Text/GlyphMatching.cs" Link="Text/GlyphMatching.cs" />
   </ItemGroup>

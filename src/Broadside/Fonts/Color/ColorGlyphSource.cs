@@ -20,7 +20,7 @@ namespace Broadside.Fonts.Color;
 /// program has several color tables, <c>COLR</c> wins, then <c>sbix</c>, then <c>CBDT</c>.
 /// </para>
 /// <para>
-/// Leniency (ADR 0005): a table that cannot be read is dropped with a <see cref="FontDiagnostics.ColorGlyphTableInvalid"/> warning
+/// Leniency: reading repairs and reports rather than throwing, so a table that cannot be read is dropped with a <see cref="FontDiagnostics.ColorGlyphTableInvalid"/> warning
 /// (strict mode throws); a glyph whose own data is malformed is drawn from its outline instead, with the same warning.
 /// </para>
 /// </remarks>

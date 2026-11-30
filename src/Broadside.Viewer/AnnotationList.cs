@@ -96,7 +96,7 @@ public sealed class AnnotationList
     {
         PdfAnnotation annotation = layer.GetAnnotation(target);
         AnnotationRole role = layer.GetRole(target);
-        string kind = role == AnnotationRole.Field ? "Form field" : annotation.Subtype?.Value ?? "Annotation";
+        string kind = role == AnnotationRole.Field ? layer.Session.Text("annotations.kind.field") : AnnotationLayer.KindName(layer.Session, annotation);
         string? author = null;
         int replies = 0;
         if (annotation is PdfMarkupAnnotation)

@@ -18,7 +18,7 @@ public sealed class ViewerPageCommand : ViewerCommand
     private int _count;
 
     internal ViewerPageCommand(ViewerToolbar toolbar)
-        : base(ViewerCommandIds.PageNumber, "Page number")
+        : base(ViewerCommandIds.PageNumber, toolbar.Viewer.GetText("toolbar.pageNumber"))
     {
         _toolbar = toolbar;
         Update();
@@ -40,7 +40,7 @@ public sealed class ViewerPageCommand : ViewerCommand
         IDocumentViewer viewer = _toolbar.Viewer;
         if (!IsEnabled)
         {
-            return Refuse("No document is open.");
+            return Refuse(viewer.GetText("page.error.noDocument"));
         }
 
         string typed = text.Trim();
@@ -49,14 +49,15 @@ public sealed class ViewerPageCommand : ViewerCommand
         {
             page = labeled;
         }
-        else if (int.TryParse(typed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) && number >= 1 && number <= viewer.PageCount)
+        else if ((int.TryParse(typed, NumberStyles.Integer, viewer.Culture, out int number) || int.TryParse(typed, NumberStyles.Integer, CultureInfo.InvariantCulture, out number))
+            && number >= 1 && number <= viewer.PageCount)
         {
             page = number - 1;
         }
 
         if (page < 0 || page >= viewer.PageCount)
         {
-            return Refuse(typed.Length == 0 ? "Type a page number or label." : $"There is no page \"{typed}\".");
+            return Refuse(typed.Length == 0 ? viewer.GetText("page.error.empty") : viewer.GetText("page.error.notFound", typed));
         }
 
         SetError(null);
@@ -86,7 +87,7 @@ public sealed class ViewerPageCommand : ViewerCommand
             int page = Math.Clamp(viewer.PageIndex, 0, count - 1);
             text = _toolbar.CurrentLabels is { } labels && page < labels.Count
                 ? labels.GetLabel(page)
-                : (page + 1).ToString(CultureInfo.InvariantCulture);
+                : (page + 1).ToString(viewer.Culture);
         }
 
         bool changed = count != _count || !string.Equals(text, _text, StringComparison.Ordinal);

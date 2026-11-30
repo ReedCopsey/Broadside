@@ -27,7 +27,7 @@ public sealed class ViewerToolbar : IDisposable
     private const double ZoomStep = 1.25;
     private const int FitModes = 3;
 
-    private static readonly string[] LayoutNames = ["Single page", "Continuous", "Two-up", "Two-up continuous", "Horizontal"];
+    private static readonly string[] LayoutKeys = ["layout.singlePage", "layout.continuous", "layout.twoUp", "layout.twoUpContinuous", "layout.horizontal"];
 
     private readonly List<ViewerCommand> _items = [];
     private readonly Lock _gate = new();
@@ -46,6 +46,8 @@ public sealed class ViewerToolbar : IDisposable
     private bool _dirty;
     private bool _searchPosted;
     private bool _disposed;
+    private IViewerStrings? _strings;
+    private CultureInfo? _culture;
 
     /// <summary>Creates a toolbar for a viewer and starts following it.</summary>
     /// <param name="viewer">The viewer the commands drive.</param>
@@ -153,79 +155,118 @@ public sealed class ViewerToolbar : IDisposable
     /// <exception cref="ArgumentException">The identifier is not a built-in one.</exception>
     public ViewerCommand CreateBuiltIn(string id) => id switch
     {
-        ViewerCommandIds.PagePrevious => new ViewerButtonCommand(id, "Previous page", Viewer.PreviousPage, () => HasPages && Viewer.PageIndex > 0)
+        ViewerCommandIds.PagePrevious => new ViewerButtonCommand(id, Text("toolbar.pagePrevious"), Viewer.PreviousPage, () => HasPages && Viewer.PageIndex > 0)
         {
             Glyph = "‹",
-            ToolTip = "Previous page",
+            ToolTip = Text("toolbar.pagePrevious.toolTip"),
             Shortcut = "PageUp",
+            LabelKey = "toolbar.pagePrevious",
+            ToolTipKey = "toolbar.pagePrevious.toolTip",
         },
-        ViewerCommandIds.PageNext => new ViewerButtonCommand(id, "Next page", Viewer.NextPage, () => HasPages && Viewer.PageIndex < Viewer.PageCount - 1)
+        ViewerCommandIds.PageNext => new ViewerButtonCommand(id, Text("toolbar.pageNext"), Viewer.NextPage, () => HasPages && Viewer.PageIndex < Viewer.PageCount - 1)
         {
             Glyph = "›",
-            ToolTip = "Next page",
+            ToolTip = Text("toolbar.pageNext.toolTip"),
             Shortcut = "PageDown",
+            LabelKey = "toolbar.pageNext",
+            ToolTipKey = "toolbar.pageNext.toolTip",
         },
-        ViewerCommandIds.PageNumber => new ViewerPageCommand(this) { ToolTip = "Go to a page by number or label" },
-        ViewerCommandIds.ZoomOut => new ViewerButtonCommand(id, "Zoom out", () => ZoomStepBy(1 / ZoomStep), () => HasPages)
+        ViewerCommandIds.PageNumber => new ViewerPageCommand(this)
+        {
+            ToolTip = Text("toolbar.pageNumber.toolTip"),
+            LabelKey = "toolbar.pageNumber",
+            ToolTipKey = "toolbar.pageNumber.toolTip",
+        },
+        ViewerCommandIds.ZoomOut => new ViewerButtonCommand(id, Text("toolbar.zoomOut"), () => ZoomStepBy(1 / ZoomStep), () => HasPages)
         {
             Glyph = "−",
-            ToolTip = "Zoom out",
+            ToolTip = Text("toolbar.zoomOut.toolTip"),
             Shortcut = "-",
+            LabelKey = "toolbar.zoomOut",
+            ToolTipKey = "toolbar.zoomOut.toolTip",
         },
-        ViewerCommandIds.ZoomIn => new ViewerButtonCommand(id, "Zoom in", () => ZoomStepBy(ZoomStep), () => HasPages)
+        ViewerCommandIds.ZoomIn => new ViewerButtonCommand(id, Text("toolbar.zoomIn"), () => ZoomStepBy(ZoomStep), () => HasPages)
         {
             Glyph = "+",
-            ToolTip = "Zoom in",
+            ToolTip = Text("toolbar.zoomIn.toolTip"),
             Shortcut = "+",
+            LabelKey = "toolbar.zoomIn",
+            ToolTipKey = "toolbar.zoomIn.toolTip",
         },
-        ViewerCommandIds.ZoomMode => new ViewerChoiceCommand(id, "Zoom", ZoomChoices(), SelectedZoom, SelectZoom, () => HasPages, ZoomText)
+        ViewerCommandIds.ZoomMode => new ViewerChoiceCommand(id, Text("toolbar.zoom"), ZoomChoices(Viewer), SelectedZoom, SelectZoom, () => HasPages, ZoomText)
         {
-            ToolTip = "Zoom",
+            ToolTip = Text("toolbar.zoom.toolTip"),
+            LabelKey = "toolbar.zoom",
+            ToolTipKey = "toolbar.zoom.toolTip",
+            ChoiceSource = ZoomChoices,
         },
         ViewerCommandIds.LayoutMode => new ViewerChoiceCommand(
-            id, "Page layout", LayoutNames, () => (int)(Viewer.LayoutOptions?.Mode ?? PageLayoutMode.Continuous), SelectLayout, () => HasPages, text: null)
+            id, Text("toolbar.layout"), LayoutChoices(Viewer), () => (int)(Viewer.LayoutOptions?.Mode ?? PageLayoutMode.Continuous), SelectLayout, () => HasPages, text: null)
         {
-            ToolTip = "Page layout",
+            ToolTip = Text("toolbar.layout.toolTip"),
+            LabelKey = "toolbar.layout",
+            ToolTipKey = "toolbar.layout.toolTip",
+            ChoiceSource = LayoutChoices,
         },
-        ViewerCommandIds.Rotate => new ViewerButtonCommand(id, "Rotate clockwise", RotateView, () => HasPages)
+        ViewerCommandIds.Rotate => new ViewerButtonCommand(id, Text("toolbar.rotate"), RotateView, () => HasPages)
         {
             Glyph = "⟳",
-            ToolTip = "Rotate the view clockwise (the file is not changed)",
+            ToolTip = Text("toolbar.rotate.toolTip"),
+            LabelKey = "toolbar.rotate",
+            ToolTipKey = "toolbar.rotate.toolTip",
         },
-        ViewerCommandIds.Search => new ViewerSearchCommand(this) { ToolTip = "Find in the document", Shortcut = "F3" },
-        ViewerCommandIds.DarkMode => new ViewerToggleCommand(id, "Dark mode", IsDark, SetDark, () => Viewer.Session is not null)
+        ViewerCommandIds.Search => new ViewerSearchCommand(this)
+        {
+            ToolTip = Text("toolbar.search.toolTip"),
+            Shortcut = "F3",
+            LabelKey = "toolbar.search",
+            ToolTipKey = "toolbar.search.toolTip",
+        },
+        ViewerCommandIds.DarkMode => new ViewerToggleCommand(id, Text("toolbar.darkMode"), IsDark, SetDark, () => Viewer.Session is not null)
         {
             Glyph = "◐",
-            ToolTip = "Smart dark mode",
+            ToolTip = Text("toolbar.darkMode.toolTip"),
+            LabelKey = "toolbar.darkMode",
+            ToolTipKey = "toolbar.darkMode.toolTip",
         },
-        ViewerCommandIds.EditUndo => new ViewerButtonCommand(id, "Undo", () => History?.Undo(), () => History?.CanUndo == true)
+        ViewerCommandIds.EditUndo => new ViewerButtonCommand(id, Text("toolbar.undo"), () => History?.Undo(), () => History?.CanUndo == true)
         {
             Glyph = "↶",
-            ToolTip = "Undo",
+            ToolTip = Text("toolbar.undo.toolTip"),
             Shortcut = "Ctrl+Z",
+            LabelKey = "toolbar.undo",
+            ToolTipKey = "toolbar.undo.toolTip",
         },
-        ViewerCommandIds.EditRedo => new ViewerButtonCommand(id, "Redo", () => History?.Redo(), () => History?.CanRedo == true)
+        ViewerCommandIds.EditRedo => new ViewerButtonCommand(id, Text("toolbar.redo"), () => History?.Redo(), () => History?.CanRedo == true)
         {
             Glyph = "↷",
-            ToolTip = "Redo",
+            ToolTip = Text("toolbar.redo.toolTip"),
             Shortcut = "Ctrl+Y",
+            LabelKey = "toolbar.redo",
+            ToolTipKey = "toolbar.redo.toolTip",
         },
-        ViewerCommandIds.FileOpen => new ViewerButtonCommand(id, "Open", () => _ = Files?.OpenFileAsync(), () => Files is not null)
+        ViewerCommandIds.FileOpen => new ViewerButtonCommand(id, Text("toolbar.open"), () => _ = Files?.OpenFileAsync(), () => Files is not null)
         {
             Glyph = "↑",
-            ToolTip = "Open a file",
+            ToolTip = Text("toolbar.open.toolTip"),
             Shortcut = "Ctrl+O",
+            LabelKey = "toolbar.open",
+            ToolTipKey = "toolbar.open.toolTip",
         },
-        ViewerCommandIds.FileSave => new ViewerButtonCommand(id, "Save as", () => _ = Files?.SaveAsAsync(), () => Files is not null && Viewer.Session is not null)
+        ViewerCommandIds.FileSave => new ViewerButtonCommand(id, Text("toolbar.save"), () => _ = Files?.SaveAsAsync(), () => Files is not null && Viewer.Session is not null)
         {
             Glyph = "⇩",
-            ToolTip = "Save a copy of the document",
+            ToolTip = Text("toolbar.save.toolTip"),
             Shortcut = "Ctrl+S",
+            LabelKey = "toolbar.save",
+            ToolTipKey = "toolbar.save.toolTip",
         },
-        ViewerCommandIds.FileDownload => new ViewerButtonCommand(id, "Download", () => _ = Files?.SaveAsAsync(), () => Files is not null && Viewer.Session is not null)
+        ViewerCommandIds.FileDownload => new ViewerButtonCommand(id, Text("toolbar.download"), () => _ = Files?.SaveAsAsync(), () => Files is not null && Viewer.Session is not null)
         {
             Glyph = "↓",
-            ToolTip = "Download the document",
+            ToolTip = Text("toolbar.download.toolTip"),
+            LabelKey = "toolbar.download",
+            ToolTipKey = "toolbar.download.toolTip",
         },
         _ => throw new ArgumentException($"\"{id}\" is not a built-in toolbar command.", nameof(id)),
     };
@@ -241,8 +282,19 @@ public sealed class ViewerToolbar : IDisposable
         _refreshing++;
         try
         {
+            // The view's table or culture changed (its options were set after the toolbar was made): look the built-in text up again.
+            IViewerStrings strings = Viewer.Strings;
+            CultureInfo culture = Viewer.Culture;
+            bool localize = !ReferenceEquals(strings, _strings) || !Equals(culture, _culture);
+            _strings = strings;
+            _culture = culture;
             foreach (ViewerCommand command in _items.ToArray())
             {
+                if (localize && command.Localize(Viewer))
+                {
+                    _dirty = true;
+                }
+
                 command.Refresh();
             }
 
@@ -490,12 +542,12 @@ public sealed class ViewerToolbar : IDisposable
         Viewer.ZoomBy(factor);
     }
 
-    private string[] ZoomChoices()
+    private string[] ZoomChoices(IDocumentViewer viewer)
     {
         var choices = new string[FitModes + _presets.Count];
-        choices[0] = "Fit width";
-        choices[1] = "Fit page";
-        choices[2] = "Actual size";
+        choices[0] = viewer.GetText("zoom.fitWidth");
+        choices[1] = viewer.GetText("zoom.fitPage");
+        choices[2] = viewer.GetText("zoom.actualSize");
         for (int i = 0; i < _presets.Count; i++)
         {
             choices[FitModes + i] = Percent(_presets[i]);
@@ -503,6 +555,10 @@ public sealed class ViewerToolbar : IDisposable
 
         return choices;
     }
+
+    private static string[] LayoutChoices(IDocumentViewer viewer) => Array.ConvertAll(LayoutKeys, key => viewer.GetText(key));
+
+    private string Text(string key) => Viewer.GetText(key);
 
     private int SelectedZoom()
     {
@@ -558,7 +614,7 @@ public sealed class ViewerToolbar : IDisposable
 
     private string ZoomText(int index) => HasPages ? Percent(Viewer.Zoom) : string.Empty;
 
-    private static string Percent(double zoom) => string.Create(CultureInfo.InvariantCulture, $"{zoom * 100:0.#}%");
+    private string Percent(double zoom) => Viewer.GetText("zoom.percent", zoom * 100);
 
     private void SelectLayout(int index)
     {

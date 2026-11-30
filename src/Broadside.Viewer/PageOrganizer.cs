@@ -184,7 +184,7 @@ public sealed class PageOrganizer : IDisposable
             return false;
         }
 
-        return Run(new MoveStep(Session, Name("Move page", moved.Length), Dictionaries(), [.. order]));
+        return Run(new MoveStep(Session, Name("history.movePage", moved.Length), Dictionaries(), [.. order]));
     }
 
     /// <summary>Rotates pages by quarter turns, writing each page's own <c>Rotate</c>.</summary>
@@ -201,7 +201,7 @@ public sealed class PageOrganizer : IDisposable
             return false;
         }
 
-        return Run(new RotateStep(Session, Name("Rotate page", rotated.Length), rotated, quarterTurns));
+        return Run(new RotateStep(Session, Name("history.rotatePage", rotated.Length), rotated, quarterTurns));
     }
 
     /// <summary>Deletes pages. Every page cannot be deleted: a document keeps at least one.</summary>
@@ -220,7 +220,7 @@ public sealed class PageOrganizer : IDisposable
             return false;
         }
 
-        return Run(new PageSetStep(Session, Name("Delete page", deleted.Length), Entries(deleted), present: true));
+        return Run(new PageSetStep(Session, Name("history.deletePage", deleted.Length), Entries(deleted), present: true));
     }
 
     /// <summary>Inserts an empty page.</summary>
@@ -241,7 +241,7 @@ public sealed class PageOrganizer : IDisposable
         PdfPageCollection pages = Session.Document.Pages;
         PdfRectangle box = mediaBox
             ?? (pages.Count == 0 ? new PdfRectangle(0, 0, 612, 792) : pages[Math.Max(0, Math.Min(atIndex - 1, pages.Count - 1))].MediaBox);
-        return Insert(atIndex, "Insert page", () => [pages.Insert(atIndex, box)]) > 0 ? atIndex : -1;
+        return Insert(atIndex, Session.Text("history.insertPage"), () => [pages.Insert(atIndex, box)]) > 0 ? atIndex : -1;
     }
 
     /// <summary>Inserts copies of another document's pages, as merging in a file does.</summary>
@@ -288,7 +288,7 @@ public sealed class PageOrganizer : IDisposable
         }
 
         PdfDocument document = Session.Document;
-        return Insert(atIndex, count == 1 ? "Insert page" : "Insert pages", () =>
+        return Insert(atIndex, Session.Text(count == 1 ? "history.insertPage" : "history.insertPages"), () =>
         {
             var copier = new PdfObjectCopier(source, document);
             var inserted = new List<PdfPage>(count);
@@ -452,7 +452,7 @@ public sealed class PageOrganizer : IDisposable
         }
     }
 
-    private static string Name(string singular, int count) => count == 1 ? singular : singular + "s";
+    private string Name(string key, int count) => Session.Text(count == 1 ? key : key + "s");
 
     private int[] Check(IReadOnlyList<int> pages)
     {

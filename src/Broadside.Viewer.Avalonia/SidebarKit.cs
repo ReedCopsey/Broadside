@@ -13,6 +13,10 @@ namespace Broadside.Viewer.Avalonia;
 /// <summary>The side panels' controls: Avalonia's own, with automation names and IDs (the UI tests find them by those).</summary>
 internal static class SidebarKit
 {
+    /// <summary>Lays an element and its children out right to left, or left to right (#665). Pages are never mirrored.</summary>
+    public static void SetRightToLeft(Control element, bool rightToLeft) =>
+        element.FlowDirection = rightToLeft ? global::Avalonia.Media.FlowDirection.RightToLeft : global::Avalonia.Media.FlowDirection.LeftToRight;
+
     private static readonly IBrush HintBrush = new SolidColorBrush(Color.FromRgb(0x6B, 0x6B, 0x73));
 
     public static Control Text(string text, SidebarTextStyle style = SidebarTextStyle.Normal, double indent = 0, string? automationId = null)
@@ -163,6 +167,7 @@ internal sealed class SidebarThumbnailSlot
 internal sealed class SidebarQueryBox
 {
     private readonly TextBox _box;
+    private readonly ContentControl _find;
 
     public SidebarQueryBox(string automationId, string placeholder, Action<string> submit)
     {
@@ -177,7 +182,8 @@ internal sealed class SidebarQueryBox
                 e.Handled = true;
             }
         };
-        var find = (Button)SidebarKit.Button("Find", automationId + "-go", () => submit(Text), small: true);
+        var find = (Button)SidebarKit.Button(ViewerStrings.Resolve(null, "sidebar.search.find", null), automationId + "-go", () => submit(Text), small: true);
+        _find = find;
         var dock = new DockPanel();
         DockPanel.SetDock(find, Dock.Right);
         dock.Children.Add(find);
@@ -191,6 +197,15 @@ internal sealed class SidebarQueryBox
     {
         get => _box.Text ?? string.Empty;
         set => _box.Text = value;
+    }
+
+    /// <summary>Shows the box's placeholder and its button in the view's language (#665).</summary>
+    public void Localize(string placeholder, string find)
+    {
+        _box.PlaceholderText = placeholder;
+        AutomationProperties.SetName(_box, placeholder);
+        _find.Content = find;
+        AutomationProperties.SetName(_find, find);
     }
 }
 
@@ -222,6 +237,16 @@ internal sealed class SidebarTabs
     }
 
     public Control Element { get; }
+
+    /// <summary>Names the tabs again, in order, in the view's language (#665).</summary>
+    public void SetNames(IReadOnlyList<string> names)
+    {
+        for (int i = 0; i < _buttons.Count && i < names.Count; i++)
+        {
+            _buttons[i].Content = names[i];
+            AutomationProperties.SetName(_buttons[i], names[i]);
+        }
+    }
 
     public int Selected
     {

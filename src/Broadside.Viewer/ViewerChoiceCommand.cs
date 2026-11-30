@@ -39,7 +39,10 @@ public sealed class ViewerChoiceCommand : ViewerCommand
     }
 
     /// <summary>Gets the choices, in the order shown.</summary>
-    public IReadOnlyList<string> Choices { get; }
+    public IReadOnlyList<string> Choices { get; private set; }
+
+    // Builds a built-in command's choices again in the view's table and culture (#665).
+    internal Func<IDocumentViewer, IReadOnlyList<string>>? ChoiceSource { get; init; }
 
     /// <summary>
     /// Gets or sets the selected choice's index, or -1 when none matches the view (a zoom between the presets). Setting it picks that
@@ -67,6 +70,22 @@ public sealed class ViewerChoiceCommand : ViewerCommand
     /// zoom as a percentage, for the built-in zoom).
     /// </summary>
     public string Text => _current;
+
+    internal override bool Localize(IDocumentViewer viewer)
+    {
+        bool changed = base.Localize(viewer);
+        if (ChoiceSource is { } source)
+        {
+            IReadOnlyList<string> choices = source(viewer);
+            if (!choices.SequenceEqual(Choices, StringComparer.Ordinal))
+            {
+                Choices = [.. choices];
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
 
     private protected override bool Update()
     {

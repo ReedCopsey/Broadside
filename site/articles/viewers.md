@@ -359,7 +359,7 @@ The `qps-ploc` culture is a pseudo-locale for testing: every string comes out ac
 
 `Broadside.Viewer` ships translations of the whole table for nine languages, one satellite assembly each (`<culture>/Broadside.Viewer.resources.dll`, packed in the `Broadside.Viewer` package that every shell depends on). The view's culture picks one: a regional culture falls back to its language (`de-AT` shows German, `zh-TW` Traditional Chinese, also in apps built with invariant globalization), and a culture without a translation shows English. An app's own table (`ViewerStrings.With`) still wins key by key over a shipped translation.
 
-The translations are machine-drafted. Each needs a native speaker's review before 1.1.0 ships; corrections are welcome as pull requests to `src/Broadside.Viewer/ViewerStrings.<culture>.resx`. The tests check that every file has exactly the English keys and, key by key, the same format items (`{0}`, `{1:N0}`), in whatever order the language needs.
+The translations are machine-drafted. Each needs a native speaker's review before 1.1.0 ships; corrections are welcome as pull requests to `src/Broadside.Viewer/ViewerStrings.<culture>.resx` (Chinese: `zh-hans` and `zh-hant` in lower case, so the satellite folders are found on case-sensitive file systems in apps built with invariant globalization). The tests check that every file has exactly the English keys and, key by key, the same format items (`{0}`, `{1:N0}`), in whatever order the language needs.
 
 | Culture | Language | Status |
 |---|---|---|

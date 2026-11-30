@@ -292,12 +292,12 @@ public sealed partial class ViewerStringsTests
             .Select(path => Path.GetFileNameWithoutExtension(path)["ViewerStrings.".Length..])
             .Order(StringComparer.Ordinal)];
 
-        Assert.Equal(ShippedCultures.Order(StringComparer.Ordinal), onDisk);
+        Assert.Equal(ShippedCultures.Select(FileCulture).Order(StringComparer.Ordinal), onDisk);
         foreach (string culture in ShippedCultures)
         {
             Assert.Contains(
                 "Machine-drafted; needs native-speaker review before 1.1.0 ships.",
-                File.ReadAllText(Path.Combine(folder, $"ViewerStrings.{culture}.resx")),
+                File.ReadAllText(Path.Combine(folder, $"ViewerStrings.{FileCulture(culture)}.resx")),
                 StringComparison.Ordinal);
         }
     }
@@ -396,7 +396,12 @@ public sealed partial class ViewerStringsTests
 
     private static Dictionary<string, string> EnglishTable() => LoadTable("ViewerStrings.resx");
 
-    private static Dictionary<string, string> TranslationTable(string culture) => LoadTable($"ViewerStrings.{culture}.resx");
+    private static Dictionary<string, string> TranslationTable(string culture) => LoadTable($"ViewerStrings.{FileCulture(culture)}.resx");
+
+    // A culture with a script subtag is named in lower case (zh-hans): with invariant globalization the runtime names it zh-HANS, and on a
+    // case-sensitive file system it finds the satellite folder only by that exact name or in lower case, so zh-Hans would not be found.
+    private static string FileCulture(string culture) =>
+        culture.Contains("-Han", StringComparison.Ordinal) ? culture.ToLowerInvariant() : culture;
 
     private static Dictionary<string, string> LoadTable(string fileName)
     {

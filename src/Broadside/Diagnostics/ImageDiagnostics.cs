@@ -119,7 +119,7 @@ public static class ImageDiagnostics
     /// <summary>Gets the <c>ImageImportRepaired</c> code.</summary>
     /// <remarks>ISO 32000-2 §8.9.5</remarks>
     public static DiagnosticCode ImageImportRepaired { get; } = new(nameof(ImageImportRepaired), DiagnosticArea.Image, DiagnosticSeverity.Warning, "ISO 32000-2 §8.9.5",
-        "An imported TIFF, GIF or BMP file deviates from its format in a way that was repaired, such as a wrong strip byte count or image data that ends early. The image is created from what could be read.");
+        "An imported TIFF, GIF, BMP or WebP file deviates from its format in a way that was repaired, such as a wrong strip byte count or image data that ends early. The image is created from what could be read.");
 
     /// <summary>Gets every code of this area, in declaration order.</summary>
     internal static DiagnosticCode[] Codes { get; } =

@@ -93,7 +93,8 @@ public sealed class SvgFlowTests
     {
         _ = ImageSource.FromBytes(Encoding.UTF8.GetBytes("<?xml version=\"1.0\"?>\n" + Logo));
         _ = ImageSource.FromBytes(Encoding.UTF8.GetBytes("﻿  " + Logo));
-        Assert.Throws<ArgumentException>(() => ImageSource.FromBytes("RIFF\0\0\0\0WEBP"u8.ToArray())); // GIF, TIFF and BMP are accepted since #642
+        _ = ImageSource.FromBytes("RIFF\0\0\0\0WEBP"u8.ToArray()); // GIF, TIFF and BMP are accepted since #642, WebP since #751
+        Assert.Throws<ArgumentException>(() => ImageSource.FromBytes("\0\0\0\x0CjP  \r\n\x87\n"u8.ToArray())); // JPEG 2000 is not
     }
 
     [Fact]

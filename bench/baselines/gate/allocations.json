@@ -238,6 +238,8 @@
     "Broadside.Benchmarks.ImageImportBenchmarks.Read(Input: \"tiff-lzw\")": 3720,
     "Broadside.Benchmarks.ImageImportBenchmarks.Read(Input: \"tiff-packbits\")": 3656,
     "Broadside.Benchmarks.ImageImportBenchmarks.Read(Input: \"tiff-planar\")": 3856,
+    "Broadside.Benchmarks.ImageImportBenchmarks.Read(Input: \"webp-lossless\")": 248,
+    "Broadside.Benchmarks.ImageImportBenchmarks.Read(Input: \"webp-lossy\")": 3944,
     "Broadside.Benchmarks.ImageMaskBenchmarks.Replay(Dpi: 300)": 0,
     "Broadside.Benchmarks.ImageMaskBenchmarks.Replay(Dpi: 72)": 0,
     "Broadside.Benchmarks.ImagePrefetchBenchmarks.ImagePageWarm": 0,

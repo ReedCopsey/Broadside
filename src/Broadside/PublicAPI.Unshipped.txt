@@ -488,8 +488,11 @@ static Broadside.Signatures.PdfPreparedSignature.Open(System.IO.Stream! state) -
 Broadside.PdfDocument.CreateImageFromBmp(System.ReadOnlySpan<byte> bmp) -> Broadside.Images.PdfImage!
 Broadside.PdfDocument.CreateImageFromGif(System.ReadOnlySpan<byte> gif) -> Broadside.Images.PdfImage!
 Broadside.PdfDocument.CreateImageFromTiff(System.ReadOnlySpan<byte> tiff, int pageIndex) -> Broadside.Images.PdfImage!
+Broadside.PdfDocument.CreateImageFromWebP(System.ReadOnlySpan<byte> webp) -> Broadside.Images.PdfImage!
 Broadside.PdfDocument.CreateImages(System.ReadOnlySpan<byte> encoded) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
+Broadside.PdfDocument.CreateImagesFromGif(System.ReadOnlySpan<byte> gif) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
 Broadside.PdfDocument.CreateImagesFromTiff(System.ReadOnlySpan<byte> tiff) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
+Broadside.PdfDocument.CreateImagesFromWebP(System.ReadOnlySpan<byte> webp) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
 Broadside.PdfImagePageExtensions
 Broadside.PdfImagePageExtensions.extension(Broadside.PdfDocument!)
 Broadside.PdfImagePageExtensions.extension(Broadside.PdfDocument!).AppendImagePages(System.ReadOnlySpan<byte> encoded) -> void

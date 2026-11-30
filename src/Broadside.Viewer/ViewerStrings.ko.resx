@@ -1,0 +1,1205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The viewer's Korean text (ko, #665). Machine-drafted; needs native-speaker review before 1.1.0 ships.
+       Keys and format items match ViewerStrings.resx (ViewerStringsTests checks both). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="a11y.cell" xml:space="preserve">
+    <value>{0}행, {1}열</value>
+  </data>
+  <data name="a11y.document" xml:space="preserve">
+    <value>문서</value>
+  </data>
+  <data name="a11y.figure" xml:space="preserve">
+    <value>그림</value>
+  </data>
+  <data name="a11y.formField" xml:space="preserve">
+    <value>양식 필드</value>
+  </data>
+  <data name="a11y.list" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="a11y.named.checked" xml:space="preserve">
+    <value>{0}, 선택됨</value>
+  </data>
+  <data name="a11y.named.notChecked" xml:space="preserve">
+    <value>{0}, 선택 안 됨</value>
+  </data>
+  <data name="a11y.named.notSelected" xml:space="preserve">
+    <value>{0}, 선택되지 않음</value>
+  </data>
+  <data name="a11y.page" xml:space="preserve">
+    <value>{0}페이지</value>
+  </data>
+  <data name="a11y.role.button" xml:space="preserve">
+    <value>단추</value>
+  </data>
+  <data name="a11y.role.cell" xml:space="preserve">
+    <value>셀</value>
+  </data>
+  <data name="a11y.role.checkBox" xml:space="preserve">
+    <value>확인란</value>
+  </data>
+  <data name="a11y.role.comment" xml:space="preserve">
+    <value>댓글</value>
+  </data>
+  <data name="a11y.role.figure" xml:space="preserve">
+    <value>그림</value>
+  </data>
+  <data name="a11y.role.heading" xml:space="preserve">
+    <value>제목</value>
+  </data>
+  <data name="a11y.role.headingLevel" xml:space="preserve">
+    <value>제목 수준 {0}</value>
+  </data>
+  <data name="a11y.role.link" xml:space="preserve">
+    <value>링크</value>
+  </data>
+  <data name="a11y.role.note" xml:space="preserve">
+    <value>메모</value>
+  </data>
+  <data name="a11y.role.page" xml:space="preserve">
+    <value>페이지</value>
+  </data>
+  <data name="a11y.role.paragraph" xml:space="preserve">
+    <value>단락</value>
+  </data>
+  <data name="a11y.role.popUpButton" xml:space="preserve">
+    <value>팝업 단추</value>
+  </data>
+  <data name="a11y.role.radioButton" xml:space="preserve">
+    <value>라디오 단추</value>
+  </data>
+  <data name="a11y.role.row" xml:space="preserve">
+    <value>행</value>
+  </data>
+  <data name="a11y.role.section" xml:space="preserve">
+    <value>섹션</value>
+  </data>
+  <data name="a11y.role.textField" xml:space="preserve">
+    <value>텍스트 필드</value>
+  </data>
+  <data name="a11y.separator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="a11y.state.checked" xml:space="preserve">
+    <value>선택됨</value>
+  </data>
+  <data name="a11y.state.notChecked" xml:space="preserve">
+    <value>선택 안 됨</value>
+  </data>
+  <data name="a11y.state.notSelected" xml:space="preserve">
+    <value>선택되지 않음</value>
+  </data>
+  <data name="a11y.state.readOnly" xml:space="preserve">
+    <value>읽기 전용</value>
+  </data>
+  <data name="a11y.state.required" xml:space="preserve">
+    <value>필수</value>
+  </data>
+  <data name="a11y.state.unavailable" xml:space="preserve">
+    <value>사용할 수 없음</value>
+  </data>
+  <data name="annotations.error.forbidden" xml:space="preserve">
+    <value>이 문서는 주석 추가 또는 변경을 허용하지 않습니다(ISO 32000-2 §12.8.2.2).</value>
+  </data>
+  <data name="annotations.error.pageCannotShow" xml:space="preserve">
+    <value>이 페이지에 주석을 표시할 수 없습니다.</value>
+  </data>
+  <data name="annotations.error.pageNotLoaded" xml:space="preserve">
+    <value>페이지가 로드되지 않아 아직 주석을 추가할 수 없습니다.</value>
+  </data>
+  <data name="annotations.kind.Caret" xml:space="preserve">
+    <value>캐럿</value>
+  </data>
+  <data name="annotations.kind.Circle" xml:space="preserve">
+    <value>타원</value>
+  </data>
+  <data name="annotations.kind.field" xml:space="preserve">
+    <value>양식 필드</value>
+  </data>
+  <data name="annotations.kind.FileAttachment" xml:space="preserve">
+    <value>첨부 파일</value>
+  </data>
+  <data name="annotations.kind.FreeText" xml:space="preserve">
+    <value>텍스트 상자</value>
+  </data>
+  <data name="annotations.kind.Highlight" xml:space="preserve">
+    <value>강조 표시</value>
+  </data>
+  <data name="annotations.kind.Ink" xml:space="preserve">
+    <value>잉크</value>
+  </data>
+  <data name="annotations.kind.Line" xml:space="preserve">
+    <value>선</value>
+  </data>
+  <data name="annotations.kind.Link" xml:space="preserve">
+    <value>링크</value>
+  </data>
+  <data name="annotations.kind.Movie" xml:space="preserve">
+    <value>동영상</value>
+  </data>
+  <data name="annotations.kind.Polygon" xml:space="preserve">
+    <value>다각형</value>
+  </data>
+  <data name="annotations.kind.PolyLine" xml:space="preserve">
+    <value>다각선</value>
+  </data>
+  <data name="annotations.kind.Popup" xml:space="preserve">
+    <value>팝업</value>
+  </data>
+  <data name="annotations.kind.PrinterMark" xml:space="preserve">
+    <value>프린터 표시</value>
+  </data>
+  <data name="annotations.kind.Projection" xml:space="preserve">
+    <value>투영</value>
+  </data>
+  <data name="annotations.kind.Redact" xml:space="preserve">
+    <value>교정</value>
+  </data>
+  <data name="annotations.kind.RichMedia" xml:space="preserve">
+    <value>리치 미디어</value>
+  </data>
+  <data name="annotations.kind.Screen" xml:space="preserve">
+    <value>화면</value>
+  </data>
+  <data name="annotations.kind.Sound" xml:space="preserve">
+    <value>사운드</value>
+  </data>
+  <data name="annotations.kind.Square" xml:space="preserve">
+    <value>사각형</value>
+  </data>
+  <data name="annotations.kind.Squiggly" xml:space="preserve">
+    <value>물결선</value>
+  </data>
+  <data name="annotations.kind.Stamp" xml:space="preserve">
+    <value>스탬프</value>
+  </data>
+  <data name="annotations.kind.StrikeOut" xml:space="preserve">
+    <value>취소선</value>
+  </data>
+  <data name="annotations.kind.Text" xml:space="preserve">
+    <value>스티커 메모</value>
+  </data>
+  <data name="annotations.kind.TrapNet" xml:space="preserve">
+    <value>트랩 네트워크</value>
+  </data>
+  <data name="annotations.kind.Underline" xml:space="preserve">
+    <value>밑줄</value>
+  </data>
+  <data name="annotations.kind.Watermark" xml:space="preserve">
+    <value>워터마크</value>
+  </data>
+  <data name="annotations.kind.Widget" xml:space="preserve">
+    <value>위젯</value>
+  </data>
+  <data name="annotationsPanel.addHeading" xml:space="preserve">
+    <value>보이는 페이지에 추가</value>
+  </data>
+  <data name="annotationsPanel.addToPage" xml:space="preserve">
+    <value>{0}페이지에 추가</value>
+  </data>
+  <data name="annotationsPanel.box" xml:space="preserve">
+    <value>상자</value>
+  </data>
+  <data name="annotationsPanel.count" xml:space="preserve">
+    <value>문서에 {0}개</value>
+  </data>
+  <data name="annotationsPanel.countPartial" xml:space="preserve">
+    <value>지금까지 문서에서 {0}개</value>
+  </data>
+  <data name="annotationsPanel.highlight" xml:space="preserve">
+    <value>선택 영역 강조 표시</value>
+  </data>
+  <data name="annotationsPanel.hint" xml:space="preserve">
+    <value>뷰어의 주석 레이어를 통해 추가됩니다. 모양이 생성되며 영향을 받는 타일만 다시 그려집니다.</value>
+  </data>
+  <data name="annotationsPanel.inDocument" xml:space="preserve">
+    <value>문서에 있음</value>
+  </data>
+  <data name="annotationsPanel.move" xml:space="preserve">
+    <value>끌어서 주석 이동</value>
+  </data>
+  <data name="annotationsPanel.note" xml:space="preserve">
+    <value>메모</value>
+  </data>
+  <data name="annotationsPanel.remove.name" xml:space="preserve">
+    <value>{0} 제거</value>
+  </data>
+  <data name="annotationsPanel.show" xml:space="preserve">
+    <value>주석 및 양식 필드 표시</value>
+  </data>
+  <data name="annotationsPanel.stamp" xml:space="preserve">
+    <value>스탬프</value>
+  </data>
+  <data name="annotationsPanel.text" xml:space="preserve">
+    <value>텍스트</value>
+  </data>
+  <data name="common.apply" xml:space="preserve">
+    <value>적용</value>
+  </data>
+  <data name="common.cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="common.clear" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="common.delete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="common.ok" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="common.open" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="common.reset" xml:space="preserve">
+    <value>재설정</value>
+  </data>
+  <data name="common.save" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="common.show" xml:space="preserve">
+    <value>표시</value>
+  </data>
+  <data name="files.openError" xml:space="preserve">
+    <value>문서를 열 수 없습니다: {0}</value>
+  </data>
+  <data name="files.openTitle" xml:space="preserve">
+    <value>PDF 문서 열기</value>
+  </data>
+  <data name="files.pdfDocument" xml:space="preserve">
+    <value>PDF 문서</value>
+  </data>
+  <data name="files.pdfDocuments" xml:space="preserve">
+    <value>PDF 문서</value>
+  </data>
+  <data name="files.pdfFilter" xml:space="preserve">
+    <value>PDF 문서 (*.pdf)|*.pdf|모든 파일 (*.*)|*.*</value>
+  </data>
+  <data name="files.saveTitle" xml:space="preserve">
+    <value>PDF 문서 저장</value>
+  </data>
+  <data name="forms.checkRequired" xml:space="preserve">
+    <value>필수 필드 확인</value>
+  </data>
+  <data name="forms.chooseOption" xml:space="preserve">
+    <value>이 옵션 선택</value>
+  </data>
+  <data name="forms.count" xml:space="preserve">
+    <value>필드 {0}개</value>
+  </data>
+  <data name="forms.countFirstPages" xml:space="preserve">
+    <value>처음 {1}페이지에 필드 {0}개</value>
+  </data>
+  <data name="forms.empty" xml:space="preserve">
+    <value>이 문서에는 양식 필드가 없습니다.</value>
+  </data>
+  <data name="forms.error" xml:space="preserve">
+    <value>양식을 읽을 수 없습니다: {0}</value>
+  </data>
+  <data name="forms.field.onPage" xml:space="preserve">
+    <value>{0}  · {1}페이지</value>
+  </data>
+  <data name="forms.field.readOnly" xml:space="preserve">
+    <value>{0}(읽기 전용)</value>
+  </data>
+  <data name="forms.hint" xml:space="preserve">
+    <value>여기에서 필드를 채우거나 페이지에서 필드를 탭하세요. 값은 뷰어의 주석 레이어를 통해 적용되며, 필드의 모양이 다시 생성되고 해당 타일만 다시 그려집니다.</value>
+  </data>
+  <data name="forms.listSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="forms.notEditable" xml:space="preserve">
+    <value>{0}(표시만 되며 여기에서 편집할 수 없음)</value>
+  </data>
+  <data name="forms.passwordField" xml:space="preserve">
+    <value>암호 필드</value>
+  </data>
+  <data name="forms.reading" xml:space="preserve">
+    <value>양식을 읽는 중…</value>
+  </data>
+  <data name="forms.required.missing" xml:space="preserve">
+    <value>값이 없는 필수 필드: {0}</value>
+  </data>
+  <data name="forms.required.none" xml:space="preserve">
+    <value>모든 필수 필드에 값이 있습니다.</value>
+  </data>
+  <data name="forms.textField" xml:space="preserve">
+    <value>텍스트 필드</value>
+  </data>
+  <data name="history.addAnnotation" xml:space="preserve">
+    <value>주석 추가</value>
+  </data>
+  <data name="history.deleteAnnotation" xml:space="preserve">
+    <value>주석 삭제</value>
+  </data>
+  <data name="history.deletePage" xml:space="preserve">
+    <value>페이지 삭제</value>
+  </data>
+  <data name="history.deletePages" xml:space="preserve">
+    <value>페이지 삭제</value>
+  </data>
+  <data name="history.drawInk" xml:space="preserve">
+    <value>잉크 그리기</value>
+  </data>
+  <data name="history.editAnnotation" xml:space="preserve">
+    <value>주석 편집</value>
+  </data>
+  <data name="history.editField" xml:space="preserve">
+    <value>필드 편집</value>
+  </data>
+  <data name="history.erase" xml:space="preserve">
+    <value>지우기</value>
+  </data>
+  <data name="history.highlight" xml:space="preserve">
+    <value>강조 표시</value>
+  </data>
+  <data name="history.insertPage" xml:space="preserve">
+    <value>페이지 삽입</value>
+  </data>
+  <data name="history.insertPages" xml:space="preserve">
+    <value>페이지 삽입</value>
+  </data>
+  <data name="history.markRedaction" xml:space="preserve">
+    <value>교정 표시</value>
+  </data>
+  <data name="history.moveAnnotation" xml:space="preserve">
+    <value>주석 이동</value>
+  </data>
+  <data name="history.movePage" xml:space="preserve">
+    <value>페이지 이동</value>
+  </data>
+  <data name="history.movePages" xml:space="preserve">
+    <value>페이지 이동</value>
+  </data>
+  <data name="history.resetForm" xml:space="preserve">
+    <value>양식 재설정</value>
+  </data>
+  <data name="history.rotatePage" xml:space="preserve">
+    <value>페이지 회전</value>
+  </data>
+  <data name="history.rotatePages" xml:space="preserve">
+    <value>페이지 회전</value>
+  </data>
+  <data name="history.squiggly" xml:space="preserve">
+    <value>물결 밑줄</value>
+  </data>
+  <data name="history.strikeOut" xml:space="preserve">
+    <value>취소선</value>
+  </data>
+  <data name="history.toggleField" xml:space="preserve">
+    <value>필드 전환</value>
+  </data>
+  <data name="history.underline" xml:space="preserve">
+    <value>밑줄</value>
+  </data>
+  <data name="info.author" xml:space="preserve">
+    <value>작성자</value>
+  </data>
+  <data name="info.created" xml:space="preserve">
+    <value>만든 날짜</value>
+  </data>
+  <data name="info.creator" xml:space="preserve">
+    <value>응용 프로그램</value>
+  </data>
+  <data name="info.date" xml:space="preserve">
+    <value>{0:u}</value>
+  </data>
+  <data name="info.diagnostic.atByte" xml:space="preserve">
+    <value>{0}(바이트 {1})</value>
+  </data>
+  <data name="info.diagnostics.count" xml:space="preserve">
+    <value>진단 {0}개: 이 파일을 열고 읽는 동안 리더가 복구했거나 발견한 내용입니다.</value>
+  </data>
+  <data name="info.diagnostics.none" xml:space="preserve">
+    <value>진단 없음: 지금까지 파일을 문제없이 읽었습니다.</value>
+  </data>
+  <data name="info.encrypted" xml:space="preserve">
+    <value>암호화됨</value>
+  </data>
+  <data name="info.file" xml:space="preserve">
+    <value>파일</value>
+  </data>
+  <data name="info.incomplete" xml:space="preserve">
+    <value>일부 정보는 아직 로드되지 않은 파일 부분이 필요합니다.</value>
+  </data>
+  <data name="info.keywords" xml:space="preserve">
+    <value>키워드</value>
+  </data>
+  <data name="info.language" xml:space="preserve">
+    <value>언어</value>
+  </data>
+  <data name="info.linearized" xml:space="preserve">
+    <value>빠른 웹 보기</value>
+  </data>
+  <data name="info.modified" xml:space="preserve">
+    <value>수정한 날짜</value>
+  </data>
+  <data name="info.no" xml:space="preserve">
+    <value>아니요</value>
+  </data>
+  <data name="info.number" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="info.pages" xml:space="preserve">
+    <value>페이지 수</value>
+  </data>
+  <data name="info.pdfA" xml:space="preserve">
+    <value>PDF/A</value>
+  </data>
+  <data name="info.pdfAPart" xml:space="preserve">
+    <value>{0}{1}</value>
+  </data>
+  <data name="info.pdfUA" xml:space="preserve">
+    <value>PDF/UA</value>
+  </data>
+  <data name="info.producer" xml:space="preserve">
+    <value>PDF 제작</value>
+  </data>
+  <data name="info.subject" xml:space="preserve">
+    <value>주제</value>
+  </data>
+  <data name="info.tab.diagnostics" xml:space="preserve">
+    <value>진단</value>
+  </data>
+  <data name="info.tab.document" xml:space="preserve">
+    <value>문서</value>
+  </data>
+  <data name="info.tab.tags" xml:space="preserve">
+    <value>태그</value>
+  </data>
+  <data name="info.tagged" xml:space="preserve">
+    <value>태그 있음</value>
+  </data>
+  <data name="info.tags.hint" xml:space="preserve">
+    <value>보조 기술이 읽는 논리 구조입니다. 요소를 탭하면 펼쳐집니다.</value>
+  </data>
+  <data name="info.tags.none" xml:space="preserve">
+    <value>이 문서에는 태그가 없습니다(구조 트리 없음).</value>
+  </data>
+  <data name="info.title" xml:space="preserve">
+    <value>제목</value>
+  </data>
+  <data name="info.version" xml:space="preserve">
+    <value>PDF 버전</value>
+  </data>
+  <data name="info.xmpProducer" xml:space="preserve">
+    <value>XMP PDF 제작</value>
+  </data>
+  <data name="info.xmpTitle" xml:space="preserve">
+    <value>XMP 제목</value>
+  </data>
+  <data name="info.yes" xml:space="preserve">
+    <value>예</value>
+  </data>
+  <data name="layout.continuous" xml:space="preserve">
+    <value>연속</value>
+  </data>
+  <data name="layout.horizontal" xml:space="preserve">
+    <value>가로</value>
+  </data>
+  <data name="layout.singlePage" xml:space="preserve">
+    <value>단일 페이지</value>
+  </data>
+  <data name="layout.twoUp" xml:space="preserve">
+    <value>두 페이지</value>
+  </data>
+  <data name="layout.twoUpContinuous" xml:space="preserve">
+    <value>두 페이지 연속</value>
+  </data>
+  <data name="organizer.commands.name" xml:space="preserve">
+    <value>페이지 명령</value>
+  </data>
+  <data name="organizer.countReadOnly" xml:space="preserve">
+    <value>{0}페이지. 원격 문서의 페이지는 편집할 수 없습니다.</value>
+  </data>
+  <data name="organizer.delete.name" xml:space="preserve">
+    <value>페이지 삭제</value>
+  </data>
+  <data name="organizer.delete.toolTip" xml:space="preserve">
+    <value>선택한 페이지 삭제</value>
+  </data>
+  <data name="organizer.gap.after" xml:space="preserve">
+    <value>{0}페이지 뒤에 빈 페이지 삽입</value>
+  </data>
+  <data name="organizer.gap.before" xml:space="preserve">
+    <value>{0}페이지 앞에 빈 페이지 삽입</value>
+  </data>
+  <data name="organizer.gap.end" xml:space="preserve">
+    <value>끝에 빈 페이지 삽입</value>
+  </data>
+  <data name="organizer.insertBefore.name" xml:space="preserve">
+    <value>{0}페이지 앞에 빈 페이지 삽입</value>
+  </data>
+  <data name="organizer.insertBlank" xml:space="preserve">
+    <value>빈 페이지</value>
+  </data>
+  <data name="organizer.insertBlank.name" xml:space="preserve">
+    <value>빈 페이지 삽입</value>
+  </data>
+  <data name="organizer.insertBlank.plus" xml:space="preserve">
+    <value>+ 빈 페이지</value>
+  </data>
+  <data name="organizer.insertBlank.short" xml:space="preserve">
+    <value>+ 빈 페이지</value>
+  </data>
+  <data name="organizer.insertBlank.toolTip" xml:space="preserve">
+    <value>선택 영역 뒤에 빈 페이지 삽입</value>
+  </data>
+  <data name="organizer.insertEnd" xml:space="preserve">
+    <value>끝에 빈 페이지 삽입</value>
+  </data>
+  <data name="organizer.insertFile" xml:space="preserve">
+    <value>파일에서…</value>
+  </data>
+  <data name="organizer.insertFile.name" xml:space="preserve">
+    <value>파일에서 페이지 삽입</value>
+  </data>
+  <data name="organizer.insertFile.plus" xml:space="preserve">
+    <value>+ 파일에서…</value>
+  </data>
+  <data name="organizer.insertFile.short" xml:space="preserve">
+    <value>+ 파일</value>
+  </data>
+  <data name="organizer.insertFile.toolTip" xml:space="preserve">
+    <value>선택 영역 뒤에 다른 파일의 페이지 삽입</value>
+  </data>
+  <data name="organizer.insertHere" xml:space="preserve">
+    <value>여기에 빈 페이지 삽입</value>
+  </data>
+  <data name="organizer.name" xml:space="preserve">
+    <value>페이지 구성</value>
+  </data>
+  <data name="organizer.page.name" xml:space="preserve">
+    <value>{0}페이지</value>
+  </data>
+  <data name="organizer.pages.name" xml:space="preserve">
+    <value>페이지</value>
+  </data>
+  <data name="organizer.pageSelected.name" xml:space="preserve">
+    <value>{0}페이지, 선택됨</value>
+  </data>
+  <data name="organizer.rotate.toolTip" xml:space="preserve">
+    <value>시계 방향으로 회전</value>
+  </data>
+  <data name="organizer.rotateLeft" xml:space="preserve">
+    <value>왼쪽으로 회전</value>
+  </data>
+  <data name="organizer.rotateLeft.toolTip" xml:space="preserve">
+    <value>선택한 페이지를 시계 반대 방향으로 회전</value>
+  </data>
+  <data name="organizer.rotatePage.name" xml:space="preserve">
+    <value>{0}페이지를 시계 방향으로 회전</value>
+  </data>
+  <data name="organizer.rotatePage.toolTip" xml:space="preserve">
+    <value>시계 방향으로 회전</value>
+  </data>
+  <data name="organizer.rotateRight" xml:space="preserve">
+    <value>오른쪽으로 회전</value>
+  </data>
+  <data name="organizer.rotateRight.toolTip" xml:space="preserve">
+    <value>선택한 페이지를 시계 방향으로 회전</value>
+  </data>
+  <data name="organizer.selected" xml:space="preserve">
+    <value>선택됨</value>
+  </data>
+  <data name="organizer.selectSeveral" xml:space="preserve">
+    <value>여러 개 선택</value>
+  </data>
+  <data name="organizer.selectSeveral.name" xml:space="preserve">
+    <value>여러 페이지 선택: 탭할 때마다 페이지가 추가되거나 제외됩니다</value>
+  </data>
+  <data name="outline.empty" xml:space="preserve">
+    <value>이 문서에는 책갈피가 없습니다.</value>
+  </data>
+  <data name="outline.hint" xml:space="preserve">
+    <value>항목을 탭하면 해당 위치로 이동하고, ▸를 누르면 펼쳐집니다.</value>
+  </data>
+  <data name="outline.reading" xml:space="preserve">
+    <value>책갈피를 읽는 중…</value>
+  </data>
+  <data name="page.error.empty" xml:space="preserve">
+    <value>페이지 번호 또는 레이블을 입력하세요.</value>
+  </data>
+  <data name="page.error.noDocument" xml:space="preserve">
+    <value>열려 있는 문서가 없습니다.</value>
+  </data>
+  <data name="page.error.notFound" xml:space="preserve">
+    <value>'{0}' 페이지가 없습니다.</value>
+  </data>
+  <data name="password.box.name" xml:space="preserve">
+    <value>암호</value>
+  </data>
+  <data name="password.prompt" xml:space="preserve">
+    <value>{0}은(는) 암호로 보호되어 있습니다. 문서를 열려면 암호를 입력하세요.</value>
+  </data>
+  <data name="password.quotedName" xml:space="preserve">
+    <value>'{0}'</value>
+  </data>
+  <data name="password.retry" xml:space="preserve">
+    <value>암호가 올바르지 않습니다. {0}의 암호를 다시 입력하세요.</value>
+  </data>
+  <data name="password.thisDocument" xml:space="preserve">
+    <value>이 문서</value>
+  </data>
+  <data name="password.title" xml:space="preserve">
+    <value>암호 필요</value>
+  </data>
+  <data name="redaction.confirm.fields" xml:space="preserve">
+    <value>표시가 양식 필드를 덮고 있습니다. 해당 필드의 값이 지워집니다.</value>
+  </data>
+  <data name="redaction.confirm.message" xml:space="preserve">
+    <value>{1}에 있는 {0}을(를) 적용하면 그 아래의 내용이 영구적으로 제거됩니다. 이 작업은 실행 취소할 수 없습니다.</value>
+  </data>
+  <data name="redaction.confirm.none" xml:space="preserve">
+    <value>적용할 교정 표시가 없습니다.</value>
+  </data>
+  <data name="redaction.confirm.signed" xml:space="preserve">
+    <value>이 문서는 서명되어 있습니다. 교정을 적용하면 서명이 무효화됩니다.</value>
+  </data>
+  <data name="redaction.confirm.title" xml:space="preserve">
+    <value>교정 적용</value>
+  </data>
+  <data name="redaction.error.area" xml:space="preserve">
+    <value>이 영역을 교정 표시할 수 없습니다.</value>
+  </data>
+  <data name="redaction.error.pageCannotShow" xml:space="preserve">
+    <value>이 페이지에 교정 표시를 표시할 수 없습니다.</value>
+  </data>
+  <data name="redaction.error.pageNotLoaded" xml:space="preserve">
+    <value>페이지가 로드되지 않아 아직 교정 표시를 추가할 수 없습니다.</value>
+  </data>
+  <data name="redaction.error.selection" xml:space="preserve">
+    <value>선택 영역을 교정 표시할 수 없습니다.</value>
+  </data>
+  <data name="redaction.marks.one" xml:space="preserve">
+    <value>표시 1개</value>
+  </data>
+  <data name="redaction.marks.other" xml:space="preserve">
+    <value>표시 {0}개</value>
+  </data>
+  <data name="redaction.pages.one" xml:space="preserve">
+    <value>1페이지</value>
+  </data>
+  <data name="redaction.pages.other" xml:space="preserve">
+    <value>{0}페이지</value>
+  </data>
+  <data name="redaction.summary.one" xml:space="preserve">
+    <value>1페이지 교정됨</value>
+  </data>
+  <data name="redaction.summary.other" xml:space="preserve">
+    <value>{0}페이지 교정됨</value>
+  </data>
+  <data name="search.diacritics" xml:space="preserve">
+    <value>발음 구별 기호</value>
+  </data>
+  <data name="search.hint" xml:space="preserve">
+    <value>문서의 나머지 부분이 백그라운드에서 색인되는 동안 일치 항목이 페이지 위에 강조 표시됩니다.</value>
+  </data>
+  <data name="search.matchCase" xml:space="preserve">
+    <value>대/소문자 구분</value>
+  </data>
+  <data name="search.nextMatch" xml:space="preserve">
+    <value>다음 일치 항목</value>
+  </data>
+  <data name="search.openDocument" xml:space="preserve">
+    <value>검색하려면 문서를 여세요.</value>
+  </data>
+  <data name="search.previousMatch" xml:space="preserve">
+    <value>이전 일치 항목</value>
+  </data>
+  <data name="search.status.current" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="search.status.found" xml:space="preserve">
+    <value>{0}개 찾음</value>
+  </data>
+  <data name="search.status.noMatches" xml:space="preserve">
+    <value>일치 항목 없음</value>
+  </data>
+  <data name="search.status.noText" xml:space="preserve">
+    <value>이 문서에 텍스트가 없음</value>
+  </data>
+  <data name="search.status.searching" xml:space="preserve">
+    <value>검색 중…</value>
+  </data>
+  <data name="search.wholeWord" xml:space="preserve">
+    <value>단어 단위로</value>
+  </data>
+  <data name="settings.appearance" xml:space="preserve">
+    <value>모양</value>
+  </data>
+  <data name="settings.cover" xml:space="preserve">
+    <value>표지 따로 표시(두 페이지)</value>
+  </data>
+  <data name="settings.darkMode.hint" xml:space="preserve">
+    <value>스마트 다크 모드는 텍스트와 도형의 색조는 유지하면서 명도를 반전합니다. 이미지는 원래 색을 유지합니다. 타일은 캐시된 표시 목록에서 다시 그려집니다.</value>
+  </data>
+  <data name="settings.gpu" xml:space="preserve">
+    <value>GPU에서 합성</value>
+  </data>
+  <data name="settings.renderer" xml:space="preserve">
+    <value>렌더러</value>
+  </data>
+  <data name="settings.renderer.hint" xml:space="preserve">
+    <value>타일은 UI 스레드 밖에서 SkiaSharp로 렌더링되며, GPU(Metal, OpenGL ES 또는 Direct3D) 또는 CPU에서 합성됩니다.</value>
+  </data>
+  <data name="settings.rotateLeft" xml:space="preserve">
+    <value>⟲ 왼쪽</value>
+  </data>
+  <data name="settings.rotateLeft.name" xml:space="preserve">
+    <value>왼쪽으로 회전</value>
+  </data>
+  <data name="settings.rotateRight" xml:space="preserve">
+    <value>오른쪽 ⟳</value>
+  </data>
+  <data name="settings.rotateRight.name" xml:space="preserve">
+    <value>오른쪽으로 회전</value>
+  </data>
+  <data name="settings.rotation" xml:space="preserve">
+    <value>회전</value>
+  </data>
+  <data name="settings.rotation.hint" xml:space="preserve">
+    <value>각 페이지 자체의 회전에 더해지는 보기 회전입니다. 파일은 변경되지 않습니다.</value>
+  </data>
+  <data name="settings.rotationValue" xml:space="preserve">
+    <value>{0}°</value>
+  </data>
+  <data name="settings.zoom.hint" xml:space="preserve">
+    <value>핀치, 두 번 탭, Ctrl 또는 ⌘를 누른 채 휠이나 트랙패드 사용, 키보드의 + / −로도 확대/축소할 수 있습니다.</value>
+  </data>
+  <data name="settings.zoomValue" xml:space="preserve">
+    <value>확대/축소 {0:0}%</value>
+  </data>
+  <data name="sidebar.annotation.replies.one" xml:space="preserve">
+    <value>(답글 {0}개)</value>
+  </data>
+  <data name="sidebar.annotation.replies.other" xml:space="preserve">
+    <value>(답글 {0}개)</value>
+  </data>
+  <data name="sidebar.annotation.withAuthor" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="sidebar.annotation.withText" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="sidebar.annotations.empty" xml:space="preserve">
+    <value>주석이 없습니다.</value>
+  </data>
+  <data name="sidebar.annotations.error" xml:space="preserve">
+    <value>주석을 읽을 수 없습니다: {0}</value>
+  </data>
+  <data name="sidebar.annotations.unavailable" xml:space="preserve">
+    <value>이 보기에는 주석 레이어가 없습니다.</value>
+  </data>
+  <data name="sidebar.attachment.bytes" xml:space="preserve">
+    <value>{0}바이트</value>
+  </data>
+  <data name="sidebar.attachment.checksumMismatch" xml:space="preserve">
+    <value>체크섬 불일치</value>
+  </data>
+  <data name="sidebar.attachment.checksumVerified" xml:space="preserve">
+    <value>체크섬 확인됨</value>
+  </data>
+  <data name="sidebar.attachment.kilobytes" xml:space="preserve">
+    <value>{0:0.#} KB</value>
+  </data>
+  <data name="sidebar.attachment.noChecksum" xml:space="preserve">
+    <value>체크섬 없음</value>
+  </data>
+  <data name="sidebar.attachment.notEmbedded" xml:space="preserve">
+    <value>포함되지 않음</value>
+  </data>
+  <data name="sidebar.attachment.onPage" xml:space="preserve">
+    <value>{0}페이지</value>
+  </data>
+  <data name="sidebar.attachments.count" xml:space="preserve">
+    <value>첨부 파일 {0}개</value>
+  </data>
+  <data name="sidebar.attachments.countPartial" xml:space="preserve">
+    <value>첨부 파일 {0}개(더 있을 수 있음)</value>
+  </data>
+  <data name="sidebar.attachments.empty" xml:space="preserve">
+    <value>첨부 파일이 없습니다.</value>
+  </data>
+  <data name="sidebar.attachments.error" xml:space="preserve">
+    <value>첨부 파일을 읽을 수 없습니다: {0}</value>
+  </data>
+  <data name="sidebar.attachments.open.name" xml:space="preserve">
+    <value>{0} 열기</value>
+  </data>
+  <data name="sidebar.attachments.partial" xml:space="preserve">
+    <value>문서의 일부를 아직 읽을 수 없습니다.</value>
+  </data>
+  <data name="sidebar.attachments.save.name" xml:space="preserve">
+    <value>{0} 저장</value>
+  </data>
+  <data name="sidebar.attachments.show.name" xml:space="preserve">
+    <value>해당 페이지에서 {0} 표시</value>
+  </data>
+  <data name="sidebar.layers.empty" xml:space="preserve">
+    <value>레이어가 없습니다.</value>
+  </data>
+  <data name="sidebar.layers.error" xml:space="preserve">
+    <value>레이어를 읽을 수 없습니다: {0}</value>
+  </data>
+  <data name="sidebar.layers.hint" xml:space="preserve">
+    <value>레이어를 전환하여 표시하거나 숨깁니다.</value>
+  </data>
+  <data name="sidebar.layers.locked" xml:space="preserve">
+    <value>{0}(잠김)</value>
+  </data>
+  <data name="sidebar.layers.reset.name" xml:space="preserve">
+    <value>레이어를 문서 자체의 상태로 재설정</value>
+  </data>
+  <data name="sidebar.noDocument" xml:space="preserve">
+    <value>문서가 없습니다.</value>
+  </data>
+  <data name="sidebar.outline.collapse" xml:space="preserve">
+    <value>{0} 접기</value>
+  </data>
+  <data name="sidebar.outline.empty" xml:space="preserve">
+    <value>책갈피가 없습니다.</value>
+  </data>
+  <data name="sidebar.outline.error" xml:space="preserve">
+    <value>책갈피를 읽을 수 없습니다: {0}</value>
+  </data>
+  <data name="sidebar.outline.expand" xml:space="preserve">
+    <value>{0} 펼치기</value>
+  </data>
+  <data name="sidebar.outline.page" xml:space="preserve">
+    <value>{0}쪽</value>
+  </data>
+  <data name="sidebar.pageHeading" xml:space="preserve">
+    <value>{0}페이지</value>
+  </data>
+  <data name="sidebar.reading" xml:space="preserve">
+    <value>읽는 중…</value>
+  </data>
+  <data name="sidebar.search.find" xml:space="preserve">
+    <value>찾기</value>
+  </data>
+  <data name="sidebar.search.markRedaction" xml:space="preserve">
+    <value>모든 결과를 교정 표시</value>
+  </data>
+  <data name="sidebar.search.noMatches" xml:space="preserve">
+    <value>일치 항목이 없습니다.</value>
+  </data>
+  <data name="sidebar.search.position" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="sidebar.search.positionPartial" xml:space="preserve">
+    <value>{0}/{1}+</value>
+  </data>
+  <data name="sidebar.search.progress" xml:space="preserve">
+    <value>검색 중… {0}/{1}페이지</value>
+  </data>
+  <data name="sidebar.search.query" xml:space="preserve">
+    <value>문서에서 찾기</value>
+  </data>
+  <data name="sidebar.search.unavailable" xml:space="preserve">
+    <value>이 보기에는 검색 기능이 없습니다.</value>
+  </data>
+  <data name="sidebar.tab.annotations" xml:space="preserve">
+    <value>주석</value>
+  </data>
+  <data name="sidebar.tab.annotations.name" xml:space="preserve">
+    <value>주석 패널 표시</value>
+  </data>
+  <data name="sidebar.tab.attachments" xml:space="preserve">
+    <value>첨부 파일</value>
+  </data>
+  <data name="sidebar.tab.attachments.name" xml:space="preserve">
+    <value>첨부 파일 패널 표시</value>
+  </data>
+  <data name="sidebar.tab.layers" xml:space="preserve">
+    <value>레이어</value>
+  </data>
+  <data name="sidebar.tab.layers.name" xml:space="preserve">
+    <value>레이어 패널 표시</value>
+  </data>
+  <data name="sidebar.tab.outline" xml:space="preserve">
+    <value>책갈피</value>
+  </data>
+  <data name="sidebar.tab.outline.name" xml:space="preserve">
+    <value>책갈피 패널 표시</value>
+  </data>
+  <data name="sidebar.tab.search" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="sidebar.tab.search.name" xml:space="preserve">
+    <value>검색 패널 표시</value>
+  </data>
+  <data name="sidebar.tab.thumbnails" xml:space="preserve">
+    <value>페이지</value>
+  </data>
+  <data name="sidebar.tab.thumbnails.name" xml:space="preserve">
+    <value>페이지 패널 표시</value>
+  </data>
+  <data name="sidebar.thumbnails.error" xml:space="preserve">
+    <value>페이지를 읽을 수 없습니다: {0}</value>
+  </data>
+  <data name="signatures.chain" xml:space="preserve">
+    <value>인증서 체인</value>
+  </data>
+  <data name="signatures.chain.count" xml:space="preserve">
+    <value>인증서 {0}개</value>
+  </data>
+  <data name="signatures.count" xml:space="preserve">
+    <value>서명된 필드 {0}개</value>
+  </data>
+  <data name="signatures.covers" xml:space="preserve">
+    <value>서명 범위</value>
+  </data>
+  <data name="signatures.covers.earlier" xml:space="preserve">
+    <value>이전 개정판(서명 후 파일이 변경됨)</value>
+  </data>
+  <data name="signatures.covers.whole" xml:space="preserve">
+    <value>파일 전체</value>
+  </data>
+  <data name="signatures.empty" xml:space="preserve">
+    <value>이 문서에는 서명된 서명 필드가 없습니다.</value>
+  </data>
+  <data name="signatures.error" xml:space="preserve">
+    <value>서명을 검증할 수 없습니다: {0}</value>
+  </data>
+  <data name="signatures.format" xml:space="preserve">
+    <value>형식</value>
+  </data>
+  <data name="signatures.hint" xml:space="preserve">
+    <value>무결성(서명된 바이트 범위와 CMS 다이제스트 비교) 및 인증서 체인입니다. 신뢰 앵커가 구성되어 있지 않으므로, 플랫폼이 알지 못하는 루트에서 끝나는 체인은 유효가 아닌 확인 불가로 표시됩니다.</value>
+  </data>
+  <data name="signatures.issuer" xml:space="preserve">
+    <value>발급자</value>
+  </data>
+  <data name="signatures.needsWholeFile" xml:space="preserve">
+    <value>서명을 검증하려면 전체 파일이 필요합니다.</value>
+  </data>
+  <data name="signatures.signer" xml:space="preserve">
+    <value>서명자</value>
+  </data>
+  <data name="signatures.status.Indeterminate" xml:space="preserve">
+    <value>확인 불가</value>
+  </data>
+  <data name="signatures.status.Invalid" xml:space="preserve">
+    <value>유효하지 않음</value>
+  </data>
+  <data name="signatures.status.Valid" xml:space="preserve">
+    <value>유효함</value>
+  </data>
+  <data name="signatures.validating" xml:space="preserve">
+    <value>검증 중…</value>
+  </data>
+  <data name="signing.chooseImage" xml:space="preserve">
+    <value>이미지 선택...</value>
+  </data>
+  <data name="signing.chooseImage.title" xml:space="preserve">
+    <value>서명 이미지 선택</value>
+  </data>
+  <data name="signing.digital" xml:space="preserve">
+    <value>인증서로 서명</value>
+  </data>
+  <data name="signing.electronic" xml:space="preserve">
+    <value>서명 이미지 추가</value>
+  </data>
+  <data name="signing.field" xml:space="preserve">
+    <value>서명 필드: {0}</value>
+  </data>
+  <data name="signing.imageChosen" xml:space="preserve">
+    <value>이미지 선택됨</value>
+  </data>
+  <data name="signing.imageFilter" xml:space="preserve">
+    <value>PNG 이미지 (*.png)|*.png</value>
+  </data>
+  <data name="signing.location" xml:space="preserve">
+    <value>위치</value>
+  </data>
+  <data name="signing.name" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="signing.noImage" xml:space="preserve">
+    <value>선택한 이미지 없음</value>
+  </data>
+  <data name="signing.pad.name" xml:space="preserve">
+    <value>서명 패드</value>
+  </data>
+  <data name="signing.pngImages" xml:space="preserve">
+    <value>PNG 이미지</value>
+  </data>
+  <data name="signing.reason" xml:space="preserve">
+    <value>사유</value>
+  </data>
+  <data name="signing.tab.draw" xml:space="preserve">
+    <value>그리기</value>
+  </data>
+  <data name="signing.tab.image" xml:space="preserve">
+    <value>이미지</value>
+  </data>
+  <data name="signing.tab.type" xml:space="preserve">
+    <value>입력</value>
+  </data>
+  <data name="signing.title" xml:space="preserve">
+    <value>서명 추가</value>
+  </data>
+  <data name="signing.typedName.name" xml:space="preserve">
+    <value>입력한 이름</value>
+  </data>
+  <data name="signing.yourName" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="thumbnails.firstPages" xml:space="preserve">
+    <value>전체 {1}페이지 중 처음 {0}페이지.</value>
+  </data>
+  <data name="thumbnails.pageCount" xml:space="preserve">
+    <value>{0}페이지</value>
+  </data>
+  <data name="toolbar.darkMode" xml:space="preserve">
+    <value>다크 모드</value>
+  </data>
+  <data name="toolbar.darkMode.toolTip" xml:space="preserve">
+    <value>스마트 다크 모드</value>
+  </data>
+  <data name="toolbar.download" xml:space="preserve">
+    <value>다운로드</value>
+  </data>
+  <data name="toolbar.download.toolTip" xml:space="preserve">
+    <value>문서 다운로드</value>
+  </data>
+  <data name="toolbar.layout" xml:space="preserve">
+    <value>페이지 레이아웃</value>
+  </data>
+  <data name="toolbar.layout.toolTip" xml:space="preserve">
+    <value>페이지 레이아웃</value>
+  </data>
+  <data name="toolbar.more" xml:space="preserve">
+    <value>더 보기</value>
+  </data>
+  <data name="toolbar.name" xml:space="preserve">
+    <value>문서 도구 모음</value>
+  </data>
+  <data name="toolbar.nextMatch" xml:space="preserve">
+    <value>다음 일치 항목</value>
+  </data>
+  <data name="toolbar.open" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="toolbar.open.toolTip" xml:space="preserve">
+    <value>파일 열기</value>
+  </data>
+  <data name="toolbar.pageCount" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="toolbar.pageNext" xml:space="preserve">
+    <value>다음 페이지</value>
+  </data>
+  <data name="toolbar.pageNext.toolTip" xml:space="preserve">
+    <value>다음 페이지</value>
+  </data>
+  <data name="toolbar.pageNumber" xml:space="preserve">
+    <value>페이지 번호</value>
+  </data>
+  <data name="toolbar.pageNumber.toolTip" xml:space="preserve">
+    <value>번호 또는 레이블로 페이지 이동</value>
+  </data>
+  <data name="toolbar.pagePrevious" xml:space="preserve">
+    <value>이전 페이지</value>
+  </data>
+  <data name="toolbar.pagePrevious.toolTip" xml:space="preserve">
+    <value>이전 페이지</value>
+  </data>
+  <data name="toolbar.previousMatch" xml:space="preserve">
+    <value>이전 일치 항목</value>
+  </data>
+  <data name="toolbar.redo" xml:space="preserve">
+    <value>다시 실행</value>
+  </data>
+  <data name="toolbar.redo.toolTip" xml:space="preserve">
+    <value>다시 실행</value>
+  </data>
+  <data name="toolbar.rotate" xml:space="preserve">
+    <value>시계 방향으로 회전</value>
+  </data>
+  <data name="toolbar.rotate.toolTip" xml:space="preserve">
+    <value>보기를 시계 방향으로 회전(파일은 변경되지 않음)</value>
+  </data>
+  <data name="toolbar.save" xml:space="preserve">
+    <value>다른 이름으로 저장</value>
+  </data>
+  <data name="toolbar.save.toolTip" xml:space="preserve">
+    <value>문서 사본 저장</value>
+  </data>
+  <data name="toolbar.search" xml:space="preserve">
+    <value>찾기</value>
+  </data>
+  <data name="toolbar.search.nextMatch" xml:space="preserve">
+    <value>다음 일치 항목</value>
+  </data>
+  <data name="toolbar.search.previousMatch" xml:space="preserve">
+    <value>이전 일치 항목</value>
+  </data>
+  <data name="toolbar.search.toolTip" xml:space="preserve">
+    <value>문서에서 찾기</value>
+  </data>
+  <data name="toolbar.toolTipWithShortcut" xml:space="preserve">
+    <value>{0}({1})</value>
+  </data>
+  <data name="toolbar.undo" xml:space="preserve">
+    <value>실행 취소</value>
+  </data>
+  <data name="toolbar.undo.toolTip" xml:space="preserve">
+    <value>실행 취소</value>
+  </data>
+  <data name="toolbar.zoom" xml:space="preserve">
+    <value>확대/축소</value>
+  </data>
+  <data name="toolbar.zoom.toolTip" xml:space="preserve">
+    <value>확대/축소</value>
+  </data>
+  <data name="toolbar.zoomIn" xml:space="preserve">
+    <value>확대</value>
+  </data>
+  <data name="toolbar.zoomIn.toolTip" xml:space="preserve">
+    <value>확대</value>
+  </data>
+  <data name="toolbar.zoomOut" xml:space="preserve">
+    <value>축소</value>
+  </data>
+  <data name="toolbar.zoomOut.toolTip" xml:space="preserve">
+    <value>축소</value>
+  </data>
+  <data name="viewer.loading" xml:space="preserve">
+    <value>로드 중…</value>
+  </data>
+  <data name="viewer.name" xml:space="preserve">
+    <value>PDF 뷰어</value>
+  </data>
+  <data name="xfa.dynamic" xml:space="preserve">
+    <value>이 문서는 동적 XFA 양식입니다. 페이지가 XFA로 생성되는데 이 뷰어는 XFA를 실행하지 않으므로, 표시되는 내용은 자리 표시자 페이지일 수 있습니다. 여기에서는 양식을 채울 수 없습니다.</value>
+  </data>
+  <data name="xfa.static" xml:space="preserve">
+    <value>이 문서에는 XFA 양식이 포함되어 있지만 이 뷰어는 XFA를 실행하지 않습니다. 페이지와 해당 AcroForm 필드는 표시되며 채울 수 있습니다. 값은 XFA 데이터가 아닌 AcroForm 필드에만 저장됩니다.</value>
+  </data>
+  <data name="zoom.actualSize" xml:space="preserve">
+    <value>실제 크기</value>
+  </data>
+  <data name="zoom.fitPage" xml:space="preserve">
+    <value>페이지에 맞추기</value>
+  </data>
+  <data name="zoom.fitWidth" xml:space="preserve">
+    <value>너비에 맞추기</value>
+  </data>
+  <data name="zoom.percent" xml:space="preserve">
+    <value>{0:0.#}%</value>
+  </data>
+</root>

@@ -1,0 +1,1205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The viewer's Italian text (it, #665). Machine-drafted; needs native-speaker review before 1.1.0 ships.
+       Keys and format items match ViewerStrings.resx (ViewerStringsTests checks both). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="a11y.cell" xml:space="preserve">
+    <value>riga {0}, colonna {1}</value>
+  </data>
+  <data name="a11y.document" xml:space="preserve">
+    <value>Documento</value>
+  </data>
+  <data name="a11y.figure" xml:space="preserve">
+    <value>figura</value>
+  </data>
+  <data name="a11y.formField" xml:space="preserve">
+    <value>Campo modulo</value>
+  </data>
+  <data name="a11y.list" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="a11y.named.checked" xml:space="preserve">
+    <value>{0}, selezionato</value>
+  </data>
+  <data name="a11y.named.notChecked" xml:space="preserve">
+    <value>{0}, non selezionato</value>
+  </data>
+  <data name="a11y.named.notSelected" xml:space="preserve">
+    <value>{0}, non selezionato</value>
+  </data>
+  <data name="a11y.page" xml:space="preserve">
+    <value>Pagina {0}</value>
+  </data>
+  <data name="a11y.role.button" xml:space="preserve">
+    <value>pulsante</value>
+  </data>
+  <data name="a11y.role.cell" xml:space="preserve">
+    <value>cella</value>
+  </data>
+  <data name="a11y.role.checkBox" xml:space="preserve">
+    <value>casella di controllo</value>
+  </data>
+  <data name="a11y.role.comment" xml:space="preserve">
+    <value>commento</value>
+  </data>
+  <data name="a11y.role.figure" xml:space="preserve">
+    <value>figura</value>
+  </data>
+  <data name="a11y.role.heading" xml:space="preserve">
+    <value>intestazione</value>
+  </data>
+  <data name="a11y.role.headingLevel" xml:space="preserve">
+    <value>intestazione di livello {0}</value>
+  </data>
+  <data name="a11y.role.link" xml:space="preserve">
+    <value>collegamento</value>
+  </data>
+  <data name="a11y.role.note" xml:space="preserve">
+    <value>nota</value>
+  </data>
+  <data name="a11y.role.page" xml:space="preserve">
+    <value>pagina</value>
+  </data>
+  <data name="a11y.role.paragraph" xml:space="preserve">
+    <value>paragrafo</value>
+  </data>
+  <data name="a11y.role.popUpButton" xml:space="preserve">
+    <value>pulsante a comparsa</value>
+  </data>
+  <data name="a11y.role.radioButton" xml:space="preserve">
+    <value>pulsante di opzione</value>
+  </data>
+  <data name="a11y.role.row" xml:space="preserve">
+    <value>riga</value>
+  </data>
+  <data name="a11y.role.section" xml:space="preserve">
+    <value>sezione</value>
+  </data>
+  <data name="a11y.role.textField" xml:space="preserve">
+    <value>campo di testo</value>
+  </data>
+  <data name="a11y.separator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="a11y.state.checked" xml:space="preserve">
+    <value>selezionato</value>
+  </data>
+  <data name="a11y.state.notChecked" xml:space="preserve">
+    <value>non selezionato</value>
+  </data>
+  <data name="a11y.state.notSelected" xml:space="preserve">
+    <value>non selezionato</value>
+  </data>
+  <data name="a11y.state.readOnly" xml:space="preserve">
+    <value>sola lettura</value>
+  </data>
+  <data name="a11y.state.required" xml:space="preserve">
+    <value>obbligatorio</value>
+  </data>
+  <data name="a11y.state.unavailable" xml:space="preserve">
+    <value>non disponibile</value>
+  </data>
+  <data name="annotations.error.forbidden" xml:space="preserve">
+    <value>Il documento non consente di aggiungere o modificare commenti (ISO 32000-2 §12.8.2.2).</value>
+  </data>
+  <data name="annotations.error.pageCannotShow" xml:space="preserve">
+    <value>La pagina non può mostrare il commento.</value>
+  </data>
+  <data name="annotations.error.pageNotLoaded" xml:space="preserve">
+    <value>La pagina non è caricata, quindi non può ancora ricevere un commento.</value>
+  </data>
+  <data name="annotations.kind.Caret" xml:space="preserve">
+    <value>Inserimento</value>
+  </data>
+  <data name="annotations.kind.Circle" xml:space="preserve">
+    <value>Ellisse</value>
+  </data>
+  <data name="annotations.kind.field" xml:space="preserve">
+    <value>Campo modulo</value>
+  </data>
+  <data name="annotations.kind.FileAttachment" xml:space="preserve">
+    <value>Allegato</value>
+  </data>
+  <data name="annotations.kind.FreeText" xml:space="preserve">
+    <value>Testo libero</value>
+  </data>
+  <data name="annotations.kind.Highlight" xml:space="preserve">
+    <value>Evidenziazione</value>
+  </data>
+  <data name="annotations.kind.Ink" xml:space="preserve">
+    <value>Disegno a mano libera</value>
+  </data>
+  <data name="annotations.kind.Line" xml:space="preserve">
+    <value>Linea</value>
+  </data>
+  <data name="annotations.kind.Link" xml:space="preserve">
+    <value>Collegamento</value>
+  </data>
+  <data name="annotations.kind.Movie" xml:space="preserve">
+    <value>Filmato</value>
+  </data>
+  <data name="annotations.kind.Polygon" xml:space="preserve">
+    <value>Poligono</value>
+  </data>
+  <data name="annotations.kind.PolyLine" xml:space="preserve">
+    <value>Polilinea</value>
+  </data>
+  <data name="annotations.kind.Popup" xml:space="preserve">
+    <value>Popup</value>
+  </data>
+  <data name="annotations.kind.PrinterMark" xml:space="preserve">
+    <value>Indicatore di stampa</value>
+  </data>
+  <data name="annotations.kind.Projection" xml:space="preserve">
+    <value>Proiezione</value>
+  </data>
+  <data name="annotations.kind.Redact" xml:space="preserve">
+    <value>Oscuramento</value>
+  </data>
+  <data name="annotations.kind.RichMedia" xml:space="preserve">
+    <value>Rich Media</value>
+  </data>
+  <data name="annotations.kind.Screen" xml:space="preserve">
+    <value>Schermo</value>
+  </data>
+  <data name="annotations.kind.Sound" xml:space="preserve">
+    <value>Audio</value>
+  </data>
+  <data name="annotations.kind.Square" xml:space="preserve">
+    <value>Rettangolo</value>
+  </data>
+  <data name="annotations.kind.Squiggly" xml:space="preserve">
+    <value>Sottolineatura ondulata</value>
+  </data>
+  <data name="annotations.kind.Stamp" xml:space="preserve">
+    <value>Timbro</value>
+  </data>
+  <data name="annotations.kind.StrikeOut" xml:space="preserve">
+    <value>Barrato</value>
+  </data>
+  <data name="annotations.kind.Text" xml:space="preserve">
+    <value>Nota</value>
+  </data>
+  <data name="annotations.kind.TrapNet" xml:space="preserve">
+    <value>Rete di abbondanza</value>
+  </data>
+  <data name="annotations.kind.Underline" xml:space="preserve">
+    <value>Sottolineatura</value>
+  </data>
+  <data name="annotations.kind.Watermark" xml:space="preserve">
+    <value>Filigrana</value>
+  </data>
+  <data name="annotations.kind.Widget" xml:space="preserve">
+    <value>Widget</value>
+  </data>
+  <data name="annotationsPanel.addHeading" xml:space="preserve">
+    <value>Aggiungi alla pagina visualizzata</value>
+  </data>
+  <data name="annotationsPanel.addToPage" xml:space="preserve">
+    <value>Aggiungi alla pagina {0}</value>
+  </data>
+  <data name="annotationsPanel.box" xml:space="preserve">
+    <value>Rettangolo</value>
+  </data>
+  <data name="annotationsPanel.count" xml:space="preserve">
+    <value>{0} nel documento</value>
+  </data>
+  <data name="annotationsPanel.countPartial" xml:space="preserve">
+    <value>{0} nel documento finora</value>
+  </data>
+  <data name="annotationsPanel.highlight" xml:space="preserve">
+    <value>Evidenzia selezione</value>
+  </data>
+  <data name="annotationsPanel.hint" xml:space="preserve">
+    <value>Aggiunto tramite il livello commenti del visualizzatore: l’aspetto viene generato e vengono ridisegnati solo i riquadri interessati.</value>
+  </data>
+  <data name="annotationsPanel.inDocument" xml:space="preserve">
+    <value>Nel documento</value>
+  </data>
+  <data name="annotationsPanel.move" xml:space="preserve">
+    <value>Trascina per spostare i commenti</value>
+  </data>
+  <data name="annotationsPanel.note" xml:space="preserve">
+    <value>Nota</value>
+  </data>
+  <data name="annotationsPanel.remove.name" xml:space="preserve">
+    <value>Rimuovi {0}</value>
+  </data>
+  <data name="annotationsPanel.show" xml:space="preserve">
+    <value>Mostra commenti e campi modulo</value>
+  </data>
+  <data name="annotationsPanel.stamp" xml:space="preserve">
+    <value>Timbro</value>
+  </data>
+  <data name="annotationsPanel.text" xml:space="preserve">
+    <value>Testo</value>
+  </data>
+  <data name="common.apply" xml:space="preserve">
+    <value>Applica</value>
+  </data>
+  <data name="common.cancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="common.clear" xml:space="preserve">
+    <value>Cancella</value>
+  </data>
+  <data name="common.delete" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="common.ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="common.open" xml:space="preserve">
+    <value>Apri</value>
+  </data>
+  <data name="common.reset" xml:space="preserve">
+    <value>Reimposta</value>
+  </data>
+  <data name="common.save" xml:space="preserve">
+    <value>Salva</value>
+  </data>
+  <data name="common.show" xml:space="preserve">
+    <value>Mostra</value>
+  </data>
+  <data name="files.openError" xml:space="preserve">
+    <value>Impossibile aprire il documento: {0}</value>
+  </data>
+  <data name="files.openTitle" xml:space="preserve">
+    <value>Apri un documento PDF</value>
+  </data>
+  <data name="files.pdfDocument" xml:space="preserve">
+    <value>Documento PDF</value>
+  </data>
+  <data name="files.pdfDocuments" xml:space="preserve">
+    <value>Documenti PDF</value>
+  </data>
+  <data name="files.pdfFilter" xml:space="preserve">
+    <value>Documenti PDF (*.pdf)|*.pdf|Tutti i file (*.*)|*.*</value>
+  </data>
+  <data name="files.saveTitle" xml:space="preserve">
+    <value>Salva il documento PDF</value>
+  </data>
+  <data name="forms.checkRequired" xml:space="preserve">
+    <value>Controlla campi obbligatori</value>
+  </data>
+  <data name="forms.chooseOption" xml:space="preserve">
+    <value>Scegli questa opzione</value>
+  </data>
+  <data name="forms.count" xml:space="preserve">
+    <value>{0} campo/i</value>
+  </data>
+  <data name="forms.countFirstPages" xml:space="preserve">
+    <value>{0} campo/i nelle prime {1} pagine</value>
+  </data>
+  <data name="forms.empty" xml:space="preserve">
+    <value>Questo documento non contiene campi modulo.</value>
+  </data>
+  <data name="forms.error" xml:space="preserve">
+    <value>Impossibile leggere il modulo: {0}</value>
+  </data>
+  <data name="forms.field.onPage" xml:space="preserve">
+    <value>{0}  · p. {1}</value>
+  </data>
+  <data name="forms.field.readOnly" xml:space="preserve">
+    <value>{0} (sola lettura)</value>
+  </data>
+  <data name="forms.hint" xml:space="preserve">
+    <value>Compila un campo qui o toccalo nella pagina. I valori passano dal livello commenti del visualizzatore: l’aspetto del campo viene rigenerato e vengono ridisegnati solo i suoi riquadri.</value>
+  </data>
+  <data name="forms.listSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="forms.notEditable" xml:space="preserve">
+    <value>{0} (visualizzato, non modificabile qui)</value>
+  </data>
+  <data name="forms.passwordField" xml:space="preserve">
+    <value>Campo password</value>
+  </data>
+  <data name="forms.reading" xml:space="preserve">
+    <value>Lettura del modulo…</value>
+  </data>
+  <data name="forms.required.missing" xml:space="preserve">
+    <value>Campi obbligatori senza valore: {0}</value>
+  </data>
+  <data name="forms.required.none" xml:space="preserve">
+    <value>Tutti i campi obbligatori hanno un valore.</value>
+  </data>
+  <data name="forms.textField" xml:space="preserve">
+    <value>Campo di testo</value>
+  </data>
+  <data name="history.addAnnotation" xml:space="preserve">
+    <value>Aggiungi commento</value>
+  </data>
+  <data name="history.deleteAnnotation" xml:space="preserve">
+    <value>Elimina commento</value>
+  </data>
+  <data name="history.deletePage" xml:space="preserve">
+    <value>Elimina pagina</value>
+  </data>
+  <data name="history.deletePages" xml:space="preserve">
+    <value>Elimina pagine</value>
+  </data>
+  <data name="history.drawInk" xml:space="preserve">
+    <value>Disegna a mano libera</value>
+  </data>
+  <data name="history.editAnnotation" xml:space="preserve">
+    <value>Modifica commento</value>
+  </data>
+  <data name="history.editField" xml:space="preserve">
+    <value>Modifica campo</value>
+  </data>
+  <data name="history.erase" xml:space="preserve">
+    <value>Cancella</value>
+  </data>
+  <data name="history.highlight" xml:space="preserve">
+    <value>Evidenzia</value>
+  </data>
+  <data name="history.insertPage" xml:space="preserve">
+    <value>Inserisci pagina</value>
+  </data>
+  <data name="history.insertPages" xml:space="preserve">
+    <value>Inserisci pagine</value>
+  </data>
+  <data name="history.markRedaction" xml:space="preserve">
+    <value>Contrassegna per oscuramento</value>
+  </data>
+  <data name="history.moveAnnotation" xml:space="preserve">
+    <value>Sposta commento</value>
+  </data>
+  <data name="history.movePage" xml:space="preserve">
+    <value>Sposta pagina</value>
+  </data>
+  <data name="history.movePages" xml:space="preserve">
+    <value>Sposta pagine</value>
+  </data>
+  <data name="history.resetForm" xml:space="preserve">
+    <value>Reimposta modulo</value>
+  </data>
+  <data name="history.rotatePage" xml:space="preserve">
+    <value>Ruota pagina</value>
+  </data>
+  <data name="history.rotatePages" xml:space="preserve">
+    <value>Ruota pagine</value>
+  </data>
+  <data name="history.squiggly" xml:space="preserve">
+    <value>Sottolineatura ondulata</value>
+  </data>
+  <data name="history.strikeOut" xml:space="preserve">
+    <value>Barra</value>
+  </data>
+  <data name="history.toggleField" xml:space="preserve">
+    <value>Attiva/disattiva campo</value>
+  </data>
+  <data name="history.underline" xml:space="preserve">
+    <value>Sottolinea</value>
+  </data>
+  <data name="info.author" xml:space="preserve">
+    <value>Autore</value>
+  </data>
+  <data name="info.created" xml:space="preserve">
+    <value>Creato</value>
+  </data>
+  <data name="info.creator" xml:space="preserve">
+    <value>Applicazione</value>
+  </data>
+  <data name="info.date" xml:space="preserve">
+    <value>{0:u}</value>
+  </data>
+  <data name="info.diagnostic.atByte" xml:space="preserve">
+    <value>{0} al byte {1}</value>
+  </data>
+  <data name="info.diagnostics.count" xml:space="preserve">
+    <value>{0} diagnostica/he: ciò che il lettore ha riparato o rilevato durante l’apertura e la lettura del file.</value>
+  </data>
+  <data name="info.diagnostics.none" xml:space="preserve">
+    <value>Nessuna diagnostica: finora il file è stato letto senza problemi.</value>
+  </data>
+  <data name="info.encrypted" xml:space="preserve">
+    <value>Crittografato</value>
+  </data>
+  <data name="info.file" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="info.incomplete" xml:space="preserve">
+    <value>Alcune informazioni richiedono parti del file non ancora caricate.</value>
+  </data>
+  <data name="info.keywords" xml:space="preserve">
+    <value>Parole chiave</value>
+  </data>
+  <data name="info.language" xml:space="preserve">
+    <value>Lingua</value>
+  </data>
+  <data name="info.linearized" xml:space="preserve">
+    <value>Linearizzato</value>
+  </data>
+  <data name="info.modified" xml:space="preserve">
+    <value>Modificato</value>
+  </data>
+  <data name="info.no" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="info.number" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="info.pages" xml:space="preserve">
+    <value>Pagine</value>
+  </data>
+  <data name="info.pdfA" xml:space="preserve">
+    <value>PDF/A</value>
+  </data>
+  <data name="info.pdfAPart" xml:space="preserve">
+    <value>{0}{1}</value>
+  </data>
+  <data name="info.pdfUA" xml:space="preserve">
+    <value>PDF/UA</value>
+  </data>
+  <data name="info.producer" xml:space="preserve">
+    <value>Produttore PDF</value>
+  </data>
+  <data name="info.subject" xml:space="preserve">
+    <value>Oggetto</value>
+  </data>
+  <data name="info.tab.diagnostics" xml:space="preserve">
+    <value>Diagnostica</value>
+  </data>
+  <data name="info.tab.document" xml:space="preserve">
+    <value>Documento</value>
+  </data>
+  <data name="info.tab.tags" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="info.tagged" xml:space="preserve">
+    <value>Con tag</value>
+  </data>
+  <data name="info.tags.hint" xml:space="preserve">
+    <value>La struttura logica, come la leggono le tecnologie assistive. Tocca un elemento per espanderlo.</value>
+  </data>
+  <data name="info.tags.none" xml:space="preserve">
+    <value>Questo documento non contiene tag (nessun albero della struttura).</value>
+  </data>
+  <data name="info.title" xml:space="preserve">
+    <value>Titolo</value>
+  </data>
+  <data name="info.version" xml:space="preserve">
+    <value>Versione PDF</value>
+  </data>
+  <data name="info.xmpProducer" xml:space="preserve">
+    <value>Produttore XMP</value>
+  </data>
+  <data name="info.xmpTitle" xml:space="preserve">
+    <value>Titolo XMP</value>
+  </data>
+  <data name="info.yes" xml:space="preserve">
+    <value>sì</value>
+  </data>
+  <data name="layout.continuous" xml:space="preserve">
+    <value>Continua</value>
+  </data>
+  <data name="layout.horizontal" xml:space="preserve">
+    <value>Orizzontale</value>
+  </data>
+  <data name="layout.singlePage" xml:space="preserve">
+    <value>Pagina singola</value>
+  </data>
+  <data name="layout.twoUp" xml:space="preserve">
+    <value>Due pagine</value>
+  </data>
+  <data name="layout.twoUpContinuous" xml:space="preserve">
+    <value>Due pagine continue</value>
+  </data>
+  <data name="organizer.commands.name" xml:space="preserve">
+    <value>Comandi pagina</value>
+  </data>
+  <data name="organizer.countReadOnly" xml:space="preserve">
+    <value>{0} pagina/e; le pagine di un documento remoto non possono essere modificate.</value>
+  </data>
+  <data name="organizer.delete.name" xml:space="preserve">
+    <value>Elimina pagine</value>
+  </data>
+  <data name="organizer.delete.toolTip" xml:space="preserve">
+    <value>Elimina le pagine selezionate</value>
+  </data>
+  <data name="organizer.gap.after" xml:space="preserve">
+    <value>Inserisci una pagina vuota dopo la pagina {0}</value>
+  </data>
+  <data name="organizer.gap.before" xml:space="preserve">
+    <value>Inserisci una pagina vuota prima della pagina {0}</value>
+  </data>
+  <data name="organizer.gap.end" xml:space="preserve">
+    <value>Inserisci una pagina vuota alla fine</value>
+  </data>
+  <data name="organizer.insertBefore.name" xml:space="preserve">
+    <value>Inserisci una pagina vuota prima della pagina {0}</value>
+  </data>
+  <data name="organizer.insertBlank" xml:space="preserve">
+    <value>Pagina vuota</value>
+  </data>
+  <data name="organizer.insertBlank.name" xml:space="preserve">
+    <value>Inserisci una pagina vuota</value>
+  </data>
+  <data name="organizer.insertBlank.plus" xml:space="preserve">
+    <value>+ Vuota</value>
+  </data>
+  <data name="organizer.insertBlank.short" xml:space="preserve">
+    <value>+ Vuota</value>
+  </data>
+  <data name="organizer.insertBlank.toolTip" xml:space="preserve">
+    <value>Inserisci una pagina vuota dopo la selezione</value>
+  </data>
+  <data name="organizer.insertEnd" xml:space="preserve">
+    <value>Inserisci una pagina vuota alla fine</value>
+  </data>
+  <data name="organizer.insertFile" xml:space="preserve">
+    <value>Da file…</value>
+  </data>
+  <data name="organizer.insertFile.name" xml:space="preserve">
+    <value>Inserisci pagine da un file</value>
+  </data>
+  <data name="organizer.insertFile.plus" xml:space="preserve">
+    <value>+ Da file…</value>
+  </data>
+  <data name="organizer.insertFile.short" xml:space="preserve">
+    <value>+ File</value>
+  </data>
+  <data name="organizer.insertFile.toolTip" xml:space="preserve">
+    <value>Inserisci le pagine di un altro file dopo la selezione</value>
+  </data>
+  <data name="organizer.insertHere" xml:space="preserve">
+    <value>Inserisci qui una pagina vuota</value>
+  </data>
+  <data name="organizer.name" xml:space="preserve">
+    <value>Organizzatore pagine</value>
+  </data>
+  <data name="organizer.page.name" xml:space="preserve">
+    <value>Pagina {0}</value>
+  </data>
+  <data name="organizer.pages.name" xml:space="preserve">
+    <value>Pagine</value>
+  </data>
+  <data name="organizer.pageSelected.name" xml:space="preserve">
+    <value>Pagina {0}, selezionata</value>
+  </data>
+  <data name="organizer.rotate.toolTip" xml:space="preserve">
+    <value>Ruota in senso orario</value>
+  </data>
+  <data name="organizer.rotateLeft" xml:space="preserve">
+    <value>Ruota a sinistra</value>
+  </data>
+  <data name="organizer.rotateLeft.toolTip" xml:space="preserve">
+    <value>Ruota le pagine selezionate in senso antiorario</value>
+  </data>
+  <data name="organizer.rotatePage.name" xml:space="preserve">
+    <value>Ruota la pagina {0} in senso orario</value>
+  </data>
+  <data name="organizer.rotatePage.toolTip" xml:space="preserve">
+    <value>Ruota in senso orario</value>
+  </data>
+  <data name="organizer.rotateRight" xml:space="preserve">
+    <value>Ruota a destra</value>
+  </data>
+  <data name="organizer.rotateRight.toolTip" xml:space="preserve">
+    <value>Ruota le pagine selezionate in senso orario</value>
+  </data>
+  <data name="organizer.selected" xml:space="preserve">
+    <value>Selezionata</value>
+  </data>
+  <data name="organizer.selectSeveral" xml:space="preserve">
+    <value>Selezione multipla</value>
+  </data>
+  <data name="organizer.selectSeveral.name" xml:space="preserve">
+    <value>Seleziona più pagine: ogni tocco aggiunge o rimuove una pagina</value>
+  </data>
+  <data name="outline.empty" xml:space="preserve">
+    <value>Questo documento non ha segnalibri.</value>
+  </data>
+  <data name="outline.hint" xml:space="preserve">
+    <value>Tocca una voce per andarci; ▸ la espande.</value>
+  </data>
+  <data name="outline.reading" xml:space="preserve">
+    <value>Lettura dei segnalibri…</value>
+  </data>
+  <data name="page.error.empty" xml:space="preserve">
+    <value>Digita un numero o un’etichetta di pagina.</value>
+  </data>
+  <data name="page.error.noDocument" xml:space="preserve">
+    <value>Nessun documento aperto.</value>
+  </data>
+  <data name="page.error.notFound" xml:space="preserve">
+    <value>Non esiste la pagina «{0}».</value>
+  </data>
+  <data name="password.box.name" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="password.prompt" xml:space="preserve">
+    <value>{0} è protetto da password. Inseriscila per aprire il documento.</value>
+  </data>
+  <data name="password.quotedName" xml:space="preserve">
+    <value>«{0}»</value>
+  </data>
+  <data name="password.retry" xml:space="preserve">
+    <value>La password non è corretta. Inserisci di nuovo la password per {0}.</value>
+  </data>
+  <data name="password.thisDocument" xml:space="preserve">
+    <value>questo documento</value>
+  </data>
+  <data name="password.title" xml:space="preserve">
+    <value>Password richiesta</value>
+  </data>
+  <data name="redaction.confirm.fields" xml:space="preserve">
+    <value>I contrassegni coprono campi modulo: i loro valori vengono cancellati.</value>
+  </data>
+  <data name="redaction.confirm.message" xml:space="preserve">
+    <value>Applicando {0} su {1} il contenuto sottostante viene rimosso definitivamente. L’operazione non può essere annullata.</value>
+  </data>
+  <data name="redaction.confirm.none" xml:space="preserve">
+    <value>Non ci sono contrassegni di oscuramento da applicare.</value>
+  </data>
+  <data name="redaction.confirm.signed" xml:space="preserve">
+    <value>Il documento è firmato: l’applicazione degli oscuramenti invalida le firme.</value>
+  </data>
+  <data name="redaction.confirm.title" xml:space="preserve">
+    <value>Applica oscuramenti</value>
+  </data>
+  <data name="redaction.error.area" xml:space="preserve">
+    <value>Impossibile contrassegnare l’area per l’oscuramento.</value>
+  </data>
+  <data name="redaction.error.pageCannotShow" xml:space="preserve">
+    <value>La pagina non può mostrare il contrassegno di oscuramento.</value>
+  </data>
+  <data name="redaction.error.pageNotLoaded" xml:space="preserve">
+    <value>La pagina non è caricata, quindi non può ancora ricevere un contrassegno di oscuramento.</value>
+  </data>
+  <data name="redaction.error.selection" xml:space="preserve">
+    <value>Impossibile contrassegnare la selezione per l’oscuramento.</value>
+  </data>
+  <data name="redaction.marks.one" xml:space="preserve">
+    <value>1 contrassegno</value>
+  </data>
+  <data name="redaction.marks.other" xml:space="preserve">
+    <value>{0} contrassegni</value>
+  </data>
+  <data name="redaction.pages.one" xml:space="preserve">
+    <value>1 pagina</value>
+  </data>
+  <data name="redaction.pages.other" xml:space="preserve">
+    <value>{0} pagine</value>
+  </data>
+  <data name="redaction.summary.one" xml:space="preserve">
+    <value>1 pagina oscurata</value>
+  </data>
+  <data name="redaction.summary.other" xml:space="preserve">
+    <value>{0} pagine oscurate</value>
+  </data>
+  <data name="search.diacritics" xml:space="preserve">
+    <value>Segni diacritici</value>
+  </data>
+  <data name="search.hint" xml:space="preserve">
+    <value>Le corrispondenze vengono evidenziate sulle pagine mentre il resto del documento viene indicizzato in background.</value>
+  </data>
+  <data name="search.matchCase" xml:space="preserve">
+    <value>Maiuscole/minuscole</value>
+  </data>
+  <data name="search.nextMatch" xml:space="preserve">
+    <value>Corrispondenza successiva</value>
+  </data>
+  <data name="search.openDocument" xml:space="preserve">
+    <value>Apri un documento per cercarvi.</value>
+  </data>
+  <data name="search.previousMatch" xml:space="preserve">
+    <value>Corrispondenza precedente</value>
+  </data>
+  <data name="search.status.current" xml:space="preserve">
+    <value>{0} di {1}</value>
+  </data>
+  <data name="search.status.found" xml:space="preserve">
+    <value>{0} trovati</value>
+  </data>
+  <data name="search.status.noMatches" xml:space="preserve">
+    <value>Nessuna corrispondenza</value>
+  </data>
+  <data name="search.status.noText" xml:space="preserve">
+    <value>Nessun testo in questo documento</value>
+  </data>
+  <data name="search.status.searching" xml:space="preserve">
+    <value>Ricerca in corso…</value>
+  </data>
+  <data name="search.wholeWord" xml:space="preserve">
+    <value>Parola intera</value>
+  </data>
+  <data name="settings.appearance" xml:space="preserve">
+    <value>Aspetto</value>
+  </data>
+  <data name="settings.cover" xml:space="preserve">
+    <value>Copertina separata (due pagine)</value>
+  </data>
+  <data name="settings.darkMode.hint" xml:space="preserve">
+    <value>La modalità scura intelligente inverte la luminosità di testo e disegni mantenendone la tonalità; le immagini conservano i loro colori. I riquadri vengono ridisegnati dagli elenchi di visualizzazione nella cache.</value>
+  </data>
+  <data name="settings.gpu" xml:space="preserve">
+    <value>Componi sulla GPU</value>
+  </data>
+  <data name="settings.renderer" xml:space="preserve">
+    <value>Renderer</value>
+  </data>
+  <data name="settings.renderer.hint" xml:space="preserve">
+    <value>I riquadri vengono sottoposti a rendering fuori dal thread dell’interfaccia con SkiaSharp e composti sulla GPU (Metal, OpenGL ES o Direct3D) o sulla CPU.</value>
+  </data>
+  <data name="settings.rotateLeft" xml:space="preserve">
+    <value>⟲ Sinistra</value>
+  </data>
+  <data name="settings.rotateLeft.name" xml:space="preserve">
+    <value>Ruota a sinistra</value>
+  </data>
+  <data name="settings.rotateRight" xml:space="preserve">
+    <value>Destra ⟳</value>
+  </data>
+  <data name="settings.rotateRight.name" xml:space="preserve">
+    <value>Ruota a destra</value>
+  </data>
+  <data name="settings.rotation" xml:space="preserve">
+    <value>Rotazione</value>
+  </data>
+  <data name="settings.rotation.hint" xml:space="preserve">
+    <value>Una rotazione della vista aggiunta a quella di ogni pagina; il file non viene modificato.</value>
+  </data>
+  <data name="settings.rotationValue" xml:space="preserve">
+    <value>{0}°</value>
+  </data>
+  <data name="settings.zoom.hint" xml:space="preserve">
+    <value>Anche il pizzico, il doppio tocco, Ctrl o ⌘ con la rotellina o il trackpad e + / − sulla tastiera eseguono lo zoom.</value>
+  </data>
+  <data name="settings.zoomValue" xml:space="preserve">
+    <value>Zoom {0:0}%</value>
+  </data>
+  <data name="sidebar.annotation.replies.one" xml:space="preserve">
+    <value>({0} risposta)</value>
+  </data>
+  <data name="sidebar.annotation.replies.other" xml:space="preserve">
+    <value>({0} risposte)</value>
+  </data>
+  <data name="sidebar.annotation.withAuthor" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="sidebar.annotation.withText" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="sidebar.annotations.empty" xml:space="preserve">
+    <value>Nessun commento.</value>
+  </data>
+  <data name="sidebar.annotations.error" xml:space="preserve">
+    <value>Impossibile leggere i commenti: {0}</value>
+  </data>
+  <data name="sidebar.annotations.unavailable" xml:space="preserve">
+    <value>Questa vista non ha un livello commenti.</value>
+  </data>
+  <data name="sidebar.attachment.bytes" xml:space="preserve">
+    <value>{0} byte</value>
+  </data>
+  <data name="sidebar.attachment.checksumMismatch" xml:space="preserve">
+    <value>il checksum non corrisponde</value>
+  </data>
+  <data name="sidebar.attachment.checksumVerified" xml:space="preserve">
+    <value>checksum verificato</value>
+  </data>
+  <data name="sidebar.attachment.kilobytes" xml:space="preserve">
+    <value>{0:0.#} KB</value>
+  </data>
+  <data name="sidebar.attachment.noChecksum" xml:space="preserve">
+    <value>nessun checksum</value>
+  </data>
+  <data name="sidebar.attachment.notEmbedded" xml:space="preserve">
+    <value>non incorporato</value>
+  </data>
+  <data name="sidebar.attachment.onPage" xml:space="preserve">
+    <value>a pagina {0}</value>
+  </data>
+  <data name="sidebar.attachments.count" xml:space="preserve">
+    <value>{0} allegato/i</value>
+  </data>
+  <data name="sidebar.attachments.countPartial" xml:space="preserve">
+    <value>{0} allegato/i, potrebbero seguirne altri</value>
+  </data>
+  <data name="sidebar.attachments.empty" xml:space="preserve">
+    <value>Nessun allegato.</value>
+  </data>
+  <data name="sidebar.attachments.error" xml:space="preserve">
+    <value>Impossibile leggere gli allegati: {0}</value>
+  </data>
+  <data name="sidebar.attachments.open.name" xml:space="preserve">
+    <value>Apri {0}</value>
+  </data>
+  <data name="sidebar.attachments.partial" xml:space="preserve">
+    <value>Alcune parti del documento non sono ancora state lette.</value>
+  </data>
+  <data name="sidebar.attachments.save.name" xml:space="preserve">
+    <value>Salva {0}</value>
+  </data>
+  <data name="sidebar.attachments.show.name" xml:space="preserve">
+    <value>Mostra {0} nella sua pagina</value>
+  </data>
+  <data name="sidebar.layers.empty" xml:space="preserve">
+    <value>Nessun livello.</value>
+  </data>
+  <data name="sidebar.layers.error" xml:space="preserve">
+    <value>Impossibile leggere i livelli: {0}</value>
+  </data>
+  <data name="sidebar.layers.hint" xml:space="preserve">
+    <value>Attiva o disattiva un livello per mostrarlo o nasconderlo.</value>
+  </data>
+  <data name="sidebar.layers.locked" xml:space="preserve">
+    <value>{0} (bloccato)</value>
+  </data>
+  <data name="sidebar.layers.reset.name" xml:space="preserve">
+    <value>Ripristina gli stati originali dei livelli del documento</value>
+  </data>
+  <data name="sidebar.noDocument" xml:space="preserve">
+    <value>Nessun documento.</value>
+  </data>
+  <data name="sidebar.outline.collapse" xml:space="preserve">
+    <value>Comprimi {0}</value>
+  </data>
+  <data name="sidebar.outline.empty" xml:space="preserve">
+    <value>Nessun segnalibro.</value>
+  </data>
+  <data name="sidebar.outline.error" xml:space="preserve">
+    <value>Impossibile leggere i segnalibri: {0}</value>
+  </data>
+  <data name="sidebar.outline.expand" xml:space="preserve">
+    <value>Espandi {0}</value>
+  </data>
+  <data name="sidebar.outline.page" xml:space="preserve">
+    <value>p. {0}</value>
+  </data>
+  <data name="sidebar.pageHeading" xml:space="preserve">
+    <value>Pagina {0}</value>
+  </data>
+  <data name="sidebar.reading" xml:space="preserve">
+    <value>Lettura…</value>
+  </data>
+  <data name="sidebar.search.find" xml:space="preserve">
+    <value>Trova</value>
+  </data>
+  <data name="sidebar.search.markRedaction" xml:space="preserve">
+    <value>Contrassegna tutti i risultati per l’oscuramento</value>
+  </data>
+  <data name="sidebar.search.noMatches" xml:space="preserve">
+    <value>Nessuna corrispondenza.</value>
+  </data>
+  <data name="sidebar.search.position" xml:space="preserve">
+    <value>{0} di {1}</value>
+  </data>
+  <data name="sidebar.search.positionPartial" xml:space="preserve">
+    <value>{0} di {1}+</value>
+  </data>
+  <data name="sidebar.search.progress" xml:space="preserve">
+    <value>Ricerca in corso… {0} di {1} pagine</value>
+  </data>
+  <data name="sidebar.search.query" xml:space="preserve">
+    <value>Trova nel documento</value>
+  </data>
+  <data name="sidebar.search.unavailable" xml:space="preserve">
+    <value>Questa vista non ha la ricerca.</value>
+  </data>
+  <data name="sidebar.tab.annotations" xml:space="preserve">
+    <value>Commenti</value>
+  </data>
+  <data name="sidebar.tab.annotations.name" xml:space="preserve">
+    <value>Mostra il pannello Commenti</value>
+  </data>
+  <data name="sidebar.tab.attachments" xml:space="preserve">
+    <value>Allegati</value>
+  </data>
+  <data name="sidebar.tab.attachments.name" xml:space="preserve">
+    <value>Mostra il pannello Allegati</value>
+  </data>
+  <data name="sidebar.tab.layers" xml:space="preserve">
+    <value>Livelli</value>
+  </data>
+  <data name="sidebar.tab.layers.name" xml:space="preserve">
+    <value>Mostra il pannello Livelli</value>
+  </data>
+  <data name="sidebar.tab.outline" xml:space="preserve">
+    <value>Segnalibri</value>
+  </data>
+  <data name="sidebar.tab.outline.name" xml:space="preserve">
+    <value>Mostra il pannello Segnalibri</value>
+  </data>
+  <data name="sidebar.tab.search" xml:space="preserve">
+    <value>Cerca</value>
+  </data>
+  <data name="sidebar.tab.search.name" xml:space="preserve">
+    <value>Mostra il pannello Cerca</value>
+  </data>
+  <data name="sidebar.tab.thumbnails" xml:space="preserve">
+    <value>Pagine</value>
+  </data>
+  <data name="sidebar.tab.thumbnails.name" xml:space="preserve">
+    <value>Mostra il pannello Pagine</value>
+  </data>
+  <data name="sidebar.thumbnails.error" xml:space="preserve">
+    <value>Impossibile leggere le pagine: {0}</value>
+  </data>
+  <data name="signatures.chain" xml:space="preserve">
+    <value>Catena</value>
+  </data>
+  <data name="signatures.chain.count" xml:space="preserve">
+    <value>{0} certificato/i</value>
+  </data>
+  <data name="signatures.count" xml:space="preserve">
+    <value>{0} campo/i firmato/i</value>
+  </data>
+  <data name="signatures.covers" xml:space="preserve">
+    <value>Copre</value>
+  </data>
+  <data name="signatures.covers.earlier" xml:space="preserve">
+    <value>una revisione precedente (il file è cambiato dopo la firma)</value>
+  </data>
+  <data name="signatures.covers.whole" xml:space="preserve">
+    <value>l’intero file</value>
+  </data>
+  <data name="signatures.empty" xml:space="preserve">
+    <value>Questo documento non ha campi firma firmati.</value>
+  </data>
+  <data name="signatures.error" xml:space="preserve">
+    <value>Impossibile convalidare le firme: {0}</value>
+  </data>
+  <data name="signatures.format" xml:space="preserve">
+    <value>Formato</value>
+  </data>
+  <data name="signatures.hint" xml:space="preserve">
+    <value>Integrità (gli intervalli di byte firmati confrontati con il digest CMS) e catena di certificati. Non sono configurati trust anchor, quindi una catena che termina in una radice sconosciuta alla piattaforma risulta indeterminata anziché valida.</value>
+  </data>
+  <data name="signatures.issuer" xml:space="preserve">
+    <value>Emittente</value>
+  </data>
+  <data name="signatures.needsWholeFile" xml:space="preserve">
+    <value>Per convalidare le firme serve l’intero file.</value>
+  </data>
+  <data name="signatures.signer" xml:space="preserve">
+    <value>Firmatario</value>
+  </data>
+  <data name="signatures.status.Indeterminate" xml:space="preserve">
+    <value>Indeterminata</value>
+  </data>
+  <data name="signatures.status.Invalid" xml:space="preserve">
+    <value>Non valida</value>
+  </data>
+  <data name="signatures.status.Valid" xml:space="preserve">
+    <value>Valida</value>
+  </data>
+  <data name="signatures.validating" xml:space="preserve">
+    <value>Convalida in corso…</value>
+  </data>
+  <data name="signing.chooseImage" xml:space="preserve">
+    <value>Scegli immagine...</value>
+  </data>
+  <data name="signing.chooseImage.title" xml:space="preserve">
+    <value>Scegli un’immagine della firma</value>
+  </data>
+  <data name="signing.digital" xml:space="preserve">
+    <value>Firma con certificato</value>
+  </data>
+  <data name="signing.electronic" xml:space="preserve">
+    <value>Aggiungi immagine della firma</value>
+  </data>
+  <data name="signing.field" xml:space="preserve">
+    <value>Campo firma: {0}</value>
+  </data>
+  <data name="signing.imageChosen" xml:space="preserve">
+    <value>Immagine scelta</value>
+  </data>
+  <data name="signing.imageFilter" xml:space="preserve">
+    <value>Immagini PNG (*.png)|*.png</value>
+  </data>
+  <data name="signing.location" xml:space="preserve">
+    <value>Luogo</value>
+  </data>
+  <data name="signing.name" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="signing.noImage" xml:space="preserve">
+    <value>Nessuna immagine scelta</value>
+  </data>
+  <data name="signing.pad.name" xml:space="preserve">
+    <value>Area della firma</value>
+  </data>
+  <data name="signing.pngImages" xml:space="preserve">
+    <value>Immagini PNG</value>
+  </data>
+  <data name="signing.reason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="signing.tab.draw" xml:space="preserve">
+    <value>Disegna</value>
+  </data>
+  <data name="signing.tab.image" xml:space="preserve">
+    <value>Immagine</value>
+  </data>
+  <data name="signing.tab.type" xml:space="preserve">
+    <value>Digita</value>
+  </data>
+  <data name="signing.title" xml:space="preserve">
+    <value>Aggiungi firma</value>
+  </data>
+  <data name="signing.typedName.name" xml:space="preserve">
+    <value>Nome digitato</value>
+  </data>
+  <data name="signing.yourName" xml:space="preserve">
+    <value>Il tuo nome</value>
+  </data>
+  <data name="thumbnails.firstPages" xml:space="preserve">
+    <value>Le prime {0} di {1} pagine.</value>
+  </data>
+  <data name="thumbnails.pageCount" xml:space="preserve">
+    <value>{0} pagina/e</value>
+  </data>
+  <data name="toolbar.darkMode" xml:space="preserve">
+    <value>Modalità scura</value>
+  </data>
+  <data name="toolbar.darkMode.toolTip" xml:space="preserve">
+    <value>Modalità scura intelligente</value>
+  </data>
+  <data name="toolbar.download" xml:space="preserve">
+    <value>Scarica</value>
+  </data>
+  <data name="toolbar.download.toolTip" xml:space="preserve">
+    <value>Scarica il documento</value>
+  </data>
+  <data name="toolbar.layout" xml:space="preserve">
+    <value>Layout pagina</value>
+  </data>
+  <data name="toolbar.layout.toolTip" xml:space="preserve">
+    <value>Layout pagina</value>
+  </data>
+  <data name="toolbar.more" xml:space="preserve">
+    <value>Altro</value>
+  </data>
+  <data name="toolbar.name" xml:space="preserve">
+    <value>Barra degli strumenti del documento</value>
+  </data>
+  <data name="toolbar.nextMatch" xml:space="preserve">
+    <value>Corrispondenza successiva</value>
+  </data>
+  <data name="toolbar.open" xml:space="preserve">
+    <value>Apri</value>
+  </data>
+  <data name="toolbar.open.toolTip" xml:space="preserve">
+    <value>Apri un file</value>
+  </data>
+  <data name="toolbar.pageCount" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="toolbar.pageNext" xml:space="preserve">
+    <value>Pagina successiva</value>
+  </data>
+  <data name="toolbar.pageNext.toolTip" xml:space="preserve">
+    <value>Pagina successiva</value>
+  </data>
+  <data name="toolbar.pageNumber" xml:space="preserve">
+    <value>Numero di pagina</value>
+  </data>
+  <data name="toolbar.pageNumber.toolTip" xml:space="preserve">
+    <value>Vai a una pagina per numero o etichetta</value>
+  </data>
+  <data name="toolbar.pagePrevious" xml:space="preserve">
+    <value>Pagina precedente</value>
+  </data>
+  <data name="toolbar.pagePrevious.toolTip" xml:space="preserve">
+    <value>Pagina precedente</value>
+  </data>
+  <data name="toolbar.previousMatch" xml:space="preserve">
+    <value>Corrispondenza precedente</value>
+  </data>
+  <data name="toolbar.redo" xml:space="preserve">
+    <value>Ripeti</value>
+  </data>
+  <data name="toolbar.redo.toolTip" xml:space="preserve">
+    <value>Ripeti</value>
+  </data>
+  <data name="toolbar.rotate" xml:space="preserve">
+    <value>Ruota in senso orario</value>
+  </data>
+  <data name="toolbar.rotate.toolTip" xml:space="preserve">
+    <value>Ruota la vista in senso orario (il file non viene modificato)</value>
+  </data>
+  <data name="toolbar.save" xml:space="preserve">
+    <value>Salva con nome</value>
+  </data>
+  <data name="toolbar.save.toolTip" xml:space="preserve">
+    <value>Salva una copia del documento</value>
+  </data>
+  <data name="toolbar.search" xml:space="preserve">
+    <value>Trova</value>
+  </data>
+  <data name="toolbar.search.nextMatch" xml:space="preserve">
+    <value>Corrispondenza successiva</value>
+  </data>
+  <data name="toolbar.search.previousMatch" xml:space="preserve">
+    <value>Corrispondenza precedente</value>
+  </data>
+  <data name="toolbar.search.toolTip" xml:space="preserve">
+    <value>Trova nel documento</value>
+  </data>
+  <data name="toolbar.toolTipWithShortcut" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="toolbar.undo" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="toolbar.undo.toolTip" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="toolbar.zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="toolbar.zoom.toolTip" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="toolbar.zoomIn" xml:space="preserve">
+    <value>Ingrandisci</value>
+  </data>
+  <data name="toolbar.zoomIn.toolTip" xml:space="preserve">
+    <value>Ingrandisci</value>
+  </data>
+  <data name="toolbar.zoomOut" xml:space="preserve">
+    <value>Riduci</value>
+  </data>
+  <data name="toolbar.zoomOut.toolTip" xml:space="preserve">
+    <value>Riduci</value>
+  </data>
+  <data name="viewer.loading" xml:space="preserve">
+    <value>Caricamento…</value>
+  </data>
+  <data name="viewer.name" xml:space="preserve">
+    <value>Visualizzatore PDF</value>
+  </data>
+  <data name="xfa.dynamic" xml:space="preserve">
+    <value>Questo documento è un modulo XFA dinamico. Le sue pagine sono generate da XFA, che questo visualizzatore non esegue, quindi ciò che è mostrato potrebbe essere una pagina segnaposto; il modulo non può essere compilato qui.</value>
+  </data>
+  <data name="xfa.static" xml:space="preserve">
+    <value>Questo documento contiene un modulo XFA, che questo visualizzatore non esegue. Le pagine e i loro campi AcroForm sono mostrati e possono essere compilati; i valori vengono salvati solo nei campi AcroForm, non nei dati XFA.</value>
+  </data>
+  <data name="zoom.actualSize" xml:space="preserve">
+    <value>Dimensioni effettive</value>
+  </data>
+  <data name="zoom.fitPage" xml:space="preserve">
+    <value>Adatta pagina</value>
+  </data>
+  <data name="zoom.fitWidth" xml:space="preserve">
+    <value>Adatta larghezza</value>
+  </data>
+  <data name="zoom.percent" xml:space="preserve">
+    <value>{0:0.#}%</value>
+  </data>
+</root>

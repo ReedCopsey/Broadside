@@ -1,0 +1,1205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The viewer's Chinese (Simplified) text (zh-Hans, #665). Machine-drafted; needs native-speaker review before 1.1.0 ships.
+       Keys and format items match ViewerStrings.resx (ViewerStringsTests checks both). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="a11y.cell" xml:space="preserve">
+    <value>第 {0} 行，第 {1} 列</value>
+  </data>
+  <data name="a11y.document" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="a11y.figure" xml:space="preserve">
+    <value>图形</value>
+  </data>
+  <data name="a11y.formField" xml:space="preserve">
+    <value>表单域</value>
+  </data>
+  <data name="a11y.list" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="a11y.named.checked" xml:space="preserve">
+    <value>{0}，已选中</value>
+  </data>
+  <data name="a11y.named.notChecked" xml:space="preserve">
+    <value>{0}，未选中</value>
+  </data>
+  <data name="a11y.named.notSelected" xml:space="preserve">
+    <value>{0}，未选择</value>
+  </data>
+  <data name="a11y.page" xml:space="preserve">
+    <value>第 {0} 页</value>
+  </data>
+  <data name="a11y.role.button" xml:space="preserve">
+    <value>按钮</value>
+  </data>
+  <data name="a11y.role.cell" xml:space="preserve">
+    <value>单元格</value>
+  </data>
+  <data name="a11y.role.checkBox" xml:space="preserve">
+    <value>复选框</value>
+  </data>
+  <data name="a11y.role.comment" xml:space="preserve">
+    <value>注释</value>
+  </data>
+  <data name="a11y.role.figure" xml:space="preserve">
+    <value>图形</value>
+  </data>
+  <data name="a11y.role.heading" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="a11y.role.headingLevel" xml:space="preserve">
+    <value>{0} 级标题</value>
+  </data>
+  <data name="a11y.role.link" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="a11y.role.note" xml:space="preserve">
+    <value>附注</value>
+  </data>
+  <data name="a11y.role.page" xml:space="preserve">
+    <value>页面</value>
+  </data>
+  <data name="a11y.role.paragraph" xml:space="preserve">
+    <value>段落</value>
+  </data>
+  <data name="a11y.role.popUpButton" xml:space="preserve">
+    <value>弹出式按钮</value>
+  </data>
+  <data name="a11y.role.radioButton" xml:space="preserve">
+    <value>单选按钮</value>
+  </data>
+  <data name="a11y.role.row" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="a11y.role.section" xml:space="preserve">
+    <value>节</value>
+  </data>
+  <data name="a11y.role.textField" xml:space="preserve">
+    <value>文本框</value>
+  </data>
+  <data name="a11y.separator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="a11y.state.checked" xml:space="preserve">
+    <value>已选中</value>
+  </data>
+  <data name="a11y.state.notChecked" xml:space="preserve">
+    <value>未选中</value>
+  </data>
+  <data name="a11y.state.notSelected" xml:space="preserve">
+    <value>未选择</value>
+  </data>
+  <data name="a11y.state.readOnly" xml:space="preserve">
+    <value>只读</value>
+  </data>
+  <data name="a11y.state.required" xml:space="preserve">
+    <value>必填</value>
+  </data>
+  <data name="a11y.state.unavailable" xml:space="preserve">
+    <value>不可用</value>
+  </data>
+  <data name="annotations.error.forbidden" xml:space="preserve">
+    <value>此文档不允许添加或更改注释（ISO 32000-2 §12.8.2.2）。</value>
+  </data>
+  <data name="annotations.error.pageCannotShow" xml:space="preserve">
+    <value>该页面无法显示此注释。</value>
+  </data>
+  <data name="annotations.error.pageNotLoaded" xml:space="preserve">
+    <value>该页面尚未加载，暂时无法添加注释。</value>
+  </data>
+  <data name="annotations.kind.Caret" xml:space="preserve">
+    <value>插入符号</value>
+  </data>
+  <data name="annotations.kind.Circle" xml:space="preserve">
+    <value>椭圆</value>
+  </data>
+  <data name="annotations.kind.field" xml:space="preserve">
+    <value>表单域</value>
+  </data>
+  <data name="annotations.kind.FileAttachment" xml:space="preserve">
+    <value>文件附件</value>
+  </data>
+  <data name="annotations.kind.FreeText" xml:space="preserve">
+    <value>文本框</value>
+  </data>
+  <data name="annotations.kind.Highlight" xml:space="preserve">
+    <value>高亮</value>
+  </data>
+  <data name="annotations.kind.Ink" xml:space="preserve">
+    <value>手绘</value>
+  </data>
+  <data name="annotations.kind.Line" xml:space="preserve">
+    <value>直线</value>
+  </data>
+  <data name="annotations.kind.Link" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="annotations.kind.Movie" xml:space="preserve">
+    <value>影片</value>
+  </data>
+  <data name="annotations.kind.Polygon" xml:space="preserve">
+    <value>多边形</value>
+  </data>
+  <data name="annotations.kind.PolyLine" xml:space="preserve">
+    <value>折线</value>
+  </data>
+  <data name="annotations.kind.Popup" xml:space="preserve">
+    <value>弹出式注释</value>
+  </data>
+  <data name="annotations.kind.PrinterMark" xml:space="preserve">
+    <value>印刷标记</value>
+  </data>
+  <data name="annotations.kind.Projection" xml:space="preserve">
+    <value>投影</value>
+  </data>
+  <data name="annotations.kind.Redact" xml:space="preserve">
+    <value>编校</value>
+  </data>
+  <data name="annotations.kind.RichMedia" xml:space="preserve">
+    <value>富媒体</value>
+  </data>
+  <data name="annotations.kind.Screen" xml:space="preserve">
+    <value>屏幕</value>
+  </data>
+  <data name="annotations.kind.Sound" xml:space="preserve">
+    <value>声音</value>
+  </data>
+  <data name="annotations.kind.Square" xml:space="preserve">
+    <value>矩形</value>
+  </data>
+  <data name="annotations.kind.Squiggly" xml:space="preserve">
+    <value>波浪线</value>
+  </data>
+  <data name="annotations.kind.Stamp" xml:space="preserve">
+    <value>图章</value>
+  </data>
+  <data name="annotations.kind.StrikeOut" xml:space="preserve">
+    <value>删除线</value>
+  </data>
+  <data name="annotations.kind.Text" xml:space="preserve">
+    <value>附注</value>
+  </data>
+  <data name="annotations.kind.TrapNet" xml:space="preserve">
+    <value>陷印网络</value>
+  </data>
+  <data name="annotations.kind.Underline" xml:space="preserve">
+    <value>下划线</value>
+  </data>
+  <data name="annotations.kind.Watermark" xml:space="preserve">
+    <value>水印</value>
+  </data>
+  <data name="annotations.kind.Widget" xml:space="preserve">
+    <value>表单控件</value>
+  </data>
+  <data name="annotationsPanel.addHeading" xml:space="preserve">
+    <value>添加到当前页面</value>
+  </data>
+  <data name="annotationsPanel.addToPage" xml:space="preserve">
+    <value>添加到第 {0} 页</value>
+  </data>
+  <data name="annotationsPanel.box" xml:space="preserve">
+    <value>方框</value>
+  </data>
+  <data name="annotationsPanel.count" xml:space="preserve">
+    <value>文档中共 {0} 个</value>
+  </data>
+  <data name="annotationsPanel.countPartial" xml:space="preserve">
+    <value>文档中目前已找到 {0} 个</value>
+  </data>
+  <data name="annotationsPanel.highlight" xml:space="preserve">
+    <value>高亮所选内容</value>
+  </data>
+  <data name="annotationsPanel.hint" xml:space="preserve">
+    <value>通过查看器的注释层添加：外观会自动生成，并且只重绘受影响的图块。</value>
+  </data>
+  <data name="annotationsPanel.inDocument" xml:space="preserve">
+    <value>文档中的注释</value>
+  </data>
+  <data name="annotationsPanel.move" xml:space="preserve">
+    <value>拖动以移动注释</value>
+  </data>
+  <data name="annotationsPanel.note" xml:space="preserve">
+    <value>附注</value>
+  </data>
+  <data name="annotationsPanel.remove.name" xml:space="preserve">
+    <value>删除 {0}</value>
+  </data>
+  <data name="annotationsPanel.show" xml:space="preserve">
+    <value>显示注释和表单域</value>
+  </data>
+  <data name="annotationsPanel.stamp" xml:space="preserve">
+    <value>图章</value>
+  </data>
+  <data name="annotationsPanel.text" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="common.apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="common.cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="common.clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="common.delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="common.ok" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="common.open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="common.reset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="common.save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="common.show" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="files.openError" xml:space="preserve">
+    <value>无法打开文档：{0}</value>
+  </data>
+  <data name="files.openTitle" xml:space="preserve">
+    <value>打开 PDF 文档</value>
+  </data>
+  <data name="files.pdfDocument" xml:space="preserve">
+    <value>PDF 文档</value>
+  </data>
+  <data name="files.pdfDocuments" xml:space="preserve">
+    <value>PDF 文档</value>
+  </data>
+  <data name="files.pdfFilter" xml:space="preserve">
+    <value>PDF 文档 (*.pdf)|*.pdf|所有文件 (*.*)|*.*</value>
+  </data>
+  <data name="files.saveTitle" xml:space="preserve">
+    <value>保存 PDF 文档</value>
+  </data>
+  <data name="forms.checkRequired" xml:space="preserve">
+    <value>检查必填字段</value>
+  </data>
+  <data name="forms.chooseOption" xml:space="preserve">
+    <value>选择此选项</value>
+  </data>
+  <data name="forms.count" xml:space="preserve">
+    <value>{0} 个字段</value>
+  </data>
+  <data name="forms.countFirstPages" xml:space="preserve">
+    <value>前 {1} 页中有 {0} 个字段</value>
+  </data>
+  <data name="forms.empty" xml:space="preserve">
+    <value>此文档没有表单域。</value>
+  </data>
+  <data name="forms.error" xml:space="preserve">
+    <value>无法读取表单：{0}</value>
+  </data>
+  <data name="forms.field.onPage" xml:space="preserve">
+    <value>{0}  · 第 {1} 页</value>
+  </data>
+  <data name="forms.field.readOnly" xml:space="preserve">
+    <value>{0}（只读）</value>
+  </data>
+  <data name="forms.hint" xml:space="preserve">
+    <value>可在此处填写字段，也可在页面中点按字段。值通过查看器的注释层写入：字段外观会重新生成，并且只重绘其所在的图块。</value>
+  </data>
+  <data name="forms.listSeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="forms.notEditable" xml:space="preserve">
+    <value>{0}（仅显示，无法在此编辑）</value>
+  </data>
+  <data name="forms.passwordField" xml:space="preserve">
+    <value>密码字段</value>
+  </data>
+  <data name="forms.reading" xml:space="preserve">
+    <value>正在读取表单…</value>
+  </data>
+  <data name="forms.required.missing" xml:space="preserve">
+    <value>以下必填字段尚未填写：{0}</value>
+  </data>
+  <data name="forms.required.none" xml:space="preserve">
+    <value>所有必填字段均已填写。</value>
+  </data>
+  <data name="forms.textField" xml:space="preserve">
+    <value>文本字段</value>
+  </data>
+  <data name="history.addAnnotation" xml:space="preserve">
+    <value>添加注释</value>
+  </data>
+  <data name="history.deleteAnnotation" xml:space="preserve">
+    <value>删除注释</value>
+  </data>
+  <data name="history.deletePage" xml:space="preserve">
+    <value>删除页面</value>
+  </data>
+  <data name="history.deletePages" xml:space="preserve">
+    <value>删除页面</value>
+  </data>
+  <data name="history.drawInk" xml:space="preserve">
+    <value>手绘</value>
+  </data>
+  <data name="history.editAnnotation" xml:space="preserve">
+    <value>编辑注释</value>
+  </data>
+  <data name="history.editField" xml:space="preserve">
+    <value>编辑字段</value>
+  </data>
+  <data name="history.erase" xml:space="preserve">
+    <value>擦除</value>
+  </data>
+  <data name="history.highlight" xml:space="preserve">
+    <value>高亮</value>
+  </data>
+  <data name="history.insertPage" xml:space="preserve">
+    <value>插入页面</value>
+  </data>
+  <data name="history.insertPages" xml:space="preserve">
+    <value>插入页面</value>
+  </data>
+  <data name="history.markRedaction" xml:space="preserve">
+    <value>标记为编校</value>
+  </data>
+  <data name="history.moveAnnotation" xml:space="preserve">
+    <value>移动注释</value>
+  </data>
+  <data name="history.movePage" xml:space="preserve">
+    <value>移动页面</value>
+  </data>
+  <data name="history.movePages" xml:space="preserve">
+    <value>移动页面</value>
+  </data>
+  <data name="history.resetForm" xml:space="preserve">
+    <value>重置表单</value>
+  </data>
+  <data name="history.rotatePage" xml:space="preserve">
+    <value>旋转页面</value>
+  </data>
+  <data name="history.rotatePages" xml:space="preserve">
+    <value>旋转页面</value>
+  </data>
+  <data name="history.squiggly" xml:space="preserve">
+    <value>波浪下划线</value>
+  </data>
+  <data name="history.strikeOut" xml:space="preserve">
+    <value>删除线</value>
+  </data>
+  <data name="history.toggleField" xml:space="preserve">
+    <value>切换字段</value>
+  </data>
+  <data name="history.underline" xml:space="preserve">
+    <value>下划线</value>
+  </data>
+  <data name="info.author" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="info.created" xml:space="preserve">
+    <value>创建时间</value>
+  </data>
+  <data name="info.creator" xml:space="preserve">
+    <value>创建工具</value>
+  </data>
+  <data name="info.date" xml:space="preserve">
+    <value>{0:u}</value>
+  </data>
+  <data name="info.diagnostic.atByte" xml:space="preserve">
+    <value>{0}（位于字节 {1}）</value>
+  </data>
+  <data name="info.diagnostics.count" xml:space="preserve">
+    <value>{0} 条诊断：读取器在打开和读取此文件时修复或发现的问题。</value>
+  </data>
+  <data name="info.diagnostics.none" xml:space="preserve">
+    <value>无诊断：到目前为止文件读取正常。</value>
+  </data>
+  <data name="info.encrypted" xml:space="preserve">
+    <value>已加密</value>
+  </data>
+  <data name="info.file" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="info.incomplete" xml:space="preserve">
+    <value>部分信息需要文件中尚未加载的部分。</value>
+  </data>
+  <data name="info.keywords" xml:space="preserve">
+    <value>关键字</value>
+  </data>
+  <data name="info.language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="info.linearized" xml:space="preserve">
+    <value>已线性化</value>
+  </data>
+  <data name="info.modified" xml:space="preserve">
+    <value>修改时间</value>
+  </data>
+  <data name="info.no" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="info.number" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="info.pages" xml:space="preserve">
+    <value>页数</value>
+  </data>
+  <data name="info.pdfA" xml:space="preserve">
+    <value>PDF/A</value>
+  </data>
+  <data name="info.pdfAPart" xml:space="preserve">
+    <value>{0}{1}</value>
+  </data>
+  <data name="info.pdfUA" xml:space="preserve">
+    <value>PDF/UA</value>
+  </data>
+  <data name="info.producer" xml:space="preserve">
+    <value>PDF 生成器</value>
+  </data>
+  <data name="info.subject" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="info.tab.diagnostics" xml:space="preserve">
+    <value>诊断</value>
+  </data>
+  <data name="info.tab.document" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="info.tab.tags" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="info.tagged" xml:space="preserve">
+    <value>已加标签</value>
+  </data>
+  <data name="info.tags.hint" xml:space="preserve">
+    <value>辅助技术读取到的逻辑结构。点按元素可将其展开。</value>
+  </data>
+  <data name="info.tags.none" xml:space="preserve">
+    <value>此文档未加标签（没有结构树）。</value>
+  </data>
+  <data name="info.title" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="info.version" xml:space="preserve">
+    <value>PDF 版本</value>
+  </data>
+  <data name="info.xmpProducer" xml:space="preserve">
+    <value>XMP 生成器</value>
+  </data>
+  <data name="info.xmpTitle" xml:space="preserve">
+    <value>XMP 标题</value>
+  </data>
+  <data name="info.yes" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="layout.continuous" xml:space="preserve">
+    <value>连续</value>
+  </data>
+  <data name="layout.horizontal" xml:space="preserve">
+    <value>水平</value>
+  </data>
+  <data name="layout.singlePage" xml:space="preserve">
+    <value>单页</value>
+  </data>
+  <data name="layout.twoUp" xml:space="preserve">
+    <value>双页</value>
+  </data>
+  <data name="layout.twoUpContinuous" xml:space="preserve">
+    <value>双页连续</value>
+  </data>
+  <data name="organizer.commands.name" xml:space="preserve">
+    <value>页面命令</value>
+  </data>
+  <data name="organizer.countReadOnly" xml:space="preserve">
+    <value>{0} 页；远程文档的页面无法编辑。</value>
+  </data>
+  <data name="organizer.delete.name" xml:space="preserve">
+    <value>删除页面</value>
+  </data>
+  <data name="organizer.delete.toolTip" xml:space="preserve">
+    <value>删除所选页面</value>
+  </data>
+  <data name="organizer.gap.after" xml:space="preserve">
+    <value>在第 {0} 页之后插入空白页</value>
+  </data>
+  <data name="organizer.gap.before" xml:space="preserve">
+    <value>在第 {0} 页之前插入空白页</value>
+  </data>
+  <data name="organizer.gap.end" xml:space="preserve">
+    <value>在末尾插入空白页</value>
+  </data>
+  <data name="organizer.insertBefore.name" xml:space="preserve">
+    <value>在第 {0} 页之前插入空白页</value>
+  </data>
+  <data name="organizer.insertBlank" xml:space="preserve">
+    <value>空白页</value>
+  </data>
+  <data name="organizer.insertBlank.name" xml:space="preserve">
+    <value>插入空白页</value>
+  </data>
+  <data name="organizer.insertBlank.plus" xml:space="preserve">
+    <value>+ 空白页</value>
+  </data>
+  <data name="organizer.insertBlank.short" xml:space="preserve">
+    <value>+ 空白</value>
+  </data>
+  <data name="organizer.insertBlank.toolTip" xml:space="preserve">
+    <value>在所选内容之后插入空白页</value>
+  </data>
+  <data name="organizer.insertEnd" xml:space="preserve">
+    <value>在末尾插入空白页</value>
+  </data>
+  <data name="organizer.insertFile" xml:space="preserve">
+    <value>从文件…</value>
+  </data>
+  <data name="organizer.insertFile.name" xml:space="preserve">
+    <value>从文件插入页面</value>
+  </data>
+  <data name="organizer.insertFile.plus" xml:space="preserve">
+    <value>+ 从文件…</value>
+  </data>
+  <data name="organizer.insertFile.short" xml:space="preserve">
+    <value>+ 文件</value>
+  </data>
+  <data name="organizer.insertFile.toolTip" xml:space="preserve">
+    <value>在所选内容之后插入另一个文件的页面</value>
+  </data>
+  <data name="organizer.insertHere" xml:space="preserve">
+    <value>在此处插入空白页</value>
+  </data>
+  <data name="organizer.name" xml:space="preserve">
+    <value>页面管理器</value>
+  </data>
+  <data name="organizer.page.name" xml:space="preserve">
+    <value>第 {0} 页</value>
+  </data>
+  <data name="organizer.pages.name" xml:space="preserve">
+    <value>页面</value>
+  </data>
+  <data name="organizer.pageSelected.name" xml:space="preserve">
+    <value>第 {0} 页，已选择</value>
+  </data>
+  <data name="organizer.rotate.toolTip" xml:space="preserve">
+    <value>顺时针旋转</value>
+  </data>
+  <data name="organizer.rotateLeft" xml:space="preserve">
+    <value>向左旋转</value>
+  </data>
+  <data name="organizer.rotateLeft.toolTip" xml:space="preserve">
+    <value>逆时针旋转所选页面</value>
+  </data>
+  <data name="organizer.rotatePage.name" xml:space="preserve">
+    <value>顺时针旋转第 {0} 页</value>
+  </data>
+  <data name="organizer.rotatePage.toolTip" xml:space="preserve">
+    <value>顺时针旋转</value>
+  </data>
+  <data name="organizer.rotateRight" xml:space="preserve">
+    <value>向右旋转</value>
+  </data>
+  <data name="organizer.rotateRight.toolTip" xml:space="preserve">
+    <value>顺时针旋转所选页面</value>
+  </data>
+  <data name="organizer.selected" xml:space="preserve">
+    <value>已选择</value>
+  </data>
+  <data name="organizer.selectSeveral" xml:space="preserve">
+    <value>多选</value>
+  </data>
+  <data name="organizer.selectSeveral.name" xml:space="preserve">
+    <value>选择多个页面：每次点按会添加或移除一个页面</value>
+  </data>
+  <data name="outline.empty" xml:space="preserve">
+    <value>此文档没有书签。</value>
+  </data>
+  <data name="outline.hint" xml:space="preserve">
+    <value>点按条目即可跳转；点按 ▸ 可将其展开。</value>
+  </data>
+  <data name="outline.reading" xml:space="preserve">
+    <value>正在读取书签…</value>
+  </data>
+  <data name="page.error.empty" xml:space="preserve">
+    <value>请输入页码或页面标签。</value>
+  </data>
+  <data name="page.error.noDocument" xml:space="preserve">
+    <value>未打开任何文档。</value>
+  </data>
+  <data name="page.error.notFound" xml:space="preserve">
+    <value>没有页面“{0}”。</value>
+  </data>
+  <data name="password.box.name" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="password.prompt" xml:space="preserve">
+    <value>{0}受密码保护。请输入密码以打开文档。</value>
+  </data>
+  <data name="password.quotedName" xml:space="preserve">
+    <value>“{0}”</value>
+  </data>
+  <data name="password.retry" xml:space="preserve">
+    <value>密码不正确。请重新输入{0}的密码。</value>
+  </data>
+  <data name="password.thisDocument" xml:space="preserve">
+    <value>此文档</value>
+  </data>
+  <data name="password.title" xml:space="preserve">
+    <value>需要密码</value>
+  </data>
+  <data name="redaction.confirm.fields" xml:space="preserve">
+    <value>标记覆盖了表单域：这些表单域的值将被清除。</value>
+  </data>
+  <data name="redaction.confirm.message" xml:space="preserve">
+    <value>在 {1} 上应用 {0} 将永久删除其下方的内容。此操作无法撤消。</value>
+  </data>
+  <data name="redaction.confirm.none" xml:space="preserve">
+    <value>没有可应用的编校标记。</value>
+  </data>
+  <data name="redaction.confirm.signed" xml:space="preserve">
+    <value>此文档已签名：应用编校将使其签名失效。</value>
+  </data>
+  <data name="redaction.confirm.title" xml:space="preserve">
+    <value>应用编校</value>
+  </data>
+  <data name="redaction.error.area" xml:space="preserve">
+    <value>无法将该区域标记为编校。</value>
+  </data>
+  <data name="redaction.error.pageCannotShow" xml:space="preserve">
+    <value>该页面无法显示编校标记。</value>
+  </data>
+  <data name="redaction.error.pageNotLoaded" xml:space="preserve">
+    <value>该页面尚未加载，暂时无法添加编校标记。</value>
+  </data>
+  <data name="redaction.error.selection" xml:space="preserve">
+    <value>无法将所选内容标记为编校。</value>
+  </data>
+  <data name="redaction.marks.one" xml:space="preserve">
+    <value>1 个标记</value>
+  </data>
+  <data name="redaction.marks.other" xml:space="preserve">
+    <value>{0} 个标记</value>
+  </data>
+  <data name="redaction.pages.one" xml:space="preserve">
+    <value>1 页</value>
+  </data>
+  <data name="redaction.pages.other" xml:space="preserve">
+    <value>{0} 页</value>
+  </data>
+  <data name="redaction.summary.one" xml:space="preserve">
+    <value>已编校 1 页</value>
+  </data>
+  <data name="redaction.summary.other" xml:space="preserve">
+    <value>已编校 {0} 页</value>
+  </data>
+  <data name="search.diacritics" xml:space="preserve">
+    <value>区分变音符号</value>
+  </data>
+  <data name="search.hint" xml:space="preserve">
+    <value>匹配项会在页面上高亮显示，同时文档的其余部分在后台建立索引。</value>
+  </data>
+  <data name="search.matchCase" xml:space="preserve">
+    <value>区分大小写</value>
+  </data>
+  <data name="search.nextMatch" xml:space="preserve">
+    <value>下一个匹配项</value>
+  </data>
+  <data name="search.openDocument" xml:space="preserve">
+    <value>请打开文档以进行搜索。</value>
+  </data>
+  <data name="search.previousMatch" xml:space="preserve">
+    <value>上一个匹配项</value>
+  </data>
+  <data name="search.status.current" xml:space="preserve">
+    <value>第 {0} 个，共 {1} 个</value>
+  </data>
+  <data name="search.status.found" xml:space="preserve">
+    <value>找到 {0} 个</value>
+  </data>
+  <data name="search.status.noMatches" xml:space="preserve">
+    <value>无匹配项</value>
+  </data>
+  <data name="search.status.noText" xml:space="preserve">
+    <value>此文档中没有文本</value>
+  </data>
+  <data name="search.status.searching" xml:space="preserve">
+    <value>正在搜索…</value>
+  </data>
+  <data name="search.wholeWord" xml:space="preserve">
+    <value>全字匹配</value>
+  </data>
+  <data name="settings.appearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="settings.cover" xml:space="preserve">
+    <value>封面单独显示（双页）</value>
+  </data>
+  <data name="settings.darkMode.hint" xml:space="preserve">
+    <value>智能深色模式会反转文本和图形的亮度并保留其色相；图像保持原有颜色。图块将根据缓存的显示列表重新绘制。</value>
+  </data>
+  <data name="settings.gpu" xml:space="preserve">
+    <value>在 GPU 上合成</value>
+  </data>
+  <data name="settings.renderer" xml:space="preserve">
+    <value>渲染器</value>
+  </data>
+  <data name="settings.renderer.hint" xml:space="preserve">
+    <value>图块在 UI 线程之外使用 SkiaSharp 渲染，并在 GPU（Metal、OpenGL ES 或 Direct3D）或 CPU 上合成。</value>
+  </data>
+  <data name="settings.rotateLeft" xml:space="preserve">
+    <value>⟲ 向左</value>
+  </data>
+  <data name="settings.rotateLeft.name" xml:space="preserve">
+    <value>向左旋转</value>
+  </data>
+  <data name="settings.rotateRight" xml:space="preserve">
+    <value>向右 ⟳</value>
+  </data>
+  <data name="settings.rotateRight.name" xml:space="preserve">
+    <value>向右旋转</value>
+  </data>
+  <data name="settings.rotation" xml:space="preserve">
+    <value>旋转</value>
+  </data>
+  <data name="settings.rotation.hint" xml:space="preserve">
+    <value>在每个页面自身的旋转基础上叠加的视图旋转；不会更改文件。</value>
+  </data>
+  <data name="settings.rotationValue" xml:space="preserve">
+    <value>{0}°</value>
+  </data>
+  <data name="settings.zoom.hint" xml:space="preserve">
+    <value>也可以通过双指捏合、双击、按住 Ctrl 或 ⌘ 并滚动滚轮或使用触控板，以及键盘上的 + / − 进行缩放。</value>
+  </data>
+  <data name="settings.zoomValue" xml:space="preserve">
+    <value>缩放 {0:0}%</value>
+  </data>
+  <data name="sidebar.annotation.replies.one" xml:space="preserve">
+    <value>（{0} 条回复）</value>
+  </data>
+  <data name="sidebar.annotation.replies.other" xml:space="preserve">
+    <value>（{0} 条回复）</value>
+  </data>
+  <data name="sidebar.annotation.withAuthor" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="sidebar.annotation.withText" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="sidebar.annotations.empty" xml:space="preserve">
+    <value>没有注释。</value>
+  </data>
+  <data name="sidebar.annotations.error" xml:space="preserve">
+    <value>无法读取注释：{0}</value>
+  </data>
+  <data name="sidebar.annotations.unavailable" xml:space="preserve">
+    <value>此视图没有注释层。</value>
+  </data>
+  <data name="sidebar.attachment.bytes" xml:space="preserve">
+    <value>{0} 字节</value>
+  </data>
+  <data name="sidebar.attachment.checksumMismatch" xml:space="preserve">
+    <value>校验和不匹配</value>
+  </data>
+  <data name="sidebar.attachment.checksumVerified" xml:space="preserve">
+    <value>校验和已验证</value>
+  </data>
+  <data name="sidebar.attachment.kilobytes" xml:space="preserve">
+    <value>{0:0.#} KB</value>
+  </data>
+  <data name="sidebar.attachment.noChecksum" xml:space="preserve">
+    <value>无校验和</value>
+  </data>
+  <data name="sidebar.attachment.notEmbedded" xml:space="preserve">
+    <value>未嵌入</value>
+  </data>
+  <data name="sidebar.attachment.onPage" xml:space="preserve">
+    <value>位于第 {0} 页</value>
+  </data>
+  <data name="sidebar.attachments.count" xml:space="preserve">
+    <value>{0} 个附件</value>
+  </data>
+  <data name="sidebar.attachments.countPartial" xml:space="preserve">
+    <value>{0} 个附件，可能还有更多</value>
+  </data>
+  <data name="sidebar.attachments.empty" xml:space="preserve">
+    <value>没有附件。</value>
+  </data>
+  <data name="sidebar.attachments.error" xml:space="preserve">
+    <value>无法读取附件：{0}</value>
+  </data>
+  <data name="sidebar.attachments.open.name" xml:space="preserve">
+    <value>打开 {0}</value>
+  </data>
+  <data name="sidebar.attachments.partial" xml:space="preserve">
+    <value>文档的某些部分暂时无法读取。</value>
+  </data>
+  <data name="sidebar.attachments.save.name" xml:space="preserve">
+    <value>保存 {0}</value>
+  </data>
+  <data name="sidebar.attachments.show.name" xml:space="preserve">
+    <value>在页面上显示 {0}</value>
+  </data>
+  <data name="sidebar.layers.empty" xml:space="preserve">
+    <value>没有图层。</value>
+  </data>
+  <data name="sidebar.layers.error" xml:space="preserve">
+    <value>无法读取图层：{0}</value>
+  </data>
+  <data name="sidebar.layers.hint" xml:space="preserve">
+    <value>切换图层可将其显示或隐藏。</value>
+  </data>
+  <data name="sidebar.layers.locked" xml:space="preserve">
+    <value>{0}（已锁定）</value>
+  </data>
+  <data name="sidebar.layers.reset.name" xml:space="preserve">
+    <value>将图层重置为文档自身的状态</value>
+  </data>
+  <data name="sidebar.noDocument" xml:space="preserve">
+    <value>没有文档。</value>
+  </data>
+  <data name="sidebar.outline.collapse" xml:space="preserve">
+    <value>折叠 {0}</value>
+  </data>
+  <data name="sidebar.outline.empty" xml:space="preserve">
+    <value>没有书签。</value>
+  </data>
+  <data name="sidebar.outline.error" xml:space="preserve">
+    <value>无法读取书签：{0}</value>
+  </data>
+  <data name="sidebar.outline.expand" xml:space="preserve">
+    <value>展开 {0}</value>
+  </data>
+  <data name="sidebar.outline.page" xml:space="preserve">
+    <value>第 {0} 页</value>
+  </data>
+  <data name="sidebar.pageHeading" xml:space="preserve">
+    <value>第 {0} 页</value>
+  </data>
+  <data name="sidebar.reading" xml:space="preserve">
+    <value>正在读取…</value>
+  </data>
+  <data name="sidebar.search.find" xml:space="preserve">
+    <value>查找</value>
+  </data>
+  <data name="sidebar.search.markRedaction" xml:space="preserve">
+    <value>将所有结果标记为编校</value>
+  </data>
+  <data name="sidebar.search.noMatches" xml:space="preserve">
+    <value>无匹配项。</value>
+  </data>
+  <data name="sidebar.search.position" xml:space="preserve">
+    <value>第 {0} 个，共 {1} 个</value>
+  </data>
+  <data name="sidebar.search.positionPartial" xml:space="preserve">
+    <value>第 {0} 个，共 {1}+ 个</value>
+  </data>
+  <data name="sidebar.search.progress" xml:space="preserve">
+    <value>正在搜索… 第 {0} 页，共 {1} 页</value>
+  </data>
+  <data name="sidebar.search.query" xml:space="preserve">
+    <value>在文档中查找</value>
+  </data>
+  <data name="sidebar.search.unavailable" xml:space="preserve">
+    <value>此视图不支持搜索。</value>
+  </data>
+  <data name="sidebar.tab.annotations" xml:space="preserve">
+    <value>注释</value>
+  </data>
+  <data name="sidebar.tab.annotations.name" xml:space="preserve">
+    <value>显示注释面板</value>
+  </data>
+  <data name="sidebar.tab.attachments" xml:space="preserve">
+    <value>附件</value>
+  </data>
+  <data name="sidebar.tab.attachments.name" xml:space="preserve">
+    <value>显示附件面板</value>
+  </data>
+  <data name="sidebar.tab.layers" xml:space="preserve">
+    <value>图层</value>
+  </data>
+  <data name="sidebar.tab.layers.name" xml:space="preserve">
+    <value>显示图层面板</value>
+  </data>
+  <data name="sidebar.tab.outline" xml:space="preserve">
+    <value>书签</value>
+  </data>
+  <data name="sidebar.tab.outline.name" xml:space="preserve">
+    <value>显示书签面板</value>
+  </data>
+  <data name="sidebar.tab.search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="sidebar.tab.search.name" xml:space="preserve">
+    <value>显示搜索面板</value>
+  </data>
+  <data name="sidebar.tab.thumbnails" xml:space="preserve">
+    <value>页面</value>
+  </data>
+  <data name="sidebar.tab.thumbnails.name" xml:space="preserve">
+    <value>显示页面面板</value>
+  </data>
+  <data name="sidebar.thumbnails.error" xml:space="preserve">
+    <value>无法读取页面：{0}</value>
+  </data>
+  <data name="signatures.chain" xml:space="preserve">
+    <value>证书链</value>
+  </data>
+  <data name="signatures.chain.count" xml:space="preserve">
+    <value>{0} 个证书</value>
+  </data>
+  <data name="signatures.count" xml:space="preserve">
+    <value>{0} 个已签名字段</value>
+  </data>
+  <data name="signatures.covers" xml:space="preserve">
+    <value>覆盖范围</value>
+  </data>
+  <data name="signatures.covers.earlier" xml:space="preserve">
+    <value>较早的修订版本（签名后文件已更改）</value>
+  </data>
+  <data name="signatures.covers.whole" xml:space="preserve">
+    <value>整个文件</value>
+  </data>
+  <data name="signatures.empty" xml:space="preserve">
+    <value>此文档没有已签名的签名域。</value>
+  </data>
+  <data name="signatures.error" xml:space="preserve">
+    <value>无法验证签名：{0}</value>
+  </data>
+  <data name="signatures.format" xml:space="preserve">
+    <value>格式</value>
+  </data>
+  <data name="signatures.hint" xml:space="preserve">
+    <value>完整性（已签名的字节范围与 CMS 摘要的比对）和证书链。未配置信任锚，因此以平台不认识的根证书结尾的证书链会显示为“无法确定”而不是“有效”。</value>
+  </data>
+  <data name="signatures.issuer" xml:space="preserve">
+    <value>颁发者</value>
+  </data>
+  <data name="signatures.needsWholeFile" xml:space="preserve">
+    <value>验证签名需要完整的文件。</value>
+  </data>
+  <data name="signatures.signer" xml:space="preserve">
+    <value>签名者</value>
+  </data>
+  <data name="signatures.status.Indeterminate" xml:space="preserve">
+    <value>无法确定</value>
+  </data>
+  <data name="signatures.status.Invalid" xml:space="preserve">
+    <value>无效</value>
+  </data>
+  <data name="signatures.status.Valid" xml:space="preserve">
+    <value>有效</value>
+  </data>
+  <data name="signatures.validating" xml:space="preserve">
+    <value>正在验证…</value>
+  </data>
+  <data name="signing.chooseImage" xml:space="preserve">
+    <value>选择图像…</value>
+  </data>
+  <data name="signing.chooseImage.title" xml:space="preserve">
+    <value>选择签名图像</value>
+  </data>
+  <data name="signing.digital" xml:space="preserve">
+    <value>使用证书签名</value>
+  </data>
+  <data name="signing.electronic" xml:space="preserve">
+    <value>添加签名图像</value>
+  </data>
+  <data name="signing.field" xml:space="preserve">
+    <value>签名域：{0}</value>
+  </data>
+  <data name="signing.imageChosen" xml:space="preserve">
+    <value>已选择图像</value>
+  </data>
+  <data name="signing.imageFilter" xml:space="preserve">
+    <value>PNG 图像 (*.png)|*.png</value>
+  </data>
+  <data name="signing.location" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="signing.name" xml:space="preserve">
+    <value>姓名</value>
+  </data>
+  <data name="signing.noImage" xml:space="preserve">
+    <value>未选择图像</value>
+  </data>
+  <data name="signing.pad.name" xml:space="preserve">
+    <value>签名板</value>
+  </data>
+  <data name="signing.pngImages" xml:space="preserve">
+    <value>PNG 图像</value>
+  </data>
+  <data name="signing.reason" xml:space="preserve">
+    <value>原因</value>
+  </data>
+  <data name="signing.tab.draw" xml:space="preserve">
+    <value>绘制</value>
+  </data>
+  <data name="signing.tab.image" xml:space="preserve">
+    <value>图像</value>
+  </data>
+  <data name="signing.tab.type" xml:space="preserve">
+    <value>键入</value>
+  </data>
+  <data name="signing.title" xml:space="preserve">
+    <value>添加签名</value>
+  </data>
+  <data name="signing.typedName.name" xml:space="preserve">
+    <value>键入的姓名</value>
+  </data>
+  <data name="signing.yourName" xml:space="preserve">
+    <value>您的姓名</value>
+  </data>
+  <data name="thumbnails.firstPages" xml:space="preserve">
+    <value>前 {0} 页，共 {1} 页。</value>
+  </data>
+  <data name="thumbnails.pageCount" xml:space="preserve">
+    <value>{0} 页</value>
+  </data>
+  <data name="toolbar.darkMode" xml:space="preserve">
+    <value>深色模式</value>
+  </data>
+  <data name="toolbar.darkMode.toolTip" xml:space="preserve">
+    <value>智能深色模式</value>
+  </data>
+  <data name="toolbar.download" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="toolbar.download.toolTip" xml:space="preserve">
+    <value>下载文档</value>
+  </data>
+  <data name="toolbar.layout" xml:space="preserve">
+    <value>页面布局</value>
+  </data>
+  <data name="toolbar.layout.toolTip" xml:space="preserve">
+    <value>页面布局</value>
+  </data>
+  <data name="toolbar.more" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="toolbar.name" xml:space="preserve">
+    <value>文档工具栏</value>
+  </data>
+  <data name="toolbar.nextMatch" xml:space="preserve">
+    <value>下一个匹配项</value>
+  </data>
+  <data name="toolbar.open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="toolbar.open.toolTip" xml:space="preserve">
+    <value>打开文件</value>
+  </data>
+  <data name="toolbar.pageCount" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="toolbar.pageNext" xml:space="preserve">
+    <value>下一页</value>
+  </data>
+  <data name="toolbar.pageNext.toolTip" xml:space="preserve">
+    <value>下一页</value>
+  </data>
+  <data name="toolbar.pageNumber" xml:space="preserve">
+    <value>页码</value>
+  </data>
+  <data name="toolbar.pageNumber.toolTip" xml:space="preserve">
+    <value>按页码或页面标签跳转</value>
+  </data>
+  <data name="toolbar.pagePrevious" xml:space="preserve">
+    <value>上一页</value>
+  </data>
+  <data name="toolbar.pagePrevious.toolTip" xml:space="preserve">
+    <value>上一页</value>
+  </data>
+  <data name="toolbar.previousMatch" xml:space="preserve">
+    <value>上一个匹配项</value>
+  </data>
+  <data name="toolbar.redo" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="toolbar.redo.toolTip" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="toolbar.rotate" xml:space="preserve">
+    <value>顺时针旋转</value>
+  </data>
+  <data name="toolbar.rotate.toolTip" xml:space="preserve">
+    <value>顺时针旋转视图（不更改文件）</value>
+  </data>
+  <data name="toolbar.save" xml:space="preserve">
+    <value>另存为</value>
+  </data>
+  <data name="toolbar.save.toolTip" xml:space="preserve">
+    <value>保存文档副本</value>
+  </data>
+  <data name="toolbar.search" xml:space="preserve">
+    <value>查找</value>
+  </data>
+  <data name="toolbar.search.nextMatch" xml:space="preserve">
+    <value>下一个匹配项</value>
+  </data>
+  <data name="toolbar.search.previousMatch" xml:space="preserve">
+    <value>上一个匹配项</value>
+  </data>
+  <data name="toolbar.search.toolTip" xml:space="preserve">
+    <value>在文档中查找</value>
+  </data>
+  <data name="toolbar.toolTipWithShortcut" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="toolbar.undo" xml:space="preserve">
+    <value>撤消</value>
+  </data>
+  <data name="toolbar.undo.toolTip" xml:space="preserve">
+    <value>撤消</value>
+  </data>
+  <data name="toolbar.zoom" xml:space="preserve">
+    <value>缩放</value>
+  </data>
+  <data name="toolbar.zoom.toolTip" xml:space="preserve">
+    <value>缩放</value>
+  </data>
+  <data name="toolbar.zoomIn" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="toolbar.zoomIn.toolTip" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="toolbar.zoomOut" xml:space="preserve">
+    <value>缩小</value>
+  </data>
+  <data name="toolbar.zoomOut.toolTip" xml:space="preserve">
+    <value>缩小</value>
+  </data>
+  <data name="viewer.loading" xml:space="preserve">
+    <value>正在加载…</value>
+  </data>
+  <data name="viewer.name" xml:space="preserve">
+    <value>PDF 查看器</value>
+  </data>
+  <data name="xfa.dynamic" xml:space="preserve">
+    <value>此文档是动态 XFA 表单。其页面由 XFA 生成，而本查看器不运行 XFA，因此显示的可能只是占位页面；无法在此填写该表单。</value>
+  </data>
+  <data name="xfa.static" xml:space="preserve">
+    <value>此文档包含 XFA 表单，本查看器不运行 XFA。页面及其 AcroForm 字段会正常显示并可填写；值只会保存到 AcroForm 字段，而不会保存到 XFA 数据。</value>
+  </data>
+  <data name="zoom.actualSize" xml:space="preserve">
+    <value>实际大小</value>
+  </data>
+  <data name="zoom.fitPage" xml:space="preserve">
+    <value>适合页面</value>
+  </data>
+  <data name="zoom.fitWidth" xml:space="preserve">
+    <value>适合宽度</value>
+  </data>
+  <data name="zoom.percent" xml:space="preserve">
+    <value>{0:0.#}%</value>
+  </data>
+</root>

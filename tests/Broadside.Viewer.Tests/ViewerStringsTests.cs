@@ -11,7 +11,12 @@ public sealed partial class ViewerStringsTests
 {
     private static readonly CultureInfo Pseudo = CultureInfo.GetCultureInfo(ViewerStrings.PseudoCultureName);
 
+    // The translations that ship in satellite assemblies (#665): machine-drafted, reviewed by native speakers before 1.1.0.
+    private static readonly string[] ShippedCultures = ["de", "es", "fr", "it", "ja", "ko", "pt-BR", "zh-Hans", "zh-Hant"];
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public static TheoryData<string> ShippedCultureData => [.. ShippedCultures];
 
     [Fact]
     public void The_default_table_shows_the_english_text()
@@ -242,6 +247,86 @@ public sealed partial class ViewerStringsTests
         }
 
         Assert.Empty(missing);
+
+        // Every shipped translation has those keys too: a key a shell looks up never falls back to English in one language only.
+        foreach (string culture in ShippedCultures)
+        {
+            Dictionary<string, string> translation = TranslationTable(culture);
+            Assert.All(table.Keys, key => Assert.True(translation.ContainsKey(key), $"ViewerStrings.{culture}.resx has no text for {key}"));
+        }
+    }
+
+    // The translations (#665): one resx per shipped culture next to the English one, with exactly its keys and, key by key, the same
+    // format items (in whatever order the language needs), so no translation falls back to English or drops a value.
+    [Theory]
+    [MemberData(nameof(ShippedCultureData))]
+    public void Every_translation_has_exactly_the_english_keys_and_format_items(string culture)
+    {
+        Dictionary<string, string> english = EnglishTable();
+        Dictionary<string, string> translation = TranslationTable(culture);
+
+        Assert.Empty(english.Keys.Except(translation.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        Assert.Empty(translation.Keys.Except(english.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal));
+        var mismatched = new List<string>();
+        foreach ((string key, string text) in english)
+        {
+            string translated = translation[key];
+            if (!FormatItems(text).SequenceEqual(FormatItems(translated), StringComparer.Ordinal))
+            {
+                mismatched.Add($"{key}: \"{translated}\" for \"{text}\"");
+            }
+            else if (text.Length > 0 && string.IsNullOrWhiteSpace(translated) != string.IsNullOrWhiteSpace(text))
+            {
+                mismatched.Add($"{key}: empty");
+            }
+        }
+
+        Assert.Empty(mismatched);
+    }
+
+    [Fact]
+    public void The_translations_on_disk_are_the_shipped_cultures_and_each_is_marked_for_review()
+    {
+        string folder = Path.Combine(RepositoryRoot(), "src", "Broadside.Viewer");
+        string[] onDisk = [.. Directory.GetFiles(folder, "ViewerStrings.*.resx")
+            .Select(path => Path.GetFileNameWithoutExtension(path)["ViewerStrings.".Length..])
+            .Order(StringComparer.Ordinal)];
+
+        Assert.Equal(ShippedCultures.Order(StringComparer.Ordinal), onDisk);
+        foreach (string culture in ShippedCultures)
+        {
+            Assert.Contains(
+                "Machine-drafted; needs native-speaker review before 1.1.0 ships.",
+                File.ReadAllText(Path.Combine(folder, $"ViewerStrings.{culture}.resx")),
+                StringComparison.Ordinal);
+        }
+    }
+
+    // The satellite assemblies answer for their culture and its regional cultures, formatted with the culture's arguments.
+    [Theory]
+    [MemberData(nameof(ShippedCultureData))]
+    public void A_shipped_translation_is_shown_for_its_culture(string culture)
+    {
+        Dictionary<string, string> translation = TranslationTable(culture);
+        CultureInfo info = CultureInfo.GetCultureInfo(culture);
+
+        Assert.Equal(translation["common.cancel"], ViewerStrings.Resolve(null, "common.cancel", info));
+        Assert.Equal(translation["toolbar.zoomIn"], ViewerStrings.Default.Get("toolbar.zoomIn", info));
+        Assert.Equal(string.Format(info, translation["search.status.current"], 3, 12), ViewerStrings.Resolve(null, "search.status.current", info, 3, 12));
+        Assert.NotEqual(EnglishTable()["toolbar.zoomIn"], ViewerStrings.Resolve(null, "toolbar.zoomIn", info));
+    }
+
+    [Fact]
+    public void A_regional_culture_falls_back_to_its_language_and_an_app_override_still_wins()
+    {
+        Assert.Equal(TranslationTable("de")["toolbar.zoomIn"], ViewerStrings.Resolve(null, "toolbar.zoomIn", CultureInfo.GetCultureInfo("de-AT")));
+        Assert.Equal(TranslationTable("zh-Hant")["common.cancel"], ViewerStrings.Resolve(null, "common.cancel", CultureInfo.GetCultureInfo("zh-Hant-TW")));
+        Assert.Equal(TranslationTable("zh-Hant")["common.cancel"], ViewerStrings.Resolve(null, "common.cancel", CultureInfo.GetCultureInfo("zh-TW")));
+        Assert.Equal(TranslationTable("zh-Hans")["common.cancel"], ViewerStrings.Resolve(null, "common.cancel", CultureInfo.GetCultureInfo("zh-CN")));
+        Assert.Equal(TranslationTable("pt-BR")["common.cancel"], ViewerStrings.Resolve(null, "common.cancel", CultureInfo.GetCultureInfo("pt-BR")));
+        Assert.Equal("Zoom in", ViewerStrings.Resolve(null, "toolbar.zoomIn", CultureInfo.GetCultureInfo("en-GB")));
+        Assert.Equal("Zoom in", ViewerStrings.Resolve(null, "toolbar.zoomIn", CultureInfo.GetCultureInfo("sv")));
+        Assert.Equal("Größer", ViewerStrings.Resolve(ViewerStrings.Default.With("toolbar.zoomIn", "Größer"), "toolbar.zoomIn", CultureInfo.GetCultureInfo("de")));
     }
 
     // English is compiled in from the resx (no resource reader in the browser build): the two must agree.
@@ -309,11 +394,19 @@ public sealed partial class ViewerStringsTests
 
     private static bool IsPseudo(string text) => text.StartsWith('[') && text.EndsWith(']');
 
-    private static Dictionary<string, string> EnglishTable()
+    private static Dictionary<string, string> EnglishTable() => LoadTable("ViewerStrings.resx");
+
+    private static Dictionary<string, string> TranslationTable(string culture) => LoadTable($"ViewerStrings.{culture}.resx");
+
+    private static Dictionary<string, string> LoadTable(string fileName)
     {
-        XDocument resx = XDocument.Load(Path.Combine(RepositoryRoot(), "src", "Broadside.Viewer", "ViewerStrings.resx"));
+        XDocument resx = XDocument.Load(Path.Combine(RepositoryRoot(), "src", "Broadside.Viewer", fileName));
         return resx.Root!.Elements("data").ToDictionary(data => (string)data.Attribute("name")!, data => (string)data.Element("value")!, StringComparer.Ordinal);
     }
+
+    // The format items of a text ("{0}", "{1:N0}"), sorted: a translation may reorder them but not change, drop or add one.
+    private static string[] FormatItems(string text) =>
+        [.. FormatItem().Matches(text.Replace("{{", string.Empty, StringComparison.Ordinal)).Select(match => match.Value).Order(StringComparer.Ordinal)];
 
     private static string RepositoryRoot()
     {
@@ -331,6 +424,9 @@ public sealed partial class ViewerStringsTests
     // A string literal that looks like a key ("area.element[.part]", lowerCamelCase) inside a lookup call.
     [GeneratedRegex(@"(?:GetText|Text|Resolve|Get|T)\((?:[^()""]*?,\s*)?""((?:a11y|annotations|annotationsPanel|common|files|forms|history|info|layout|organizer|outline|page|password|redaction|search|settings|sidebar|signatures|signing|thumbnails|toolbar|viewer|xfa|zoom)\.[A-Za-z0-9.]+)""")]
     private static partial Regex KeyLiteral();
+
+    [GeneratedRegex(@"\{\d+(?:,-?\d+)?(?::[^}]*)?\}")]
+    private static partial Regex FormatItem();
 
     private sealed class Table(params (string Key, string Text)[] entries) : IViewerStrings
     {

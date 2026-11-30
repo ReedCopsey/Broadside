@@ -353,7 +353,44 @@ view.Options = new ViewerOptions()
 
 An app table implements `IViewerStrings.Get(key, culture, arguments)` and returns `null` for a key it does not have; the viewer then falls back to English for that key only. Texts are composite format strings (`{0} of {1}`), and their numbers and dates are formatted with the culture. A translation whose format items do not match the arguments shows the English text instead and writes a debug trace; nothing throws in UI code.
 
-The `qps-ploc` culture is a pseudo-locale for testing: every string comes out accented, bracketed and about 40 percent longer, so text that bypassed the table and layouts too tight for longer languages stand out. Translations ship as satellite assemblies (`Broadside.Viewer.resources.dll`) as they are contributed. English and `qps-ploc` are compiled in; a browser app that ships no translation saves the resource reader by turning the `Broadside.Viewer.ViewerStrings.UseTranslations` feature switch off (`<RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" />`).
+The `qps-ploc` culture is a pseudo-locale for testing: every string comes out accented, bracketed and about 40 percent longer, so text that bypassed the table and layouts too tight for longer languages stand out. English and `qps-ploc` are compiled in; a browser app that ships no translation saves the resource reader by turning the `Broadside.Viewer.ViewerStrings.UseTranslations` feature switch off (`<RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" />`).
+
+### Translations
+
+`Broadside.Viewer` ships translations of the whole table for nine languages, one satellite assembly each (`<culture>/Broadside.Viewer.resources.dll`, packed in the `Broadside.Viewer` package that every shell depends on). The view's culture picks one: a regional culture falls back to its language (`de-AT` shows German, `zh-TW` Traditional Chinese, also in apps built with invariant globalization), and a culture without a translation shows English. An app's own table (`ViewerStrings.With`) still wins key by key over a shipped translation.
+
+The translations are machine-drafted. Each needs a native speaker's review before 1.1.0 ships; corrections are welcome as pull requests to `src/Broadside.Viewer/ViewerStrings.<culture>.resx`. The tests check that every file has exactly the English keys and, key by key, the same format items (`{0}`, `{1:N0}`), in whatever order the language needs.
+
+| Culture | Language | Status |
+|---|---|---|
+| `de` | German | Machine-drafted, needs native-speaker review |
+| `es` | Spanish | Machine-drafted, needs native-speaker review |
+| `fr` | French | Machine-drafted, needs native-speaker review |
+| `it` | Italian | Machine-drafted, needs native-speaker review |
+| `ja` | Japanese | Machine-drafted, needs native-speaker review |
+| `ko` | Korean | Machine-drafted, needs native-speaker review |
+| `pt-BR` | Portuguese (Brazil) | Machine-drafted, needs native-speaker review |
+| `zh-Hans` | Chinese (Simplified) | Machine-drafted, needs native-speaker review |
+| `zh-Hant` | Chinese (Traditional) | Machine-drafted, needs native-speaker review |
+
+The translations add about 36 KB per language to a desktop or mobile app. An app that wants fewer languages lists the ones it keeps in its project file; the satellite assemblies of the others are not copied or published:
+
+```xml
+<PropertyGroup>
+  <SatelliteResourceLanguages>en;de;fr</SatelliteResourceLanguages>
+</PropertyGroup>
+```
+
+A Blazor WebAssembly app downloads each satellite assembly it publishes (about 35 KB each, 315 KB for all nine). The Blazor demo ships English only: it turns the `UseTranslations` switch off and drops the satellite assemblies, which keeps it inside its 42 MiB size budget. A browser app that wants translations leaves the switch on (the default) and lists its languages:
+
+```xml
+<PropertyGroup>
+  <!-- en is the compiled-in table; add the cultures the app offers. -->
+  <SatelliteResourceLanguages>en;de;ja</SatelliteResourceLanguages>
+</PropertyGroup>
+```
+
+Blazor WebAssembly loads the satellite assemblies of the culture the app starts in, so set `CultureInfo.DefaultThreadCurrentUICulture` at startup (before `RunAsync`), as ASP.NET Core's Blazor globalization guide describes; to change language, reload the app with the new culture. A browser app built with invariant globalization creates cultures by name only when `PredefinedCulturesOnly` is `false`.
 
 A right-to-left culture (Arabic, Hebrew, Persian, Urdu and others) lays the toolbar, the side panels, the page organizer and the dialogs out right to left. Pages are never mirrored. `ViewerStrings.IsRightToLeft(culture)` answers from the culture data, or from the language code in apps built with invariant globalization.
 

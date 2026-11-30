@@ -29,7 +29,7 @@ For every `.nupkg` in the folder, against [`package-policy.json`](package-policy
 | Files | A file the policy lists (third-party notices and licences) is not in the package. |
 | README and icon | The nuspec has no `readme` or `icon`, or names a file that is not in the package. |
 | Repository | The nuspec's `repository` URL is not the policy's, or has no full commit. |
-| Symbols | A `lib/**.dll` has no `.snupkg` beside the package, the `.snupkg` has no PDB at the same path, the PDB is not portable, or its ID differs from the assembly's CodeView entry. |
+| Symbols | A `lib/**.dll` (other than a satellite `*.resources.dll`, which holds no code) has no `.snupkg` beside the package, the `.snupkg` has no PDB at the same path, the PDB is not portable, or its ID differs from the assembly's CodeView entry. |
 | Source paths | A PDB document is not under `/_/`, i.e. the package was not built with `ContinuousIntegrationBuild=true` (which CI sets). |
 | SourceLink | The PDB has no SourceLink map, a document is neither embedded nor mapped, or a mapped URL is not `https://raw.githubusercontent.com/michaelstonis/Broadside/<the nuspec's commit>/...`. With `--online`, any URL that does not answer `HEAD` with success. |
 

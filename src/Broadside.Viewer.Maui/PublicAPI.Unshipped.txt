@@ -18,7 +18,7 @@ Broadside.Viewer.Maui.PdfCompareView.Options.set -> void
 Broadside.Viewer.Maui.PdfCompareView.OriginalView.get -> Broadside.Viewer.Maui.PdfView!
 Broadside.Viewer.Maui.PdfCompareView.OverlayOpacity.get -> double
 Broadside.Viewer.Maui.PdfCompareView.OverlayOpacity.set -> void
-Broadside.Viewer.Maui.PdfCompareView.OverlayPng.get -> byte[]?
+Broadside.Viewer.Maui.PdfCompareView.OverlayPng.get -> System.ReadOnlyMemory<byte>
 Broadside.Viewer.Maui.PdfCompareView.PdfCompareView() -> void
 Broadside.Viewer.Maui.PdfCompareView.PreviousChange() -> Broadside.Viewer.CompareChange?
 Broadside.Viewer.Maui.PdfCompareView.RevisedView.get -> Broadside.Viewer.Maui.PdfView!

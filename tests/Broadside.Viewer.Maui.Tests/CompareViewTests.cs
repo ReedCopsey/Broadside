@@ -43,13 +43,13 @@ public sealed class CompareViewTests
 
         // Overlay mode draws the first pair into one image.
         Click(Find<Button>(compare, "compare-overlay").Single());
-        for (int i = 0; i < 500 && compare.OverlayPng is null; i++)
+        for (int i = 0; i < 500 && compare.OverlayPng.IsEmpty; i++)
         {
             await Task.Delay(5, TestContext.Current.CancellationToken);
         }
 
         Assert.Equal(CompareMode.Overlay, compare.Mode);
-        Assert.NotNull(compare.OverlayPng);
+        Assert.False(compare.OverlayPng.IsEmpty);
     });
 
     private static async Task SettleAsync(PdfCompareView compare)

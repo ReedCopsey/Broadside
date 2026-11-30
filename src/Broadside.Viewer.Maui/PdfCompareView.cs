@@ -180,8 +180,8 @@ public sealed class PdfCompareView : ContentView, IDisposable
         }
     }
 
-    /// <summary>Gets the PNG overlay mode drew last, or <see langword="null"/>.</summary>
-    public byte[]? OverlayPng { get; private set; }
+    /// <summary>Gets the PNG overlay mode drew last; empty before the first.</summary>
+    public ReadOnlyMemory<byte> OverlayPng { get; private set; }
 
     /// <summary>Compares two open documents and shows them; the view leaves the sessions open.</summary>
     /// <param name="original">The original.</param>

@@ -22,6 +22,7 @@ png-reader                  ^src/Broadside/Images/
 tiff                        ^src/Broadside/(Images|Filters/Ccitt|Filters/Dct)/|^src/Broadside/PdfDocument\.ImageImport\.cs$
 gif                         ^src/Broadside/Images/|^src/Broadside/PdfDocument\.ImageImport\.cs$
 bmp                         ^src/Broadside/Images/|^src/Broadside/PdfDocument\.ImageImport\.cs$
+webp                        ^src/Broadside/Images/|^src/Broadside/PdfDocument\.ImageImport\.cs$
 jpeg-reader                 ^src/Broadside/(Images|Filters/Dct)/|^src/Broadside/PdfDocument\.ImageWriting\.cs$
 platform-image-eligibility  ^src/Broadside/Images/
 image-decode                ^src/Broadside/(Images|Filters|Graphics)/
@@ -68,6 +69,7 @@ flatten                     ^src/Broadside/(Forms|Annotations|Content|Writing)/
 display-list                ^src/Broadside/(Rendering|Graphics|Content)/
 content-rewrite             ^src/Broadside/(Content|Writing)/
 redact                      ^src/Broadside/(Redaction|Content|Annotations)/|^src/Broadside/PdfRedaction|^src/Broadside/Pdf(Document|Page)\.SearchRedaction|^src/Broadside/Text/(TextPatterns|GlyphMatching|SearchableText)
+color-convert               ^src/Broadside/(Recoloring|Content)/|^src/Broadside/(PdfColorConversion|PdfDocument\.ColorConversion)
 sanitize                    ^src/Broadside/(Sanitizing|Content)/|^src/Broadside/(ActionPruner|PdfSanitiz|PdfDocument\.Sanitize)
 text-replace                ^src/Broadside/(Text|Content|Fonts|Structure)/|^src/Broadside/PdfText|^src/Broadside/Pdf(Document|Page)\.TextEditing
 icc-profile                 ^src/Broadside/Graphics/|^src/Broadside\.Rendering/Icc/
@@ -76,3 +78,5 @@ rasterize-page              ^src/Broadside\.Rendering/|^src/Broadside/(Rendering
 svg                         ^src/Broadside/(Graphics/Svg|Css)/|^src/Broadside/PdfDocument\.SvgImport\.cs$|^src/Broadside/[^/]*Xmp[^/]*\.cs$
 svg-css                     ^src/Broadside/(Css|Graphics/Svg)/
 markdown                    ^src/Broadside\.Layout/(Markdown[^/]*|ContainerBuilder|DocumentAssembler|DocumentBuilderNodes|PdfDocumentMarkdownExtensions)\.cs$
+hyphenation-patterns        ^src/Broadside\.Layout/Hyphen[^/]*\.cs$
+hyphenation-compiled        ^src/Broadside\.Layout/Hyphen[^/]*\.cs$|^src/Broadside\.Layout\.Hyphenation/

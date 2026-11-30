@@ -1,0 +1,81 @@
+Broadside.Layout.Hyphenation third-party notices
+================================================
+
+Broadside is licensed under the MIT License (LICENSE). This package also carries hyphenation patterns from the hyph-utf8 project,
+each language under its own permissive terms. They are embedded in the assembly as resources Broadside.Layout.Hyphenation.<tag>,
+one per language: the upstream patterns and exception words compiled to a binary trie and Deflate-compressed (in the repository
+under src/Broadside.Layout.Hyphenation/Patterns/, produced by tools/HyphenationCompiler, whose manifest Data/manifest.tsv records
+the SHA-256 of every input). The patterns themselves are unchanged; only their representation is.
+
+
+hyph-utf8 hyphenation patterns
+------------------------------
+
+Used for:  automatic hyphenation in flow layout (HyphenationPatterns.Default and HyphenationPatterns.For).
+Source:    https://github.com/hyphenation/tex-hyphen, commit 5684c0f51c0b81133db2efbe60a408b4155a3ff5,
+           hyph-utf8/tex/generic/hyph-utf8/patterns/txt/hyph-<language>.pat.txt and .hyp.txt; the license of each file is the
+           metadata block of hyph-utf8/tex/generic/hyph-utf8/patterns/tex/hyph-<language>.tex.
+Licenses:  per language, in licenses/hyph-utf8/LICENSE.md of this package, which reproduces each file's copyright and license
+           notice verbatim:
+           - MIT: af as be bn cop cu cy da de-1901 de-1996 de-CH-1901 el-monoton el-polyton en-GB es et fi-x-school fr fur ga grc gu
+             hi it ka kn la la-x-classic la-x-liturgic lt ml mn-Cyrl mr mul-Ethi nl oc or pa pi pl rm sk sl sq ta te tk uk
+             zh-Latn-pinyin (several of these files are offered under MIT or another license; MIT is the one taken);
+           - GNU all-permissive license (FSFAP): en-US nb nn;
+           - BSD 3-Clause: pt;
+           - the Unlicense: gl;
+           - public domain: kk;
+           - permissive terms of their own, reproduced in LICENSE.md: bg (use, modify, copy, distribute and sell, keeping the
+             notice) and sa (freely use, copy, modify and distribute);
+           - the data files license quoted below: eu, hr.
+Modified:  converted to a binary trie; patterns and exceptions unchanged. Every resource starts with a notice of the
+           modification and the source file's copyright and license notice.
+
+Not shipped, because their files offer no permissive license (LPPL, GPL, LGPL or MPL only) or state none that permits
+modification: ca cs eo fi grc-x-ibycus hsb hu hy ia id is kmr lv mk mn-cyrl-x-lmc pms ro ru sh-cyrl sh-latn sr-cyrl sv th tr vi;
+ar fa he ship no patterns upstream. fi only says "Patterns may be freely distributed". pms is ambiguous: its license block (`licence:`) lists
+"name: MIT" and "name: LPPL" (version 1.3) as two entries with no statement that they are alternatives, unlike the files that say
+"This file is available under any of the following licences", so it is left out until its author confirms.
+
+
+The data files license of eu and hr
+-----------------------------------
+
+eu (Copyright (C) 1997, 2008 Juan M. Aguirregabiria) is under the license below, and hr (Copyright (C) 1994, 1996, 2011, 2015
+Igor Marinović) offers it as an alternative to LPPL 1.0 or later; this package takes it for both. The text, verbatim from
+hyph-eu.tex and hyph-hr.tex:
+
+    Permission is hereby granted, free of charge, to any person obtaining
+    a copy of this file and any associated documentation
+    (the "Data Files") to deal in the Data Files
+    without restriction, including without limitation the rights to use,
+    copy, modify, merge, publish, distribute, and/or sell copies of
+    the Data Files, and to permit persons to whom the Data Files
+    are furnished to do so, provided that
+    (a) this copyright and permission notice appear with all copies
+    of the Data Files,
+    (b) this copyright and permission notice appear in associated
+    documentation, and
+    (c) there is clear notice in each modified Data File
+    as well as in the documentation associated with the Data File(s)
+    that the data has been modified.
+
+    THE DATA FILES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
+    ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+    WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+    NONINFRINGEMENT OF THIRD PARTY RIGHTS.
+    IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
+    NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
+    DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+    DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+    TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+    PERFORMANCE OF THE DATA FILES.
+
+    Except as contained in this notice, the name of a copyright holder
+    shall not be used in advertising or otherwise to promote the sale,
+    use or other dealings in these Data Files without prior
+    written authorization of the copyright holder.
+
+Notice of modification: the eu and hr data files in this package are modified (the patterns converted to a binary trie). Each
+compiled resource, of every language, begins with a UTF-8 notice saying so, naming its source file and commit, followed by that
+file's metadata block with its copyright and license notice verbatim; this notice and licenses/hyph-utf8/LICENSE.md are the
+associated documentation.

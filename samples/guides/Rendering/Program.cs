@@ -301,7 +301,12 @@ using (var rasterizer = new SoftwareRasterizer())
     using Bitmap dark = rasterizer.Render(plain.Pages[0], new RenderOptions().WithColorFilter(ColorFilter.DarkMode));
     #endregion
 
+    #region grayscale-preview
+    using Bitmap gray = rasterizer.Render(plain.Pages[0], new RenderOptions().WithColorFilter(ColorFilter.Grayscale));
+    #endregion
+
     Sample.Expect(dark.Pixels[0] < 64 && unmanaged.Pixels[0] == 255, "white paper turns dark");
+    Sample.Expect(gray.Pixels[0] == gray.Pixels[1] && gray.Pixels[1] == gray.Pixels[2], "every pixel is gray");
     Sample.Expect(preview.Width > 0, "the print preview");
 }
 

@@ -37,4 +37,14 @@ public enum ColorFilter
     /// </para>
     /// </remarks>
     DarkMode = 1,
+
+    /// <summary>
+    /// Grayscale preview: every rendered pixel, images included, is shown as its luma, Y = 0.30 R + 0.59 G + 0.11 B, the weights of
+    /// the luminosity soft mask (ISO 32000-2 §11.5.3).
+    /// </summary>
+    /// <remarks>
+    /// The filter runs after compositing, like <see cref="DarkMode"/>, and changes neither the page nor the display list. To change
+    /// the colors stored in the file instead, for printing or archiving, use <c>PdfDocument.ConvertColors</c>.
+    /// </remarks>
+    Grayscale = 2,
 }

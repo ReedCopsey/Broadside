@@ -3,12 +3,20 @@
   <PropertyGroup>
     <Description>Flow layout for Broadside: paragraphs broken into lines, aligned and justified, and flowed across pages of a set size and margins through the core's canvas API. A document builder describes documents as nested content in C# and lays them out through the flow engine. Depends only on the Broadside core and its Standard 14 font package. No native dependencies.</Description>
     <RootNamespace>Broadside.Layout.Flow</RootNamespace>
+    <!-- Issue #730: the PDF417 codeword patterns are data from ZXing under the Apache License 2.0; the notice and license travel with the package. -->
+    <PackageLicenseExpression>MIT AND Apache-2.0</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../Broadside/Broadside.csproj" />
     <!-- The document builder's default fonts: the Liberation programs, managed and embedded, so a default theme always embeds its font. -->
     <ProjectReference Include="../Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Licenses that travel with the third-party data">
+    <None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+    <None Include="licenses/zxing/LICENSE" Pack="true" PackagePath="licenses/zxing/" />
+    <None Include="licenses/zxing/NOTICE" Pack="true" PackagePath="licenses/zxing/" />
   </ItemGroup>
 
 </Project>

@@ -35,6 +35,7 @@ public sealed class ImageExtractor : ContentProcessor
     private bool _includeImageMasks = true;
     private ExtractedImage[] _images = new ExtractedImage[16];
     private int _imageCount;
+    private int _runStart;
     private int _markedDepth;
     private int _artifactDepth;
 
@@ -65,6 +66,7 @@ public sealed class ImageExtractor : ContentProcessor
     {
         Array.Clear(_images, 0, _imageCount);
         _imageCount = 0;
+        _runStart = 0;
     }
 
     /// <summary>
@@ -99,6 +101,7 @@ public sealed class ImageExtractor : ContentProcessor
     {
         _markedDepth = 0;
         _artifactDepth = 0;
+        _runStart = _imageCount;
     }
 
     /// <inheritdoc/>
@@ -183,7 +186,7 @@ public sealed class ImageExtractor : ContentProcessor
             Array.Resize(ref _images, _images.Length * 2);
         }
 
-        _images[_imageCount++] = new ExtractedImage
+        var extracted = new ExtractedImage
         {
             Image = model,
             Name = name,
@@ -194,6 +197,18 @@ public sealed class ImageExtractor : ContentProcessor
             DefaultColorSpaces = context.DefaultColorSpaces,
             Flags = flags,
         };
+
+        // Stacked duplicates are told apart by their order among the run's images painted the same way (issue #668).
+        int occurrence = 0;
+        for (int index = _runStart; index < _imageCount; index++)
+        {
+            if (extracted.IsPaintedLike(_images[index]))
+            {
+                occurrence++;
+            }
+        }
+
+        _images[_imageCount++] = extracted with { Occurrence = occurrence };
     }
 
     private void Configure(ImageExtractionOptions options)

@@ -112,6 +112,33 @@ A font whose license forbids embedding (its `OS/2` `fsType`) is refused with an 
 
 Conformance: [ISO 32000-2 §9.7 (Type 0 fonts), §9.8 (font descriptors), §9.9 (embedded font programs), §9.10 (ToUnicode)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
+## Embedding missing fonts
+
+A PDF that names a font without embedding it looks different on every machine, and print shops, archives and e-filing portals often reject it. `EmbedFonts` embeds every non-embedded Type 1 and TrueType font as a subset of the program the document's font resolvers draw it with, without converting the document to PDF/A. Configure where the programs come from: `UseStandard14Fonts()` (package `Broadside.Fonts.Standard14`) for Helvetica, Times, Courier, Symbol and ZapfDingbats, `UseSystemFontResolver` for the machine's fonts, or `UseFontResolver` for your own.
+
+<!-- snippet: samples/guides/Writing/Program.cs#embed-missing-fonts -->
+```csharp
+// text.pdf uses Helvetica without embedding it. The Standard 14 package supplies the program to embed.
+using PdfDocument document = PdfDocument.Open("text.pdf", new PdfOptions().UseStandard14Fonts());
+PdfFontEmbedding embedding = document.EmbedFonts();
+foreach (string font in embedding.Embedded)
+{
+    Console.WriteLine($"Embedded {font}"); // Helvetica (TrueType subset of LiberationSans, 27 glyphs)
+}
+
+foreach (string font in embedding.NotEmbedded)
+{
+    Console.WriteLine($"Not embedded: {font}"); // the font name and the reason
+}
+
+document.Save("text-embedded.pdf", new PdfSaveOptions { RemoveUnreachableObjects = true });
+```
+<!-- endsnippet -->
+
+Each font becomes a Type 0 font over the same character codes, with a `ToUnicode` map, so the text renders, extracts and keeps its positions as before. A font several pages share is converted once. `PdfFontEmbeddingOptions` limits the work to some pages (`WithPages(0..3)`) or leaves the Standard 14 fonts as they are (`WithStandard14(false)`). A font is left unembedded, and listed in `NotEmbedded` with the reason, when no resolver has a program for it, when the program is a Type 1 program, or when its `OS/2` `fsType` forbids embedding. In strict mode such a font throws a `FontNotEmbeddable` `DiagnosticException` and the document is left as it was. Fonts over a non-embedded CIDFont (Type 0) are not converted.
+
+Conformance: [ISO 32000-2 §9.9.2 (font subsets)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
+
 ## Searchable scans with your own OCR
 
 Broadside does not run OCR, but it puts the output of the engine you use under a scan, so the page can be searched, selected and copied while it looks the same. Read hOCR (what Tesseract writes) or ALTO (ABBYY, Tesseract, library digitization tools) into `OcrPage`s, or build them from any engine's word boxes, and add one to each page:
@@ -164,7 +191,7 @@ Conformance: [ISO 32000-2 §8.9 (images), §11.6.5 (soft masks)](https://github.
 
 ## Images from scans (TIFF)
 
-`CreateImagesFromTiff` makes one image per page of a TIFF file, and `CreateImageFromGif` and `CreateImageFromBmp` read the other common formats; `CreateImages` takes any of JPEG, PNG, TIFF, GIF and BMP by its signature. `AppendImagePages` turns a file into pages in one call, each page the size of its image at the file's resolution, with a TIFF `Orientation` applied by the page's matrix:
+`CreateImagesFromTiff` makes one image per page of a TIFF file, and `CreateImageFromGif`, `CreateImageFromBmp` and `CreateImageFromWebP` read the other common formats; `CreateImagesFromGif` and `CreateImagesFromWebP` return every frame of an animation, each composited as a browser shows it. `CreateImages` takes any of JPEG, PNG, TIFF, GIF, BMP and WebP by its signature. `AppendImagePages` turns a file into pages in one call, each page the size of its image at the file's resolution (TIFF and BMP resolution, JPEG's JFIF density, PNG's `pHYs` chunk), with a TIFF `Orientation` applied by the page's matrix:
 
 <!-- snippet: samples/guides/Writing/Program.cs#scans -->
 ```csharp
@@ -173,7 +200,7 @@ using PdfDocument document = PdfDocument.Create();
 // One page per TIFF page, sized by its resolution; CCITT G4 and JPEG data are kept as they are.
 document.AppendImagePages(File.ReadAllBytes("scans.tif"));
 
-// Or make the images and place them yourself: CreateImages reads JPEG, PNG, TIFF, GIF and BMP.
+// Or make the images and place them yourself: CreateImages reads JPEG, PNG, TIFF, GIF, BMP and WebP.
 IReadOnlyList<PdfImage> pages = document.CreateImagesFromTiff(File.ReadAllBytes("scans.tif"));
 using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
 {
@@ -185,6 +212,8 @@ document.Save("scans.pdf");
 <!-- endsnippet -->
 
 Fax data (CCITT Group 3 and Group 4) is kept as it is, as `CCITTFaxDecode` data, when the page is one strip, so a bitonal scan stays as small as the TIFF; so is JPEG data (compression 7) in one strip. Other data (LZW, Deflate, PackBits, uncompressed, and CCITT or JPEG in several strips) is decoded and compressed again with Flate. An alpha channel becomes a soft mask, a palette an `Indexed` color space, an embedded ICC profile an `ICCBased` space. Malformed files are refused with an `ArgumentException` that says why; old-style JPEG (compression 6), BigTIFF and floating-point samples throw `NotSupportedException`. A repaired oddity, such as a wrong strip byte count, is recorded as an `ImageImportRepaired` diagnostic.
+
+WebP files are decoded by a managed decoder, lossy (VP8) and lossless (VP8L) alike, with their alpha as a soft mask and an embedded ICC profile as an `ICCBased` space. Lossless pixels come out exactly; lossy ones match libwebp's `dwebp`. Every WebP becomes 8-bit RGB compressed with Flate, so a lossy WebP is larger in the PDF than in its file.
 
 Conformance: [ISO 32000-2 §7.4.6 (CCITTFaxDecode), §8.9.5 (image dictionaries)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 

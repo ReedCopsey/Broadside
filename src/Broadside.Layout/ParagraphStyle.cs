@@ -69,6 +69,8 @@ public sealed class ParagraphStyle
         Kerning = source.Kerning;
         Shaping = source.Shaping;
         Direction = source.Direction;
+        Hyphenation = source.Hyphenation;
+        HyphenationLanguage = source.HyphenationLanguage;
     }
 
     /// <summary>The font text is shown in.</summary>
@@ -176,6 +178,26 @@ public sealed class ParagraphStyle
         Enum.IsDefined(direction)
             ? new(this) { Direction = direction }
             : throw new ArgumentOutOfRangeException(nameof(direction), direction, "Not a text direction.");
+
+    /// <summary>
+    /// The automatic hyphenation of the paragraph, or null for none (the default). A word that does not fit its line may break at a
+    /// hyphenation point of the hyphenator for its language (the run's <see cref="InlineElement.Language"/>, then the paragraph's
+    /// <see cref="FlowBlock.Language"/>, then the language the paragraph inherits), showing a hyphen as at a soft hyphen.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §14.9.2 (language) and §14.9.4 (the broken word reads back whole through <c>ActualText</c>).</remarks>
+    public Hyphenation? Hyphenation { get; private init; }
+
+    /// <summary>The language the builder resolved for the paragraph's text, used to choose its hyphenator after the run's and the paragraph's own.</summary>
+    internal string? HyphenationLanguage { get; private init; }
+
+    /// <summary>Returns this style with other automatic hyphenation.</summary>
+    /// <param name="hyphenation">The hyphenation, or null for none.</param>
+    /// <returns>The changed copy.</returns>
+    /// <remarks>ISO 32000-2 §14.9.4.</remarks>
+    public ParagraphStyle WithHyphenation(Hyphenation? hyphenation) => new(this) { Hyphenation = hyphenation };
+
+    /// <summary>Returns this style with the language the builder resolved for it.</summary>
+    internal ParagraphStyle WithHyphenationLanguage(string? language) => new(this) { HyphenationLanguage = language };
 
     /// <summary>
     /// The paragraph's text style: its font, size, kerning and shaping, in the default colour without decorations. Inline runs

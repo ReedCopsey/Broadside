@@ -21,7 +21,7 @@ dotnet add package Broadside.Rendering --prerelease          # software rasteriz
 dotnet add package Broadside.Fonts.Standard14 --prerelease   # glyphs for pages that use non-embedded Standard 14 fonts
 ```
 
-Add the others when you need them: `Broadside.Layout` for the [document builder](building-documents.md), `Broadside.Fonts.Cmaps` for Chinese, Japanese and Korean text in files that do not embed their character maps, and one rendering backend per platform you draw with (SkiaSharp, CoreGraphics, Direct2D, Android or WebGL). The full list, with what each package contains, is in the [README](https://github.com/michaelstonis/Broadside#packages) and the [API coverage](api-coverage.md) page.
+Add the others when you need them: `Broadside.Layout` for the [document builder](building-documents.md) (with `Broadside.Layout.Hyphenation` for its hyphenation patterns), `Broadside.Fonts.Cmaps` for Chinese, Japanese and Korean text in files that do not embed their character maps, and one rendering backend per platform you draw with (SkiaSharp, CoreGraphics, Direct2D, Android or WebGL). The full list, with what each package contains, is in the [README](https://github.com/michaelstonis/Broadside#packages) and the [API coverage](api-coverage.md) page.
 
 ## Open a file
 

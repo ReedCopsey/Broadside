@@ -30,6 +30,9 @@ public sealed class BarcodeRoundTripTests
 
     public static TheoryData<string> Kinds => [.. KindNames];
 
+    /// <summary>The symbologies read back by ZXing: every one above, and PDF417 (issue #730), whose module-level reading is in <see cref="Pdf417EncoderTests"/>.</summary>
+    public static TheoryData<string> ZXingKinds => [.. KindNames, "Pdf417"];
+
     [Theory]
     [MemberData(nameof(Kinds))]
     public void A_drawn_symbol_renders_to_its_module_matrix_and_decodes_to_its_data(string kind)
@@ -65,7 +68,7 @@ public sealed class BarcodeRoundTripTests
     }
 
     [Theory]
-    [MemberData(nameof(Kinds))]
+    [MemberData(nameof(ZXingKinds))]
     public void A_rendered_symbol_decodes_with_ZXing_to_its_data(string kind)
     {
         Barcode barcode = Sample(kind);
@@ -115,6 +118,7 @@ public sealed class BarcodeRoundTripTests
         "UpcA" => BarcodeFormat.UPC_A,
         "QrCode" => BarcodeFormat.QR_CODE,
         "DataMatrix" => BarcodeFormat.DATA_MATRIX,
+        "Pdf417" => BarcodeFormat.PDF_417,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "No ZXing format mapped for this symbology."),
     };
 
@@ -139,6 +143,7 @@ public sealed class BarcodeRoundTripTests
         "Ean13" => Barcode.Ean13("590123412345"),
         "UpcA" => Barcode.UpcA("03600029145"),
         "QrCode" => Barcode.QrCode("https://github.com/michaelstonis/Broadside/issues/631", QrErrorCorrection.Quartile),
+        "Pdf417" => Barcode.Pdf417("Broadside 730: PDF417 drawn as vector modules", errorCorrectionLevel: 4),
         _ => Barcode.DataMatrix("Broadside 631: vector Data Matrix"),
     };
 
@@ -150,6 +155,7 @@ public sealed class BarcodeRoundTripTests
         "Ean13" => "5901234123457",
         "UpcA" => "0036000291452",
         "QrCode" => "https://github.com/michaelstonis/Broadside/issues/631",
+        "Pdf417" => "Broadside 730: PDF417 drawn as vector modules",
         _ => "Broadside 631: vector Data Matrix",
     };
 

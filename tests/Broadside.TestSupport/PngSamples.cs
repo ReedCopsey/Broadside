@@ -109,6 +109,17 @@ public static class PngSamples
         return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
     }
 
+    /// <summary>Returns <paramref name="png"/> with a chunk inserted right after its IHDR chunk (issue #751: <c>pHYs</c>).</summary>
+    public static byte[] WithChunk(byte[] png, string type, byte[] body)
+    {
+        ArgumentNullException.ThrowIfNull(png);
+        using var output = new MemoryStream();
+        output.Write(png, 0, 33);
+        Chunk(output, System.Text.Encoding.ASCII.GetBytes(type), body);
+        output.Write(png, 33, png.Length - 33);
+        return output.ToArray();
+    }
+
     private static void Chunk(MemoryStream output, ReadOnlySpan<byte> type, ReadOnlySpan<byte> body)
     {
         Span<byte> number = stackalloc byte[4];

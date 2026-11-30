@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Broadside.Layout/Broadside.Layout.csproj" />
+    <!-- The bundled hyphenation patterns (issue #675). -->
+    <ProjectReference Include="../../src/Broadside.Layout.Hyphenation/Broadside.Layout.Hyphenation.csproj" />
     <ProjectReference Include="../../src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
     <!-- The barcode round trips render with the software rasterizer (issue #631). -->
     <ProjectReference Include="../../src/Broadside.Rendering/Broadside.Rendering.csproj" />

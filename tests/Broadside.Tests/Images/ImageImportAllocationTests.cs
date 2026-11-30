@@ -5,7 +5,7 @@ using Broadside.TestSupport;
 namespace Broadside.Tests.Images;
 
 /// <summary>
-/// The TIFF, GIF and BMP readers allocate per image, not per row (CLAUDE.md, "Code conventions"; issue #642): strips, tiles, rows
+/// The TIFF, GIF, BMP and WebP readers allocate per image, not per row (CLAUDE.md, "Code conventions"; issues #642 and #751): strips, tiles, rows
 /// and planes are pooled, so reading a tall image allocates no more than reading a short one. <c>ImageImportBenchmarks</c> is the
 /// measuring half.
 /// </summary>
@@ -64,6 +64,62 @@ public sealed class ImageImportAllocationTests
 
         Assert.InRange(forLarge, 0, forSmall);
     }
+
+    [Fact]
+    public void Reading_a_lossless_webp_allocates_the_same_whatever_the_height()
+    {
+        byte[] small = WebPLossless(64);
+        byte[] large = WebPLossless(1024);
+
+        long forSmall = Allocations.Measure(() => ReadWebP(small));
+        long forLarge = Allocations.Measure(() => ReadWebP(large));
+
+        Assert.InRange(forLarge, 0, forSmall);
+    }
+
+    [Fact]
+    public void Reading_a_lossy_webp_allocates_the_same_whatever_the_height()
+    {
+        byte[] small = WebPLossy(64);
+        byte[] large = WebPLossy(1024);
+
+        long forSmall = Allocations.Measure(() => ReadWebP(small));
+        long forLarge = Allocations.Measure(() => ReadWebP(large));
+
+        Assert.InRange(forLarge, 0, forSmall);
+    }
+
+    [Fact]
+    public void Compositing_gif_frames_allocates_the_same_whatever_the_height()
+    {
+        byte[] small = AnimatedGif(64);
+        byte[] large = AnimatedGif(1024);
+        List<string> repairs = [];
+        Action<ImportedImage> dispose = image => image.Dispose();
+
+        long forSmall = Allocations.Measure(() => GifReader.ReadFrames(small, long.MaxValue, repairs, dispose));
+        long forLarge = Allocations.Measure(() => GifReader.ReadFrames(large, long.MaxValue, repairs, dispose));
+
+        Assert.InRange(forLarge, 0, forSmall);
+    }
+
+    internal static byte[] WebPLossless(int height) =>
+        WebPSamples.Lossless(128, height, [.. Enumerable.Range(0, 128 * height).Select(i => 0xFF000000u | (uint)((i * 7919) & 0xFFFFFF))]);
+
+    internal static byte[] WebPLossy(int height) =>
+        WebPSamples.Lossy(128, height, Vp8Tables.CoefficientUpdateProbabilities, (x, y) => ((x * 3) + y) % 5 < 2);
+
+    internal static byte[] AnimatedGif(int height)
+    {
+        byte[] palette = [.. Enumerable.Range(0, 48).Select(i => (byte)(i * 5))];
+        byte[] first = [.. Enumerable.Range(0, 128 * height).Select(i => (byte)((i / 7) % 16))];
+        byte[] second = [.. Enumerable.Range(0, 32 * height / 2).Select(i => (byte)(i % 3))];
+        return ImportSamples.AnimatedGif(128, height, palette, new GifFrame(0, 0, 128, height, 1, -1, first), new GifFrame(8, 4, 32, height / 2, 3, 0, second));
+    }
+
+    private static readonly Action<ImportedImage> DisposeImage = image => image.Dispose();
+
+    private static void ReadWebP(byte[] webp) => WebPReader.ReadFrames(webp, long.MaxValue, int.MaxValue, DisposeImage);
 
     internal static byte[] Tiff(int height, int compression, int predictor, int samples, int bits, int photometric)
     {

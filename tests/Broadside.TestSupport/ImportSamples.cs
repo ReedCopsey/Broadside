@@ -55,6 +55,16 @@ public sealed record TiffPage(int Width, int Height, int Samples, int Bits, int 
     public bool NoByteCounts { get; init; }
 }
 
+/// <summary>One image of an animated GIF that <see cref="ImportSamples.AnimatedGif"/> writes.</summary>
+/// <param name="Left">The left edge on the logical screen.</param>
+/// <param name="Top">The top edge on the logical screen.</param>
+/// <param name="Width">The width in pixels.</param>
+/// <param name="Height">The height in pixels.</param>
+/// <param name="Disposal">The Graphic Control Extension's disposal method, 0 to 3.</param>
+/// <param name="Transparent">The transparent index, or -1.</param>
+/// <param name="Indices">The indices, row by row, into the global color table.</param>
+public sealed record GifFrame(int Left, int Top, int Width, int Height, int Disposal, int Transparent, byte[] Indices);
+
 /// <summary>
 /// Builds TIFF, GIF and BMP files for the image import tests, benchmarks and fuzz seeds of issue #642 (TIFF 6.0; GIF89a; the
 /// Windows GDI bitmap formats), and holds the pixel patterns that <c>make_import_images.py</c> in
@@ -258,6 +268,46 @@ public static class ImportSamples
         }
 
         output.WriteByte(0);
+        output.WriteByte(0x3B);
+        return output.ToArray();
+    }
+
+    /// <summary>An animated GIF89a of a <paramref name="width"/> x <paramref name="height"/> screen with a global table of <paramref name="palette"/> (issue #751).</summary>
+    public static byte[] AnimatedGif(int width, int height, byte[] palette, params GifFrame[] frames)
+    {
+        int entries = palette.Length / 3;
+        int bits = Math.Max(1, (int)Math.Ceiling(Math.Log2(entries)));
+        int minimum = Math.Max(2, bits);
+        var output = new MemoryStream();
+        output.Write("GIF89a"u8);
+        WriteU16(output, width);
+        WriteU16(output, height);
+        output.WriteByte((byte)(0x80 | ((bits - 1) << 4) | (bits - 1)));
+        output.WriteByte(0);
+        output.WriteByte(0);
+        output.Write(palette);
+        foreach (GifFrame frame in frames)
+        {
+            int flags = (frame.Disposal << 2) | (frame.Transparent >= 0 ? 1 : 0);
+            output.Write([0x21, 0xF9, 4, (byte)flags, 10, 0, (byte)Math.Max(frame.Transparent, 0), 0]);
+            output.WriteByte(0x2C);
+            WriteU16(output, frame.Left);
+            WriteU16(output, frame.Top);
+            WriteU16(output, frame.Width);
+            WriteU16(output, frame.Height);
+            output.WriteByte(0);
+            output.WriteByte((byte)minimum);
+            byte[] data = LzwGif(frame.Indices, minimum);
+            for (int i = 0; i < data.Length; i += 255)
+            {
+                int size = Math.Min(255, data.Length - i);
+                output.WriteByte((byte)size);
+                output.Write(data, i, size);
+            }
+
+            output.WriteByte(0);
+        }
+
         output.WriteByte(0x3B);
         return output.ToArray();
     }

@@ -323,6 +323,23 @@ internal static class StructureWriter
         tree.Remove(key);
     }
 
+    /// <summary>
+    /// Removes the marked-content item <paramref name="content"/> from its element's <c>K</c> (an MCR dictionary, or the bare MCID) and
+    /// clears its slot in the stream's parent-tree array (§14.7.5.2, §14.7.5.4), for content that leaves the stream.
+    /// </summary>
+    /// <returns><see langword="true"/> when an entry of <c>K</c> was removed.</returns>
+    public static bool RemoveMarkedContent(StructureContext context, PdfMarkedContentReference content)
+    {
+        CosDictionary owner = content.Parent.Dictionary;
+        bool removed = content.Dictionary is { } mcr ? RemoveKid(context, owner, mcr) : RemoveMcid(context, owner, content.Mcid);
+        if (context.Root.TryGetValue(StructureNames.ParentTree, out CosObject? root) && context.Document.GetNumberTree(root) is { } tree)
+        {
+            UnlinkMarkedContent(context, tree, owner, content);
+        }
+
+        return removed;
+    }
+
     /// <summary>Makes the annotation or XObject <paramref name="target"/> an object content item of <paramref name="element"/>.</summary>
     public static PdfObjectReference AddObjectReference(StructureContext context, PdfStructureElement element, CosReference target, PdfPage? page)
     {
@@ -608,6 +625,42 @@ internal static class StructureWriter
         }
 
         return false;
+    }
+
+    /// <summary>Removes every bare integer <paramref name="mcid"/> from <paramref name="owner"/>'s <c>K</c>.</summary>
+    private static bool RemoveMcid(StructureContext context, CosDictionary owner, int mcid)
+    {
+        if (!owner.TryGetValue(StructureNames.K, out CosObject? value))
+        {
+            return false;
+        }
+
+        CosObject resolved = context.Resolve(value);
+        if (resolved is CosInteger single)
+        {
+            if (single.Value != mcid)
+            {
+                return false;
+            }
+
+            owner.Remove(StructureNames.K);
+            return true;
+        }
+
+        bool removed = false;
+        if (resolved is CosArray array)
+        {
+            for (int index = array.Count - 1; index >= 0; index--)
+            {
+                if (context.Resolve(array[index]) is CosInteger { } entry && entry.Value == mcid)
+                {
+                    array.RemoveAt(index);
+                    removed = true;
+                }
+            }
+        }
+
+        return removed;
     }
 
     /// <summary>Removes every entry of <paramref name="owner"/>'s <c>K</c> that is (or refers to) <paramref name="kid"/>.</summary>

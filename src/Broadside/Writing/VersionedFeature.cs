@@ -197,6 +197,9 @@ internal static class VersionedFeatures
     /// <summary>Gets embedded file streams: PDF 1.3.</summary>
     public static VersionedFeature EmbeddedFileStream { get; } = new("an embedded file stream", "ISO 32000-2 §7.11.4", new PdfVersion(1, 3));
 
+    /// <summary>An output intent (§14.11.5, Table 401).</summary>
+    public static VersionedFeature OutputIntent { get; } = new("an output intent (OutputIntents)", "ISO 32000-2 §14.11.5", Pdf14);
+
     /// <summary>Gets what a PDF/A save writes, an output intent (§14.11.5) and a metadata stream (§14.3.2): PDF 1.4.</summary>
     public static VersionedFeature PdfAOutput { get; } = new("PDF/A output (an output intent and a metadata stream)", "ISO 32000-2 §14.11.5, §14.3.2", Pdf14);
 

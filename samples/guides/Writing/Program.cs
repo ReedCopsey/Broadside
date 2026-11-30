@@ -11,6 +11,7 @@ Sample.Start("Writing");
 DrawPaths();
 DrawText();
 EmbedAFont();
+EmbedMissingFonts();
 DrawImages();
 MakeAScanSearchable();
 ScanToPdf();
@@ -100,6 +101,30 @@ static void EmbedAFont()
     Sample.Expect(reopened.Pages[0].ExtractText().Text.Contains("Ωμέγα", StringComparison.Ordinal), "the embedded text reads back");
 }
 
+static void EmbedMissingFonts()
+{
+    #region embed-missing-fonts
+    // text.pdf uses Helvetica without embedding it. The Standard 14 package supplies the program to embed.
+    using PdfDocument document = PdfDocument.Open("text.pdf", new PdfOptions().UseStandard14Fonts());
+    PdfFontEmbedding embedding = document.EmbedFonts();
+    foreach (string font in embedding.Embedded)
+    {
+        Console.WriteLine($"Embedded {font}"); // Helvetica (TrueType subset of LiberationSans, 27 glyphs)
+    }
+
+    foreach (string font in embedding.NotEmbedded)
+    {
+        Console.WriteLine($"Not embedded: {font}"); // the font name and the reason
+    }
+
+    document.Save("text-embedded.pdf", new PdfSaveOptions { RemoveUnreachableObjects = true });
+    #endregion
+
+    Sample.Expect(embedding.IsComplete && embedding.Embedded.Count == 2, "both fonts are embedded");
+    using PdfDocument reopened = PdfDocument.Open("text-embedded.pdf");
+    Sample.Expect(reopened.Pages[0].ExtractText().Text.Contains("Quarterly report", StringComparison.Ordinal), "the embedded text reads back");
+}
+
 static void DrawImages()
 {
     #region images
@@ -184,7 +209,7 @@ static void ScanToPdf()
     // One page per TIFF page, sized by its resolution; CCITT G4 and JPEG data are kept as they are.
     document.AppendImagePages(File.ReadAllBytes("scans.tif"));
 
-    // Or make the images and place them yourself: CreateImages reads JPEG, PNG, TIFF, GIF and BMP.
+    // Or make the images and place them yourself: CreateImages reads JPEG, PNG, TIFF, GIF, BMP and WebP.
     IReadOnlyList<PdfImage> pages = document.CreateImagesFromTiff(File.ReadAllBytes("scans.tif"));
     using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
     {

@@ -151,16 +151,13 @@ internal sealed class PdfAConverter
     private readonly List<string> _unfixed = [];
     private readonly HashSet<string> _noted = [];
     private readonly HashSet<CosObject> _visited = new(ReferenceEqualityComparer.Instance);
-    private readonly List<CosDictionary> _fontResources = [];
-    private readonly Dictionary<CosDictionary, HashSet<byte>> _shown = new(ReferenceEqualityComparer.Instance);
-    private readonly HashSet<CosDictionary> _replaced = new(ReferenceEqualityComparer.Instance);
-    private readonly OperandArena _arena = new();
-    private int _converted;
+    private readonly FontEmbedder _fonts;
 
     private PdfAConverter(PdfDocument document, PdfAConformance level)
     {
         _document = document;
         _level = level;
+        _fonts = new FontEmbedder(document, "Broadside-PdfA");
     }
 
     /// <summary>Converts <paramref name="document"/> in place; the caller records the changes (issue #306) and checks the result.</summary>
@@ -469,7 +466,7 @@ internal sealed class PdfAConverter
     private void ConvertEmbeddedFonts()
     {
         var seen = new HashSet<CosObject>(ReferenceEqualityComparer.Instance);
-        foreach (CosDictionary fonts in _fontResources)
+        foreach (CosDictionary fonts in _fonts.FontResources)
         {
             foreach ((CosName _, CosObject value) in fonts)
             {
@@ -514,9 +511,9 @@ internal sealed class PdfAConverter
     private void ConvertUnicode()
     {
         Span<char> buffer = stackalloc char[FontUnicode.MaxLength];
-        foreach ((CosDictionary dictionary, HashSet<byte> shown) in _shown)
+        foreach ((CosDictionary dictionary, HashSet<byte> shown) in _fonts.Shown)
         {
-            if (shown.Count == 0 || _replaced.Contains(dictionary) || _document.GetFont(dictionary) is not PdfSimpleFont font)
+            if (shown.Count == 0 || _fonts.IsReplaced(dictionary) || _document.GetFont(dictionary) is not PdfSimpleFont font)
             {
                 continue;
             }
@@ -555,7 +552,7 @@ internal sealed class PdfAConverter
 
             if (needed)
             {
-                dictionary[ToUnicodeKey] = _document.AddObject(new CosStream(new CosDictionary(), ToUnicode(texts)));
+                dictionary[ToUnicodeKey] = _document.AddObject(new CosStream(new CosDictionary(), FontEmbedder.ToUnicode(texts)));
                 Changed($"fonts whose text maps to Unicode only through their encoding or program are given a ToUnicode CMap (rule 6.2.11.7.2-1)");
             }
         }
@@ -563,7 +560,7 @@ internal sealed class PdfAConverter
 
     private void ConvertEmbeddedWidths(PdfSimpleFont font, CosDictionary dictionary)
     {
-        if (!_shown.TryGetValue(dictionary, out HashSet<byte>? codes)
+        if (!_fonts.Shown.TryGetValue(dictionary, out HashSet<byte>? codes)
             || Resolve(dictionary.GetValueOrDefault(FontNames.Widths)) is not CosArray widths
             || Resolve(dictionary.GetValueOrDefault(FontNames.FirstChar)) is not CosInteger { Value: long first })
         {
@@ -595,7 +592,7 @@ internal sealed class PdfAConverter
             return;
         }
 
-        byte[] codes = _shown.TryGetValue(dictionary, out HashSet<byte>? shown) ? [.. shown] : [];
+        byte[] codes = _fonts.Shown.TryGetValue(dictionary, out HashSet<byte>? shown) ? [.. shown] : [];
         int[] before = [.. codes.Select(trueType.GetGlyphId)];
         CosObject encoding = dictionary[FontNames.Encoding];
         _ = dictionary.Remove(FontNames.Encoding);
@@ -1100,7 +1097,7 @@ internal sealed class PdfAConverter
 
         if (Dictionary(resources, Font) is { } fonts)
         {
-            _fontResources.Add(fonts);
+            _fonts.AddFontResources(fonts);
             foreach ((CosName _, CosObject value) in fonts.ToArray())
             {
                 if (Resolve(value) is CosDictionary font && NameOf(font, Subtype) == "Type3" && _visited.Add(font))
@@ -1350,238 +1347,39 @@ internal sealed class PdfAConverter
             return;
         }
 
-        CosDictionary? fonts = resources is null ? null : Dictionary(resources, Font);
-        _arena.Clear();
-        var reader = new ContentReader(data.Span, _arena);
-        HashSet<byte>? shown = null;
-        while (reader.Next(out ReadOperator op))
-        {
-            ContentOperands operands = _arena.Operands;
-            switch (op.Code)
-            {
-                case ContentOperatorCode.SetFont when operands.Count > 0 && operands[0].Kind == ContentOperandKind.Name:
-                    shown = Resolve(fonts?.GetValueOrDefault(new CosName(Encoding.ASCII.GetString(operands[0].Bytes)))) is CosDictionary font
-                        ? ShownCodes(font)
-                        : null;
-                    break;
-                case ContentOperatorCode.ShowText or ContentOperatorCode.NextLineShowText or ContentOperatorCode.NextLineShowTextWithSpacing
-                    when shown is not null && operands.Count > 0 && operands[operands.Count - 1].Kind == ContentOperandKind.String:
-                    shown.UnionWith(operands[operands.Count - 1].Bytes.ToArray());
-                    break;
-                case ContentOperatorCode.ShowTextAdjusted when shown is not null && operands.Count > 0 && operands[0].Kind == ContentOperandKind.Array:
-                    foreach (ContentOperand item in operands[0].Items)
-                    {
-                        if (item.Kind == ContentOperandKind.String)
-                        {
-                            shown.UnionWith(item.Bytes.ToArray());
-                        }
-                    }
-
-                    break;
-            }
-
-            _arena.Clear();
-        }
-
-        _arena.Trim();
-    }
-
-    private HashSet<byte> ShownCodes(CosDictionary font)
-    {
-        if (!_shown.TryGetValue(font, out HashSet<byte>? codes))
-        {
-            codes = [];
-            _shown[font] = codes;
-        }
-
-        return codes;
+        _fonts.Scan(data.Span, resources is null ? null : Dictionary(resources, Font));
     }
 
     /// <summary>Replaces every non-embedded simple font a resource dictionary names by its embedded conversion (see the remarks).</summary>
     private void EmbedFonts()
     {
-        var converted = new Dictionary<CosDictionary, PendingFont?>(ReferenceEqualityComparer.Instance);
-        var pending = new List<PendingFont>();
-        foreach (CosDictionary fonts in _fontResources)
+        foreach (FontEmbeddingOutcome outcome in _fonts.Embed())
         {
-            foreach ((CosName name, CosObject value) in fonts.ToArray())
+            string name = outcome.Name;
+            switch (outcome.Problem)
             {
-                if (Resolve(value) is not CosDictionary font || NameOf(font, Subtype) is not ("Type1" or "MMType1" or "TrueType"))
-                {
-                    continue;
-                }
-
-                if (!converted.TryGetValue(font, out PendingFont? replacement))
-                {
-                    replacement = Embed(font, value as CosReference);
-                    converted[font] = replacement;
-                    if (replacement is not null)
-                    {
-                        pending.Add(replacement);
-                        _replaced.Add(font);
-                    }
-                }
-
-                if (replacement is not null)
-                {
-                    fonts[name] = replacement.Reference;
-                }
+                case FontEmbeddingProblem.None:
+                    Changed($"the font {name} is embedded as a subset of {outcome.Substitute} (rule 6.2.11.4.1-1)");
+                    break;
+                case FontEmbeddingProblem.NoProgram:
+                    NotFixed($"the font {name} is not embedded: the document's font resolvers have no program for it (configure PdfOptions.UseStandard14Fonts or a font resolver; rule 6.2.11.4.1-1)");
+                    break;
+                case FontEmbeddingProblem.Type1Program:
+                    NotFixed($"the font {name} is not embedded: its program {outcome.Substitute} is a Type 1 program, whose glyphs the conversion cannot address (rule 6.2.11.4.1-1)");
+                    break;
+                case FontEmbeddingProblem.MissingGlyph:
+                    NotFixed(string.Create(CultureInfo.InvariantCulture, $"the font {name} is not embedded: its program {outcome.Substitute} has no glyph for the code {outcome.Code} the text shows (rules 6.2.11.4.1-1, 6.2.11.8-1)"));
+                    break;
+                case FontEmbeddingProblem.WidthMismatch:
+                    NotFixed(string.Create(CultureInfo.InvariantCulture, $"the font {name} is not embedded: its program {outcome.Substitute} is {outcome.ProgramWidth:0.#} units wide for the code {outcome.Code}, the font {outcome.FontWidth:0.#} (rules 6.2.11.4.1-1, 6.2.11.5-1)"));
+                    break;
+                case FontEmbeddingProblem.NoGlyphs:
+                    NotFixed($"the font {name} is not embedded: its program {outcome.Substitute} has no glyph for any of its codes (rule 6.2.11.4.1-1)");
+                    break;
+                case FontEmbeddingProblem.NotEmbeddable:
+                    NotFixed($"the font {name} is not embedded: its program {outcome.Substitute} cannot be embedded, {outcome.Detail} (rule 6.2.11.4.1-1)");
+                    break;
             }
         }
-
-        // The subset tag of a shared CIDFont changes as later fonts add glyphs to it: the Type 0 fonts take its final name.
-        foreach (PendingFont font in pending)
-        {
-            font.Dictionary[FontNames.BaseFont] = Resolve(((CosDictionary)Resolve(font.Subset.CidFont)).GetValueOrDefault(FontNames.BaseFont));
-        }
-    }
-
-    private sealed record PendingFont(CosReference Reference, CosDictionary Dictionary, SharedFontSubset Subset);
-
-    private PendingFont? Embed(CosDictionary dictionary, CosReference? reference)
-    {
-        if (_document.GetFont((CosObject?)reference ?? dictionary) is not PdfSimpleFont font || font.IsEmbedded)
-        {
-            return null;
-        }
-
-        string name = font.BaseFont ?? "(unnamed)";
-        if (font.Substitute is not { Resolution: { } resolution } substitute)
-        {
-            NotFixed($"the font {name} is not embedded: the document's font resolvers have no program for it (configure PdfOptions.UseStandard14Fonts or a font resolver; rule 6.2.11.4.1-1)");
-            return null;
-        }
-
-        if (substitute.Program is Fonts.Type1.Type1FontProgram)
-        {
-            NotFixed($"the font {name} is not embedded: its program {substitute.Name} is a Type 1 program, whose glyphs the conversion cannot address (rule 6.2.11.4.1-1)");
-            return null;
-        }
-
-        HashSet<byte> shown = _shown.GetValueOrDefault(dictionary) ?? [];
-        var glyphs = new Dictionary<int, int>();
-        var codes = new SortedDictionary<int, int>();
-        var texts = new Dictionary<int, string>();
-        Span<char> buffer = stackalloc char[FontUnicode.MaxLength];
-        for (int code = 0; code < 256; code++)
-        {
-            int glyph = font.GetSubstituteGlyphId((byte)code, out int[]? components);
-            bool usable = glyph > 0 && components is null;
-            if (!usable)
-            {
-                if (shown.Contains((byte)code))
-                {
-                    NotFixed(string.Create(CultureInfo.InvariantCulture, $"the font {name} is not embedded: its program {substitute.Name} has no glyph for the code {code} the text shows (rules 6.2.11.4.1-1, 6.2.11.8-1)"));
-                    return null;
-                }
-
-                continue;
-            }
-
-            if (shown.Count > 0 && !shown.Contains((byte)code))
-            {
-                // The subset holds the glyphs the content shows; a font no content shows (a form's default resources) keeps them all.
-                continue;
-            }
-
-            if (shown.Contains((byte)code) && Math.Abs(font.GetWidth((byte)code) - substitute.GetWidth(glyph)) > PdfAFontGlyphs.WidthTolerance)
-            {
-                NotFixed(string.Create(CultureInfo.InvariantCulture, $"the font {name} is not embedded: its program {substitute.Name} is {substitute.GetWidth(glyph):0.#} units wide for the code {code}, the font {font.GetWidth((byte)code):0.#} (rules 6.2.11.4.1-1, 6.2.11.5-1)"));
-                return null;
-            }
-
-            codes[code] = glyph;
-            int written = font.GetUnicode(new CharacterCode((uint)code, 1, true), buffer, out UnicodeSource source);
-            string text = source is UnicodeSource.Unmapped ? string.Empty : buffer[..written].ToString();
-            if (text.Length > 0 && text.AsSpan().IndexOfAny('\0', '﻿', '￾') < 0)
-            {
-                texts[code] = text;
-            }
-
-            int scalar = texts.TryGetValue(code, out string? mapped) && Rune.TryGetRuneAt(mapped, 0, out Rune rune) && rune.Utf16SequenceLength == mapped.Length
-                ? rune.Value
-                : 0xF0000 + glyph;
-            glyphs.TryAdd(scalar, glyph);
-        }
-
-        if (codes.Count == 0)
-        {
-            NotFixed($"the font {name} is not embedded: its program {substitute.Name} has no glyph for any of its codes (rule 6.2.11.4.1-1)");
-            return null;
-        }
-
-        if (EmbeddedCanvasFont.Embed(_document, resolution, glyphs, out string? problem) is not { } subset)
-        {
-            NotFixed($"the font {name} is not embedded: its program {substitute.Name} cannot be embedded, {problem} (rule 6.2.11.4.1-1)");
-            return null;
-        }
-
-        string cmapName = string.Create(CultureInfo.InvariantCulture, $"Broadside-PdfA-{string.Concat(name.Where(char.IsAsciiLetterOrDigit))}-{++_converted}");
-        var cmapDictionary = new CosDictionary
-        {
-            [KnownNames.Type] = new CosName("CMap"),
-            [new CosName("CMapName")] = new CosName(cmapName),
-            [CompositeFontNames.CidSystemInfo] = new CosDictionary
-            {
-                [CompositeFontNames.Registry] = new CosString("Adobe"u8),
-                [CompositeFontNames.Ordering] = new CosString("Identity"u8),
-                [CompositeFontNames.Supplement] = new CosInteger(0),
-            },
-        };
-        var type0 = new CosDictionary
-        {
-            [KnownNames.Type] = FontNames.Font,
-            [FontNames.Subtype] = FontNames.Type0,
-            [FontNames.BaseFont] = new CosName(name),
-            [FontNames.Encoding] = _document.AddObject(new CosStream(cmapDictionary, CodeCMap(cmapName, codes))),
-            [CompositeFontNames.DescendantFonts] = new CosArray([subset.CidFont]),
-            [ToUnicodeKey] = _document.AddObject(new CosStream(new CosDictionary(), ToUnicode(texts))),
-        };
-        Changed($"the font {name} is embedded as a subset of {substitute.Name} (rule 6.2.11.4.1-1)");
-        return new PendingFont(_document.AddObject(type0), type0, subset);
-    }
-
-    /// <summary>A one-byte CMap (§9.7.5.4, Adobe TN 5014) mapping each code to the CID of its glyph (the glyph id in the program).</summary>
-    private static byte[] CodeCMap(string name, SortedDictionary<int, int> codes)
-    {
-        var text = new StringBuilder();
-        text.Append("%!PS-Adobe-3.0 Resource-CMap\n/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n")
-            .Append("/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> def\n")
-            .Append(CultureInfo.InvariantCulture, $"/CMapName /{name} def\n/CMapType 1 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n");
-        foreach (KeyValuePair<int, int>[] chunk in codes.Chunk(100))
-        {
-            text.Append(CultureInfo.InvariantCulture, $"{chunk.Length} begincidchar\n");
-            foreach ((int code, int glyph) in chunk)
-            {
-                text.Append(CultureInfo.InvariantCulture, $"<{code:X2}> {glyph}\n");
-            }
-
-            text.Append("endcidchar\n");
-        }
-
-        text.Append("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n");
-        return Encoding.ASCII.GetBytes(text.ToString());
-    }
-
-    /// <summary>A ToUnicode CMap (§9.10.3) for one-byte codes.</summary>
-    private static byte[] ToUnicode(Dictionary<int, string> texts)
-    {
-        var text = new StringBuilder();
-        text.Append("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n")
-            .Append("/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n")
-            .Append("1 begincodespacerange\n<00> <FF>\nendcodespacerange\n");
-        foreach (KeyValuePair<int, string>[] chunk in texts.OrderBy(pair => pair.Key).Chunk(100))
-        {
-            text.Append(CultureInfo.InvariantCulture, $"{chunk.Length} beginbfchar\n");
-            foreach ((int code, string mapped) in chunk)
-            {
-                text.Append(CultureInfo.InvariantCulture, $"<{code:X2}> <{System.Convert.ToHexString(Encoding.BigEndianUnicode.GetBytes(mapped))}>\n");
-            }
-
-            text.Append("endbfchar\n");
-        }
-
-        text.Append("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n");
-        return Encoding.ASCII.GetBytes(text.ToString());
     }
 }

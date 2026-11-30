@@ -31,6 +31,13 @@ public sealed class TextQuery
     private static readonly TimeSpan DefaultRegexTimeout = TimeSpan.FromSeconds(2);
 
     private readonly Regex? _regex;
+
+    /// <summary>
+    /// Builds the expression for a combination of options. Set only by <see cref="FromRegex(string)"/> and
+    /// <see cref="FromRegex(Regex)"/>, so the regular expression parser and its engines are reachable only from them: an app that
+    /// searches literal text only (a viewer's search box) trims them away.
+    /// </summary>
+    private readonly Func<string, RegexOptions, TimeSpan, Regex>? _createRegex;
     private TimeSpan _regexTimeout = DefaultRegexTimeout;
     private CompiledRegex? _compiled;
 
@@ -49,6 +56,7 @@ public sealed class TextQuery
         Pattern = pattern;
         IsRegex = true;
         _regex = regex;
+        _createRegex = static (expression, options, timeout) => new Regex(expression, options, timeout);
     }
 
     /// <summary>Gets the literal text, or the regular expression's pattern.</summary>
@@ -201,7 +209,7 @@ public sealed class TextQuery
         options = matchCase ? options & ~RegexOptions.IgnoreCase : options | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
         Regex regex = _regex is not null && _regex.Options == options && _regex.MatchTimeout == timeout
             ? _regex
-            : new Regex(Pattern, options, timeout);
+            : _createRegex!(Pattern, options, timeout);
 
         // Immutable: a thread losing the race keeps its own, an equal copy.
         Volatile.Write(ref _compiled, new CompiledRegex(matchCase, timeout, regex));

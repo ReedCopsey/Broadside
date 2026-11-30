@@ -69,6 +69,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     private readonly AbsoluteLayout _editorLayer = new() { InputTransparent = true, CascadeInputTransparent = false };
     private View _canvas;
     private View? _editorView;
+    private FreeTextEdit? _editorFreeText;
     private IDispatcherTimer? _timer;
     private bool _framePending;
     private long _lastSemantics;
@@ -397,6 +398,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
             _editorView = null;
         }
 
+        _editorFreeText = editor?.FreeText;
         if (editor is null)
         {
             return;
@@ -416,6 +418,11 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         }
 
         AbsoluteLayout.SetLayoutBounds((BindableObject)view, new Rect(x, y, Math.Max(width, 44), Math.Max(height, 28)));
+        if (_editorFreeText is { } freeText && view is Editor box)
+        {
+            box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
         if (!view.IsVisible)
         {
             view.IsVisible = true;
@@ -684,6 +691,18 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         input.MaxLength = editor.MaxLength is int max && max > 0 ? max : int.MaxValue;
         input.BackgroundColor = Colors.White;
         input.TextColor = Colors.Black;
+        if (editor.FreeText is { } freeText && input is Editor box)
+        {
+            // A free text's editor (#752) looks like its appearance: a sans-serif face, the DA color and justification.
+            box.TextColor = Color.FromUint(freeText.TextColor);
+            box.HorizontalTextAlignment = freeText.Justification switch
+            {
+                Broadside.Annotations.PdfTextJustification.Centered => TextAlignment.Center,
+                Broadside.Annotations.PdfTextJustification.Right => TextAlignment.End,
+                _ => TextAlignment.Start,
+            };
+        }
+
         bool committed = false;
 
         // The form filling (#218) holds what is typed and writes it once when the edit ends (focus loss, Enter): filling a field here

@@ -63,6 +63,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     private ColorFilter? _colorFilter;
     private PdfViewAutomationPeer? _peer;
     private FrameworkElement? _editorView;
+    private FreeTextEdit? _editorFreeText;
     private XamlRoot? _xamlRoot;
     private bool _framePending;
     private bool _renderingHooked;
@@ -527,6 +528,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
             _peer?.OnEditorChanged();
         }
 
+        _editorFreeText = editor?.FreeText;
         if (editor is null)
         {
             return;
@@ -554,6 +556,11 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
         Canvas.SetTop(view, y);
         view.Width = Math.Max(width, 44);
         view.Height = Math.Max(height, 28);
+        if (_editorFreeText is { } freeText && view is TextBox box)
+        {
+            box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
         if (view.Visibility != Visibility.Visible)
         {
             view.Visibility = Visibility.Visible;
@@ -599,6 +606,20 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
         input.Padding = new Thickness(2, 0, 2, 0);
         input.MinHeight = 0;
         input.MinWidth = 0;
+        if (editor.FreeText is { } freeText && input is TextBox freeTextBox)
+        {
+            // A free text's editor (#752) looks like its appearance: a sans-serif face, the DA color and justification.
+            uint argb = freeText.TextColor;
+            freeTextBox.FontFamily = new FontFamily("Arial");
+            freeTextBox.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb));
+            freeTextBox.TextAlignment = freeText.Justification switch
+            {
+                Broadside.Annotations.PdfTextJustification.Centered => TextAlignment.Center,
+                Broadside.Annotations.PdfTextJustification.Right => TextAlignment.Right,
+                _ => TextAlignment.Left,
+            };
+        }
+
         void Input(Control source, string value)
         {
             if (ReferenceEquals(_editorView, source))

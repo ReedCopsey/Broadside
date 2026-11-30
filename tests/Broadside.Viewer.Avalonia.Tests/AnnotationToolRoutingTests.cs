@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Broadside.Annotations;
@@ -50,6 +51,65 @@ public sealed class AnnotationToolRoutingTests
             viewer.Click(viewer.ToView(0, 200, 150));
             viewer.Key(Key.Enter);
             Assert.IsType<PdfPolyLineAnnotation>(layer.GetAnnotation(new AnnotationTarget(0, 0)));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    });
+
+    [Fact]
+    public Task A_free_text_opens_the_field_editor_in_place_commits_as_one_step_and_escape_cancels() => Ui.RunAsync(async () =>
+    {
+        string path = Blank();
+        try
+        {
+            using ViewerHarness viewer = await ViewerHarness.OpenAsync(path);
+            AnnotationTools tools = viewer.Viewer.Tools!;
+            AnnotationLayer layer = viewer.Viewer.Annotations!;
+            tools.Active = AnnotationToolKind.FreeText;
+            viewer.Click(viewer.ToView(0, 100, 600));
+            await viewer.SettleAsync();
+            Assert.NotNull(tools.Editing);
+            TextBox editor = Assert.IsType<TextBox>(viewer.Viewer.EditorView);
+            Assert.True(editor.IsVisible);
+            Assert.True(editor.AcceptsReturn);
+            Assert.True(editor.FontSize > 1);
+
+            // Focus leaving the editor commits: one undo takes the box and its text.
+            editor.Text = "Reviewed";
+            viewer.Viewer.Focus();
+            await viewer.SettleAsync();
+            Assert.Null(tools.Editing);
+            Assert.Null(viewer.Viewer.EditorView);
+            Assert.Equal("Reviewed", layer.GetAnnotation(new AnnotationTarget(0, 0)).Contents);
+            viewer.Key(Key.Z, RawInputModifiers.Control);
+            Assert.Equal(0, layer.GetCount(0));
+            viewer.Key(Key.Y, RawInputModifiers.Control);
+            Assert.Equal(1, layer.GetCount(0));
+
+            // A double click edits an existing box when annotation editing is on; Escape keeps its text.
+            viewer.Viewer.AllowAnnotationEditing = true;
+            Point inside = viewer.ToView(0, 150, 580);
+            viewer.Click(inside);
+            viewer.Click(inside);
+            await viewer.SettleAsync();
+            editor = Assert.IsType<TextBox>(viewer.Viewer.EditorView);
+            Assert.False(tools.Editing!.IsNew);
+            editor.Text = "discarded";
+            viewer.Key(Key.Escape);
+            await viewer.SettleAsync();
+            Assert.Null(tools.Editing);
+            Assert.Equal("Reviewed", layer.GetAnnotation(new AnnotationTarget(0, 0)).Contents);
+
+            // Escape on a box just placed, with nothing typed, removes it.
+            tools.Active = AnnotationToolKind.FreeText;
+            viewer.Click(viewer.ToView(0, 100, 300));
+            await viewer.SettleAsync();
+            Assert.Equal(2, layer.GetCount(0));
+            viewer.Key(Key.Escape);
+            await viewer.SettleAsync();
+            Assert.Equal(1, layer.GetCount(0));
         }
         finally
         {

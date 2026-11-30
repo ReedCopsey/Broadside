@@ -66,6 +66,7 @@ internal sealed class ViewerController : IAsyncDisposable
     private AccessibilityBridge? _bridge;
     private FormFilling? _filling;
     private AnnotationTarget? _editorTarget;
+    private FreeTextEdit? _editorFreeText;
     private string _editorShown = string.Empty;
     private bool _fromEditor;
     private bool _showAnnotations = true;
@@ -219,6 +220,7 @@ internal sealed class ViewerController : IAsyncDisposable
         _tools = new AnnotationTools(_annotations, _selection);
         _tools.PreviewChanged += (_, _) => Wake(); // the preview is an overlay over the frame (ADR 0006)
         _tools.Changed += (_, _) => Wake();
+        _tools.EditingChanged += OnToolsEditingChanged; // a free text edit opens the field editor over its box (#752)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };
         _annotations.Accessibility = _bridge;
@@ -513,6 +515,13 @@ internal sealed class ViewerController : IAsyncDisposable
 
         if (TryGetPagePoint(x, y, out PagePoint point))
         {
+            if (clicks == 2 && AllowAnnotationEditing && _tools is { } editTools && _annotations!.HitTest(point) is { } freeText && editTools.BeginEdit(freeText))
+            {
+                // A double click on a free text edits its text in place (#752).
+                Wake();
+                return;
+            }
+
             if (_annotations!.HitTest(point) is { } target
                 && (AllowAnnotationEditing || _annotations.GetRole(target) != AnnotationRole.Annotation)
                 && _annotations.PointerDown(point))
@@ -809,6 +818,9 @@ internal sealed class ViewerController : IAsyncDisposable
             case "Enter" when _tools is { Active: AnnotationToolKind.Polygon or AnnotationToolKind.PolyLine, GesturePage: not null } tools:
                 tools.Finish();
                 return true;
+            case "Escape" when _tools is { Editing: not null } editing:
+                editing.CancelEdit();
+                return true;
             case "Escape" when _tools is { GesturePage: not null } tools:
                 tools.PointerCancel();
                 return true;
@@ -930,6 +942,12 @@ internal sealed class ViewerController : IAsyncDisposable
     public void EditorInput(string value, int caret)
     {
         // The editor already shows the text: the change it raises must not write it back (that would move the caret).
+        if (_editorFreeText is not null)
+        {
+            _tools?.SetEditText(value); // the free text's text, written when the edit ends (#752)
+            return;
+        }
+
         _fromEditor = true;
         try
         {
@@ -969,6 +987,13 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>The native editor lost focus: its edit is written through the form API.</summary>
     public void EditorCommit()
     {
+        if (_editorFreeText is not null)
+        {
+            _tools?.CommitEdit(); // one step of the edit history (#752)
+            Wake();
+            return;
+        }
+
         _filling?.Commit();
         Wake();
     }
@@ -976,6 +1001,19 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>A key in the native editor that the viewer handles: Tab, Enter in a single line, Escape.</summary>
     public bool EditorKey(string key, InputModifiers modifiers)
     {
+        if (_editorFreeText is not null && _tools is { } tools)
+        {
+            // Escape abandons the free text's edit, Tab ends it (#752); Enter is a line break in its text area.
+            bool ended = key switch
+            {
+                "Escape" => tools.CancelEdit(),
+                "Tab" => tools.CommitEdit() || true,
+                _ => false,
+            };
+            Wake();
+            return ended;
+        }
+
         if (_filling is null)
         {
             return false;
@@ -998,6 +1036,34 @@ internal sealed class ViewerController : IAsyncDisposable
         return handled;
     }
 
+    private void OnToolsEditingChanged(object? sender, EventArgs e)
+    {
+        if (_tools?.Editing is { } edit)
+        {
+            // The field editor's text area over the box, styled as its appearance (#752): font size, DA color, justification.
+            _editorTarget = edit.Target;
+            _editorFreeText = edit;
+            _editorShown = string.Empty;
+            ViewerInterop.OpenEditor(Id, 2, edit.Text, 0, [], string.Empty, _annotations!.GetAccessibleName(edit.Target), false);
+            string align = edit.Justification switch
+            {
+                Broadside.Annotations.PdfTextJustification.Centered => "center",
+                Broadside.Annotations.PdfTextJustification.Right => "right",
+                _ => "left",
+            };
+            string color = "#" + (edit.TextColor & 0xFFFFFF).ToString("x6", System.Globalization.CultureInfo.InvariantCulture);
+            ViewerInterop.StyleEditor(Id, edit.FontSize, color, align, edit.Rect.Width, edit.Rect.Height);
+        }
+        else if (_editorFreeText is not null)
+        {
+            _editorFreeText = null;
+            _editorTarget = null;
+            ViewerInterop.CloseEditor(Id);
+        }
+
+        Wake();
+    }
+
     private void OnFillingChanged(object? sender, EventArgs e)
     {
         FormFilling filling = _filling!;
@@ -1006,6 +1072,12 @@ internal sealed class ViewerController : IAsyncDisposable
             FieldEditKind.Text or FieldEditKind.Choice => filling.Target,
             _ => null,
         };
+        if (target is null && _editorFreeText is not null)
+        {
+            Wake(); // the editor shows a free text's edit, not a field's (#752)
+            return;
+        }
+
         string shown = target is null ? string.Empty : filling.Text + "\u0001" + string.Join(',', filling.SelectedOptions);
         if (target == _editorTarget && (target is null || shown == _editorShown || _fromEditor))
         {
@@ -1585,6 +1657,7 @@ internal sealed class ViewerController : IAsyncDisposable
         _placementPointer = null;
         _filling?.Changed -= OnFillingChanged;
         _filling = null;
+        _editorFreeText = null;
         if (_editorTarget is not null)
         {
             _editorTarget = null;

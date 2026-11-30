@@ -253,6 +253,7 @@ internal sealed class ViewerController : IDisposable
         _tools = new AnnotationTools(_annotations, _selection);
         _tools.PreviewChanged += (_, _) => Wake(); // the preview is an overlay over the frame (ADR 0006)
         _tools.Changed += (_, _) => Wake();
+        _tools.EditingChanged += OnToolsEditingChanged; // a free text edit opens the field editor over its box (#752)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
         _filling = new FormFilling(_annotations);
         _filling.Changed += OnFillingChanged;
@@ -617,6 +618,13 @@ internal sealed class ViewerController : IDisposable
 
         if (TryGetPagePoint(x, y, out PagePoint point))
         {
+            if (clicks == 2 && AllowAnnotationEditing && _tools is { } editTools && _annotations!.HitTest(point) is { } freeText && editTools.BeginEdit(freeText))
+            {
+                // A double click on a free text edits its text in place (#752).
+                Wake();
+                return;
+            }
+
             if (_annotations!.HitTest(point) is { } target
                 && (AllowAnnotationEditing || _annotations.GetRole(target) != AnnotationRole.Annotation)
                 && _annotations.PointerDown(point))
@@ -912,6 +920,12 @@ internal sealed class ViewerController : IDisposable
     /// <summary>The native editor's text changed (typing, an input method, a paste): the form filling holds it until the edit ends.</summary>
     public void EditorInput(string text)
     {
+        if (_editor is { Kind: FieldEditorKind.FreeText })
+        {
+            _tools?.SetEditText(text ?? string.Empty);
+            return;
+        }
+
         if (_filling is { } filling && _editor is { } editor && filling.Target == editor.Target)
         {
             filling.SetText(text);
@@ -924,14 +938,36 @@ internal sealed class ViewerController : IDisposable
     /// </summary>
     public bool CommitFieldEdit()
     {
+        if (_editor is { Kind: FieldEditorKind.FreeText })
+        {
+            // The free text's text goes to Contents as one step of the edit history (#752).
+            bool committed = _tools?.CommitEdit() ?? false;
+            Wake();
+            return committed;
+        }
+
         bool done = _filling?.Commit() ?? false;
         Wake();
         return done;
     }
 
+    /// <summary>Abandons the editor's free text edit (Escape): the annotation keeps its text, and a box just placed with nothing typed goes (#752).</summary>
+    public bool CancelFieldEdit()
+    {
+        bool canceled = _editor is { Kind: FieldEditorKind.FreeText } && (_tools?.CancelEdit() ?? false);
+        Wake();
+        return canceled;
+    }
+
     /// <summary>Sets the editor's text and ends the edit (the text a native editor holds when it closes).</summary>
     public bool CommitFieldText(string? text)
     {
+        if (_editor is { Kind: FieldEditorKind.FreeText })
+        {
+            _tools?.SetEditText(text ?? string.Empty);
+            return CommitFieldEdit();
+        }
+
         if (_filling is null || _editor is null || _filling.Target != _editor.Target)
         {
             return false;
@@ -1273,6 +1309,12 @@ internal sealed class ViewerController : IDisposable
         Wake();
     }
 
+    private void OnToolsEditingChanged(object? sender, EventArgs e)
+    {
+        UpdateEditor();
+        Wake();
+    }
+
     private void UpdateEditor()
     {
         FieldEditor? editor = null;
@@ -1295,8 +1337,13 @@ internal sealed class ViewerController : IDisposable
             };
         }
 
+        if (editor is null && _tools?.Editing is { } freeText)
+        {
+            editor = new FieldEditor(freeText.Target, FieldEditorKind.FreeText, freeText.Text, true, false, null, [], -1) { FreeText = freeText };
+        }
+
         // The same field keeps its editor (a committed value does not reopen it).
-        if (editor?.Target == _editor?.Target && (editor is null) == (_editor is null))
+        if (editor?.Target == _editor?.Target && ReferenceEquals(editor?.FreeText, _editor?.FreeText) && (editor is null) == (_editor is null))
         {
             return;
         }
@@ -1308,7 +1355,7 @@ internal sealed class ViewerController : IDisposable
 
     private void PlaceEditor(in Viewport viewport)
     {
-        if (_editor is null || _annotations is null)
+        if (_editor is null || _annotations is null || _annotations.GetCount(_editor.Target.PageIndex) <= _editor.Target.Index)
         {
             return;
         }
@@ -1677,6 +1724,9 @@ internal sealed class ViewerController : IDisposable
                 return true;
             case "Enter" when _tools is { Active: AnnotationToolKind.Polygon or AnnotationToolKind.PolyLine, GesturePage: not null } tools:
                 tools.Finish();
+                return true;
+            case "Escape" when _tools is { Editing: not null } editing:
+                editing.CancelEdit();
                 return true;
             case "Escape" when _tools is { GesturePage: not null } tools:
                 tools.PointerCancel();

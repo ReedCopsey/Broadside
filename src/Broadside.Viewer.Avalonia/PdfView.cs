@@ -60,6 +60,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     private readonly HashSet<long> _pointers = [];
     private PdfViewAutomationPeer? _peer;
     private Control? _editorView;
+    private FreeTextEdit? _editorFreeText;
     private Rect _editorBounds;
     private bool _frameRequested;
     private int _openGeneration;
@@ -668,6 +669,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
             _editorView = null;
         }
 
+        _editorFreeText = editor?.FreeText;
         if (editor is not null)
         {
             Control view = editor switch
@@ -693,6 +695,11 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         }
 
         _editorBounds = new Rect(x, y, Math.Max(width, 44), Math.Max(height, 24));
+        if (_editorFreeText is { } freeText && view is TextBox box)
+        {
+            box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
         InvalidateArrange();
         if (!view.IsVisible)
         {
@@ -716,6 +723,20 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
             MinHeight = 0,
             VerticalContentAlignment = VerticalAlignment.Center,
         };
+        if (editor.FreeText is { } freeText)
+        {
+            // A free text's editor (#752) looks like its appearance: Helvetica's sans-serif stand-in, the DA color and justification.
+            input.FontFamily = new FontFamily("Helvetica, Arial, sans-serif");
+            input.Foreground = new SolidColorBrush(Color.FromUInt32(freeText.TextColor));
+            input.VerticalContentAlignment = VerticalAlignment.Top;
+            input.TextAlignment = freeText.Justification switch
+            {
+                Broadside.Annotations.PdfTextJustification.Centered => TextAlignment.Center,
+                Broadside.Annotations.PdfTextJustification.Right => TextAlignment.Right,
+                _ => TextAlignment.Left,
+            };
+        }
+
         bool closed = false;
         void Close(bool commit)
         {

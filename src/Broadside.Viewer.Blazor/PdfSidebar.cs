@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Broadside.Annotations;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
@@ -166,14 +167,37 @@ public sealed class PdfLayersPanel : ComponentBase, IDisposable
     protected override void BuildRenderTree(RenderTreeBuilder builder) => SidebarMarkup.Layers(builder, this, _binding);
 }
 
-/// <summary>Every annotation and comment, page by page, with author, text and replies; a click selects it and shows it.</summary>
-/// <remarks>ISO 32000-2 §12.5 and §12.5.6.2. Bind with <see cref="Viewer"/>, or lay out another control's <see cref="Model"/>.</remarks>
+/// <summary>
+/// Every annotation and comment, page by page, as threads with author, text, replies and review state; a click selects it and shows
+/// it. The thread of the annotation selected in the view opens under it with its replies, the review states and a reply box (#666).
+/// </summary>
+/// <remarks>ISO 32000-2 §12.5, §12.5.6.2 and §12.5.6.3. Bind with <see cref="Viewer"/>, or lay out another control's <see cref="Model"/>.</remarks>
 public sealed class PdfAnnotationsPanel : ComponentBase, IDisposable
 {
     private readonly PanelBinding _binding;
+    private readonly CommentPanelState _comments;
 
     /// <summary>Creates the panel.</summary>
-    public PdfAnnotationsPanel() => _binding = new PanelBinding(SidebarPanels.Annotations, () => InvokeAsync(StateHasChanged));
+    public PdfAnnotationsPanel()
+    {
+        _binding = new PanelBinding(SidebarPanels.Annotations, () => InvokeAsync(StateHasChanged));
+        _comments = new CommentPanelState(() => InvokeAsync(StateHasChanged));
+    }
+
+    /// <summary>
+    /// Gets or sets the user's name, written as the author (<c>T</c>) of the replies and review states they add; <see langword="null"/>
+    /// (the default) writes none. The viewer never guesses it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172.</remarks>
+    [Parameter]
+    public string? CommentAuthor { get; set; }
+
+    /// <summary>Gets the number of comment threads listed: the annotations that are no reply, review state or group member of another.</summary>
+    public int ThreadCount => _comments.ThreadCount;
+
+    /// <summary>Gets the thread open under its annotation (the one selected in the view), or <see langword="null"/>.</summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2 and §12.5.6.3.</remarks>
+    public CommentThread? OpenThread => _comments.Thread;
 
     /// <summary>Gets or sets the viewer the panel follows with a model of its own.</summary>
     [Parameter]
@@ -187,13 +211,21 @@ public sealed class PdfAnnotationsPanel : ComponentBase, IDisposable
     public ViewerSidebar? Sidebar => _binding.Sidebar;
 
     /// <summary>Unbinds the panel.</summary>
-    public void Dispose() => _binding.Dispose();
+    public void Dispose()
+    {
+        _comments.Watch(null);
+        _binding.Dispose();
+    }
 
     /// <inheritdoc/>
     protected override void OnParametersSet() => _binding.Set(Viewer, Model);
 
     /// <inheritdoc/>
-    protected override void BuildRenderTree(RenderTreeBuilder builder) => SidebarMarkup.Annotations(builder, this, _binding);
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        _comments.Author = CommentAuthor;
+        SidebarMarkup.Annotations(builder, this, _binding, _comments);
+    }
 }
 
 /// <summary>
@@ -248,6 +280,14 @@ public sealed class PdfSidebar : ComponentBase, IDisposable
     /// <summary>Gets or sets CSS classes added to the sidebar element (<c>.bs-sidebar</c>).</summary>
     [Parameter]
     public string? Class { get; set; }
+
+    /// <summary>
+    /// Gets or sets the user's name, written as the author (<c>T</c>) of the replies and review states they add in the comments tab;
+    /// <see langword="null"/> (the default) writes none. The viewer never guesses it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172.</remarks>
+    [Parameter]
+    public string? CommentAuthor { get; set; }
 
     /// <summary>Gets the model the panels lay out, or <see langword="null"/> without a viewer.</summary>
     public ViewerSidebar? Sidebar => _sidebar;
@@ -312,7 +352,10 @@ public sealed class PdfSidebar : ComponentBase, IDisposable
                 Child<PdfLayersPanel>(builder);
                 break;
             case SidebarPanels.Annotations:
-                Child<PdfAnnotationsPanel>(builder);
+                builder.OpenComponent<PdfAnnotationsPanel>(0);
+                builder.AddComponentParameter(1, nameof(PdfAnnotationsPanel.Model), _sidebar);
+                builder.AddComponentParameter(2, nameof(PdfAnnotationsPanel.CommentAuthor), CommentAuthor);
+                builder.CloseComponent();
                 break;
             default:
                 Child<PdfThumbnailsPanel>(builder);
@@ -731,23 +774,34 @@ internal static class SidebarMarkup
         builder.CloseElement();
     }
 
-    public static void Annotations(RenderTreeBuilder builder, object receiver, PanelBinding binding)
+    public static void Annotations(RenderTreeBuilder builder, object receiver, PanelBinding binding, CommentPanelState comments)
     {
         Open(builder, binding, "annotations");
+        comments.ThreadCount = 0;
+        comments.Thread = null;
         if (binding.Sidebar is { Session: not null, Annotations: null })
         {
+            comments.Watch(null);
             Hint(builder, binding.Text("sidebar.annotations.unavailable"));
         }
         else if (Status(builder, binding, binding.Sidebar?.Annotations, "sidebar.annotations.error") is { Annotations: { } annotations } sidebar)
         {
+            AnnotationLayer layer = annotations.Layer;
+            comments.Watch(layer);
             if (annotations.Items.Count == 0)
             {
                 Hint(builder, annotations.IsComplete ? binding.Text("sidebar.annotations.empty") : binding.Text("sidebar.reading"));
             }
 
+            AnnotationTarget? open = layer.Selected is { } selected ? CommentThread.FindRoot(layer, selected) : null;
             int page = -1;
             foreach (AnnotationListItem item in annotations.Items)
             {
+                if (!CommentThread.IsRoot(layer.GetAnnotation(item.Target)))
+                {
+                    continue; // shown inside its thread
+                }
+
                 if (item.Target.PageIndex != page)
                 {
                     page = item.Target.PageIndex;
@@ -757,18 +811,101 @@ internal static class SidebarMarkup
                     builder.CloseElement();
                 }
 
+                comments.ThreadCount++;
+                CommentThread thread = CommentThread.Read(layer, item.Target, comments.Author);
+                bool isOpen = item.Target == open;
                 builder.OpenElement(12, "button");
                 builder.SetKey(item.Target);
                 builder.AddAttribute(13, "type", "button");
-                builder.AddAttribute(14, "data-annotation", string.Create(CultureInfo.InvariantCulture, $"{item.Target.PageIndex}:{item.Target.Index}"));
-                builder.AddAttribute(15, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.Reveal(item)));
-                builder.AddContent(16, SidebarText.Describe(item, binding));
+                builder.AddAttribute(14, "data-annotation", Key(item.Target));
+                builder.AddAttribute(15, "aria-expanded", isOpen ? "true" : "false");
+                builder.AddAttribute(16, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => sidebar.Reveal(item)));
+                builder.AddContent(17, CommentText.Describe(binding, item, thread));
                 builder.CloseElement();
+                if (isOpen)
+                {
+                    comments.Thread = thread;
+                    Thread(builder, receiver, binding, comments, new CommentEditing(layer, comments.Author), thread);
+                }
             }
         }
 
         builder.CloseElement();
     }
+
+    // The open thread: its replies (the user's own with Delete), the review states as toggle buttons and a reply form.
+    private static void Thread(RenderTreeBuilder builder, object receiver, PanelBinding binding, CommentPanelState comments, CommentEditing editing, CommentThread thread)
+    {
+        builder.OpenRegion(20);
+        builder.OpenElement(0, "div");
+        builder.SetKey("thread-" + Key(thread.Root));
+        builder.AddAttribute(1, "role", "group");
+        builder.AddAttribute(2, "aria-label", binding.Text("comments.thread.name"));
+        builder.AddAttribute(3, "data-thread", Key(thread.Root));
+        builder.AddAttribute(4, "style", "padding-inline-start:1em;display:flex;flex-direction:column;gap:2px");
+        int key = 0;
+        foreach (CommentItem reply in thread.Items.Skip(1))
+        {
+            builder.OpenElement(5, "div");
+            builder.SetKey(key++);
+            builder.AddAttribute(6, "data-comment-reply", true);
+            builder.AddContent(7, CommentText.Describe(binding, reply));
+            if (reply.IsMine)
+            {
+                Button(builder, 8, receiver, CommentText.DeleteButton(binding), "delete-reply", CommentText.DeleteName(binding, reply), () =>
+                {
+                    editing.Delete(reply);
+                    return Task.CompletedTask;
+                });
+            }
+
+            builder.CloseElement();
+        }
+
+        builder.OpenElement(9, "div");
+        builder.AddAttribute(10, "role", "group");
+        builder.AddAttribute(11, "aria-label", CommentText.ReviewHeading(binding));
+        foreach (string state in CommentText.ReviewRows.SelectMany(row => row))
+        {
+            builder.OpenElement(12, "button");
+            builder.SetKey(state);
+            builder.AddAttribute(13, "type", "button");
+            builder.AddAttribute(14, "data-review-state", state);
+            builder.AddAttribute(15, "aria-pressed", thread.ReviewState == state ? "true" : "false");
+            builder.AddAttribute(16, "aria-label", CommentText.StateActionName(binding, state));
+            builder.AddAttribute(17, "onclick", EventCallback.Factory.Create<MouseEventArgs>(receiver, () => editing.SetReviewState(thread.Root, state)));
+            builder.AddContent(18, CommentText.StateName(binding, state));
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+        builder.OpenElement(19, "form");
+        builder.AddAttribute(20, "onsubmit", EventCallback.Factory.Create(receiver, () =>
+        {
+            if (!string.IsNullOrWhiteSpace(comments.ReplyText) && editing.Reply(thread.Root, comments.ReplyText) is not null)
+            {
+                comments.ReplyText = string.Empty;
+            }
+        }));
+        builder.AddEventPreventDefaultAttribute(21, "onsubmit", true);
+        builder.OpenElement(22, "input");
+        builder.AddAttribute(23, "type", "text");
+        builder.AddAttribute(24, "aria-label", CommentText.ReplyPlaceholder(binding));
+        builder.AddAttribute(25, "placeholder", CommentText.ReplyPlaceholder(binding));
+        builder.AddAttribute(26, "value", comments.ReplyText);
+        builder.AddAttribute(27, "data-comment-reply-box", true);
+        builder.AddAttribute(28, "onchange", EventCallback.Factory.Create<ChangeEventArgs>(receiver, e => comments.ReplyText = e.Value as string ?? string.Empty));
+        builder.CloseElement();
+        builder.OpenElement(29, "button");
+        builder.AddAttribute(30, "type", "submit");
+        builder.AddContent(31, CommentText.ReplyButton(binding));
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.CloseRegion();
+    }
+
+    private static string Key(AnnotationTarget target) => string.Create(CultureInfo.InvariantCulture, $"{target.PageIndex}:{target.Index}");
 
     private static void Open(RenderTreeBuilder builder, PanelBinding binding, string panel)
     {
@@ -881,4 +1018,100 @@ internal static class SidebarText
             }
         }
     }
+}
+
+/// <summary>The comments panel's state between renders: the user's name, the reply being typed, and the layer whose selection opens a thread.</summary>
+internal sealed class CommentPanelState(Func<Task> redraw)
+{
+    private AnnotationLayer? _layer;
+    private AnnotationTarget? _selected;
+
+    public string? Author { get; set; }
+
+    public string ReplyText { get; set; } = string.Empty;
+
+    public int ThreadCount { get; set; }
+
+    public CommentThread? Thread { get; set; }
+
+    /// <summary>Follows a layer's selection (the layer raises Changed for it too): a newly selected annotation opens its thread.</summary>
+    public void Watch(AnnotationLayer? layer)
+    {
+        _selected = layer?.Selected;
+        if (ReferenceEquals(layer, _layer))
+        {
+            return;
+        }
+
+        _layer?.Changed -= OnChanged;
+        _layer = layer;
+        _layer?.Changed += OnChanged;
+    }
+
+    private void OnChanged(object? sender, EventArgs e)
+    {
+        if (_layer is { } layer && layer.Selected != _selected)
+        {
+            _selected = layer.Selected;
+            ReplyText = string.Empty;
+            _ = redraw();
+        }
+    }
+}
+
+/// <summary>The comment threads' texts (#666), in one place for localization.</summary>
+internal static class CommentText
+{
+    /// <summary>The review states the panel offers (ISO 32000-2 §12.5.6.3, Table 174), in two rows.</summary>
+    public static readonly string[][] ReviewRows =
+    [
+        [PdfAnnotationStates.Accepted, PdfAnnotationStates.Rejected, PdfAnnotationStates.Completed],
+        [PdfAnnotationStates.Cancelled, PdfAnnotationStates.None],
+    ];
+
+    public static string ReplyPlaceholder(PanelBinding strings) => Text(strings, "comments.reply.placeholder");
+
+    public static string ReplyButton(PanelBinding strings) => Text(strings, "comments.reply");
+
+    public static string DeleteButton(PanelBinding strings) => Text(strings, "common.delete");
+
+    public static string ReviewHeading(PanelBinding strings) => Text(strings, "comments.review");
+
+    /// <summary>A state as the user reads it (#665 keys <c>comments.state.*</c>): the specification's names, with Cancelled spelled Canceled.</summary>
+    public static string StateName(PanelBinding strings, string state) =>
+        Text(strings, "comments.state." + state.ToLowerInvariant()) is var text && text.StartsWith("comments.state.", StringComparison.Ordinal) ? state : text;
+
+    public static string StateActionName(PanelBinding strings, string state) => Text(strings, "comments.state.set.name", StateName(strings, state));
+
+    public static string DeleteName(PanelBinding strings, CommentItem reply) =>
+        reply.Text is { Length: > 0 } text ? Text(strings, "comments.reply.delete.withText.name", text) : Text(strings, "comments.reply.delete.name");
+
+    /// <summary>A thread's root: author, kind and text, reply count and review state.</summary>
+    public static string Describe(PanelBinding strings, AnnotationListItem item, CommentThread thread)
+    {
+        string text = string.IsNullOrEmpty(item.Text) ? item.Kind : Text(strings, "sidebar.annotation.withText", item.Kind, item.Text);
+        if (item.Author is { } author)
+        {
+            text = Text(strings, "sidebar.annotation.withAuthor", author, text);
+        }
+
+        int replies = thread.Items.Count - 1;
+        if (replies > 0)
+        {
+            text += " " + Text(strings, replies == 1 ? "sidebar.annotation.replies.one" : "sidebar.annotation.replies.other", replies);
+        }
+
+        if (thread.ReviewState is { } state)
+        {
+            text += " " + Text(strings, "comments.thread.state", StateName(strings, state));
+        }
+
+        return text;
+    }
+
+    /// <summary>A reply: its author and text.</summary>
+    public static string Describe(PanelBinding strings, CommentItem reply) =>
+        reply.Author is { } author ? Text(strings, "comments.reply.withAuthor", author, reply.Text ?? string.Empty) : reply.Text ?? string.Empty;
+
+    private static string Text(PanelBinding strings, string key, params ReadOnlySpan<object?> arguments) => strings.Text(key, arguments);
 }

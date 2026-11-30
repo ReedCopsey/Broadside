@@ -245,6 +245,48 @@
   <data name="annotationsPanel.text" xml:space="preserve">
     <value>Text</value>
   </data>
+  <data name="comments.reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="comments.reply.delete.name" xml:space="preserve">
+    <value>Delete reply</value>
+  </data>
+  <data name="comments.reply.delete.withText.name" xml:space="preserve">
+    <value>Delete reply: {0}</value>
+  </data>
+  <data name="comments.reply.placeholder" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="comments.reply.withAuthor" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="comments.review" xml:space="preserve">
+    <value>Review status</value>
+  </data>
+  <data name="comments.state.accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="comments.state.cancelled" xml:space="preserve">
+    <value>Canceled</value>
+  </data>
+  <data name="comments.state.completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="comments.state.none" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="comments.state.rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="comments.state.set.name" xml:space="preserve">
+    <value>Set review status to {0}</value>
+  </data>
+  <data name="comments.thread.name" xml:space="preserve">
+    <value>Thread</value>
+  </data>
+  <data name="comments.thread.state" xml:space="preserve">
+    <value>[{0}]</value>
+  </data>
   <data name="common.apply" xml:space="preserve">
     <value>Apply</value>
   </data>
@@ -350,11 +392,17 @@
   <data name="history.deletePages" xml:space="preserve">
     <value>Delete pages</value>
   </data>
+  <data name="history.deleteReply" xml:space="preserve">
+    <value>Delete reply</value>
+  </data>
   <data name="history.drawInk" xml:space="preserve">
     <value>Draw ink</value>
   </data>
   <data name="history.editAnnotation" xml:space="preserve">
     <value>Edit annotation</value>
+  </data>
+  <data name="history.editComment" xml:space="preserve">
+    <value>Edit comment</value>
   </data>
   <data name="history.editField" xml:space="preserve">
     <value>Edit field</value>
@@ -383,6 +431,9 @@
   <data name="history.movePages" xml:space="preserve">
     <value>Move pages</value>
   </data>
+  <data name="history.reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
   <data name="history.resetForm" xml:space="preserve">
     <value>Reset form</value>
   </data>
@@ -391,6 +442,9 @@
   </data>
   <data name="history.rotatePages" xml:space="preserve">
     <value>Rotate pages</value>
+  </data>
+  <data name="history.setReviewState" xml:space="preserve">
+    <value>Set review state</value>
   </data>
   <data name="history.squiggly" xml:space="preserve">
     <value>Squiggly underline</value>

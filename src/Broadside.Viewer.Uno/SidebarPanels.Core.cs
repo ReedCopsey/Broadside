@@ -1,5 +1,6 @@
 // The side panels' logic over the core's ViewerSidebar (#636), written against SidebarKit so that every XAML shell shares it: the
 // Avalonia, WPF, WinUI and Uno copies differ only in this header (the element type and the namespace) and in SidebarKit.
+using Broadside.Annotations;
 using UiElement = Microsoft.UI.Xaml.FrameworkElement;
 
 namespace Broadside.Viewer.Uno;
@@ -381,43 +382,142 @@ internal sealed class LayersCore : SidebarPanelCore
     }
 }
 
-/// <summary>Every annotation and comment by page, with author and replies; a click selects it and shows it.</summary>
+/// <summary>
+/// Every annotation and comment by page as threads (#666): each thread's root with its author, text, reply count and review state; a
+/// click selects it and shows it. The thread of the annotation selected in the view opens under it: its replies, a reply box and the
+/// review states.
+/// </summary>
 internal sealed class AnnotationsCore : SidebarPanelCore
 {
+    private AnnotationLayer? _layer;
+    private AnnotationTarget? _selected;
+    private string? _author;
+
     public override SidebarPanels Panel => SidebarPanels.Annotations;
 
     public int Count => Sidebar?.Annotations?.Items.Count ?? 0;
 
+    /// <summary>The number of threads listed: the annotations that are no reply, state or group member of another.</summary>
+    public int ThreadCount { get; private set; }
+
+    /// <summary>The open thread: the one of the annotation selected in the view.</summary>
+    public CommentThread? Thread { get; private set; }
+
+    /// <summary>The user's name, written as the author of their replies and states; <see langword="null"/> writes none.</summary>
+    public string? Author
+    {
+        get => _author;
+        set
+        {
+            _author = value;
+            Render();
+        }
+    }
+
+    /// <summary>Replies to the open thread, as its reply box does.</summary>
+    public bool Reply(string text) =>
+        !string.IsNullOrWhiteSpace(text) && Thread is { } thread && Editing() is { } editing && editing.Reply(thread.Root, text) is not null;
+
+    /// <summary>Sets the user's review state of the open thread, as its state buttons do.</summary>
+    public bool SetState(string state) => Thread is { } thread && Editing() is { } editing && editing.SetReviewState(thread.Root, state) is not null;
+
+    protected override void Unbound(ViewerSidebar sidebar) => Watch(null);
+
     protected override void Render()
     {
         List.Clear();
+        Thread = null;
+        ThreadCount = 0;
         if (Sidebar is { Session: not null, Annotations: null })
         {
+            Watch(null);
             List.Add(SidebarKit.Text(Text("sidebar.annotations.unavailable"), SidebarTextStyle.Hint, automationId: "sidebar-status"));
             return;
         }
 
         if (Missing(Sidebar?.Annotations, "sidebar.annotations.error") || Sidebar is not { Annotations: { } annotations } sidebar)
         {
+            Watch(null);
             return;
         }
 
+        AnnotationLayer layer = annotations.Layer;
+        Watch(layer);
+        _selected = layer.Selected;
         if (annotations.Items.Count == 0)
         {
             List.Add(SidebarKit.Text(annotations.IsComplete ? Text("sidebar.annotations.empty") : Text("sidebar.reading"), SidebarTextStyle.Hint, automationId: "sidebar-status"));
             return;
         }
 
+        AnnotationTarget? open = _selected is { } selected ? CommentThread.FindRoot(layer, selected) : null;
         int page = -1;
         foreach (AnnotationListItem item in annotations.Items)
         {
+            if (!CommentThread.IsRoot(layer.GetAnnotation(item.Target)))
+            {
+                continue; // shown inside its thread
+            }
+
             if (item.Target.PageIndex != page)
             {
                 page = item.Target.PageIndex;
                 List.Add(SidebarKit.Text(Text("sidebar.pageHeading", sidebar.GetPageLabel(page)), SidebarTextStyle.Heading));
             }
 
-            List.Add(SidebarKit.Button(SidebarText.Describe(item, sidebar.Viewer), "annotation-item", () => sidebar.Reveal(item)));
+            ThreadCount++;
+            CommentThread thread = CommentThread.Read(layer, item.Target, _author);
+            bool isOpen = item.Target == open;
+            List.Add(SidebarKit.Button(CommentText.Describe(sidebar.Viewer, item, thread), "annotation-item", () => sidebar.Reveal(item), selected: isOpen));
+            if (isOpen)
+            {
+                Thread = thread;
+                AddThread(sidebar.Viewer, new CommentEditing(layer, _author), thread);
+            }
+        }
+    }
+
+    private void AddThread(IDocumentViewer viewer, CommentEditing editing, CommentThread thread)
+    {
+        foreach (CommentItem reply in thread.Items.Skip(1))
+        {
+            List.Add(SidebarKit.Text(CommentText.Describe(viewer, reply), indent: 16, automationId: "comment-reply"));
+            if (reply.IsMine)
+            {
+                List.Add(SidebarKit.Row(16, SidebarKit.Button(CommentText.DeleteButton(viewer), "comment-delete", () => editing.Delete(reply), CommentText.DeleteName(viewer, reply), small: true)));
+            }
+        }
+
+        List.Add(SidebarKit.Text(CommentText.ReviewHeading(viewer), SidebarTextStyle.Label, 16));
+        foreach (string[] row in CommentText.ReviewRows)
+        {
+            List.Add(SidebarKit.Row(16, [.. row.Select(state => SidebarKit.Button(
+                CommentText.StateName(viewer, state), "comment-state-" + state.ToLowerInvariant(), () => SetState(state), CommentText.StateActionName(viewer, state), selected: thread.ReviewState == state, small: true))]));
+        }
+
+        List.Add(SidebarKit.QueryBox("comment-reply-box", CommentText.ReplyPlaceholder(viewer), text => Reply(text), CommentText.ReplyButton(viewer)).Element);
+    }
+
+    private CommentEditing? Editing() => Sidebar?.Annotations?.Layer is { } layer ? new CommentEditing(layer, _author) : null;
+
+    // The layer raises Changed for selection too: open the newly selected annotation's thread.
+    private void Watch(AnnotationLayer? layer)
+    {
+        if (ReferenceEquals(layer, _layer))
+        {
+            return;
+        }
+
+        _layer?.Changed -= OnLayerChanged;
+        _layer = layer;
+        _layer?.Changed += OnLayerChanged;
+    }
+
+    private void OnLayerChanged(object? sender, EventArgs e)
+    {
+        if (_layer is { } layer && layer.Selected != _selected)
+        {
+            Render();
         }
     }
 }
@@ -451,6 +551,8 @@ internal sealed class SidebarCore
     public SidebarPanelCore[] Panels { get; }
 
     public ViewerSidebar? Sidebar => _sidebar;
+
+    public AnnotationsCore Annotations => (AnnotationsCore)Panels[^1];
 
     public SidebarPanels Selected
     {
@@ -561,4 +663,62 @@ internal enum SidebarTextStyle
     Heading,
     Hint,
     Label,
+}
+
+/// <summary>The comment threads' texts (#666), in one place for localization.</summary>
+internal static class CommentText
+{
+    /// <summary>The review states the panel offers (ISO 32000-2 §12.5.6.3, Table 174), in two rows.</summary>
+    public static readonly string[][] ReviewRows =
+    [
+        [PdfAnnotationStates.Accepted, PdfAnnotationStates.Rejected, PdfAnnotationStates.Completed],
+        [PdfAnnotationStates.Cancelled, PdfAnnotationStates.None],
+    ];
+
+    public static string ReplyPlaceholder(IDocumentViewer? viewer) => Text(viewer, "comments.reply.placeholder");
+
+    public static string ReplyButton(IDocumentViewer? viewer) => Text(viewer, "comments.reply");
+
+    public static string DeleteButton(IDocumentViewer? viewer) => Text(viewer, "common.delete");
+
+    public static string ReviewHeading(IDocumentViewer? viewer) => Text(viewer, "comments.review");
+
+    /// <summary>A state as the user reads it (#665 keys <c>comments.state.*</c>): the specification's names, with Cancelled spelled Canceled.</summary>
+    public static string StateName(IDocumentViewer? viewer, string state) =>
+        Text(viewer, "comments.state." + state.ToLowerInvariant()) is var text && text.StartsWith("comments.state.", StringComparison.Ordinal) ? state : text;
+
+    public static string StateActionName(IDocumentViewer? viewer, string state) => Text(viewer, "comments.state.set.name", StateName(viewer, state));
+
+    public static string DeleteName(IDocumentViewer? viewer, CommentItem reply) =>
+        reply.Text is { Length: > 0 } text ? Text(viewer, "comments.reply.delete.withText.name", text) : Text(viewer, "comments.reply.delete.name");
+
+    /// <summary>A thread's root: author, kind and text, reply count and review state.</summary>
+    public static string Describe(IDocumentViewer? viewer, AnnotationListItem item, CommentThread thread)
+    {
+        string text = string.IsNullOrEmpty(item.Text) ? item.Kind : Text(viewer, "sidebar.annotation.withText", item.Kind, item.Text);
+        if (item.Author is { } author)
+        {
+            text = Text(viewer, "sidebar.annotation.withAuthor", author, text);
+        }
+
+        int replies = thread.Items.Count - 1;
+        if (replies > 0)
+        {
+            text += " " + Text(viewer, replies == 1 ? "sidebar.annotation.replies.one" : "sidebar.annotation.replies.other", replies);
+        }
+
+        if (thread.ReviewState is { } state)
+        {
+            text += " " + Text(viewer, "comments.thread.state", StateName(viewer, state));
+        }
+
+        return text;
+    }
+
+    /// <summary>A reply: its author and text.</summary>
+    public static string Describe(IDocumentViewer? viewer, CommentItem reply) =>
+        reply.Author is { } author ? Text(viewer, "comments.reply.withAuthor", author, reply.Text ?? string.Empty) : reply.Text ?? string.Empty;
+
+    private static string Text(IDocumentViewer? viewer, string key, params ReadOnlySpan<object?> arguments) =>
+        viewer is not null ? viewer.GetText(key, arguments) : ViewerStrings.Resolve(null, key, null, arguments);
 }

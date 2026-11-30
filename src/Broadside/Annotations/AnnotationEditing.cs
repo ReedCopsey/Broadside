@@ -246,6 +246,18 @@ internal static class AnnotationEditing
         dictionary[AnnotationNames.Name] = Note;
     }
 
+    /// <summary>
+    /// Sets a new markup annotation's <c>CreationDate</c> and <c>M</c> to the document clock's time (§7.9.4), with the apostrophe
+    /// after the offset minutes before PDF 2.0.
+    /// </summary>
+    public static void SetDates(PdfDocument document, CosDictionary dictionary)
+    {
+        string now = MetadataDate.FromInstant(document.TimeProvider.GetLocalNow()).ToPdfDate(terminatingApostrophe: document.Version < new PdfVersion(2, 0));
+        var date = new CosString(System.Text.Encoding.ASCII.GetBytes(now));
+        dictionary[AnnotationNames.CreationDate] = date;
+        dictionary[AnnotationNames.M] = new CosString(System.Text.Encoding.ASCII.GetBytes(now));
+    }
+
     public static void FillUriLink(CosDictionary dictionary, Uri target)
     {
         ArgumentNullException.ThrowIfNull(target);

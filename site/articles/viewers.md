@@ -165,6 +165,27 @@ session.OptionalContentState = layers.GetDefaultStates().With(layers.Groups[0], 
 
 Each control's full API (state and error events, layout options, selection, search and the rest) is in the [API reference](../api/readme.md).
 
+### Comments and review
+
+The comments panel lists annotations as threads. Replies (markup annotations whose `IRT` names another on the same page) and review states sit inside the thread of the annotation they answer, so only the roots are listed, each with its reply count and its latest review state in brackets. Selecting an annotation, in the panel or on the page, opens its thread under it: the replies in the order they were written, the review status buttons (Accepted, Rejected, Completed, Canceled, None) and a reply box. The user's own replies have a Delete button. Every reply, state and delete is one step in the view's `EditHistory`, so Ctrl+Z undoes it.
+
+The viewer never guesses who the user is. Set `CommentAuthor` on `PdfSidebar` or `PdfAnnotationsPanel` and it is written as the author (`T`) of the replies and states the user adds; without it, none is written.
+
+```xml
+<viewer:PdfSidebar Viewer="{Binding ElementName=View}" CommentAuthor="Ann" />
+```
+
+The models are in `Broadside.Viewer` for apps with their own UI. `CommentThread.Read` reads a thread from the live annotations: `Items` (the root, then the replies by creation date), `ReviewState` (the latest Review state across reviewers) and `StatesByAuthor`. `CommentEditing` replies, sets a state, edits a comment's text and deletes a reply through the layer:
+
+```csharp
+var comments = new CommentEditing(view.Annotations!, author: "Ann");
+comments.SetReviewState(target, PdfAnnotationStates.Accepted);
+comments.Reply(target, "Fixed in the next draft.");
+CommentThread thread = comments.Read(target);
+```
+
+The library writes the same entries without a viewer: `PdfPage.AddReply` adds a reply as a text annotation in reply to its parent, at the parent's rectangle with its icon hidden (`NoView`), and `PdfPage.AddState` adds a state (`State` and `StateModel`, Marked or Review) for the author in the options' `Title`. Both need PDF 1.5, and a save raises an older document. Deleting a thread's root removes its replies and states with it. A reply on another page or in an `IRT` cycle shows as an annotation of its own page, with the reader's diagnostics, and rich text (`RC`) shows as plain text; editing a comment's text writes `Contents` and removes `RC`.
+
 ## Undo and redo
 
 Every view keeps an undo history of the edits made through it: annotations added, edited, moved (a drag is one step) or deleted through its `AnnotationLayer`, and form field values committed, toggled or reset. Ctrl+Z (Cmd+Z on Apple platforms) undoes the latest edit; Ctrl+Y and Ctrl+Shift+Z redo it. Typing in a field that is not yet committed is abandoned by the first undo. The history is the `EditHistory` on the view's `Annotations.History` (which `FormFilling.History` reads too), and a toolbar shows Undo and Redo buttons when you add `ViewerCommandIds.Editing` to its items:

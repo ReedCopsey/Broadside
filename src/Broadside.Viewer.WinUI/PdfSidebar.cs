@@ -221,9 +221,9 @@ public sealed partial class PdfLayersPanel : UserControl, IDisposable
 }
 
 /// <summary>
-/// Every annotation and comment of the viewer's document, page by page, with its author, text and reply count (<see cref="AnnotationList"/>); a click selects it and shows it.
+/// Every annotation and comment of the viewer's document, page by page, as threads with author, text, reply count and review state (<see cref="AnnotationList"/>, <see cref="CommentThread"/>); a click selects it and shows it. The thread of the annotation selected in the view opens under it with its replies, the review states and a reply box (<see cref="CommentEditing"/>).
 /// </summary>
-/// <remarks>ISO 32000-2 §12.5 (annotations) and §12.5.6.2 (markup annotations). The logic is the viewer core's <see cref="ViewerSidebar"/>; <see cref="PdfSidebar"/> shows this panel as one of its tabs.</remarks>
+/// <remarks>ISO 32000-2 §12.5 (annotations), §12.5.6.2 (markup annotations) and §12.5.6.3 (annotation states). The logic is the viewer core's <see cref="ViewerSidebar"/>; <see cref="PdfSidebar"/> shows this panel as one of its tabs.</remarks>
 public sealed partial class PdfAnnotationsPanel : UserControl, IDisposable
 {
     /// <summary>The <see cref="Viewer"/> property.</summary>
@@ -250,6 +250,24 @@ public sealed partial class PdfAnnotationsPanel : UserControl, IDisposable
 
     /// <summary>Gets the number of annotations listed.</summary>
     public int Count => _core.Count;
+
+    /// <summary>Gets the number of comment threads listed: the annotations that are no reply, review state or group member of another.</summary>
+    public int ThreadCount => _core.ThreadCount;
+
+    /// <summary>Gets the thread open under its annotation (the one selected in the view), or <see langword="null"/>.</summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2 and §12.5.6.3.</remarks>
+    public CommentThread? OpenThread => _core.Thread;
+
+    /// <summary>
+    /// Gets or sets the user's name, written as the author (<c>T</c>) of the replies and review states they add; <see langword="null"/>
+    /// (the default) writes none. The viewer never guesses it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172.</remarks>
+    public string? CommentAuthor
+    {
+        get => _core.Author;
+        set => _core.Author = value;
+    }
 
     /// <summary>Unbinds the panel from its viewer.</summary>
     public void Dispose() => _core.Bind(null);
@@ -293,6 +311,17 @@ public sealed partial class PdfSidebar : UserControl, IDisposable
 
     /// <summary>Gets the model the panels lay out, or <see langword="null"/> without a viewer.</summary>
     public ViewerSidebar? Sidebar => _core.Sidebar;
+
+    /// <summary>
+    /// Gets or sets the user's name, written as the author (<c>T</c>) of the replies and review states they add in the comments tab;
+    /// <see langword="null"/> (the default) writes none. The viewer never guesses it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172.</remarks>
+    public string? CommentAuthor
+    {
+        get => _core.Annotations.Author;
+        set => _core.Annotations.Author = value;
+    }
 
     /// <summary>Gets or sets the tab shown (one panel of <see cref="SidebarPanels"/>).</summary>
     public SidebarPanels SelectedPanel

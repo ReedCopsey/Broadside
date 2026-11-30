@@ -77,6 +77,10 @@ Broadside.Viewer.Avalonia.PdfAnnotationsPanel.Sidebar.get -> Broadside.Viewer.Vi
 Broadside.Viewer.Avalonia.PdfAnnotationsPanel.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Avalonia.PdfAnnotationsPanel.Viewer.set -> void
 Broadside.Viewer.Avalonia.PdfAnnotationsPanel.Count.get -> int
+Broadside.Viewer.Avalonia.PdfAnnotationsPanel.CommentAuthor.get -> string?
+Broadside.Viewer.Avalonia.PdfAnnotationsPanel.CommentAuthor.set -> void
+Broadside.Viewer.Avalonia.PdfAnnotationsPanel.OpenThread.get -> Broadside.Viewer.CommentThread?
+Broadside.Viewer.Avalonia.PdfAnnotationsPanel.ThreadCount.get -> int
 static readonly Broadside.Viewer.Avalonia.PdfAnnotationsPanel.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!
 Broadside.Viewer.Avalonia.PdfSidebar
 Broadside.Viewer.Avalonia.PdfSidebar.PdfSidebar() -> void
@@ -85,6 +89,8 @@ Broadside.Viewer.Avalonia.PdfSidebar.Sidebar.get -> Broadside.Viewer.ViewerSideb
 Broadside.Viewer.Avalonia.PdfSidebar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Avalonia.PdfSidebar.Viewer.set -> void
 Broadside.Viewer.Avalonia.PdfSidebar.AttachmentOpening -> System.EventHandler<Broadside.Viewer.AttachmentOpeningEventArgs!>?
+Broadside.Viewer.Avalonia.PdfSidebar.CommentAuthor.get -> string?
+Broadside.Viewer.Avalonia.PdfSidebar.CommentAuthor.set -> void
 Broadside.Viewer.Avalonia.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
 Broadside.Viewer.Avalonia.PdfSidebar.SelectedPanel.set -> void
 static readonly Broadside.Viewer.Avalonia.PdfSidebar.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!

@@ -15,6 +15,9 @@ public sealed partial class DiagnosticCatalogArchitectureTests
 
     private static readonly string[] SkippedFolders = ["obj", "bin", "node_modules", ".git"];
 
+    /// <summary>Files whose name constants are not codes: the annotation state names of ISO 32000-2 §12.5.6.3, Table 174 (#666).</summary>
+    private static readonly string[] NameConstantFiles = ["src/Broadside/Annotations/PdfAnnotationStates.cs"];
+
     /// <summary>A static member of type <see cref="DiagnosticCode"/> (property or field; a method returning one is not a declaration).</summary>
     [GeneratedRegex(@"\bstatic\s+(?:readonly\s+)?DiagnosticCode\??\s+\w+\s*(?:\{|=|;)")]
     private static partial Regex TypedCodeMember();
@@ -132,7 +135,7 @@ public sealed partial class DiagnosticCatalogArchitectureTests
                 }
 
                 string text = File.ReadAllText(file);
-                foreach (Regex pattern in patterns)
+                foreach (Regex pattern in NameConstantFiles.Contains(relative) ? [TypedCodeMember(), ForwardedName()] : patterns)
                 {
                     foreach (Match match in pattern.Matches(text))
                     {

@@ -43,6 +43,10 @@ Broadside.Viewer.Maui.PdfLayersPanel.Sidebar.get -> Broadside.Viewer.ViewerSideb
 Broadside.Viewer.Maui.PdfLayersPanel.Viewer.get -> Broadside.Viewer.Maui.PdfView?
 Broadside.Viewer.Maui.PdfLayersPanel.Viewer.set -> void
 Broadside.Viewer.Maui.PdfSidebar
+Broadside.Viewer.Maui.PdfAnnotationsPanel.CommentAuthor.get -> string?
+Broadside.Viewer.Maui.PdfAnnotationsPanel.CommentAuthor.set -> void
+Broadside.Viewer.Maui.PdfAnnotationsPanel.OpenThread.get -> Broadside.Viewer.CommentThread?
+Broadside.Viewer.Maui.PdfAnnotationsPanel.ThreadCount.get -> int
 Broadside.Viewer.Maui.PdfSidebar.Annotations.get -> Broadside.Viewer.Maui.PdfAnnotationsPanel!
 Broadside.Viewer.Maui.PdfSidebar.Attachments.get -> Broadside.Viewer.Maui.PdfAttachmentsPanel!
 Broadside.Viewer.Maui.PdfSidebar.Layers.get -> Broadside.Viewer.Maui.PdfLayersPanel!

@@ -107,7 +107,7 @@ internal static class SidebarKit
 
     public static SidebarThumbnailSlot Thumbnail(string label, string name, Action click) => new(label, name, click);
 
-    public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit) => new(automationId, placeholder, submit);
+    public static SidebarQueryBox QueryBox(string automationId, string placeholder, Action<string> submit, string? go = null) => new(automationId, placeholder, submit, go);
 
     public static SidebarTabs Tabs(IReadOnlyList<(string Name, string AutomationId, FrameworkElement Content)> tabs) => new(tabs);
 
@@ -169,13 +169,13 @@ internal sealed class SidebarThumbnailSlot
     public void SetCurrent(bool current) => _label.FontWeight = current ? FontWeights.Bold : FontWeights.Normal;
 }
 
-/// <summary>A text box that submits on Enter and with a Find button.</summary>
+/// <summary>A text box that submits on Enter and with a button (Find by default).</summary>
 internal sealed class SidebarQueryBox
 {
     private readonly TextBox _box;
     private readonly ContentControl _find;
 
-    public SidebarQueryBox(string automationId, string placeholder, Action<string> submit)
+    public SidebarQueryBox(string automationId, string placeholder, Action<string> submit, string? go = null)
     {
         _box = new TextBox { PlaceholderText = placeholder };
         AutomationProperties.SetAutomationId(_box, automationId);
@@ -188,7 +188,7 @@ internal sealed class SidebarQueryBox
                 e.Handled = true;
             }
         };
-        FrameworkElement find = SidebarKit.Button(ViewerStrings.Resolve(null, "sidebar.search.find", null), automationId + "-go", () => submit(Text), small: true);
+        FrameworkElement find = SidebarKit.Button(go ?? ViewerStrings.Resolve(null, "sidebar.search.find", null), automationId + "-go", () => submit(Text), small: true);
         _find = (ContentControl)find;
         var grid = new Grid { ColumnSpacing = 4 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

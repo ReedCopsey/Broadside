@@ -86,6 +86,20 @@ internal static partial class EnglishStrings
         "annotationsPanel.show\u001FShow annotations and form fields\u001E" +
         "annotationsPanel.stamp\u001FStamp\u001E" +
         "annotationsPanel.text\u001FText\u001E" +
+        "comments.reply\u001FReply\u001E" +
+        "comments.reply.delete.name\u001FDelete reply\u001E" +
+        "comments.reply.delete.withText.name\u001FDelete reply: {0}\u001E" +
+        "comments.reply.placeholder\u001FReply\u001E" +
+        "comments.reply.withAuthor\u001F{0}: {1}\u001E" +
+        "comments.review\u001FReview status\u001E" +
+        "comments.state.accepted\u001FAccepted\u001E" +
+        "comments.state.cancelled\u001FCanceled\u001E" +
+        "comments.state.completed\u001FCompleted\u001E" +
+        "comments.state.none\u001FNone\u001E" +
+        "comments.state.rejected\u001FRejected\u001E" +
+        "comments.state.set.name\u001FSet review status to {0}\u001E" +
+        "comments.thread.name\u001FThread\u001E" +
+        "comments.thread.state\u001F[{0}]\u001E" +
         "common.apply\u001FApply\u001E" +
         "common.cancel\u001FCancel\u001E" +
         "common.clear\u001FClear\u001E" +
@@ -121,8 +135,10 @@ internal static partial class EnglishStrings
         "history.deleteAnnotation\u001FDelete annotation\u001E" +
         "history.deletePage\u001FDelete page\u001E" +
         "history.deletePages\u001FDelete pages\u001E" +
+        "history.deleteReply\u001FDelete reply\u001E" +
         "history.drawInk\u001FDraw ink\u001E" +
         "history.editAnnotation\u001FEdit annotation\u001E" +
+        "history.editComment\u001FEdit comment\u001E" +
         "history.editField\u001FEdit field\u001E" +
         "history.erase\u001FErase\u001E" +
         "history.highlight\u001FHighlight\u001E" +
@@ -132,9 +148,11 @@ internal static partial class EnglishStrings
         "history.moveAnnotation\u001FMove annotation\u001E" +
         "history.movePage\u001FMove page\u001E" +
         "history.movePages\u001FMove pages\u001E" +
+        "history.reply\u001FReply\u001E" +
         "history.resetForm\u001FReset form\u001E" +
         "history.rotatePage\u001FRotate page\u001E" +
         "history.rotatePages\u001FRotate pages\u001E" +
+        "history.setReviewState\u001FSet review state\u001E" +
         "history.squiggly\u001FSquiggly underline\u001E" +
         "history.strikeOut\u001FStrike out\u001E" +
         "history.toggleField\u001FToggle field\u001E" +

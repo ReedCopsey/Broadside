@@ -47,8 +47,8 @@ namespace Broadside.Writing;
 /// and the <c>Projection</c> and <c>RichMedia</c> types (Table 171).</item>
 /// <item><see cref="VersionedFeatures.AnnotationTypes13"/>, <see cref="VersionedFeatures.AnnotationTypes14"/> and
 /// <see cref="VersionedFeatures.AnnotationTypes15"/>: an annotation of a type Table 171 marks PDF 1.3, 1.4 or 1.5 among those the
-/// library writes (FreeText to Popup; Squiggly; Polygon and PolyLine), with <c>NM</c> or <c>IC</c> (1.4), or <c>Subj</c> or
-/// <c>CreationDate</c> (1.5); <see cref="VersionedFeatures.AnnotationBorderStyle"/>: an annotation with <c>BS</c>;
+/// library writes (FreeText to Popup; Squiggly; Polygon and PolyLine), with <c>NM</c> or <c>IC</c> (1.4), or <c>Subj</c>,
+/// <c>CreationDate</c>, <c>IRT</c>, <c>State</c> or <c>StateModel</c> (1.5); <see cref="VersionedFeatures.AnnotationBorderStyle"/>: an annotation with <c>BS</c>;
 /// <see cref="VersionedFeatures.AnnotationEntries11"/>: an annotation with <c>F</c>, <c>M</c> or <c>T</c>, and a URI action
 /// (<c>S</c> <c>URI</c> with a <c>URI</c> entry, §12.6.4.8).</item>
 /// <item><see cref="VersionedFeatures.SampledFunction"/> and <see cref="VersionedFeatures.CalculatedFunction"/>: a function
@@ -315,7 +315,8 @@ internal static class CarriedFeatures
             found(VersionedFeatures.AnnotationTypes14);
         }
 
-        if (annotation.ContainsKey(AnnotationNames.Subj) || annotation.ContainsKey(AnnotationNames.CreationDate))
+        if (annotation.ContainsKey(AnnotationNames.Subj) || annotation.ContainsKey(AnnotationNames.CreationDate) || annotation.ContainsKey(AnnotationNames.IRT)
+            || annotation.ContainsKey(AnnotationNames.State) || annotation.ContainsKey(AnnotationNames.StateModel))
         {
             found(VersionedFeatures.AnnotationTypes15);
         }

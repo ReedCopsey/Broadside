@@ -5,7 +5,7 @@ using System.Text;
 namespace Broadside.Signatures;
 
 /// <summary>Something that was skipped while a trusted list was read: a malformed entry, or a territory's list that did not verify.</summary>
-/// <remarks>ETSI TS 119 612. Lenient reading in the sense of ADR 0005: the rest of the list is still used. ISO 32000-2 §12.8.3.4.</remarks>
+/// <remarks>ETSI TS 119 612. Reading is lenient: the entry is skipped and the rest of the list is still used. ISO 32000-2 §12.8.3.4.</remarks>
 public sealed class PdfTrustedListProblem
 {
     /// <summary>Initializes a new instance of the <see cref="PdfTrustedListProblem"/> class.</summary>

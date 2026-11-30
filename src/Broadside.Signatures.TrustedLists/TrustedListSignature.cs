@@ -31,7 +31,12 @@ internal static class TrustedListSignature
 
     /// <summary>Verifies <paramref name="document"/>'s signature and returns the allowed certificate that verifies it.</summary>
     /// <exception cref="CryptographicException">The signature is missing, malformed, wrapped, or not by an allowed certificate.</exception>
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "SignedXml creates the W3C transforms, digests and RSA signature descriptions from its own table of known names, which references them directly; other names fall back to CryptoConfig and fail to resolve when trimmed, which refuses the signature. The trusted list size probe verifies a list under Native AOT.")]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(RSAPKCS1SignatureDeformatter))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, "System.Security.Cryptography.SHA1Managed", "System.Security.Cryptography")]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, "System.Security.Cryptography.SHA256Managed", "System.Security.Cryptography")]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, "System.Security.Cryptography.SHA384Managed", "System.Security.Cryptography")]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, "System.Security.Cryptography.SHA512Managed", "System.Security.Cryptography")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "SignedXml creates the W3C transforms, digests and RSA signature descriptions from its own table of known names, which references them directly; the types it creates by name through CryptoConfig, the RSA PKCS #1 deformatter and the SHA-1 and SHA-2 digests, are kept by the DynamicDependency attributes above. Other names fail to resolve when trimmed, which refuses the signature. The trusted-list size probe verifies a list under Native AOT.")]
     [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "Only the XSLT transform needs dynamic code, and it is refused before SignedXml runs.")]
     public static X509Certificate2 Verify(XmlDocument document, IReadOnlyList<X509Certificate2> allowed)
     {
@@ -118,8 +123,9 @@ internal static class TrustedListSignature
                 using AsymmetricAlgorithm? key = (AsymmetricAlgorithm?)certificate.GetRSAPublicKey() ?? certificate.GetECDsaPublicKey();
                 verified = key is not null && signed.CheckSignature(key);
             }
-            catch (Exception exception) when (exception is CryptographicException or NotSupportedException or InvalidOperationException)
+            catch (Exception exception) when (exception is CryptographicException or NotSupportedException or InvalidOperationException or NullReferenceException)
             {
+                // SignedXml reports an algorithm it cannot create (a trimmed or unknown one) as a null reference; not verified.
                 continue;
             }
 

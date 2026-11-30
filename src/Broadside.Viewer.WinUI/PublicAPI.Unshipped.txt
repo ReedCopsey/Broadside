@@ -1,4 +1,28 @@
 #nullable enable
+Broadside.Viewer.WinUI.PdfCompareView
+Broadside.Viewer.WinUI.PdfCompareView.CompareAsync(Broadside.Viewer.DocumentSession! original, Broadside.Viewer.DocumentSession! revised, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.WinUI.PdfCompareView.CompareFilesAsync(string! originalPath, string! revisedPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.WinUI.PdfCompareView.CompareOptions.get -> Broadside.Viewer.CompareOptions?
+Broadside.Viewer.WinUI.PdfCompareView.CompareOptions.set -> void
+Broadside.Viewer.WinUI.PdfCompareView.Comparison.get -> Broadside.Viewer.DocumentComparison?
+Broadside.Viewer.WinUI.PdfCompareView.ComparisonChanged -> System.EventHandler?
+Broadside.Viewer.WinUI.PdfCompareView.CurrentChange.get -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.WinUI.PdfCompareView.Dispose() -> void
+Broadside.Viewer.WinUI.PdfCompareView.GoTo(Broadside.Viewer.CompareChange? change) -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.WinUI.PdfCompareView.Mode.get -> Broadside.Viewer.CompareMode
+Broadside.Viewer.WinUI.PdfCompareView.Mode.set -> void
+const Broadside.Viewer.WinUI.PdfCompareView.NarrowWidth = 640 -> double
+Broadside.Viewer.WinUI.PdfCompareView.NextChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.WinUI.PdfCompareView.Options.get -> Broadside.Viewer.ViewerOptions?
+Broadside.Viewer.WinUI.PdfCompareView.Options.set -> void
+Broadside.Viewer.WinUI.PdfCompareView.OriginalView.get -> Broadside.Viewer.WinUI.PdfView!
+Broadside.Viewer.WinUI.PdfCompareView.OverlayImage.get -> Microsoft.UI.Xaml.Media.Imaging.WriteableBitmap?
+Broadside.Viewer.WinUI.PdfCompareView.OverlayOpacity.get -> double
+Broadside.Viewer.WinUI.PdfCompareView.OverlayOpacity.set -> void
+Broadside.Viewer.WinUI.PdfCompareView.PdfCompareView() -> void
+Broadside.Viewer.WinUI.PdfCompareView.PreviousChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.WinUI.PdfCompareView.RevisedView.get -> Broadside.Viewer.WinUI.PdfView!
+Broadside.Viewer.WinUI.PdfCompareView.Sync.get -> Broadside.Viewer.CompareViewSync?
 Broadside.Viewer.WinUI.PdfToolbar
 Broadside.Viewer.WinUI.PdfToolbar.Dispose() -> void
 Broadside.Viewer.WinUI.PdfToolbar.ItemTemplateSelector.get -> Microsoft.UI.Xaml.Controls.DataTemplateSelector?

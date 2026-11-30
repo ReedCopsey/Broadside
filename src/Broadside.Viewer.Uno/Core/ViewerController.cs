@@ -18,6 +18,13 @@ namespace Broadside.Viewer.Uno;
 /// </remarks>
 internal sealed class ViewerController : IDisposable
 {
+    // The kinds of compare change drawn, in drawing order: whole pages under the words on them (#680).
+    private static readonly CompareChangeKind[] CompareKinds =
+    [
+        CompareChangeKind.PageInserted, CompareChangeKind.PageDeleted, CompareChangeKind.VisualOnly,
+        CompareChangeKind.Replaced, CompareChangeKind.Inserted, CompareChangeKind.Deleted,
+    ];
+
     internal static readonly TimeSpan FrameBudget = TimeSpan.FromMilliseconds(8);
     internal static readonly TimeSpan LongPress = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan IdleFrame = TimeSpan.FromMilliseconds(4);
@@ -43,6 +50,9 @@ internal sealed class ViewerController : IDisposable
     private FramePart[] _parts = new FramePart[64];
     private VisiblePage[] _visible = new VisiblePage[8];
     private Quad[] _quads = new Quad[64];
+    private DocumentComparison? _comparison; // a compare view's highlights over this view's pages (#680)
+    private DocumentSide _comparisonSide;
+    private ViewerTheme _comparisonTheme = ViewerTheme.Light;
     private double _width;
     private double _height;
     private double _ratio = 1;
@@ -1480,6 +1490,7 @@ internal sealed class ViewerController : IDisposable
         }
 
         AddSearchMatches(frame, layout, viewport);
+        AddComparison(frame, layout, viewport);
         AddSelection(frame, layout, viewport);
         AddToolPreview(frame, layout, viewport);
 
@@ -1531,6 +1542,52 @@ internal sealed class ViewerController : IDisposable
                         ViewerFrame.Snap(new LayoutRectangle(d.X + tile.Region.X, d.Y + tile.Region.Y, tile.Region.Width, tile.Region.Height)),
                         pixels));
                     break;
+                }
+            }
+        }
+    }
+
+    /// <summary>Shows a comparison's changes on this view's side over its pages (a compare view's, #680); <see langword="null"/> hides them.</summary>
+    internal void SetComparison(DocumentComparison? comparison, DocumentSide side, ViewerTheme theme)
+    {
+        _comparison = comparison;
+        _comparisonSide = side;
+        _comparisonTheme = theme;
+        WakeAnyThread();
+    }
+
+    /// <summary>Draws the frame again without rendering tiles: the comparison's highlights changed (any thread).</summary>
+    internal void RepaintOverlays() => WakeAnyThread();
+
+    // Compare highlights are an overlay over the tiles, drawn like search matches, one theme color per kind of change (#680).
+    private void AddComparison(ViewerFrame frame, PageLayout layout, in Viewport viewport)
+    {
+        if (_comparison is not { } comparison)
+        {
+            return;
+        }
+
+        int visible = VisiblePages(layout, viewport);
+        foreach (VisiblePage page in _visible.AsSpan(0, visible))
+        {
+            foreach (CompareChangeKind kind in CompareKinds)
+            {
+                int quads = comparison.GetQuads(_comparisonSide, page.PageIndex, kind, _quads);
+                if (quads > _quads.Length)
+                {
+                    _quads = new Quad[quads * 2];
+                    quads = comparison.GetQuads(_comparisonSide, page.PageIndex, kind, _quads);
+                }
+
+                uint color = _comparisonTheme.GetCompareColor(kind);
+                for (int i = 0; i < quads; i++)
+                {
+                    Quad quad = _quads[i];
+                    PathPoint a = layout.PageToViewport(viewport, page.PageIndex, quad.BottomLeft.X, quad.BottomLeft.Y);
+                    PathPoint b = layout.PageToViewport(viewport, page.PageIndex, quad.BottomRight.X, quad.BottomRight.Y);
+                    PathPoint c = layout.PageToViewport(viewport, page.PageIndex, quad.TopRight.X, quad.TopRight.Y);
+                    PathPoint d = layout.PageToViewport(viewport, page.PageIndex, quad.TopLeft.X, quad.TopLeft.Y);
+                    frame.Add(new FrameItem(FrameItemKind.ToolStroke, default, A: a, B: b, C: c, D: d, Color: color));
                 }
             }
         }

@@ -17,11 +17,12 @@ namespace Broadside.Layout;
 /// <para>
 /// A <em>stream</em> table is read from aligned white space, before a region is cut into columns and in runs of rows of a block that
 /// have several fragments: the region has at least <see cref="MinTableRows"/> rows, most of them with several fragments; the columns are
-/// the white space at least <see cref="ColumnGap"/> wide that crosses every row having the most common number of fragments; a fragment
+/// the white space at least <see cref="ColumnGap"/> wide that crosses every row having the most common number of fragments, and narrower
+/// white space crossing those rows where, in each, the words change kind (dates or numbers on one side, text on the other); a fragment
 /// over several columns spans them. It is a table unless most columns hold running text (cells of <see cref="ProseWords"/> words or
 /// more), a third of its rows are one cell across the table, or it has fewer than three columns and no column of numbers
 /// (<see cref="NumericShare"/> of its cells). A row with an empty first column whose cells all sit under cells of the row above
-/// continues that row.
+/// continues that row, unless one of them is a number aligned under a number (a subtotal row, say).
 /// </para>
 /// <para>
 /// Header rows are the top rows, while each has a cell spanning columns or is set in bold over a body that is not; failing that, the
@@ -72,6 +73,7 @@ internal sealed partial class GeometryLayout
     private readonly List<(double Low, double High)> _intervals = [];
     private readonly List<(double Low, double High)> _tableGutters = [];
     private readonly List<(int Start, int Count)> _tableRows = [];
+    private readonly List<Word> _words = [];
     private readonly List<StreamCell> _streamCells = [];
     private readonly List<(int Item, int Cell)> _claimed = [];
     private readonly List<int> _pieces = [];
@@ -784,6 +786,7 @@ internal sealed partial class GeometryLayout
             reach = Math.Max(reach, _intervals[index].High);
         }
 
+        KindGutters(items, counts[..rows], modal);
         int columns = _tableGutters.Count + 1;
         if (columns < 2)
         {
@@ -955,19 +958,183 @@ internal sealed partial class GeometryLayout
         return prose * 2 <= columns && (numeric || (columns >= 3 && wideRows >= 2));
     }
 
-    /// <summary>Whether the stream cells <c>[first, end)</c> of a row all sit under cells of row <paramref name="row"/> of the table.</summary>
+    /// <summary>
+    /// Whether the stream cells <c>[first, end)</c> of a row all sit under cells of row <paramref name="row"/> of the table, and none is
+    /// a number set under a number of that row and aligned with it on either side (numbers do not wrap: that row is a new entry, a
+    /// subtotal under the last item, say).
+    /// </summary>
     private bool Continues(TablePlan table, int row, int first, int end)
     {
         for (int index = first; index < end; index++)
         {
             StreamCell part = _streamCells[index];
-            if (!table.Cells.Exists(plan => plan.Row == row && plan.Fragments.Count > 0 && plan.Column <= part.First && part.Last < plan.Column + plan.ColumnSpan))
+            CellPlan? above = table.Cells.Find(plan => plan.Row == row && plan.Fragments.Count > 0 && plan.Column <= part.First && part.Last < plan.Column + plan.ColumnSpan);
+            if (above is null || (Stats(Pieces(part)).IsNumber && Stats(CollectionsMarshal.AsSpan(above.Fragments)).IsNumber && Aligned(Pieces(part), CollectionsMarshal.AsSpan(above.Fragments))))
             {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /// <summary>Whether two sets of fragments start or end within <see cref="ColumnGap"/> of each other.</summary>
+    private bool Aligned(ReadOnlySpan<int> one, ReadOnlySpan<int> other)
+    {
+        (double left, double right) = Reach(one);
+        (double otherLeft, double otherRight) = Reach(other);
+        double tolerance = ColumnGap * _height;
+        return Math.Abs(left - otherLeft) <= tolerance || Math.Abs(right - otherRight) <= tolerance;
+    }
+
+    /// <summary>The leftmost and rightmost edges of some fragments.</summary>
+    private (double Left, double Right) Reach(ReadOnlySpan<int> fragments)
+    {
+        double left = double.PositiveInfinity;
+        double right = double.NegativeInfinity;
+        foreach (int item in fragments)
+        {
+            ref readonly Fragment fragment = ref At(item);
+            left = Math.Min(left, fragment.Left);
+            right = Math.Max(right, fragment.Right);
+        }
+
+        return (left, right);
+    }
+
+    /// <summary>
+    /// Adds gutters to the current stream table inside its columns where white space too narrow for a gutter crosses every row having
+    /// <paramref name="modal"/> fragments and, in each of them, the words before it are all dates (or all numbers) and those after it
+    /// text, or the other way round: a date set a few points before a description is two columns.
+    /// </summary>
+    private void KindGutters(Span<int> items, Span<int> counts, int modal)
+    {
+        _words.Clear();
+        int lines = 0;
+        for (int row = 0; row < counts.Length; row++)
+        {
+            if (counts[row] != modal)
+            {
+                continue;
+            }
+
+            (int start, int count) = _tableRows[row];
+            foreach (int item in items.Slice(start, count))
+            {
+                AddWords(lines, item);
+            }
+
+            lines++;
+        }
+
+        _words.Sort(static (x, y) => x.Low.CompareTo(y.Low));
+        ReadOnlySpan<Word> words = CollectionsMarshal.AsSpan(_words);
+        int gutters = _tableGutters.Count;
+        for (int column = 0; column <= gutters; column++)
+        {
+            double low = column == 0 ? double.NegativeInfinity : _tableGutters[column - 1].High;
+            double high = column == gutters ? double.PositiveInfinity : _tableGutters[column].Low;
+            double reach = double.NaN;
+            foreach (Word word in words)
+            {
+                if (word.Low < low || word.High > high)
+                {
+                    continue;
+                }
+
+                if (!double.IsNaN(reach) && word.Low > reach && KindsChange(words, lines, low, reach, word.Low, high))
+                {
+                    _tableGutters.Add((reach, word.Low));
+                }
+
+                reach = double.IsNaN(reach) ? word.High : Math.Max(reach, word.High);
+            }
+        }
+
+        if (_tableGutters.Count > gutters)
+        {
+            _tableGutters.Sort();
+        }
+    }
+
+    /// <summary>
+    /// Whether, in each of <paramref name="lines"/> rows, the words of <c>[low, from]</c> are of one kind and those of <c>[to, high]</c>
+    /// of another, the same in every row, one side text and the other dates or numbers.
+    /// </summary>
+    private static bool KindsChange(ReadOnlySpan<Word> words, int lines, double low, double from, double to, double high)
+    {
+        WordKind before = WordKind.None;
+        WordKind after = WordKind.None;
+        for (int line = 0; line < lines; line++)
+        {
+            WordKind left = WordKind.None;
+            WordKind right = WordKind.None;
+            foreach (Word word in words)
+            {
+                if (word.Line != line || word.Low < low || word.High > high)
+                {
+                    continue;
+                }
+
+                if (word.High <= from)
+                {
+                    left = left == WordKind.None || left == word.Kind ? word.Kind : WordKind.Text;
+                }
+                else if (word.Low >= to)
+                {
+                    right = right == WordKind.None || right == word.Kind ? word.Kind : WordKind.Text;
+                }
+            }
+
+            if (left == WordKind.None || right == WordKind.None || (line > 0 && (left != before || right != after)))
+            {
+                return false;
+            }
+
+            (before, after) = (left, right);
+        }
+
+        return lines > 0 && before != after && (before == WordKind.Text || after == WordKind.Text);
+    }
+
+    /// <summary>Adds the words of a fragment, split at white space or at a gap of a fifth of a glyph's height, to <see cref="_words"/>.</summary>
+    private void AddWords(int line, int item)
+    {
+        TextPage text = _current!.Text;
+        ReadOnlySpan<TextGlyph> glyphs = text.GlyphSpan;
+        ref readonly Fragment fragment = ref _fragments[item];
+        WordShape shape = default;
+        double left = double.NaN;
+        double right = double.NaN;
+        for (int glyph = fragment.GlyphStart; glyph < fragment.GlyphEnd; glyph++)
+        {
+            PdfRectangle box = glyphs[glyph].Quad.Bounds;
+            foreach (char character in text.GetGlyphText(glyphs[glyph]))
+            {
+                if (char.IsWhiteSpace(character) || (!double.IsNaN(right) && box.Left - right > 0.2 * (box.Top - box.Bottom)))
+                {
+                    if (!double.IsNaN(left))
+                    {
+                        _words.Add(new Word(line, left, right, shape.Kind));
+                    }
+
+                    (left, right, shape) = (double.NaN, double.NaN, default);
+                    if (char.IsWhiteSpace(character))
+                    {
+                        continue;
+                    }
+                }
+
+                shape.Add(character, double.IsNaN(left));
+                left = double.IsNaN(left) ? box.Left : left;
+                right = box.Right;
+            }
+        }
+
+        if (!double.IsNaN(left))
+        {
+            _words.Add(new Word(line, left, right, shape.Kind));
+        }
     }
 
     /// <summary>Adds a stream cell's fragments to a planned cell and grows the table's bounds.</summary>
@@ -1315,6 +1482,60 @@ internal sealed partial class GeometryLayout
 
         /// <summary>Gets a value indicating whether most of the visible glyphs are bold.</summary>
         public readonly bool IsBold => Visible > 0 && Bold >= DominantShare * Visible;
+    }
+
+    /// <summary>What a word reads as: text, a number, or a date (or time).</summary>
+    private enum WordKind
+    {
+        None,
+        Text,
+        Number,
+        Date,
+    }
+
+    /// <summary>A word of a stream table row, by its row among those having the common number of fragments.</summary>
+    private readonly record struct Word(int Line, double Low, double High, WordKind Kind);
+
+    /// <summary>The characters of a word, counted while it is read.</summary>
+    private struct WordShape
+    {
+        private int _digits;
+        private int _letters;
+        private int _dateMarks;
+        private int _dots;
+        private int _others;
+        private bool _digitFirst;
+
+        /// <summary>Gets what the word reads as: a date when it is digits with a date separator (<c>-</c>, <c>/</c>, <c>:</c>, or two dots) after a digit, a number when it has digits and at most one letter, else text.</summary>
+        public readonly WordKind Kind =>
+            _digitFirst && _letters == 0 && _others == 0 && _digits >= 3 && (_dateMarks > 0 ? _dots == 0 : _dots >= 2) ? WordKind.Date
+            : _digits > 0 && _letters <= 1 ? WordKind.Number
+            : WordKind.Text;
+
+        public void Add(char character, bool first)
+        {
+            if (char.IsDigit(character))
+            {
+                _digits++;
+                _digitFirst |= first;
+            }
+            else if (char.IsLetter(character))
+            {
+                _letters++;
+            }
+            else if (character is '-' or '/' or ':')
+            {
+                _dateMarks++;
+            }
+            else if (character == '.')
+            {
+                _dots++;
+            }
+            else
+            {
+                _others++;
+            }
+        }
     }
 
     /// <summary>A cell of a stream table being read: its row, the columns it reaches, and its fragments at <c>[Start, Start + Count)</c> of <see cref="_pieces"/>.</summary>

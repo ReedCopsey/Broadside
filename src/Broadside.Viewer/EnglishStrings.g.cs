@@ -199,6 +199,7 @@ internal static partial class EnglishStrings
         "organizer.countReadOnly\u001F{0} page(s); the pages of a remote document cannot be edited.\u001E" +
         "organizer.delete.name\u001FDelete pages\u001E" +
         "organizer.delete.toolTip\u001FDelete the selected pages\u001E" +
+        "organizer.dismissWarning.name\u001FDismiss the warning\u001E" +
         "organizer.gap.after\u001FInsert a blank page after page {0}\u001E" +
         "organizer.gap.before\u001FInsert a blank page before page {0}\u001E" +
         "organizer.gap.end\u001FInsert a blank page at the end\u001E" +
@@ -229,6 +230,8 @@ internal static partial class EnglishStrings
         "organizer.selectSeveral\u001FSelect several\u001E" +
         "organizer.selectSeveral.name\u001FSelect several pages: each tap adds a page or takes it out\u001E" +
         "organizer.selected\u001FSelected\u001E" +
+        "organizer.warning.invalidatesSignatures\u001FThis document is signed: changing its pages invalidates its signatures.\u001E" +
+        "organizer.warning.orphansStructure\u001FThis document is tagged: deleting pages leaves parts of its structure, which assistive technology reads, without their page.\u001E" +
         "outline.empty\u001FThis document has no outline (bookmarks).\u001E" +
         "outline.hint\u001FTap an entry to go to it; ▸ expands it.\u001E" +
         "outline.reading\u001FReading the outline…\u001E" +

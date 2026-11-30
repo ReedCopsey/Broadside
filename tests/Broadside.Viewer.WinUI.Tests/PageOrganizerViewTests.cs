@@ -1,6 +1,7 @@
 // CA1849: the tests build small in-memory files synchronously.
 #pragma warning disable CA1849
 using Broadside.Graphics;
+using Broadside.TestSupport;
 
 namespace Broadside.Viewer.WinUI.Tests;
 
@@ -210,6 +211,35 @@ public sealed class PageOrganizerViewTests
         images = OrganizerGrid.Remap(images, changes[^1]);
         Assert.Equal([null, null, null], images);
         await shell.SettleAsync();
+    });
+
+    [Fact]
+    public void A_drag_near_an_edge_scrolls_the_grid_a_step_toward_it_within_its_content()
+    {
+        Assert.Equal(100, OrganizerGrid.AutoScroll(100, 200, 400, 1000)); // the middle
+        Assert.Equal(80, OrganizerGrid.AutoScroll(100, -10, 400, 1000)); // past the top edge: full speed up
+        Assert.Equal(110, OrganizerGrid.AutoScroll(100, 376, 400, 1000)); // half way into the bottom zone
+        Assert.Equal(0, OrganizerGrid.AutoScroll(5, 0, 400, 1000)); // not above the top
+        Assert.Equal(1000, OrganizerGrid.AutoScroll(995, 400, 400, 1000)); // nor past the end
+        Assert.Equal(0, OrganizerGrid.AutoScroll(0, 400, 400, 0)); // content that fits does not scroll
+    }
+
+    [Fact]
+    public void Thumbnails_and_gaps_name_pages_by_their_labels() => UiThread.Run(async () =>
+    {
+        using Shell shell = await Shell.OpenAsync(Corpus.Bytes("page-labels.pdf"));
+        using var organizer = new PageOrganizer(shell.Controller.Session!);
+        Assert.Equal("1", OrganizerGrid.Label(null, 0));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (organizer.Labels is null)
+        {
+            Assert.True(watch.Elapsed < TimeSpan.FromMinutes(1), "The labels were not read.");
+            await shell.SettleAsync();
+        }
+
+        Assert.Equal("iii", OrganizerGrid.Label(organizer, 2));
+        Assert.Equal("Insert a blank page before page IV", OrganizerGrid.GapName(organizer, 5, 12));
+        Assert.Equal("Insert a blank page after page Cover", OrganizerGrid.GapName(organizer, 12, 12));
     });
 
     private static byte[] ColoredPages()

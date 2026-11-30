@@ -32,10 +32,13 @@ namespace Broadside.Viewer;
 /// </remarks>
 public sealed class PageOrganizer : IDisposable
 {
+    private const double AutoScrollEdge = 48; // how near an edge a drag starts scrolling, in device-independent pixels
+    private const double AutoScrollMaxStep = 20; // the step at the very edge (and past it)
     private readonly EditHistory? _history;
     private readonly HashSet<int> _selected = [];
     private int _anchor = -1; // where a range selection starts
     private int _focus = -1; // the page the keyboard moves from
+    private int _labelsRead; // counts the reads of the page labels, so an older read never replaces a newer one
     private bool _disposed;
 
     /// <summary>Initializes a new instance of the <see cref="PageOrganizer"/> class.</summary>
@@ -53,6 +56,7 @@ public sealed class PageOrganizer : IDisposable
         Session = session;
         _history = history;
         session.PagesChanged += OnPagesChanged;
+        _ = ReadLabelsAsync();
     }
 
     /// <summary>Raised after every change of the page list: an operation of the organizer, or the undo or redo of one.</summary>
@@ -67,6 +71,12 @@ public sealed class PageOrganizer : IDisposable
     /// change (the operation then returns <see langword="false"/>).
     /// </summary>
     public event EventHandler<PageOrganizerWarningEventArgs>? Warning;
+
+    /// <summary>
+    /// Raised when <see cref="Labels"/> has been read: once after the organizer is created, and again after each change of the page
+    /// list (labels follow page indices, so the pages a change brought or took change the labels of the pages after them).
+    /// </summary>
+    public event EventHandler? LabelsChanged;
 
     /// <summary>Gets the session.</summary>
     public DocumentSession Session { get; }
@@ -85,6 +95,51 @@ public sealed class PageOrganizer : IDisposable
     /// nor once the session is closed.
     /// </summary>
     public bool CanEdit => !_disposed && !Session.IsRemote && !Session.IsClosed;
+
+    /// <summary>
+    /// Gets the page labels as last read (<see cref="LabelsChanged"/>), or <see langword="null"/> until they are: what
+    /// <see cref="GetPageLabel"/> shows.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.4.2.</remarks>
+    public PageLabelTable? Labels { get; private set; }
+
+    /// <summary>
+    /// Returns how far, and which way, a thumbnail grid scrolls at each step of a drag whose pointer is at <paramref name="position"/>
+    /// along a viewport <paramref name="length"/> long, the same in every shell: nothing in the middle, then faster the nearer the
+    /// pointer is to an edge (or the further past it), toward that edge.
+    /// </summary>
+    /// <param name="position">The pointer's position along the scrolling axis, from the viewport's start (it may be outside).</param>
+    /// <param name="length">The viewport's length along that axis.</param>
+    /// <returns>The step, in the viewport's units: negative toward the start, positive toward the end, 0 to stay.</returns>
+    public static double GetAutoScrollStep(double position, double length)
+    {
+        if (!(length > 0) || !double.IsFinite(position))
+        {
+            return 0;
+        }
+
+        double edge = Math.Min(AutoScrollEdge, length / 4);
+        if (position < edge)
+        {
+            return -AutoScrollMaxStep * Math.Min(1, (edge - position) / edge);
+        }
+
+        if (position > length - edge)
+        {
+            return AutoScrollMaxStep * Math.Min(1, (position - (length - edge)) / edge);
+        }
+
+        return 0;
+    }
+
+    /// <summary>Returns a page's label, or its one-based number while the labels are being read or when the document defines none.</summary>
+    /// <param name="pageIndex">The zero-based page.</param>
+    /// <returns>The label, such as "iv" or "A-3"; "3" for the third page of a document without labels.</returns>
+    /// <remarks>ISO 32000-2 §12.4.2, Table 161.</remarks>
+    public string GetPageLabel(int pageIndex) =>
+        Labels is { HasLabels: true } labels && (uint)pageIndex < (uint)labels.Count
+            ? labels.GetLabel(pageIndex)
+            : (pageIndex + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Selects a page, as a click on its thumbnail does.</summary>
     /// <param name="pageIndex">The zero-based page.</param>
@@ -454,6 +509,31 @@ public sealed class PageOrganizer : IDisposable
 
     private string Name(string key, int count) => Session.Text(count == 1 ? key : key + "s");
 
+    // The labels of the pages as they are now; an older read finishing late is dropped. Until a read ends, the previous labels stand:
+    // labels follow page indices, so they are right for every page but those after an insertion or deletion.
+    private async Task ReadLabelsAsync()
+    {
+        int read = ++_labelsRead;
+        PageLabelTable labels;
+        try
+        {
+            labels = await PageLabelTable.ReadAsync(Session).ConfigureAwait(true);
+        }
+#pragma warning disable CA1031 // page numbers stand in for labels that cannot be read
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            return;
+        }
+
+        if (read == _labelsRead && !_disposed)
+        {
+            Labels = labels;
+            LabelsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+
     private int[] Check(IReadOnlyList<int> pages)
     {
         ArgumentNullException.ThrowIfNull(pages);
@@ -576,7 +656,7 @@ public sealed class PageOrganizer : IDisposable
         PdfDocument document = Session.Document;
         if (document.AcroForm is { } form && form.TerminalFields.OfType<PdfSignatureField>().Any(static field => field.IsSigned))
         {
-            var args = new PageOrganizerWarningEventArgs(PageOrganizerWarning.InvalidatesSignatures);
+            var args = new PageOrganizerWarningEventArgs(PageOrganizerWarning.InvalidatesSignatures, Session.Text("organizer.warning.invalidatesSignatures"));
             warning(this, args);
             if (args.Cancel)
             {
@@ -586,7 +666,7 @@ public sealed class PageOrganizer : IDisposable
 
         if (deleting && document.StructureTree is not null)
         {
-            var args = new PageOrganizerWarningEventArgs(PageOrganizerWarning.OrphansStructure);
+            var args = new PageOrganizerWarningEventArgs(PageOrganizerWarning.OrphansStructure, Session.Text("organizer.warning.orphansStructure"));
             warning(this, args);
             if (args.Cancel)
             {
@@ -617,6 +697,7 @@ public sealed class PageOrganizer : IDisposable
         }
 
         PagesChanged?.Invoke(this, e);
+        _ = ReadLabelsAsync();
     }
 }
 
@@ -635,10 +716,20 @@ public enum PageOrganizerWarning
 /// <remarks>ISO 32000-2 §12.8 and §14.7.4. Issue #654.</remarks>
 public sealed class PageOrganizerWarningEventArgs : EventArgs
 {
-    internal PageOrganizerWarningEventArgs(PageOrganizerWarning kind) => Kind = kind;
+    internal PageOrganizerWarningEventArgs(PageOrganizerWarning kind, string message)
+    {
+        Kind = kind;
+        Message = message;
+    }
 
     /// <summary>Gets what the change would do.</summary>
     public PageOrganizerWarning Kind { get; }
+
+    /// <summary>
+    /// Gets a sentence that tells the user what the change would do, as a shell's page organizer shows it, in the view's language
+    /// (keys <c>organizer.warning.*</c>, #665).
+    /// </summary>
+    public string Message { get; }
 
     /// <summary>Gets or sets a value indicating whether the change is refused.</summary>
     public bool Cancel { get; set; }

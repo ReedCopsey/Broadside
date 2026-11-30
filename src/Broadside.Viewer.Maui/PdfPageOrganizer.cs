@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Globalization;
 using Broadside.Rendering;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
@@ -25,6 +24,11 @@ namespace Broadside.Viewer.Maui;
 /// MAUI has no cross-platform key events: an app that wants the organizer's keyboard behavior (arrows, Shift, Ctrl or Cmd with an
 /// arrow to move, Delete) passes its keys to <see cref="HandleKey"/>. Issue #654.
 /// </para>
+/// <para>
+/// Each thumbnail shows its page label (ISO 32000-2 §12.4.2). A drag held near the grid's top or bottom edge scrolls it a row at a
+/// time. A change the organizer warns of (<see cref="PageOrganizer.Warning"/>: it invalidates the document's signatures, or deletes
+/// pages of a tagged document) shows its message above the grid until it is dismissed. Issue #755.
+/// </para>
 /// </remarks>
 #pragma warning disable CA1001 // the token source and the organizer are released when the control leaves the screen or the document changes
 public sealed class PdfPageOrganizer : ContentView
@@ -43,6 +47,8 @@ public sealed class PdfPageOrganizer : ContentView
     private SolidColorBrush _accentBrush = new(PdfView.ToColor(ViewerTheme.Light.Accent));
     private SolidColorBrush _selectedBrush = new(PdfView.ToColor(ViewerTheme.WithAlpha(ViewerTheme.Light.Accent, 0x30)));
     private readonly Label _status = PanelKit.Hint(string.Empty, "organizer-status");
+    private readonly Label _warningText = new() { FontSize = 13, TextColor = PdfView.ToColor(ViewerTheme.Light.ChromeText), LineBreakMode = LineBreakMode.WordWrap, VerticalTextAlignment = TextAlignment.Center, AutomationId = "organizer-warning" };
+    private readonly Border _warning;
     private readonly GridItemsLayout _grid = new(2, ItemsLayoutOrientation.Vertical) { HorizontalItemSpacing = 4, VerticalItemSpacing = 8 };
     private readonly CollectionView _pages;
     private readonly Button[] _selectionCommands;
@@ -76,10 +82,24 @@ public sealed class PdfPageOrganizer : ContentView
             _onScreen = false;
             Cancel();
         };
-        var root = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }, RowSpacing = 4 };
+        Button dismiss = _text.GlyphButton("✕", "organizer-dismiss-warning", () => ShowWarning(null), "organizer.dismissWarning.name");
+        var banner = new Grid { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) }, ColumnSpacing = 6 };
+        banner.Add(_warningText);
+        banner.Add(dismiss, 1, 0);
+        _warning = new Border
+        {
+            Content = banner,
+            BackgroundColor = PdfView.ToColor(ViewerTheme.Light.Chrome),
+            Stroke = new SolidColorBrush(PdfView.ToColor(ViewerTheme.Light.Accent)),
+            StrokeThickness = 1,
+            Padding = new Thickness(8, 4),
+            IsVisible = false,
+        };
+        var root = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }, RowSpacing = 4 };
         root.Add(PanelKit.Wrap(rotateLeft, rotateRight, delete, blank, file, _several));
         root.Add(_status, 0, 1);
-        root.Add(_pages, 0, 2);
+        root.Add(_warning, 0, 2);
+        root.Add(_pages, 0, 3);
         Content = root;
         UpdateCommands();
     }
@@ -195,6 +215,23 @@ public sealed class PdfPageOrganizer : ContentView
 
     /// <summary>Gets the grid's pages (for the tests).</summary>
     internal IReadOnlyList<OrganizerItem> Items => _items;
+
+    /// <summary>Gets the warning shown above the grid, or <see langword="null"/>.</summary>
+    internal string? WarningText => _warning.IsVisible ? _warningText.Text : null;
+
+    /// <summary>
+    /// Returns the page a drag held over <paramref name="pageIndex"/>'s thumbnail scrolls the grid to: a row up near its top edge, a
+    /// row down near its bottom edge (<see cref="PageOrganizer.GetAutoScrollStep"/>), or -1 to stay.
+    /// </summary>
+    /// <param name="pageIndex">The page under the pointer.</param>
+    /// <param name="y">The pointer's y in the grid.</param>
+    /// <param name="height">The grid's height.</param>
+    internal int AutoScrollTarget(int pageIndex, double y, double height)
+    {
+        double step = PageOrganizer.GetAutoScrollStep(y, height);
+        int target = step < 0 ? pageIndex - Columns : step > 0 ? pageIndex + Columns : -1;
+        return step == 0 || _items.Count == 0 ? -1 : Math.Clamp(target, 0, _items.Count - 1);
+    }
 
     /// <summary>Creates the grid's cell of a page, as the grid does when it shows it (for the tests).</summary>
     internal View CreateCell(int pageIndex)
@@ -335,7 +372,7 @@ public sealed class PdfPageOrganizer : ContentView
         };
 
         var number = new Label { FontSize = 12, HorizontalTextAlignment = TextAlignment.Center, InputTransparent = true };
-        number.SetBinding(Label.TextProperty, static (OrganizerItem t) => t.Number);
+        number.SetBinding(Label.TextProperty, static (OrganizerItem t) => t.Label);
         var before = new BoxView { WidthRequest = 3, Color = _accent, HorizontalOptions = Microsoft.Maui.Controls.LayoutOptions.Start, InputTransparent = true };
         before.SetBinding(IsVisibleProperty, static (OrganizerItem t) => t.DropBefore);
         var after = new BoxView { WidthRequest = 3, Color = _accent, HorizontalOptions = Microsoft.Maui.Controls.LayoutOptions.End, InputTransparent = true };
@@ -361,6 +398,10 @@ public sealed class PdfPageOrganizer : ContentView
             {
                 e.AcceptedOperation = DataPackageOperation.Copy;
                 ShowDropIndicator(Gap(cell, item, e.GetPosition(cell)));
+                if (e.GetPosition(_pages) is { } inGrid && AutoScrollTarget(item.PageIndex, inGrid.Y, _pages.Height) is >= 0 and int target)
+                {
+                    _pages.ScrollTo(target, position: ScrollToPosition.MakeVisible, animate: false);
+                }
             }
         };
         drop.DragLeave += (_, _) => ShowDropIndicator(-1);
@@ -410,6 +451,9 @@ public sealed class PdfPageOrganizer : ContentView
         _selectedFill = PdfView.ToColor(ViewerTheme.WithAlpha(theme.Accent, 0x30));
         _accentBrush = new SolidColorBrush(_accent);
         _selectedBrush = new SolidColorBrush(_selectedFill);
+        _warning.BackgroundColor = PdfView.ToColor(theme.Chrome); // the warning banner in the view's theme
+        _warning.Stroke = new SolidColorBrush(PdfView.ToColor(theme.Accent));
+        _warningText.TextColor = PdfView.ToColor(theme.ChromeText);
         _follower.Attach(view);
     }
 
@@ -420,20 +464,25 @@ public sealed class PdfPageOrganizer : ContentView
         {
             old.PagesChanged -= OnPagesChanged;
             old.SelectionChanged -= OnSelectionChanged;
+            old.LabelsChanged -= OnLabelsChanged;
+            old.Warning -= OnWarning;
             old.Dispose();
             Organizer = null;
         }
 
         _dragged = null;
+        ShowWarning(null);
         if (_follower.View is { CurrentSession: { } session } view)
         {
             var organizer = new PageOrganizer(session, view.Annotations?.History);
             organizer.PagesChanged += OnPagesChanged;
             organizer.SelectionChanged += OnSelectionChanged;
+            organizer.LabelsChanged += OnLabelsChanged;
+            organizer.Warning += OnWarning;
             Organizer = organizer;
         }
 
-        SetItems([.. Enumerable.Range(0, Organizer?.PageCount ?? 0).Select(page => new OrganizerItem(page, this))]);
+        SetItems([.. Enumerable.Range(0, Organizer?.PageCount ?? 0).Select(page => new OrganizerItem(page, LabelOf(page), this))]);
         _ = RenderAsync();
     }
 
@@ -449,7 +498,7 @@ public sealed class PdfPageOrganizer : ContentView
         var items = new List<OrganizerItem>(e.PageCount);
         for (int page = 0; page < e.PageCount; page++)
         {
-            items.Add(new OrganizerItem(page, this));
+            items.Add(new OrganizerItem(page, LabelOf(page), this));
         }
 
         for (int old = 0; old < e.OldToNew.Count && old < _items.Count; old++)
@@ -480,6 +529,26 @@ public sealed class PdfPageOrganizer : ContentView
     {
         MarkSelection();
         UpdateCommands();
+    }
+
+    private string LabelOf(int pageIndex) => Organizer?.GetPageLabel(pageIndex) ?? (pageIndex + 1).ToString(_text.Culture);
+
+    // The labels were read (again): every thumbnail shows and names its page by its label.
+    private void OnLabelsChanged(object? sender, EventArgs e)
+    {
+        foreach (OrganizerItem item in _items)
+        {
+            item.Label = LabelOf(item.PageIndex);
+        }
+    }
+
+    private void OnWarning(object? sender, PageOrganizerWarningEventArgs e) => ShowWarning(e.Message);
+
+    private void ShowWarning(string? message)
+    {
+        _warningText.Text = message;
+        _warning.IsVisible = message is not null;
+        SemanticProperties.SetDescription(_warning, message);
     }
 
     private void SetItems(List<OrganizerItem> items)
@@ -601,9 +670,10 @@ public sealed class PdfPageOrganizer : ContentView
     }
 
     /// <summary>One page of the grid.</summary>
-    internal sealed class OrganizerItem(int pageIndex, PdfPageOrganizer owner) : INotifyPropertyChanged
+    internal sealed class OrganizerItem(int pageIndex, string label, PdfPageOrganizer owner) : INotifyPropertyChanged
     {
         private ImageSource? _image;
+        private string _label = label;
         private bool _selected;
         private bool _focused;
         private bool _hovered;
@@ -614,13 +684,28 @@ public sealed class PdfPageOrganizer : ContentView
 
         public int PageIndex { get; } = pageIndex;
 
-        public string Number => (PageIndex + 1).ToString(owner._text.Culture);
+        /// <summary>Gets or sets the page's label (its number when the document has none).</summary>
+        public string Label
+        {
+            get => _label;
+            set
+            {
+                if (_label != value)
+                {
+                    _label = value;
+                    Changed(nameof(Label));
+                    Changed(nameof(Description));
+                    Changed(nameof(RotateDescription));
+                    Changed(nameof(InsertDescription));
+                }
+            }
+        }
 
-        public string Description => owner._text.Get(_selected ? "organizer.pageSelected.name" : "organizer.page.name", Number);
+        public string Description => owner._text.Get(_selected ? "organizer.pageSelected.name" : "organizer.page.name", _label);
 
-        public string RotateDescription => owner._text.Get("organizer.rotatePage.name", Number);
+        public string RotateDescription => owner._text.Get("organizer.rotatePage.name", _label);
 
-        public string InsertDescription => owner._text.Get("organizer.insertBefore.name", Number);
+        public string InsertDescription => owner._text.Get("organizer.insertBefore.name", _label);
 
         /// <summary>The page's rotation when its thumbnail was drawn, or null when unknown.</summary>
         public int? Rotation { get; set; }

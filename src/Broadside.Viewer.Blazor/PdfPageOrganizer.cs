@@ -15,6 +15,9 @@ namespace Broadside.Viewer.Blazor;
 /// after the last) inserts a blank page there. Keys while the grid has focus: arrows move the selection (Shift extends it), Ctrl or Cmd
 /// with an arrow moves the selected pages, Delete and Backspace delete them, Home and End select the first and last page. The command
 /// row rotates and deletes the selection and inserts a blank page or another file's pages after it (<see cref="OpenRequested"/>).
+/// Each thumbnail shows its page label (ISO 32000-2 §12.4.2); dragging near the grid's top or bottom edge scrolls it; a change the
+/// organizer warns of (<see cref="PageOrganizer.Warning"/>: it invalidates the document's signatures, or deletes pages of a tagged
+/// document) shows its message above the grid until it is dismissed.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -25,8 +28,8 @@ namespace Broadside.Viewer.Blazor;
 /// </para>
 /// <para>
 /// Markup: <c>.bs-organizer</c> holds a <c>role="toolbar"</c> command row (each button carries <c>data-command</c>) and a
-/// <c>role="listbox"</c> grid of cells (<c>data-page</c>), each an insert button, the page (<c>role="option"</c>, named "Page n",
-/// <c>aria-selected</c>) and its rotate button. The layout rules have no specificity (<c>:where</c>), so <see cref="Class"/> wins.
+/// <c>role="listbox"</c> grid of cells (<c>data-page</c>), each an insert button, the page (<c>role="option"</c>, named "Page" and its
+/// label, <c>aria-selected</c>) and its rotate button; a warning shows in a <c>role="status"</c> <c>.bs-organizer-warning</c> between them. The layout rules have no specificity (<c>:where</c>), so <see cref="Class"/> wins.
 /// Runs in the browser only (it imports a small JavaScript module from <c>_content/Broadside.Viewer.Blazor</c>).
 /// </para>
 /// </remarks>
@@ -38,6 +41,8 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
     private const string Style =
         ":where(.bs-organizer){display:flex;flex-direction:column;gap:6px;min-height:0}"
         + ":where(.bs-organizer-commands){display:flex;flex-wrap:wrap;gap:4px}"
+        + ":where(.bs-organizer-warning){display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--broadside-accent,#337aff);border-radius:4px;background:var(--broadside-chrome,Canvas);color:var(--broadside-chrome-text,CanvasText)}"
+        + ":where(.bs-organizer-warning span){flex:1}"
         + ":where(.bs-organizer-grid){display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 2px;overflow:auto;padding:4px;align-content:start}"
         + ":where(.bs-organizer-cell){position:relative;display:flex;align-items:stretch;min-width:0}"
         + ":where(.bs-organizer-insert,.bs-organizer-end){flex:none;width:18px;padding:0;border:none;background:none;color:GrayText;cursor:pointer;opacity:.45;font-size:16px}"
@@ -65,6 +70,7 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
     private CancellationTokenSource? _work;
 #pragma warning restore CA2213
     private int[]? _dragged;
+    private string? _warning;
     private bool _attached;
     private bool _focusAfterRender;
     private bool _disposed;
@@ -105,6 +111,16 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
 
     /// <summary>Gets how many thumbnails a row of the grid shows (what the up and down keys move by), as last measured.</summary>
     public int Columns { get; private set; } = 1;
+
+    /// <summary>Gets the warning shown above the grid (<see cref="PageOrganizerWarningEventArgs.Message"/>), or <see langword="null"/>.</summary>
+    internal string? WarningMessage => _warning;
+
+    /// <summary>Hides the warning shown above the grid, as its dismiss button does.</summary>
+    internal void DismissWarning()
+    {
+        _warning = null;
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     // After the last selected page, or after the last page.
     private int InsertionPoint => Organizer is { Selected.Count: > 0 } organizer ? organizer.Selected.Max() + 1 : Organizer?.PageCount ?? 0;
@@ -321,6 +337,18 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
         Command(builder, 50, "organizer.insert-file", Text("organizer.insertFile.plus"), Text("organizer.insertFile.toolTip"), !editable, () => _ = InsertFromFileAsync(InsertionPoint));
         builder.CloseElement();
 
+        if (_warning is { } warning)
+        {
+            builder.OpenElement(54, "div");
+            builder.AddAttribute(55, "class", "bs-organizer-warning");
+            builder.AddAttribute(56, "role", "status");
+            builder.OpenElement(57, "span");
+            builder.AddContent(58, warning);
+            builder.CloseElement();
+            Command(builder, 59, "organizer.dismiss-warning", "✕", Text("organizer.dismissWarning.name"), false, DismissWarning);
+            builder.CloseElement();
+        }
+
         builder.OpenElement(60, "div");
         builder.AddAttribute(61, "id", _gridId);
         builder.AddAttribute(62, "class", "bs-organizer-grid");
@@ -362,6 +390,8 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
     private string Text(string key, params ReadOnlySpan<object?> arguments) =>
         Viewer is { } viewer ? viewer.Text(key, arguments) : ViewerStrings.Resolve(null, key, null, arguments);
 
+    private string LabelOf(int page) => Organizer?.GetPageLabel(page) ?? Number(page);
+
     private static InputModifiers Modifiers(MouseEventArgs e) =>
         (e.ShiftKey ? InputModifiers.Shift : 0) | (e.CtrlKey ? InputModifiers.Control : 0) | (e.AltKey ? InputModifiers.Alt : 0) | (e.MetaKey ? InputModifiers.Meta : 0);
 
@@ -382,7 +412,7 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
 
     private void RenderPage(RenderTreeBuilder builder, int page, bool selected, bool focused, bool tabStop, bool editable)
     {
-        string number = Number(page);
+        string number = LabelOf(page);
         builder.OpenRegion(100);
         builder.OpenElement(0, "div");
         builder.SetKey(page);
@@ -488,6 +518,8 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
             var organizer = new PageOrganizer(session, history);
             organizer.PagesChanged += OnPagesChanged;
             organizer.SelectionChanged += OnSelectionChanged;
+            organizer.LabelsChanged += OnLabelsChanged;
+            organizer.Warning += OnWarning;
             Organizer = organizer;
         }
 
@@ -505,9 +537,13 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
         {
             old.PagesChanged -= OnPagesChanged;
             old.SelectionChanged -= OnSelectionChanged;
+            old.LabelsChanged -= OnLabelsChanged;
+            old.Warning -= OnWarning;
             old.Dispose();
             Organizer = null;
         }
+
+        _warning = null;
 
         _session = null;
         _history = null;
@@ -516,6 +552,14 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
     }
 
     private void OnSelectionChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    private void OnLabelsChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    private void OnWarning(object? sender, PageOrganizerWarningEventArgs e)
+    {
+        _warning = e.Message;
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     // Pages that only moved keep their thumbnails; inserted and rotated ones are drawn again.
     private void OnPagesChanged(object? sender, PagesChangedEventArgs e)

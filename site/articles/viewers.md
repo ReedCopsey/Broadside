@@ -332,7 +332,7 @@ The document's permissions are enforced: a field locked by an earlier signature'
 
 ## Page organizer
 
-`PdfPageOrganizer` is a thumbnail grid in every shell for reordering, rotating, inserting and deleting pages. Point its `Viewer` at a view. Drag thumbnails to reorder them. Ctrl+arrow (Cmd+arrow on Apple platforms) moves the selected pages and Delete removes them. A rotate button appears on hover, and a "+" between two thumbnails inserts a blank page there. "Insert from file" raises `OpenRequested`; give it the stream your file picker returns:
+`PdfPageOrganizer` is a thumbnail grid in every shell for reordering, rotating, inserting and deleting pages. Point its `Viewer` at a view. Drag thumbnails to reorder them. Ctrl+arrow (Cmd+arrow on Apple platforms) moves the selected pages and Delete removes them. A rotate button appears on hover, and a "+" between two thumbnails inserts a blank page there. Each thumbnail shows its page label, and holding a drag near the grid's top or bottom edge scrolls it. "Insert from file" raises `OpenRequested`; give it the stream your file picker returns:
 
 ```csharp
 organizer.Viewer = view;
@@ -353,7 +353,7 @@ await pages.ExtractAsync([4, 2], output);    // a new file with those pages, in 
 
 Each change raises `DocumentSession.PagesChanged`, with `OldToNew` mapping every old page index to its new one (-1 for a removed page). The views lay out again and keep the page in view anchored (`PageLayout.Anchor(previous, viewport, oldToNew)`). Tiles, text, annotations, search results and accessibility nodes of pages whose index changed are dropped and read again. A tile still rendering is dropped, never presented.
 
-A deleted page keeps its reference, so undoing the delete puts back the same page object with the attributes it inherited. Outline items and links that point at a deleted page are left as they are and reported when you save. Page labels are not renumbered. `Warning` is raised before a change that invalidates signatures and before a delete in a tagged document; set `Cancel` to refuse it. Remote documents cannot be edited (`CanEdit`).
+A deleted page keeps its reference, so undoing the delete puts back the same page object with the attributes it inherited. Outline items and links that point at a deleted page are left as they are and reported when you save. Page labels are not renumbered. `Warning` is raised before a change that invalidates signatures and before a delete in a tagged document; set `Cancel` to refuse it. The controls show the warning's `Message` above the grid until the user dismisses it. `Labels` and `GetPageLabel` give the labels the thumbnails show; they are read again after each change (`LabelsChanged`), since labels follow page indices. The MAUI `PdfThumbnailsPanel` follows page changes too. Remote documents cannot be edited (`CanEdit`).
 
 ## Localization and theming
 

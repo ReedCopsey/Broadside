@@ -584,6 +584,9 @@
   <data name="organizer.delete.toolTip" xml:space="preserve">
     <value>Delete the selected pages</value>
   </data>
+  <data name="organizer.dismissWarning.name" xml:space="preserve">
+    <value>Dismiss the warning</value>
+  </data>
   <data name="organizer.gap.after" xml:space="preserve">
     <value>Insert a blank page after page {0}</value>
   </data>
@@ -673,6 +676,12 @@
   </data>
   <data name="organizer.selectSeveral.name" xml:space="preserve">
     <value>Select several pages: each tap adds a page or takes it out</value>
+  </data>
+  <data name="organizer.warning.invalidatesSignatures" xml:space="preserve">
+    <value>This document is signed: changing its pages invalidates its signatures.</value>
+  </data>
+  <data name="organizer.warning.orphansStructure" xml:space="preserve">
+    <value>This document is tagged: deleting pages leaves parts of its structure, which assistive technology reads, without their page.</value>
   </data>
   <data name="outline.empty" xml:space="preserve">
     <value>This document has no outline (bookmarks).</value>

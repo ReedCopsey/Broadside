@@ -30,7 +30,9 @@ namespace Broadside.Viewer.Avalonia;
 /// End move the selection (with Shift they extend it), Ctrl or Cmd with an arrow key moves the selected pages, Delete and Backspace
 /// delete them (<see cref="PageOrganizer.HandleKey"/>). Dragging a thumbnail moves the selected pages to the gap under the pointer.
 /// Hovering a thumbnail shows its rotate button; the "+" between thumbnails inserts a blank page there. "Insert from file" raises
-/// <see cref="OpenRequested"/> for the app to supply the file.
+/// <see cref="OpenRequested"/> for the app to supply the file. Dragging near the top or bottom edge scrolls the grid. Each thumbnail
+/// shows its page label (ISO 32000-2 §12.4.2). A change the organizer warns of (<see cref="PageOrganizer.Warning"/>: it invalidates
+/// the document's signatures, or deletes pages of a tagged document) shows its message above the grid until it is dismissed.
 /// </para>
 /// <para>
 /// The thumbnails come from <see cref="PageThumbnails"/> (each page replayed from the session's shared display-list cache, after the
@@ -57,6 +59,11 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
     private readonly SolidColorBrush _focusBrush = new(Color.FromUInt32(ViewerTheme.Light.Focus));
     private readonly SolidColorBrush _placeholderBrush = new(Color.FromUInt32(ViewerTheme.Light.Background));
     private readonly StackPanel _commands;
+    private readonly ScrollViewer _scroll;
+    private readonly Border _warning;
+    private readonly Button _dismiss;
+    private readonly TextBlock _warningText = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+    private readonly DispatcherTimer _autoScroll = new() { Interval = TimeSpan.FromMilliseconds(30) };
     private readonly Button _rotateLeft;
     private readonly Button _rotateRight;
     private readonly Button _delete;
@@ -69,6 +76,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
     private bool _attached;
     private Press? _press;
     private int _dropGap = -1;
+    private Point _dragPoint; // the pointer during a drag, in the scroll viewer's coordinates
 
     /// <summary>Creates the organizer; set <see cref="Viewer"/> to the view whose document it organizes.</summary>
     public PdfPageOrganizer()
@@ -84,10 +92,24 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         commands.Children.AddRange([_rotateLeft, _rotateRight, _delete, _insertBlank, _insertFile]);
         AutomationProperties.SetControlTypeOverride(commands, global::Avalonia.Automation.Peers.AutomationControlType.ToolBar);
         DockPanel.SetDock(commands, Dock.Top);
-        var scroll = new ScrollViewer { Content = _grid, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        _scroll = new ScrollViewer { Content = _grid, HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        _dismiss = CommandButton("✕", "organizer.dismiss-warning", () => ShowWarning(null));
+        DockPanel.SetDock(_dismiss, Dock.Right);
+        _warning = new Border
+        {
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(6, 4),
+            Margin = new Thickness(4, 0, 4, 4),
+            IsVisible = false,
+            Child = new DockPanel { Children = { _dismiss, _warningText } },
+        };
+        DockPanel.SetDock(_warning, Dock.Top);
+        _autoScroll.Tick += (_, _) => AutoScrollTick();
         var root = new DockPanel();
         root.Children.Add(commands);
-        root.Children.Add(scroll);
+        root.Children.Add(_warning);
+        root.Children.Add(_scroll);
         Content = root;
         Localize();
         UpdateCommands();
@@ -115,6 +137,15 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
     internal int RenderedCount => _thumbnails.Count(thumbnail => thumbnail.Image.Source is not null && !thumbnail.Stale);
 
     internal int DropGap => _dropGap;
+
+    internal IReadOnlyList<string?> Labels => [.. _thumbnails.Select(thumbnail => thumbnail.Label)];
+
+    /// <summary>Gets the warning shown above the grid, or <see langword="null"/>.</summary>
+    internal string? WarningText => _warning.IsVisible ? _warningText.Text : null;
+
+    internal ScrollViewer Scroller => _scroll;
+
+    internal bool AutoScrolling => _autoScroll.IsEnabled;
 
     /// <summary>Gets how many thumbnails a row of the grid shows, as the up and down keys step.</summary>
     internal int Columns
@@ -310,8 +341,15 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         _selectedBrush.Color = Color.FromUInt32(ViewerTheme.WithAlpha(theme.Focus, 0x40));
         _focusBrush.Color = Color.FromUInt32(theme.Focus);
         _placeholderBrush.Color = Color.FromUInt32(theme.Background);
+        _warning.Background = new SolidColorBrush(Color.FromUInt32(theme.Chrome)); // the warning banner in the view's theme
+        _warning.BorderBrush = new SolidColorBrush(Color.FromUInt32(theme.Accent));
+        _warningText.Foreground = new SolidColorBrush(Color.FromUInt32(theme.ChromeText));
+        SetName(_dismiss, Text("organizer.dismissWarning.name"));
+        OnLabelsChanged(null, EventArgs.Empty); // the thumbnails' and gaps' names in the new language
         ThemeResources.Apply(Resources, theme);
     }
+
+    private string LabelOf(int pageIndex) => Organizer?.GetPageLabel(pageIndex) ?? Number(pageIndex);
 
     // The gap new pages go in: after the focused page, or after the last one.
     private int InsertionPoint() =>
@@ -354,12 +392,17 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         {
             old.PagesChanged -= OnPagesChanged;
             old.SelectionChanged -= OnSelectionChanged;
+            old.LabelsChanged -= OnLabelsChanged;
+            old.Warning -= OnWarning;
             old.Dispose();
         }
 
         Organizer = organizer;
         organizer?.PagesChanged += OnPagesChanged;
         organizer?.SelectionChanged += OnSelectionChanged;
+        organizer?.LabelsChanged += OnLabelsChanged;
+        organizer?.Warning += OnWarning;
+        ShowWarning(null);
         foreach (Thumbnail thumbnail in _thumbnails)
         {
             thumbnail.Dispose();
@@ -406,6 +449,35 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         UpdateCommands();
     }
 
+    // The labels were read (again): every thumbnail and gap shows and names its page by its label.
+    private void OnLabelsChanged(object? sender, EventArgs e)
+    {
+        for (int index = 0; index < _thumbnails.Count; index++)
+        {
+            _thumbnails[index].SetLabel(LabelOf(index));
+        }
+
+        NameGaps();
+    }
+
+    private void OnWarning(object? sender, PageOrganizerWarningEventArgs e) => ShowWarning(e.Message);
+
+    private void ShowWarning(string? message)
+    {
+        _warningText.Text = message;
+        _warning.IsVisible = message is not null;
+    }
+
+    private void NameGaps()
+    {
+        for (int index = 0; index < _gaps.Count; index++)
+        {
+            string gapName = index < _thumbnails.Count ? Text("organizer.gap.before", LabelOf(index)) : Text("organizer.gap.end");
+            AutomationProperties.SetName(_gaps[index], gapName);
+            ToolTip.SetTip(_gaps[index], gapName);
+        }
+    }
+
     private void Rebuild(Thumbnail?[] pages)
     {
         _generation++;
@@ -414,6 +486,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         _grid.Children.Clear();
         _press = null;
         _dropGap = -1;
+        _autoScroll.Stop();
         for (int index = 0; index <= pages.Length; index++)
         {
             int gapIndex = index;
@@ -427,9 +500,6 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 VerticalContentAlignment = VerticalAlignment.Center,
             };
-            string gapName = index < pages.Length ? Text("organizer.gap.before", Number(index)) : Text("organizer.gap.end");
-            AutomationProperties.SetName(gap, gapName);
-            ToolTip.SetTip(gap, gapName);
             gap.Click += (_, e) =>
             {
                 InsertBlank(gapIndex);
@@ -443,7 +513,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
             }
 
             Thumbnail thumbnail = pages[index] ?? new Thumbnail();
-            thumbnail.Bind(this, index);
+            thumbnail.Bind(this, index, LabelOf(index));
             thumbnail.Cell.Children.Clear();
             thumbnail.Cell.Children.Add(gap);
             thumbnail.Cell.Children.Add(thumbnail.Frame);
@@ -451,6 +521,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
             _grid.Children.Add(thumbnail.Cell);
         }
 
+        NameGaps();
         UpdateSelection();
         UpdateCommands();
     }
@@ -520,7 +591,33 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
 
         press.Dragging = true;
         ShowDrop(GapAt(at));
+        _dragPoint = e.GetPosition(_scroll);
+        if (!_autoScroll.IsEnabled && PageOrganizer.GetAutoScrollStep(_dragPoint.Y, _scroll.Viewport.Height) != 0)
+        {
+            _autoScroll.Start();
+        }
+
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// One step of the scrolling a drag near the top or bottom edge does (the timer runs it while the pointer stays there): scrolls the
+    /// grid, then shows the gap now under the pointer. Stops the timer once the pointer leaves the edge or the drag ends.
+    /// </summary>
+    /// <returns>Whether the grid scrolled.</returns>
+    internal bool AutoScrollTick()
+    {
+        double step = _press is { Dragging: true } ? PageOrganizer.GetAutoScrollStep(_dragPoint.Y, _scroll.Viewport.Height) : 0;
+        double top = Math.Clamp(_scroll.Offset.Y + step, 0, Math.Max(0, _scroll.Extent.Height - _scroll.Viewport.Height));
+        if (step == 0 || top == _scroll.Offset.Y)
+        {
+            _autoScroll.Stop();
+            return false;
+        }
+
+        _scroll.Offset = _scroll.Offset.WithY(top);
+        ShowDrop(GapAt(new Point(_dragPoint.X + _scroll.Offset.X, _dragPoint.Y + top))); // the grid is the scroll viewer's content
+        return true;
     }
 
     private void OnThumbnailReleased(PointerReleasedEventArgs e)
@@ -531,6 +628,7 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
         }
 
         _press = null;
+        _autoScroll.Stop();
         e.Pointer.Capture(null);
         ShowDrop(-1);
         if (Organizer is not { } organizer || press.Page >= organizer.PageCount)
@@ -756,7 +854,11 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
             Frame.PointerPressed += (_, e) => _owner?.OnThumbnailPressed(this, e);
             Frame.PointerMoved += (_, e) => _owner?.OnThumbnailMoved(e);
             Frame.PointerReleased += (_, e) => _owner?.OnThumbnailReleased(e);
-            Frame.PointerCaptureLost += (_, _) => _owner?.ShowDrop(-1);
+            Frame.PointerCaptureLost += (_, _) =>
+            {
+                _owner?._autoScroll.Stop();
+                _owner?.ShowDrop(-1);
+            };
         }
 
         public StackPanel Cell { get; } = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(2) };
@@ -769,24 +871,33 @@ public sealed class PdfPageOrganizer : UserControl, IDisposable
 
         public int PageIndex { get; private set; }
 
+        public string? Label => _label.Text;
+
         /// <summary>Gets or sets whether the image is missing or out of date (a placeholder until the page is drawn again).</summary>
         public bool Stale { get; set; } = true;
 
         /// <summary>Gets or sets the page's rotation when its image was drawn.</summary>
         public int Rotation { get; set; } = -1;
 
-        public void Bind(PdfPageOrganizer owner, int pageIndex)
+        public void Bind(PdfPageOrganizer owner, int pageIndex, string label)
         {
             _owner = owner;
             PageIndex = pageIndex;
-            string number = owner.Number(pageIndex);
-            _label.Text = number;
             _placeholder.Background = owner._placeholderBrush;
             ToolTip.SetTip(Rotate, owner.Text("organizer.rotate.toolTip"));
-            AutomationProperties.SetName(Frame, owner.Text("organizer.page.name", number));
-            AutomationProperties.SetName(Rotate, owner.Text("organizer.rotatePage.name", number));
+            SetLabel(label);
             Rotate.IsVisible = false;
         }
+
+        public void SetLabel(string label)
+        {
+            _label.Text = label;
+            AutomationProperties.SetName(Frame, Text("organizer.page.name", label));
+            AutomationProperties.SetName(Rotate, Text("organizer.rotatePage.name", label));
+        }
+
+        private string Text(string key, string argument) =>
+            _owner is { } owner ? owner.Text(key, argument) : ViewerStrings.Resolve(null, key, null, argument);
 
         public void SetImage(WriteableBitmap image)
         {

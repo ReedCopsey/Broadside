@@ -48,6 +48,55 @@ public sealed class CidSubstitutionCorpusTests
         Assert.Single(document.Diagnostics, diagnostic => diagnostic.Code == "FontProgramNotFound");
     }
 
+    [Fact]
+    public void EmbedFonts_embeds_the_CIDFont_from_the_resolvers_font_under_its_own_CMap_and_CIDs_and_the_text_survives_a_round_trip()
+    {
+        // Issue #768: the Type 0 font keeps UniJIS-UTF16-H and its CIDs; its CIDFont becomes a CIDFontType2 whose CIDToGIDMap
+        // maps each shown CID to the resolver font's glyph in the subset, and a ToUnicode CMap is added.
+        PdfOptions options = new PdfOptions().UsePredefinedCMaps().UseSystemFontResolver(null).UseFontResolver(new MinchoResolver());
+        using PdfDocument document = PdfDocument.Open(Corpus.Path("text-cid-nonembedded.pdf"), options);
+        string before = Assert.Single(document.Pages).ExtractText().Text;
+
+        PdfFontEmbedding embedding = document.EmbedFonts();
+
+        Assert.True(embedding.IsComplete, string.Join("; ", embedding.NotEmbedded));
+        Assert.Equal(["KozMinPr6N-Regular-UniJIS-UTF16-H (TrueType subset of BroadsideMincho-Regular, 6 glyphs)"], embedding.Embedded);
+        using var stream = new MemoryStream();
+        document.Save(stream, new PdfSaveOptions { RemoveUnreachableObjects = true });
+
+        // Reopened with the CMaps package and no font resolver: the glyphs come from the embedded subset.
+        using PdfDocument reopened = PdfDocument.Open(stream.ToArray(), new PdfOptions().UsePredefinedCMaps().UseSystemFontResolver(null));
+        PdfType0Font font = Assert.IsType<PdfType0Font>(Assert.Single(reopened.Pages).GetFont("F1"));
+        Assert.Equal("UniJIS-UTF16-H", font.Encoding.Name);
+        Assert.Matches("^[A-Z]{6}\\+KozMinPr6N-Regular-UniJIS-UTF16-H$", font.BaseFont);
+        PdfCidFont cidFont = Assert.IsType<PdfCidFontType2>(font.DescendantFont);
+        Assert.True(cidFont.IsEmbedded);
+        Assert.Equal(new CidSystemInfo("Adobe", "Japan1", 6), cidFont.SystemInfo);
+        List<CidGlyph> glyphs = ReadAll(font, Convert.FromHexString("30423044304665E5672C8A9E"));
+        Assert.Equal([843, 845, 847, 3284, 3722, 1952], glyphs.Select(glyph => glyph.Cid));
+        Assert.Equal(6, glyphs.Select(glyph => glyph.GlyphId).Where(glyph => glyph > 0).Distinct().Count());
+        Assert.All(glyphs, glyph => Assert.Equal(1000, glyph.Width));
+        Assert.Equal(before, reopened.Pages[0].ExtractText().Text);
+        Assert.Equal(Text, reopened.Pages[0].ExtractText().Text.Trim());
+        Assert.DoesNotContain(reopened.Diagnostics, diagnostic => diagnostic.Code is "FontProgramNotFound" or "FontSubstituted");
+
+        // Without the CMaps package the text still extracts: the added ToUnicode CMap maps each code.
+        using PdfDocument plain = PdfDocument.Open(stream.ToArray(), new PdfOptions().UseSystemFontResolver(null));
+        Assert.Equal(Text, plain.Pages[0].ExtractText().Text.Trim());
+    }
+
+    [Fact]
+    public void EmbedFonts_without_a_font_for_the_CIDFont_leaves_it_and_says_why()
+    {
+        using PdfDocument document = PdfDocument.Open(Corpus.Path("text-cid-nonembedded.pdf"), new PdfOptions().UsePredefinedCMaps().UseSystemFontResolver(null));
+
+        PdfFontEmbedding embedding = document.EmbedFonts();
+
+        Assert.Empty(embedding.Embedded);
+        Assert.StartsWith("KozMinPr6N-Regular-UniJIS-UTF16-H: no font resolver supplied a program", Assert.Single(embedding.NotEmbedded), StringComparison.Ordinal);
+        Assert.False(Assert.IsType<PdfType0Font>(document.Pages[0].GetFont("F1")).DescendantFont!.IsEmbedded);
+    }
+
     private static List<CidGlyph> ReadAll(PdfType0Font font, byte[] text)
     {
         var glyphs = new List<CidGlyph>();

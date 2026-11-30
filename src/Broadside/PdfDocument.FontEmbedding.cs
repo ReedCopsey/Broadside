@@ -9,15 +9,15 @@ namespace Broadside;
 /// <content>Embedding the fonts a document does not embed (issue #669).</content>
 public sealed partial class PdfDocument
 {
-    /// <summary>Embeds every non-embedded Type 1 and TrueType font of the document; see <see cref="EmbedFonts(PdfFontEmbeddingOptions)"/>.</summary>
+    /// <summary>Embeds every non-embedded Type 1, TrueType and Type 0 font of the document; see <see cref="EmbedFonts(PdfFontEmbeddingOptions)"/>.</summary>
     /// <returns>The fonts embedded and those left unembedded, with the reason.</returns>
     /// <exception cref="DiagnosticException">In strict mode, when a font in scope cannot be embedded; the document is left as it was.</exception>
     /// <remarks>ISO 32000-2 §9.6.2.2, §9.7.5, §9.7.6, §9.9.1, §9.9.2 and §9.10.3.</remarks>
     public PdfFontEmbedding EmbedFonts() => EmbedFonts(new PdfFontEmbeddingOptions());
 
     /// <summary>
-    /// Embeds the non-embedded Type 1, MMType1 and TrueType fonts the pages in scope use, as subsets of the programs the document's
-    /// font resolvers draw them with, without converting the document to PDF/A.
+    /// Embeds the non-embedded Type 1, MMType1 and TrueType fonts, and the Type 0 fonts over a non-embedded CIDFont, that the pages in
+    /// scope use, as subsets of the programs the document's font resolvers draw them with, without converting the document to PDF/A.
     /// </summary>
     /// <param name="options">Which pages, and whether fonts named after a standard 14 font are embedded.</param>
     /// <returns>The fonts embedded and those left unembedded, with the reason.</returns>
@@ -44,8 +44,18 @@ public sealed partial class PdfDocument
     /// glyph the text shows, and one whose widths differ from its program's where two of its codes select one glyph at different
     /// widths. A font whose <c>Widths</c> differ from its program's is embedded over a CIDFont of its own whose <c>W</c> (§9.7.4.3)
     /// holds the font's widths, so the text keeps its positions; its glyphs are drawn at their own shapes, not stretched to the widths
-    /// as a substitute is. Type 0 fonts over a non-embedded CIDFont are out of scope and left as they are, as are the default
-    /// resources of an interactive form (<c>AcroForm</c> <c>DR</c>). A mutation of this document: not thread-safe.
+    /// as a substitute is. The default resources of an interactive form (<c>AcroForm</c> <c>DR</c>) are left as they are. A mutation
+    /// of this document: not thread-safe.
+    /// </para>
+    /// <para>
+    /// ISO 32000-2 §9.7.4, §9.7.6 and §9.9.2: a Type 0 font whose CIDFont is not embedded is embedded from the program
+    /// <see cref="PdfCidFont.Substitute"/> gives (for a character collection such as Adobe-Japan1, configure <c>UsePredefinedCMaps</c>,
+    /// package <c>Broadside.Fonts.Cmaps</c>, too). It keeps its CMap, so the codes and CIDs the content shows do not change, and its
+    /// CIDFont keeps its <c>CIDSystemInfo</c> and widths. A TrueType program is embedded as a CIDFontType2 whose <c>CIDToGIDMap</c> maps
+    /// each shown CID to its glyph in the subset; a CFF program as a CIDFontType0 whose CID-keyed program's charset gives each glyph
+    /// its CID. A font without a ToUnicode CMap gets one (§9.10.3) for the codes shown. Left unembedded, and listed: a font no
+    /// resolver has a program for, one whose program lacks a glyph a shown CID needs, one two of whose codes select one CID with
+    /// different glyphs, one whose CFF program's <c>fsType</c> forbids subsetting, and one no content in scope shows.
     /// </para>
     /// </remarks>
     public PdfFontEmbedding EmbedFonts(PdfFontEmbeddingOptions options)
@@ -58,7 +68,7 @@ public sealed partial class PdfDocument
         {
             var embedder = new FontEmbedder(this, "Broadside");
             embedder.CollectPages(first, count);
-            outcomes = embedder.Embed(options.IncludeStandard14 ? null : static font => !IsStandard14Name(font), keepWidths: true);
+            outcomes = embedder.Embed(options.IncludeStandard14 ? null : static font => !IsStandard14Name(font), keepWidths: true, compositeFonts: FontEmbedder.CompositeFonts);
         }
 
         List<string> embedded = [], notEmbedded = [];
@@ -87,6 +97,10 @@ public sealed partial class PdfDocument
         return new PdfFontEmbedding(embedded, notEmbedded);
     }
 
+    private static string CodeText(FontEmbeddingOutcome outcome) => outcome.CodeLength > 0
+        ? "<" + outcome.Code.ToString("X" + (2 * outcome.CodeLength).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) + ">"
+        : outcome.Code.ToString(CultureInfo.InvariantCulture);
+
     private static bool IsStandard14Name(PdfSimpleFont font) =>
         font.BaseFont is { } name && Standard14Data.TryMatch(name, out _, out bool isAlias) && !isAlias;
 
@@ -101,9 +115,11 @@ public sealed partial class PdfDocument
     {
         FontEmbeddingProblem.NoProgram => "no font resolver supplied a program (configure UseStandard14Fonts, PdfOptions.UseSystemFontResolver or PdfOptions.UseFontResolver)",
         FontEmbeddingProblem.Type1Program => $"its program {outcome.Substitute} is a Type 1 program, which is not embedded",
-        FontEmbeddingProblem.MissingGlyph => string.Create(CultureInfo.InvariantCulture, $"its program {outcome.Substitute} has no glyph for the code {outcome.Code} the text shows"),
-        FontEmbeddingProblem.WidthConflict => string.Create(CultureInfo.InvariantCulture, $"its code {outcome.Code} selects a glyph of {outcome.Substitute} that another of its codes shows at a different width"),
+        FontEmbeddingProblem.MissingGlyph => $"its program {outcome.Substitute} has no glyph for the code {CodeText(outcome)} the text shows",
+        FontEmbeddingProblem.WidthConflict => $"its code {CodeText(outcome)} selects a glyph of {outcome.Substitute} that another of its codes shows at a different width",
+        FontEmbeddingProblem.CidConflict => $"its code {CodeText(outcome)} selects a CID that another of its codes shows with a different glyph of {outcome.Substitute}",
         FontEmbeddingProblem.NoGlyphs => $"its program {outcome.Substitute} has no glyph for any of its codes",
+        FontEmbeddingProblem.NotShown => "no text in scope shows it, so there are no glyphs to embed",
         _ => $"its program {outcome.Substitute} cannot be embedded: {outcome.Detail}",
     };
 }

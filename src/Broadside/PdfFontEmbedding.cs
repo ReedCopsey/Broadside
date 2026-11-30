@@ -21,6 +21,6 @@ public sealed class PdfFontEmbedding
     /// <summary>Gets the fonts in scope left unembedded, one each, with the font name and the reason.</summary>
     public IReadOnlyList<string> NotEmbedded { get; }
 
-    /// <summary>Gets a value indicating whether every non-embedded simple font in scope was embedded: <see cref="NotEmbedded"/> is empty.</summary>
+    /// <summary>Gets a value indicating whether every non-embedded font in scope was embedded: <see cref="NotEmbedded"/> is empty.</summary>
     public bool IsComplete => NotEmbedded.Count == 0;
 }

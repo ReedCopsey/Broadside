@@ -27,9 +27,13 @@ namespace Broadside.Writing;
 /// <see cref="PdfDocument.EmbedFonts()"/> embeds it over a CIDFont of its own whose <c>W</c> holds the font's widths, so the text
 /// keeps its positions.
 /// </para>
+/// <para>
+/// <see cref="PdfDocument.EmbedFonts()"/> also embeds a Type 0 font whose CIDFont is not embedded (issue #768): see
+/// <c>FontEmbedder.Composite.cs</c>.
+/// </para>
 /// <para>ISO 32000-2 §9.6.2.2, §9.7.5, §9.7.6, §9.9.1, §9.9.2 and §9.10.3; ISO 19005-2 §6.2.11.4.1.</para>
 /// </remarks>
-internal sealed class FontEmbedder
+internal sealed partial class FontEmbedder
 {
     private static readonly CosName Font = new("Font");
     private static readonly CosName Subtype = new("Subtype");
@@ -40,6 +44,7 @@ internal sealed class FontEmbedder
     private readonly List<CosDictionary> _fontResources = [];
     private readonly HashSet<CosDictionary> _embeddable = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<CosDictionary, HashSet<byte>> _shown = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<CosDictionary, HashSet<string>> _shownStrings = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<CosDictionary> _replaced = new(ReferenceEqualityComparer.Instance);
     private readonly OperandArena _arena = new();
     private int _converted;
@@ -77,26 +82,27 @@ internal sealed class FontEmbedder
         _arena.Clear();
         var reader = new ContentReader(content, _arena);
         HashSet<byte>? shown = null;
+        HashSet<string>? strings = null;
         while (reader.Next(out ReadOperator op))
         {
             ContentOperands operands = _arena.Operands;
             switch (op.Code)
             {
                 case ContentOperatorCode.SetFont when operands.Count > 0 && operands[0].Kind == ContentOperandKind.Name:
-                    shown = _document.Resolve(fonts?.GetValueOrDefault(new CosName(Encoding.ASCII.GetString(operands[0].Bytes)))) is CosDictionary font
-                        ? ShownCodes(font)
-                        : null;
+                    CosDictionary? selected = _document.Resolve(fonts?.GetValueOrDefault(new CosName(Encoding.ASCII.GetString(operands[0].Bytes)))) as CosDictionary;
+                    shown = selected is null ? null : ShownCodes(selected);
+                    strings = selected is not null && _document.Resolve(selected.GetValueOrDefault(Subtype)) is CosName { Value: "Type0" } ? ShownStrings(selected) : null;
                     break;
                 case ContentOperatorCode.ShowText or ContentOperatorCode.NextLineShowText or ContentOperatorCode.NextLineShowTextWithSpacing
                     when shown is not null && operands.Count > 0 && operands[operands.Count - 1].Kind == ContentOperandKind.String:
-                    Add(shown, operands[operands.Count - 1].Bytes);
+                    Add(shown, strings, operands[operands.Count - 1].Bytes);
                     break;
                 case ContentOperatorCode.ShowTextAdjusted when shown is not null && operands.Count > 0 && operands[0].Kind == ContentOperandKind.Array:
                     foreach (ContentOperand item in operands[0].Items)
                     {
                         if (item.Kind == ContentOperandKind.String)
                         {
-                            Add(shown, item.Bytes);
+                            Add(shown, strings, item.Bytes);
                         }
                     }
 
@@ -118,17 +124,45 @@ internal sealed class FontEmbedder
     /// Whether a font whose widths differ from its program's for a shown code is embedded over a CIDFont of its own whose <c>W</c>
     /// holds the font's widths (<see cref="PdfDocument.EmbedFonts()"/>), rather than refused (PDF/A, rule 6.2.11.5-1).
     /// </param>
-    public IReadOnlyList<FontEmbeddingOutcome> Embed(Func<PdfSimpleFont, bool>? include = null, bool keepWidths = false)
+    /// <param name="compositeFonts">
+    /// Embeds a Type 0 font over a non-embedded CIDFont, keeping its CMap, CIDs and widths (<see cref="PdfDocument.EmbedFonts()"/>
+    /// passes <see cref="CompositeFonts"/>, issue #768); <see langword="null"/> leaves such fonts as they are (the PDF/A converter
+    /// leaves them to its checks). A delegate rather than a flag, so an app that never calls <c>EmbedFonts</c> trims that code.
+    /// </param>
+    public IReadOnlyList<FontEmbeddingOutcome> Embed(Func<PdfSimpleFont, bool>? include = null, bool keepWidths = false, CompositeFontEmbedding? compositeFonts = null)
     {
         var outcomes = new List<FontEmbeddingOutcome>();
         var converted = new Dictionary<CosDictionary, PendingFont?>(ReferenceEqualityComparer.Instance);
+        var convertedComposite = new Dictionary<CosDictionary, CosReference?>(ReferenceEqualityComparer.Instance);
         var pending = new List<PendingFont>();
         foreach (CosDictionary fonts in _fontResources)
         {
             foreach ((CosName name, CosObject value) in fonts.ToArray())
             {
-                if (_document.Resolve(value) is not CosDictionary font || _document.Resolve(font.GetValueOrDefault(Subtype)) is not CosName { Value: "Type1" or "MMType1" or "TrueType" })
+                if (_document.Resolve(value) is not CosDictionary font
+                    || _document.Resolve(font.GetValueOrDefault(Subtype)) is not CosName { Value: "Type1" or "MMType1" or "TrueType" or "Type0" } subtype
+                    || (subtype.Value == "Type0" && compositeFonts is null))
                 {
+                    continue;
+                }
+
+                if (subtype.Value == "Type0")
+                {
+                    if (!convertedComposite.TryGetValue(font, out CosReference? composite))
+                    {
+                        composite = compositeFonts!(this, font, value as CosReference, outcomes);
+                        convertedComposite[font] = composite;
+                        if (composite is not null)
+                        {
+                            _replaced.Add(font);
+                        }
+                    }
+
+                    if (composite is not null)
+                    {
+                        fonts[name] = composite;
+                    }
+
                     continue;
                 }
 
@@ -182,12 +216,26 @@ internal sealed class FontEmbedder
         }
     }
 
-    private static void Add(HashSet<byte> shown, ReadOnlySpan<byte> codes)
+    private static void Add(HashSet<byte> shown, HashSet<string>? strings, ReadOnlySpan<byte> codes)
     {
         foreach (byte code in codes)
         {
             shown.Add(code);
         }
+
+        // A Type 0 font's codes are one to four bytes (§9.7.6.2): its strings are kept whole, one character per byte, to be split by its CMap.
+        strings?.Add(Encoding.Latin1.GetString(codes));
+    }
+
+    private HashSet<string> ShownStrings(CosDictionary font)
+    {
+        if (!_shownStrings.TryGetValue(font, out HashSet<string>? strings))
+        {
+            strings = [];
+            _shownStrings[font] = strings;
+        }
+
+        return strings;
     }
 
     private HashSet<byte> ShownCodes(CosDictionary font)
@@ -570,6 +618,9 @@ internal sealed class FontEmbedder
     }
 }
 
+/// <summary>Embeds one Type 0 font over a non-embedded CIDFont (see <see cref="FontEmbedder.CompositeFonts"/>); returns its replacement, or <see langword="null"/>.</summary>
+internal delegate CosReference? CompositeFontEmbedding(FontEmbedder embedder, CosDictionary font, CosReference? reference, List<FontEmbeddingOutcome> outcomes);
+
 /// <summary>Why a font was not embedded by <see cref="FontEmbedder.Embed"/>; <see cref="None"/> when it was.</summary>
 internal enum FontEmbeddingProblem
 {
@@ -594,8 +645,17 @@ internal enum FontEmbeddingProblem
     /// </summary>
     WidthConflict,
 
+    /// <summary>
+    /// Two shown codes of a Type 0 font select one CID that its substitute draws with different glyphs
+    /// (<see cref="FontEmbeddingOutcome.Code"/> is the second).
+    /// </summary>
+    CidConflict,
+
     /// <summary>The program has no glyph for any of the font's codes.</summary>
     NoGlyphs,
+
+    /// <summary>No content in scope shows the Type 0 font, so it has no glyphs to embed.</summary>
+    NotShown,
 
     /// <summary>The program cannot be embedded (<see cref="FontEmbeddingOutcome.Detail"/>), such as a restricted <c>fsType</c>.</summary>
     NotEmbeddable,
@@ -609,6 +669,9 @@ internal sealed record FontEmbeddingOutcome(string Name, string? Substitute, Fon
 {
     /// <summary>Gets the shown code the problem is about.</summary>
     public int Code { get; init; }
+
+    /// <summary>Gets the length in bytes of <see cref="Code"/> for a Type 0 font's code, or 0 for a simple font's one-byte code.</summary>
+    public int CodeLength { get; init; }
 
     /// <summary>Gets the program's width for <see cref="Code"/>, in thousandths of text space.</summary>
     public double ProgramWidth { get; init; }

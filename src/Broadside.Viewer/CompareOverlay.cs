@@ -10,8 +10,8 @@ namespace Broadside.Viewer;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Not a spec feature; pixels as ISO 32000-2 §8.3.2.2 (device space) places them. Issue #680. A composer at the surface level (ADR
-/// 0006): each session renders its own tile from its own display list off the UI thread (ADR 0013), and the two tiles are blended
+/// Not a spec feature; pixels as ISO 32000-2 §8.3.2.2 (device space) places them. Issue #680. A composer at the surface level: each
+/// session renders its own tile from its own display list off the UI thread, and the two tiles are blended
 /// before the result is presented to the target surface; display lists are never merged and backends are unchanged.
 /// </para>
 /// <para>

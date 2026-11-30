@@ -1,4 +1,28 @@
 #nullable enable
+Broadside.Viewer.Maui.PdfCompareView
+Broadside.Viewer.Maui.PdfCompareView.CompareAsync(Broadside.Viewer.DocumentSession! original, Broadside.Viewer.DocumentSession! revised, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Maui.PdfCompareView.CompareFilesAsync(string! originalPath, string! revisedPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Maui.PdfCompareView.CompareOptions.get -> Broadside.Viewer.CompareOptions?
+Broadside.Viewer.Maui.PdfCompareView.CompareOptions.set -> void
+Broadside.Viewer.Maui.PdfCompareView.Comparison.get -> Broadside.Viewer.DocumentComparison?
+Broadside.Viewer.Maui.PdfCompareView.ComparisonChanged -> System.EventHandler?
+Broadside.Viewer.Maui.PdfCompareView.CurrentChange.get -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Maui.PdfCompareView.Dispose() -> void
+Broadside.Viewer.Maui.PdfCompareView.GoTo(Broadside.Viewer.CompareChange? change) -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Maui.PdfCompareView.Mode.get -> Broadside.Viewer.CompareMode
+Broadside.Viewer.Maui.PdfCompareView.Mode.set -> void
+const Broadside.Viewer.Maui.PdfCompareView.NarrowWidth = 640 -> double
+Broadside.Viewer.Maui.PdfCompareView.NextChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Maui.PdfCompareView.Options.get -> Broadside.Viewer.ViewerOptions?
+Broadside.Viewer.Maui.PdfCompareView.Options.set -> void
+Broadside.Viewer.Maui.PdfCompareView.OriginalView.get -> Broadside.Viewer.Maui.PdfView!
+Broadside.Viewer.Maui.PdfCompareView.OverlayOpacity.get -> double
+Broadside.Viewer.Maui.PdfCompareView.OverlayOpacity.set -> void
+Broadside.Viewer.Maui.PdfCompareView.OverlayPng.get -> byte[]?
+Broadside.Viewer.Maui.PdfCompareView.PdfCompareView() -> void
+Broadside.Viewer.Maui.PdfCompareView.PreviousChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Maui.PdfCompareView.RevisedView.get -> Broadside.Viewer.Maui.PdfView!
+Broadside.Viewer.Maui.PdfCompareView.Sync.get -> Broadside.Viewer.CompareViewSync?
 Broadside.Viewer.Maui.PdfToolbar
 Broadside.Viewer.Maui.PdfToolbar.Dispose() -> void
 Broadside.Viewer.Maui.PdfToolbar.ItemTemplate.get -> Microsoft.Maui.Controls.DataTemplate?

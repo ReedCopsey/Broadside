@@ -12,7 +12,7 @@ namespace Broadside.Rendering;
 /// <remarks>
 /// <para>
 /// ISO 32000-2 §12.3.4 and §7.7.3.3 (Table 31, <c>Thumb</c>, PDF 1.0; DCTDecode is PDF 1.0 too, so nothing raises the version). A
-/// page is rendered through its display list like any render (ADR 0006), its crop box turned by its rotation and scaled so its
+/// page is rendered through its display list like any other render, its crop box turned by its rotation and scaled so its
 /// longest side is <see cref="ThumbnailWritingOptions.MaxSize"/> pixels, on white; the pixels are packed into 8-bit RGB or gray
 /// without allocating per row, compressed, created as an image of the document and set through
 /// <see cref="PdfPage.SetThumbnail(PdfImage)"/>, which replaces any thumbnail the page had. Identical thumbnails (blank pages, say)

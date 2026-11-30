@@ -544,6 +544,55 @@ only by the document-wide calls.
 
 Conformance: [ISO 32000-2 §8.9.1 (images) and §8.10.1 (form XObjects)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
+## Converting colors
+
+`PdfDocument.ConvertColors` rewrites the colors of a document's content in one device color model: gray for fax and archive
+workflows, CMYK for printers that ask for CMYK-only files, RGB for the screen. The page looks the same afterwards, because every
+color goes through the converter rendering uses (`GetColorConverter`), so the document's color management decides: the managed
+default, or the ICC engine of `UseIccColorManagement` with the page's output intent.
+
+<!-- snippet: samples/guides/Editing/Program.cs#convert-colors -->
+```csharp
+using PdfDocument document = PdfDocument.Open("contract.pdf");
+
+// Every color operator, image, shading and group in the content, through the conversion rendering uses.
+PdfColorConversionResult result = document.ConvertColors(DeviceColorModel.Gray, new PdfColorConversionOptions()
+    .WithConvertSpotColors(true)); // spot colors go through their alternate too; by default they are kept and listed
+
+foreach (Broadside.Diagnostics.Diagnostic kept in result.Diagnostics)
+{
+    Console.WriteLine($"Kept: {kept.Message}");
+}
+
+document.Save("contract-gray.pdf", new PdfSaveOptions().WithIncrementalUpdate(false));
+```
+<!-- endsnippet -->
+
+What changes, in the pages, form XObjects, colored tiling pattern cells, Type 3 glyphs and annotation appearances the conversion
+reaches:
+
+- Color operators (`g`, `rg`, `k`, `cs`, `sc`, `scn` and their stroking forms) become the target's `g`, `rg` or `k`. Colors
+  already in the target device space stay, and default color spaces (`DefaultRGB` and the others) are honored.
+- An Indexed space keeps its codes over a new table in the target space, in the content and in images. An uncolored tiling pattern
+  gets its underlying space converted.
+- Other images are decoded, converted and written again: with DCT (quality 100, no chroma subsampling) when they were DCT, with
+  Flate otherwise. Image masks, soft masks and explicit masks stay.
+- Shadings take the target space. A shading function is resampled into a sampled function of 256 samples per input; a mesh without
+  a function gets its vertex colors converted.
+- Transparency groups take the target space, and a luminosity soft mask's backdrop color is converted with it.
+
+A gray target converts to RGB first and takes the luma, 0.30 R + 0.59 G + 0.11 B: the result looks like the original through the
+grayscale color filter of `Broadside.Rendering` (see [Rendering](rendering.md)). Separation and DeviceN colors are kept, so their
+plates still print, unless `WithConvertSpotColors(true)` converts them through their alternate space. Each kept spot space, and each
+image that cannot be converted (its filter cannot be decoded, or it has a color key mask), is listed in
+`PdfColorConversionResult.Diagnostics` as `ColorConversionSpotKept` or `ColorConversionImageKept`. In strict mode the first of them
+throws, and the document is unchanged. `WithPages` converts a range of pages; resources and forms they share with other pages are
+copied first, so the other pages keep their colors. `WithAddOutputIntent()` adds an output intent for the target device: the
+built-in sRGB profile for RGB, or the profile you pass with `WithOutputIntentProfile` for gray and CMYK. Overprint settings are left
+as they are; overprint simulation, ink limits and PDF/X output are out of scope.
+
+Conformance: [ISO 32000-2 §8.6.8 (color operators) and §14.11.5 (output intents)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
+
 ## Metadata
 
 `Properties` holds the title, author, subject, keywords, creator, producer and dates. A save writes them to the document information dictionary and to the XMP metadata stream together, so the two agree:

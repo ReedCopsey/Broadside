@@ -5,7 +5,7 @@ namespace Broadside.Rendering;
 
 /// <summary>
 /// The color filter of a render (spec #33 viewer capability 9): run on the finished pixels, outside the images the render painted
-/// (see <see cref="ColorFilter.DarkMode"/>).
+/// (see <see cref="ColorFilter.DarkMode"/>), or over all of them (<see cref="ColorFilter.Grayscale"/>).
 /// </summary>
 public sealed partial class SoftwareRasterizer
 {
@@ -71,7 +71,11 @@ public sealed partial class SoftwareRasterizer
             for (int y = 0; y < height; y++)
             {
                 Span<uint> row = MemoryMarshal.Cast<byte, uint>(target.Pixels.Slice(y * target.Stride, width * 4));
-                if (_imagesCovered)
+                if (_colorFilter == ColorFilter.Grayscale)
+                {
+                    ToLuma(row);
+                }
+                else if (_imagesCovered)
                 {
                     InvertLightness(row, _imageCover.AsSpan(y * _filterWidth, width));
                 }
@@ -138,6 +142,27 @@ public sealed partial class SoftwareRasterizer
             }
 
             pixels[x] = Shift(pixel, r, g, b, k);
+        }
+    }
+
+    /// <summary>
+    /// Replaces each premultiplied BGRA pixel by its luma, Y = 0.30 R + 0.59 G + 0.11 B, in every color channel; alpha is kept
+    /// (<see cref="ColorFilter.Grayscale"/>).
+    /// </summary>
+    /// <remarks>
+    /// The weights are the luminosity soft mask's (ISO 32000-2 §11.5.3), in 8-bit fixed point as 77, 151 and 28 of 256, so the result
+    /// is exact integer arithmetic and the same on every platform. Luma is linear, so on premultiplied channels it never exceeds alpha.
+    /// </remarks>
+    internal static void ToLuma(Span<uint> pixels)
+    {
+        for (int x = 0; x < pixels.Length; x++)
+        {
+            uint pixel = pixels[x];
+            uint r = (pixel >> 16) & 0xFF;
+            uint g = (pixel >> 8) & 0xFF;
+            uint b = pixel & 0xFF;
+            uint y = ((77 * r) + (151 * g) + (28 * b) + 128) >> 8;
+            pixels[x] = (pixel & 0xFF000000u) | (y << 16) | (y << 8) | y;
         }
     }
 

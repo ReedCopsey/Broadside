@@ -4,16 +4,18 @@ using Broadside.TestSupport;
 namespace Broadside.Rendering.Tests;
 
 /// <summary>
-/// The color filter runs inside the rasterizer's hot path (spec #33 viewer capability 9): a warm dark-mode render, images and their
+/// The color filter runs inside the rasterizer's hot path (spec #33 viewer capability 9): a warm dark-mode or grayscale render, images and their
 /// covered area included, allocates nothing per pixel, row or image.
 /// </summary>
 [Collection(HeavyTestCollection.Name)]
 public sealed class ColorFilterAllocationTests
 {
     [Theory]
-    [InlineData("paths")]
-    [InlineData("images")]
-    public void A_dark_mode_render_allocates_nothing_once_warm(string content)
+    [InlineData("paths", ColorFilter.DarkMode)]
+    [InlineData("images", ColorFilter.DarkMode)]
+    [InlineData("paths", ColorFilter.Grayscale)]
+    [InlineData("images", ColorFilter.Grayscale)]
+    public void A_filtered_render_allocates_nothing_once_warm(string content, ColorFilter filter)
     {
         using PdfDocument document = PdfDocument.Open(content == "paths"
             ? ContentSamples.OnePage(ContentSamples.PathHeavy(64 * 1024))
@@ -24,7 +26,7 @@ public sealed class ColorFilterAllocationTests
         PixelSize size = options.GetPixelSize(page);
         Matrix device = options.GetDeviceTransform(page);
         using var bitmap = new Bitmap(size.Width, size.Height);
-        using var rasterizer = new SoftwareRasterizer { ColorFilter = ColorFilter.DarkMode };
+        using var rasterizer = new SoftwareRasterizer { ColorFilter = filter };
         Action render = () =>
         {
             bitmap.Pixels.Fill(byte.MaxValue);

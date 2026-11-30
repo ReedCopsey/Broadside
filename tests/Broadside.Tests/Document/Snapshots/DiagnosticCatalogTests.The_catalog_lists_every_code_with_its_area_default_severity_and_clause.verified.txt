@@ -471,6 +471,8 @@ Color	ContentColorOperatorInvalid	Warning	ISO 32000-2 §8.6.8 Table 73
 Color	ContentColorOperatorIgnored	Information	ISO 32000-2 §8.6.8 Table 73
 Color	ContentPatternMissing	Warning	ISO 32000-2 §8.6.8 Table 73
 Color	ColorComponentLimitExceeded	Information	ISO 32000-2 §8.6.8 Table 73
+Color	ColorConversionImageKept	Warning	ISO 32000-2 §8.9.5
+Color	ColorConversionSpotKept	Warning	ISO 32000-2 §8.6.6.4, §8.6.6.5
 Shading	ShadingTypeInvalid	Error	ISO 32000-2 §8.7.4, Tables 77 to 85
 Shading	ShadingColorSpaceInvalid	Error	ISO 32000-2 §8.7.4, Tables 77 to 85
 Shading	ShadingColorSpaceAbbreviated	Warning	ISO 32000-2 §8.7.4, Tables 77 to 85

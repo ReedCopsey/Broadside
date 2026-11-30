@@ -36,7 +36,7 @@ internal static class FormDataExporter
     public static byte[] Export(PdfDocument document, PdfFormDataOptions options)
     {
         List<ExportedField> fields = options.IncludeFields ? CollectFields(document, options.FieldNames) : [];
-        List<(int Page, PdfAnnotation Annotation)> annotations = options.IncludeAnnotations ? CollectAnnotations(document) : [];
+        List<(int Page, PdfAnnotation Annotation)> annotations = options.IncludeAnnotations ? CollectAnnotations(document, options.AnnotationFilter) : [];
         return options.Format == PdfFormDataFormat.Fdf
             ? WriteFdf(document, options, fields, annotations)
             : WriteXfdf(document, options, fields, annotations);
@@ -90,14 +90,15 @@ internal static class FormDataExporter
 
     private static CosString Text(string value) => new(TextStringEncoder.Encode(value));
 
-    private static List<(int Page, PdfAnnotation Annotation)> CollectAnnotations(PdfDocument document)
+    private static List<(int Page, PdfAnnotation Annotation)> CollectAnnotations(PdfDocument document, Func<PdfAnnotation, bool>? filter)
     {
         var annotations = new List<(int, PdfAnnotation)>();
         for (int index = 0; index < document.Pages.Count; index++)
         {
             foreach (PdfAnnotation annotation in document.Pages[index].Annotations)
             {
-                if (annotation is PdfMarkupAnnotation || (annotation is PdfPopupAnnotation { Parent: PdfMarkupAnnotation }))
+                if ((annotation is PdfMarkupAnnotation markup && (filter is null || filter(markup)))
+                    || (annotation is PdfPopupAnnotation { Parent: PdfMarkupAnnotation parent } && (filter is null || filter(parent))))
                 {
                     annotations.Add((index, annotation));
                 }

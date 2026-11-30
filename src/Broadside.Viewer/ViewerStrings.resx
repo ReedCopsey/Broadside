@@ -314,6 +314,21 @@
   <data name="common.show" xml:space="preserve">
     <value>Show</value>
   </data>
+  <data name="files.dataFilter" xml:space="preserve">
+    <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>
+  </data>
+  <data name="files.exportDataTitle" xml:space="preserve">
+    <value>Export data</value>
+  </data>
+  <data name="files.fdfFilter" xml:space="preserve">
+    <value>FDF (*.fdf)|*.fdf</value>
+  </data>
+  <data name="files.formData" xml:space="preserve">
+    <value>Form data (XFDF, FDF)</value>
+  </data>
+  <data name="files.importDataTitle" xml:space="preserve">
+    <value>Import annotations and form data</value>
+  </data>
   <data name="files.openError" xml:space="preserve">
     <value>The document could not be opened: {0}</value>
   </data>
@@ -331,6 +346,9 @@
   </data>
   <data name="files.saveTitle" xml:space="preserve">
     <value>Save the PDF document</value>
+  </data>
+  <data name="files.xfdfFilter" xml:space="preserve">
+    <value>XFDF (*.xfdf)|*.xfdf</value>
   </data>
   <data name="forms.checkRequired" xml:space="preserve">
     <value>Check required fields</value>
@@ -412,6 +430,9 @@
   </data>
   <data name="history.highlight" xml:space="preserve">
     <value>Highlight</value>
+  </data>
+  <data name="history.importData" xml:space="preserve">
+    <value>Import data</value>
   </data>
   <data name="history.insertPage" xml:space="preserve">
     <value>Insert page</value>
@@ -1132,6 +1153,30 @@
   </data>
   <data name="toolbar.darkMode.toolTip" xml:space="preserve">
     <value>Smart dark mode</value>
+  </data>
+  <data name="toolbar.dataExport" xml:space="preserve">
+    <value>Export data</value>
+  </data>
+  <data name="toolbar.dataExport.annotationsFdf" xml:space="preserve">
+    <value>Annotations as FDF</value>
+  </data>
+  <data name="toolbar.dataExport.annotationsXfdf" xml:space="preserve">
+    <value>Annotations as XFDF</value>
+  </data>
+  <data name="toolbar.dataExport.formFdf" xml:space="preserve">
+    <value>Form data as FDF</value>
+  </data>
+  <data name="toolbar.dataExport.formXfdf" xml:space="preserve">
+    <value>Form data as XFDF</value>
+  </data>
+  <data name="toolbar.dataExport.toolTip" xml:space="preserve">
+    <value>Export annotations or form data (XFDF or FDF)</value>
+  </data>
+  <data name="toolbar.dataImport" xml:space="preserve">
+    <value>Import data</value>
+  </data>
+  <data name="toolbar.dataImport.toolTip" xml:space="preserve">
+    <value>Import annotations and form data (XFDF or FDF)</value>
   </data>
   <data name="toolbar.download" xml:space="preserve">
     <value>Download</value>

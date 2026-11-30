@@ -109,12 +109,18 @@ internal static partial class EnglishStrings
         "common.reset\u001FReset\u001E" +
         "common.save\u001FSave\u001E" +
         "common.show\u001FShow\u001E" +
+        "files.dataFilter\u001FForm data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*\u001E" +
+        "files.exportDataTitle\u001FExport data\u001E" +
+        "files.fdfFilter\u001FFDF (*.fdf)|*.fdf\u001E" +
+        "files.formData\u001FForm data (XFDF, FDF)\u001E" +
+        "files.importDataTitle\u001FImport annotations and form data\u001E" +
         "files.openError\u001FThe document could not be opened: {0}\u001E" +
         "files.openTitle\u001FOpen a PDF document\u001E" +
         "files.pdfDocument\u001FPDF document\u001E" +
         "files.pdfDocuments\u001FPDF documents\u001E" +
         "files.pdfFilter\u001FPDF documents (*.pdf)|*.pdf|All files (*.*)|*.*\u001E" +
         "files.saveTitle\u001FSave the PDF document\u001E" +
+        "files.xfdfFilter\u001FXFDF (*.xfdf)|*.xfdf\u001E" +
         "forms.checkRequired\u001FCheck required fields\u001E" +
         "forms.chooseOption\u001FChoose this option\u001E" +
         "forms.count\u001F{0} field(s)\u001E" +
@@ -142,6 +148,7 @@ internal static partial class EnglishStrings
         "history.editField\u001FEdit field\u001E" +
         "history.erase\u001FErase\u001E" +
         "history.highlight\u001FHighlight\u001E" +
+        "history.importData\u001FImport data\u001E" +
         "history.insertPage\u001FInsert page\u001E" +
         "history.insertPages\u001FInsert pages\u001E" +
         "history.markRedaction\u001FMark for redaction\u001E" +
@@ -382,6 +389,14 @@ internal static partial class EnglishStrings
         "thumbnails.pageCount\u001F{0} page(s)\u001E" +
         "toolbar.darkMode\u001FDark mode\u001E" +
         "toolbar.darkMode.toolTip\u001FSmart dark mode\u001E" +
+        "toolbar.dataExport\u001FExport data\u001E" +
+        "toolbar.dataExport.annotationsFdf\u001FAnnotations as FDF\u001E" +
+        "toolbar.dataExport.annotationsXfdf\u001FAnnotations as XFDF\u001E" +
+        "toolbar.dataExport.formFdf\u001FForm data as FDF\u001E" +
+        "toolbar.dataExport.formXfdf\u001FForm data as XFDF\u001E" +
+        "toolbar.dataExport.toolTip\u001FExport annotations or form data (XFDF or FDF)\u001E" +
+        "toolbar.dataImport\u001FImport data\u001E" +
+        "toolbar.dataImport.toolTip\u001FImport annotations and form data (XFDF or FDF)\u001E" +
         "toolbar.download\u001FDownload\u001E" +
         "toolbar.download.toolTip\u001FDownload the document\u001E" +
         "toolbar.layout\u001FPage layout\u001E" +

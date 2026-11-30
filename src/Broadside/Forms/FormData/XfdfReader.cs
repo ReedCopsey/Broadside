@@ -83,6 +83,9 @@ internal static class XfdfReader
         {
             switch (child.LocalName)
             {
+                case "f":
+                    set.SourceFile ??= Attribute(child, "href");
+                    break;
                 case "fields":
                     ReadFields(child, set.Fields, diagnostics);
                     break;

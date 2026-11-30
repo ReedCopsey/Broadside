@@ -29,6 +29,9 @@ public sealed class ViewerToolbar : IDisposable
 
     private static readonly string[] LayoutKeys = ["layout.singlePage", "layout.continuous", "layout.twoUp", "layout.twoUpContinuous", "layout.horizontal"];
 
+    // The choices of the data export (#663), in the order of (content, format) pairs ExportData reads them.
+    private static readonly string[] DataExportKeys = ["toolbar.dataExport.annotationsXfdf", "toolbar.dataExport.annotationsFdf", "toolbar.dataExport.formXfdf", "toolbar.dataExport.formFdf"];
+
     private readonly List<ViewerCommand> _items = [];
     private readonly Lock _gate = new();
     private readonly SynchronizationContext? _context;
@@ -268,6 +271,21 @@ public sealed class ViewerToolbar : IDisposable
             LabelKey = "toolbar.download",
             ToolTipKey = "toolbar.download.toolTip",
         },
+        ViewerCommandIds.DataImport => new ViewerButtonCommand(id, Text("toolbar.dataImport"), () => _ = DataFiles?.ImportDataAsync(), () => DataFiles is not null && Viewer.Session is not null)
+        {
+            Glyph = "⇣",
+            ToolTip = Text("toolbar.dataImport.toolTip"),
+            LabelKey = "toolbar.dataImport",
+            ToolTipKey = "toolbar.dataImport.toolTip",
+        },
+        ViewerCommandIds.DataExport => new ViewerChoiceCommand(
+            id, Text("toolbar.dataExport"), DataExportChoices(Viewer), () => -1, ExportData, () => DataFiles is not null && Viewer.Session is not null, _ => Text("toolbar.dataExport"))
+        {
+            ToolTip = Text("toolbar.dataExport.toolTip"),
+            LabelKey = "toolbar.dataExport",
+            ToolTipKey = "toolbar.dataExport.toolTip",
+            ChoiceSource = DataExportChoices,
+        },
         _ => throw new ArgumentException($"\"{id}\" is not a built-in toolbar command.", nameof(id)),
     };
 
@@ -356,6 +374,12 @@ public sealed class ViewerToolbar : IDisposable
     private EditHistory? History => Viewer.Annotations?.History;
 
     private IDocumentFiles? Files => Viewer as IDocumentFiles;
+
+    private IDocumentDataFiles? DataFiles => Viewer as IDocumentDataFiles;
+
+    private void ExportData(int choice) => _ = DataFiles?.SaveDataAsync(
+        choice < 2 ? ViewerDataContent.Annotations : ViewerDataContent.FormData,
+        choice % 2 == 0 ? ViewerDataFormat.Xfdf : ViewerDataFormat.Fdf);
 
     private void OnHistoryChanged(object? sender, EventArgs e) => Refresh();
 
@@ -557,6 +581,8 @@ public sealed class ViewerToolbar : IDisposable
     }
 
     private static string[] LayoutChoices(IDocumentViewer viewer) => Array.ConvertAll(LayoutKeys, key => viewer.GetText(key));
+
+    private static string[] DataExportChoices(IDocumentViewer viewer) => Array.ConvertAll(DataExportKeys, key => viewer.GetText(key));
 
     private string Text(string key) => Viewer.GetText(key);
 

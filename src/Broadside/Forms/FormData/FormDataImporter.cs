@@ -30,12 +30,14 @@ internal static class FormDataImporter
 {
     private static readonly CosName Page = new("Page");
 
-    public static PdfFormDataImport Import(PdfDocument document, FormDataSet set, bool includeFields, bool includeAnnotations, IReadOnlyList<string>? names, DiagnosticSink diagnostics)
+    public static PdfFormDataImport Import(
+        PdfDocument document, FormDataSet set, bool includeFields, bool includeAnnotations, IReadOnlyList<string>? names, bool replaceExisting, DiagnosticSink diagnostics)
     {
         var fieldsSet = new List<PdfField>();
         var notFound = new List<string>();
         var added = new List<PdfAnnotation>();
         var replaced = new List<PdfAnnotation>();
+        var skipped = new List<PdfAnnotation>();
         if (includeFields && set.Fields.Count > 0)
         {
             ImportFields(document, set, names, diagnostics, fieldsSet, notFound);
@@ -43,10 +45,10 @@ internal static class FormDataImporter
 
         if (includeAnnotations && set.Annotations.Count > 0)
         {
-            ImportAnnotations(document, set, diagnostics, added, replaced);
+            ImportAnnotations(document, set, replaceExisting, diagnostics, added, replaced, skipped);
         }
 
-        return new PdfFormDataImport(fieldsSet, notFound, added, replaced, diagnostics.Snapshot());
+        return new PdfFormDataImport(fieldsSet, notFound, added, replaced, skipped, set.SourceFile, diagnostics.Snapshot());
     }
 
     private static void ImportFields(PdfDocument document, FormDataSet set, IReadOnlyList<string>? names, DiagnosticSink diagnostics, List<PdfField> fieldsSet, List<string> notFound)
@@ -266,10 +268,12 @@ internal static class FormDataImporter
         return false;
     }
 
-    private static void ImportAnnotations(PdfDocument document, FormDataSet set, DiagnosticSink diagnostics, List<PdfAnnotation> added, List<PdfAnnotation> replaced)
+    private static void ImportAnnotations(
+        PdfDocument document, FormDataSet set, bool replaceExisting, DiagnosticSink diagnostics, List<PdfAnnotation> added, List<PdfAnnotation> replaced, List<PdfAnnotation> skipped)
     {
         int pageCount = document.Pages.Count;
         var plans = new List<Plan>();
+        var kept = new List<Plan>();
         foreach (FormDataAnnotation annotation in set.Annotations)
         {
             string? subtype = (set.Resolve(annotation.Dictionary.TryGetValue(AnnotationNames.Subtype, out CosObject? entry) ? entry : null) as CosName)?.Value;
@@ -299,7 +303,27 @@ internal static class FormDataImporter
                 existing = null;
             }
 
+            if (existing is not null && !replaceExisting)
+            {
+                // The annotation already there is kept (§12.7.8.3.4 leaves duplicates to the viewer): the file's copy is skipped.
+                kept.Add(new Plan(annotation, page, name, existing));
+                skipped.Add(existing);
+                diagnostics.Report(
+                    FormDiagnostics.FormDataAnnotationSkipped,
+                    DiagnosticSeverity.Information,
+                    $"An annotation named {name} is already on page {annotation.Page}; it is kept and the file's copy is skipped.",
+                    objectReference: existing.Reference);
+                continue;
+            }
+
             plans.Add(new Plan(annotation, page, name, existing));
+        }
+
+        if (kept.Count > 0)
+        {
+            // A pop-up of a skipped annotation goes with it (§12.5.6.14, Parent).
+            plans.RemoveAll(plan => set.Resolve(plan.Source.Dictionary.TryGetValue(AnnotationNames.Parent, out CosObject? parent) ? parent : null) is CosDictionary owner
+                && kept.Any(skip => ReferenceEquals(skip.Source.Dictionary, owner)));
         }
 
         // Every annotation's target is known before any is filled, so references between them map to the document's copies.
@@ -311,6 +335,15 @@ internal static class FormDataImporter
                 DiagnosticSeverity.Warning,
                 "An annotation entry names an object whose body is itself a reference, which no indirect object can be (ISO 32000-2 §7.3.10); the entry is skipped.",
                 objectReference: reference));
+        foreach (Plan skip in kept)
+        {
+            // References to a skipped annotation (a reply's IRT) name the one kept.
+            if (skip.Source.Reference is { } source && skip.Existing!.Reference is { } target)
+            {
+                copier.Assign(source, target);
+            }
+        }
+
         foreach (Plan plan in plans)
         {
             if (plan.Existing is { } existing)

@@ -490,6 +490,25 @@ export function pickFile(elementId) {
   });
 }
 
+// Issue #663: "Import data" clicks the viewer's hidden data input (XFDF, FDF), as pickFile does the PDF one.
+export function pickDataFile(elementId) {
+  const input = document.getElementById(elementId)?.querySelector("input.bs-data-input");
+  if (!input) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const done = (picked) => {
+      input.removeEventListener("change", changed);
+      input.removeEventListener("cancel", canceled);
+      resolve(picked);
+    };
+    const changed = () => done(input.files !== null && input.files.length > 0);
+    const canceled = () => done(false);
+    input.addEventListener("change", changed);
+    input.addEventListener("cancel", canceled);
+    input.value = "";
+    input.click();
+  });
+}
+
 // Issue #664: downloads a saved document. The bytes are a view over the WebAssembly heap, valid during the call only: slice() copies them.
 export function download(bytes, fileName, mimeType) {
   const url = URL.createObjectURL(new Blob([bytes.slice()], { type: mimeType }));

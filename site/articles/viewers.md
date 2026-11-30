@@ -245,6 +245,28 @@ sealed class MyPrompt : IPasswordPrompt
 
 A canceled prompt fails the open with the `PdfPasswordException` it failed with, which a view raises as `Error`. The session never logs, caches or keeps the password: it builds a `PdfPassword` for one attempt and drops it, and the views clear their password boxes once they are read. A document encrypted for certificate recipients is never prompted for. A remote document is prompted for only when the options name no engine, because the password goes into the engine built from `DocumentOptions`.
 
+## Annotation and form data (XFDF, FDF)
+
+Review workflows move comments rather than whole PDFs, and form apps save filled values to load them back later. `DocumentDataExchange` does both over a view's annotation layer, through the library's `SaveFormData` and `ImportFormData` (ISO 32000-2 §12.7.8; XFDF follows Adobe's XFDF 3.0, ISO 19444-1). Every view exposes one as `DataExchange`:
+
+```csharp
+DocumentDataExchange data = view.DataExchange!;
+await data.SaveAnnotationsAsync(stream, ViewerDataFormat.Xfdf,
+    target => data.Layer.GetAnnotation(target) is PdfMarkupAnnotation { Title: "Ada" });  // only Ada's comments
+await data.SaveFormDataAsync(stream, ViewerDataFormat.Fdf);
+
+DataImportResult result = await data.ImportAsync(file, new DataImportOptions().WithReplaceExisting(true));
+// result.AnnotationsAdded, AnnotationsReplaced, AnnotationsSkipped, FieldsSet, Diagnostics
+```
+
+An import detects FDF or XFDF from the content and runs inside the session's edit gate. It is recorded as one step of the view's `EditHistory`, so a single undo reverts the whole import, and only the annotation and form field overlays of the pages it touched are drawn again. An annotation whose name (`NM`) is already on its page is skipped and counted by default; `WithReplaceExisting(true)` replaces it in place. Nothing is dropped silently: `Diagnostics` lists what the library repaired or skipped (an annotation on a page the document lacks, a value of the wrong type), the fields the document does not have, read-only fields and fields a signed signature field locks, which keep their values, and a file that names another source document (it is imported anyway). Scripts in an FDF file are kept as data and never run. In strict mode the first deviation throws and leaves the document as it was.
+
+Every view also implements `IDocumentDataFiles`: `ImportDataAsync` picks an `.xfdf` or `.fdf` file with the platform's picker and imports it with the view's `DataImportOptions`, and `SaveDataAsync` writes the annotations or the form data to a file the user picks (MAUI offers it through the share sheet, Blazor downloads it). A toolbar gets an Import button and an Export menu (annotations or form data, as XFDF or FDF) from `ViewerCommandIds.Data`:
+
+```csharp
+toolbar.Options = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.All, .. ViewerCommandIds.File, .. ViewerCommandIds.Data]);
+```
+
 ## Annotation tools
 
 Every view has `Tools`, an `AnnotationTools` over its annotation layer and text selection. Set `Active` and the next pointer gesture draws instead of panning or selecting: `Ink` and `Highlighter` draw freehand strokes, `Line`, `Arrow`, `Rectangle` and `Ellipse` follow a rubber band from press to release, `Polygon` and `PolyLine` take a vertex per tap and finish on a double tap or Enter, `Highlight`, `Underline`, `StrikeOut` and `Squiggly` mark the selected text (at once when text is already selected, otherwise the text you drag over), `Note`, `FreeText` and `Stamp` are placed with a tap, and `Eraser` removes what it touches. A pen's eraser end (or barrel button, where the platform reports one) erases whatever the tool. Escape abandons the gesture in progress.

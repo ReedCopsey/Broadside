@@ -33,6 +33,15 @@ internal sealed class CosSnapshot
         return new CosSnapshot([.. states]);
     }
 
+    /// <summary>Gets whether the snapshot holds no container.</summary>
+    public bool IsEmpty => _states.Length == 0;
+
+    /// <summary>Gets the live containers, in capture order.</summary>
+    public IEnumerable<CosObject> Containers => _states.Select(static state => state.Live);
+
+    /// <summary>The part of the snapshot whose containers no longer match it: what an edit made since the capture changed (a data import, #663).</summary>
+    public CosSnapshot Changed() => new([.. _states.Where(static state => !CosObject.DeepEquals(state.Live, state.Copy))]);
+
     /// <summary>Gets whether every container is still as captured (entry order aside).</summary>
     public bool Matches()
     {

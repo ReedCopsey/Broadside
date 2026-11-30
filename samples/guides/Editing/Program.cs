@@ -31,6 +31,7 @@ Redact();
 ExchangeAnnotations();
 SearchAndRedact();
 ReplaceText();
+ReplaceImages();
 EditMetadata();
 AttachAFile();
 Encrypt();
@@ -424,6 +425,53 @@ static void ReplaceText()
     Sample.Expect(result.Replaced == 1, "one match replaced");
     Sample.Expect(text.StartsWith("Support contract", StringComparison.Ordinal), "the new word reads back");
     Sample.Expect(!text.Contains("below", StringComparison.Ordinal), "the deleted word is gone");
+}
+
+static void ReplaceImages()
+{
+    // The input: a page with three images, a logo, a photo and a background band.
+    using (PdfDocument brochure = PdfDocument.Create())
+    {
+        using (PdfCanvas canvas = brochure.Pages[0].CreateCanvas())
+        {
+            canvas.DrawImage(Pixels(brochure, 16, 16, 0x20), 72, 680, 64, 64);
+            canvas.DrawImage(Pixels(brochure, 40, 30, 0x80), 72, 400, 240, 180);
+            canvas.DrawImage(Pixels(brochure, 8, 1, 0xE0), 0, 0, 612, 40);
+        }
+
+        brochure.Save("brochure.pdf");
+    }
+
+    #region image-replace
+    using PdfDocument document = PdfDocument.Open("brochure.pdf");
+    PdfPage page = document.Pages[0];
+    IReadOnlyList<ExtractedImage> images = page.ExtractImages();
+    PdfImage newLogo = document.CreateImage(new byte[32 * 16 * 3], new PdfImageLayout(32, 16, PdfDeviceRgbColorSpace.Instance), PdfImageCompression.Flate);
+
+    // One placement: the new logo keeps its aspect ratio inside the old one's square.
+    page.ReplaceImage(images[0], newLogo, PdfImageFit.Fit);
+
+    // Every use of an image in the document: each resource entry that names it now names the replacement.
+    int retargeted = document.ReplaceImage(images[1].Image, newLogo);
+
+    // One placement removed; a marked-content sequence it is the only paint of would go with it.
+    page.RemoveImage(images[2]);
+
+    // The replaced streams are no longer reachable; a full save without them leaves them out.
+    document.Save("brochure-edited.pdf", new PdfSaveOptions().WithIncrementalUpdate(false).WithRemoveUnreachableObjects(true));
+    #endregion
+
+    using PdfDocument saved = PdfDocument.Open("brochure-edited.pdf");
+    IReadOnlyList<ExtractedImage> left = saved.Pages[0].ExtractImages();
+    Sample.Expect(retargeted == 1, "one resource entry named the photo");
+    Sample.Expect(left.Count == 2 && left.All(image => image.Image.Width == 32), "both remaining placements show the new logo");
+
+    static PdfImage Pixels(PdfDocument document, int width, int height, byte gray)
+    {
+        byte[] samples = new byte[width * height];
+        Array.Fill(samples, gray);
+        return document.CreateImage(samples, new PdfImageLayout(width, height, PdfDeviceGrayColorSpace.Instance), PdfImageCompression.Flate);
+    }
 }
 
 static void EditMetadata()

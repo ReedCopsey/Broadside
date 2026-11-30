@@ -335,6 +335,15 @@ Broadside.PdfDocument.Redact(System.Collections.Generic.IEnumerable<Broadside.Te
 Broadside.PdfDocument.Redact(System.Collections.Generic.IEnumerable<Broadside.Text.TextQuery!>! queries, Broadside.PdfRedactionOptions? options, System.Range? pages) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>! matches) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>! matches, Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
+Broadside.PdfDocument.RemoveImage(Broadside.Images.PdfImage! image) -> int
+Broadside.PdfDocument.ReplaceImage(Broadside.Images.PdfImage! image, Broadside.Images.PdfImage! replacement) -> int
+Broadside.PdfImageFit
+Broadside.PdfImageFit.Fill = 2 -> Broadside.PdfImageFit
+Broadside.PdfImageFit.Fit = 1 -> Broadside.PdfImageFit
+Broadside.PdfImageFit.Stretch = 0 -> Broadside.PdfImageFit
+Broadside.PdfPage.RemoveImage(in Broadside.Images.ExtractedImage placement) -> void
+Broadside.PdfPage.ReplaceImage(in Broadside.Images.ExtractedImage placement, Broadside.Images.PdfImage! replacement, Broadside.PdfImageFit fit = Broadside.PdfImageFit.Stretch) -> void
+static Broadside.Diagnostics.ContentDiagnostics.ContentFormCopied.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfRedactionOptions.GlyphsOnly.get -> bool
 Broadside.PdfRedactionOptions.GlyphsOnly.set -> void
 Broadside.PdfRedactionOptions.WithGlyphsOnly(bool glyphsOnly = true) -> Broadside.PdfRedactionOptions!

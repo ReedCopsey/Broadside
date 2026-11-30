@@ -421,6 +421,7 @@ Content	ContentXObjectInvalid	Warning	ISO 32000-2 §8.8, §8.10
 Content	ContentPostScriptXObject	Information	ISO 32000-2 §8.8, §8.10
 Content	ContentFormInvalid	Warning	ISO 32000-2 §8.8, §8.10
 Content	ContentFormCycle	Warning	ISO 32000-2 §8.8, §8.10
+Content	ContentFormCopied	Information	ISO 32000-2 §8.10.1
 Content	ContentInlineImageLengthMissing	Information	ISO 32000-2 §8.9.7
 Content	ContentPropertiesMissing	Warning	ISO 32000-2 §14.6
 Content	ContentMarkedContentUnbalanced	Warning	ISO 32000-2 §14.6

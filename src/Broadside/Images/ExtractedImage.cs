@@ -49,4 +49,20 @@ public readonly record struct ExtractedImage
     /// <summary>Gets what sets the image apart: inline, an image mask, hidden by optional content, or inside an <c>Artifact</c> sequence.</summary>
     /// <remarks>ISO 32000-2 §8.9.6.2, §8.9.7, §8.11.3.1 and §14.8.2.2.</remarks>
     public ExtractedImageFlags Flags { get; internal init; }
+
+    /// <summary>
+    /// Gets how many earlier images of the same run were painted the same way: the same image, resource name, CTM and flags (stacked
+    /// duplicates). <see cref="PdfPage.ReplaceImage"/> and <see cref="PdfPage.RemoveImage"/> find the placement again by it.
+    /// </summary>
+    internal int Occurrence { get; init; }
+
+    /// <summary>
+    /// Whether <paramref name="other"/> is painted the same way as this image: the same flags, CTM and resource name, and for an image
+    /// XObject the same image dictionary (inline images are copies, so any two with the same CTM and flags count as the same).
+    /// </summary>
+    internal bool IsPaintedLike(in ExtractedImage other) =>
+        Flags == other.Flags
+        && Ctm.Equals(other.Ctm)
+        && Equals(Name, other.Name)
+        && ((Flags & ExtractedImageFlags.Inline) != 0 || ReferenceEquals(Image?.Dictionary, other.Image?.Dictionary));
 }

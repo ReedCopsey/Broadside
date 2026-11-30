@@ -16,6 +16,7 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
     private ViewerCommand? _followed;
     private string _findText = string.Empty;
     private int _pageResets;
+    private int _choiceResets;
 
     /// <summary>Gets or sets the command to render.</summary>
     [Parameter]
@@ -77,6 +78,7 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
     private void RenderChoice(RenderTreeBuilder builder, ViewerChoiceCommand choice)
     {
         builder.OpenElement(40, "select");
+        builder.SetKey(_choiceResets); // a new element once a choice did not stay selected, so the browser shows the command's text again (#663)
         builder.AddAttribute(41, "class", "bs-toolbar-select");
         builder.AddAttribute(42, "data-command", choice.Id);
         builder.AddAttribute(43, "aria-label", choice.Label);
@@ -88,6 +90,10 @@ public sealed class PdfToolbarItem : ComponentBase, IDisposable
             if (int.TryParse(e.Value as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) && index >= 0 && index < choice.Choices.Count)
             {
                 choice.Selected = index;
+                if (choice.Selected != index)
+                {
+                    _choiceResets++;
+                }
             }
         }));
         if (choice.Selected < 0)

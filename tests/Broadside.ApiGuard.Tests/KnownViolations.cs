@@ -15,6 +15,13 @@ internal static class KnownViolations
     private const string AbstractExtensionPoint =
         "an abstract base class, not an interface, so that it can gain members in 1.x without breaking the classes derived from it";
 
+    private const string ImportData =
+        "applies an FDF or XFDF file to the open document, the viewer side of PdfDocument.ImportFormData and ISO 32000-2's own word for "
+        + "it (§12.7.6.4 import-data action, §12.7.8 \"imported\"); not Open or Read of a PDF file (issue #663)";
+
+    private const string ViewImportData =
+        "System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DataImportResult?>!";
+
     private static readonly Dictionary<string, IReadOnlyDictionary<string, string>> ByRule = new(StringComparer.Ordinal)
     {
         [nameof(ApiRules.UseAndWith)] = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -45,6 +52,18 @@ internal static class KnownViolations
             ["Broadside.PdfDocument.ImportFormData(Stream, PdfFormDataOptions)"] =
                 "ISO 32000-2's own word for applying forms data to a document (§12.7.6.4 import-data action, §12.7.8 FDF \"imported\"); "
                 + "it reads a forms data file into an open document, which is not Open or Read of a PDF file (issue #626)",
+            ["Broadside.Viewer.DocumentDataExchange.ImportAsync(Stream, DataImportOptions, CancellationToken)"] = ImportData,
+            ["Broadside.Viewer.IDocumentDataFiles.ImportDataAsync(CancellationToken)"] = ImportData,
+            ["Broadside.Viewer.Avalonia.PdfView.ImportDataAsync(CancellationToken)"] = ImportData,
+            ["Broadside.Viewer.Blazor.PdfViewer.ImportDataAsync(CancellationToken)"] = ImportData,
+        },
+
+        [PlatformSignatures] = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["Broadside.Viewer.Maui.PdfView.ImportDataAsync(" + ViewImportData] = ImportData,
+            ["Broadside.Viewer.Uno.PdfView.ImportDataAsync(" + ViewImportData] = ImportData,
+            ["Broadside.Viewer.WinUI.PdfView.ImportDataAsync(" + ViewImportData] = ImportData,
+            ["Broadside.Viewer.Wpf.PdfView.ImportDataAsync(" + ViewImportData] = ImportData,
         },
 
         [nameof(ApiRules.ExtensionPointsHaveManagedDefaults)] = new Dictionary<string, string>(StringComparer.Ordinal)

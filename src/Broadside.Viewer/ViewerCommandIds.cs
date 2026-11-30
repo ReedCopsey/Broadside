@@ -63,6 +63,21 @@ public static class ViewerCommandIds
     /// </summary>
     public const string FileDownload = "file.download";
 
+    /// <summary>
+    /// Imports annotations and form data from an FDF or XFDF file the user picks (<see cref="IDocumentDataFiles.ImportDataAsync"/>; a
+    /// <see cref="ViewerButtonCommand"/>). Not in <see cref="All"/>: an app that exchanges data adds it (<see cref="Data"/>). Enabled
+    /// when the view implements <see cref="IDocumentDataFiles"/> and a document is open.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.7.8; Adobe XFDF 3.0 (ISO 19444-1).</remarks>
+    public const string DataImport = "data.import";
+
+    /// <summary>
+    /// Exports the annotations or the form data as XFDF or FDF (<see cref="IDocumentDataFiles.SaveDataAsync"/>; a
+    /// <see cref="ViewerChoiceCommand"/> whose choices are the four combinations and which selects none). Not in <see cref="All"/>.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.7.8; Adobe XFDF 3.0 (ISO 19444-1).</remarks>
+    public const string DataExport = "data.export";
+
     /// <summary>Gets every built-in identifier of the default toolbar, in the default order.</summary>
     public static IReadOnlyList<string> All { get; } =
         [PagePrevious, PageNext, PageNumber, ZoomOut, ZoomIn, ZoomMode, LayoutMode, Rotate, Search, DarkMode];
@@ -80,4 +95,11 @@ public static class ViewerCommandIds
     /// </summary>
     /// <remarks>Issue #664.</remarks>
     public static IReadOnlyList<string> File { get; } = [FileOpen, FileSave, FileDownload];
+
+    /// <summary>
+    /// Gets the built-in data commands, <see cref="DataImport"/> and <see cref="DataExport"/>: left out of the default toolbar, and
+    /// accepted by <see cref="ViewerToolbarOptions.WithItems"/> and <see cref="ViewerToolbar.CreateBuiltIn"/>.
+    /// </summary>
+    /// <remarks>Issue #663.</remarks>
+    public static IReadOnlyList<string> Data { get; } = [DataImport, DataExport];
 }

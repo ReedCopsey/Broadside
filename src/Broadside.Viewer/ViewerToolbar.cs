@@ -27,6 +27,8 @@ public sealed class ViewerToolbar : IDisposable
     private const double ZoomStep = 1.25;
     private const int FitModes = 3;
 
+    // The choices of the data export, in the order of (content, format) pairs ExportData reads them.
+    private static readonly string[] DataExportChoices = ["Annotations as XFDF", "Annotations as FDF", "Form data as XFDF", "Form data as FDF"];
     private static readonly string[] LayoutNames = ["Single page", "Continuous", "Two-up", "Two-up continuous", "Horizontal"];
 
     private readonly List<ViewerCommand> _items = [];
@@ -227,6 +229,15 @@ public sealed class ViewerToolbar : IDisposable
             Glyph = "↓",
             ToolTip = "Download the document",
         },
+        ViewerCommandIds.DataImport => new ViewerButtonCommand(id, "Import data", () => _ = DataFiles?.ImportDataAsync(), () => DataFiles is not null && Viewer.Session is not null)
+        {
+            Glyph = "⇣",
+            ToolTip = "Import annotations and form data (XFDF or FDF)",
+        },
+        ViewerCommandIds.DataExport => new ViewerChoiceCommand(id, "Export data", DataExportChoices, () => -1, ExportData, () => DataFiles is not null && Viewer.Session is not null, _ => "Export data")
+        {
+            ToolTip = "Export annotations or form data (XFDF or FDF)",
+        },
         _ => throw new ArgumentException($"\"{id}\" is not a built-in toolbar command.", nameof(id)),
     };
 
@@ -304,6 +315,12 @@ public sealed class ViewerToolbar : IDisposable
     private EditHistory? History => Viewer.Annotations?.History;
 
     private IDocumentFiles? Files => Viewer as IDocumentFiles;
+
+    private IDocumentDataFiles? DataFiles => Viewer as IDocumentDataFiles;
+
+    private void ExportData(int choice) => _ = DataFiles?.SaveDataAsync(
+        choice < 2 ? ViewerDataContent.Annotations : ViewerDataContent.FormData,
+        choice % 2 == 0 ? ViewerDataFormat.Xfdf : ViewerDataFormat.Fdf);
 
     private void OnHistoryChanged(object? sender, EventArgs e) => Refresh();
 

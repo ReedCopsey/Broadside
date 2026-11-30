@@ -91,6 +91,11 @@ internal static partial class ViewerInterop
     [return: JSMarshalAs<JSType.Promise<JSType.Boolean>>]
     public static partial Task<bool> PickFile(string elementId);
 
+    /// <summary>Clicks the viewer's hidden data file input (XFDF, FDF); resolves to whether a file was picked (issue #663).</summary>
+    [JSImport("pickDataFile", Module)]
+    [return: JSMarshalAs<JSType.Promise<JSType.Boolean>>]
+    public static partial Task<bool> PickDataFile(string elementId);
+
     /// <summary>Hands the browser a file to download, through a <c>Blob</c>: the bytes are copied before the call returns (issue #664).</summary>
     [JSImport("download", Module)]
     public static partial void Download([JSMarshalAs<JSType.MemoryView>] Span<byte> bytes, string fileName, string mimeType);

@@ -43,7 +43,8 @@ public sealed class ViewerChoiceCommand : ViewerCommand
 
     /// <summary>
     /// Gets or sets the selected choice's index, or -1 when none matches the view (a zoom between the presets). Setting it picks that
-    /// choice; setting it while the command is disabled, or to -1, does nothing.
+    /// choice; setting it while the command is disabled, or to -1, does nothing. A choice that does not stay selected (an action menu
+    /// such as <see cref="ViewerCommandIds.DataExport"/>) raises <see cref="ViewerCommand.Changed"/>, so a shell shows <see cref="Text"/> again.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The index is not -1 or a choice's.</exception>
     public int Selected
@@ -58,6 +59,10 @@ public sealed class ViewerChoiceCommand : ViewerCommand
             {
                 _select(value);
                 AfterRun();
+                if (_index != value)
+                {
+                    OnChanged(); // an action menu (the data export): the shell shows the command's text again, not the choice picked
+                }
             }
         }
     }

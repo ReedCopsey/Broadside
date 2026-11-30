@@ -13,7 +13,8 @@
   <h3>Viewer file commands</h3>
   <PdfToolbar Viewer="Demo.Viewer" Options="FileCommands" />
   <p class="hint">The viewer's own <code>file.open</code> and <code>file.download</code> commands: an encrypted file asks for its password
-    over the viewer, and a download is saved as an incremental update with your edits.</p>
+    over the viewer, and a download is saved as an incremental update with your edits. <code>data.import</code> and
+    <code>data.export</code> move comments and form values in and out as XFDF or FDF; an import undoes in one step.</p>
 </section>
 
 <section class="panel-section">
@@ -44,7 +45,7 @@
 
 @code {
   private const long MaxFileSize = 256L * 1024 * 1024;
-  private static readonly ViewerToolbarOptions FileCommands = new ViewerToolbarOptions().WithItems(ViewerCommandIds.FileOpen, ViewerCommandIds.FileDownload);
+  private static readonly ViewerToolbarOptions FileCommands = new ViewerToolbarOptions().WithItems(ViewerCommandIds.FileOpen, ViewerCommandIds.FileDownload, ViewerCommandIds.DataImport, ViewerCommandIds.DataExport);
   private string _address = "";
 
   private async Task OpenFileAsync(InputFileChangeEventArgs e)

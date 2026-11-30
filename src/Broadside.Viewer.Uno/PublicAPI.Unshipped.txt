@@ -9,6 +9,10 @@ Broadside.Viewer.Uno.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolbar?
 Broadside.Viewer.Uno.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Uno.PdfToolbar.Viewer.set -> void
 Broadside.Viewer.Uno.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.Uno.PdfView.DataExchange.get -> Broadside.Viewer.DocumentDataExchange?
+Broadside.Viewer.Uno.PdfView.DataImportOptions.get -> Broadside.Viewer.DataImportOptions?
+Broadside.Viewer.Uno.PdfView.DataImportOptions.set -> void
+Broadside.Viewer.Uno.PdfView.ImportDataAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DataImportResult?>!
 Broadside.Viewer.Uno.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Uno.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Uno.PdfView.PasswordPrompt.set -> void
@@ -72,6 +76,7 @@ static readonly Broadside.Viewer.Uno.PdfSidebar.ViewerProperty -> Microsoft.UI.X
 Broadside.Viewer.Uno.PdfView.ApplyRedactionsAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.RedactionResult?>!
 Broadside.Viewer.Uno.PdfView.Redaction.get -> Broadside.Viewer.RedactionSession?
 Broadside.Viewer.Uno.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
+Broadside.Viewer.Uno.PdfView.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Uno.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
 Broadside.Viewer.Uno.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.Uno.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

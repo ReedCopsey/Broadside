@@ -1,15 +1,51 @@
 #nullable enable
+Broadside.Viewer.DataImportOptions
+Broadside.Viewer.DataImportOptions.Annotations.get -> bool
+Broadside.Viewer.DataImportOptions.Annotations.set -> void
+Broadside.Viewer.DataImportOptions.DataImportOptions() -> void
+Broadside.Viewer.DataImportOptions.FormData.get -> bool
+Broadside.Viewer.DataImportOptions.FormData.set -> void
+Broadside.Viewer.DataImportOptions.ReplaceExisting.get -> bool
+Broadside.Viewer.DataImportOptions.ReplaceExisting.set -> void
+Broadside.Viewer.DataImportOptions.WithAnnotations(bool import = true) -> Broadside.Viewer.DataImportOptions!
+Broadside.Viewer.DataImportOptions.WithFormData(bool import = true) -> Broadside.Viewer.DataImportOptions!
+Broadside.Viewer.DataImportOptions.WithReplaceExisting(bool replace) -> Broadside.Viewer.DataImportOptions!
+Broadside.Viewer.DataImportResult
+Broadside.Viewer.DataImportResult.AnnotationsAdded.get -> int
+Broadside.Viewer.DataImportResult.AnnotationsAdded.init -> void
+Broadside.Viewer.DataImportResult.AnnotationsReplaced.get -> int
+Broadside.Viewer.DataImportResult.AnnotationsReplaced.init -> void
+Broadside.Viewer.DataImportResult.AnnotationsSkipped.get -> int
+Broadside.Viewer.DataImportResult.AnnotationsSkipped.init -> void
+Broadside.Viewer.DataImportResult.DataImportResult(int AnnotationsAdded, int AnnotationsReplaced, int AnnotationsSkipped, int FieldsSet, System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>! Diagnostics) -> void
+Broadside.Viewer.DataImportResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.Viewer.DataImportResult.Diagnostics.init -> void
+Broadside.Viewer.DataImportResult.FieldsSet.get -> int
+Broadside.Viewer.DataImportResult.FieldsSet.init -> void
 Broadside.Viewer.DocumentClosingEventArgs
 Broadside.Viewer.DocumentClosingEventArgs.CanCancel.get -> bool
 Broadside.Viewer.DocumentClosingEventArgs.DocumentClosingEventArgs(Broadside.Viewer.DocumentSession! session, bool canCancel) -> void
 Broadside.Viewer.DocumentClosingEventArgs.IsModified.get -> bool
 Broadside.Viewer.DocumentClosingEventArgs.Session.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.DocumentDataExchange
+Broadside.Viewer.DocumentDataExchange.DocumentDataExchange(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.EditHistory? history = null) -> void
+Broadside.Viewer.DocumentDataExchange.FileName.get -> string?
+Broadside.Viewer.DocumentDataExchange.FileName.set -> void
+Broadside.Viewer.DocumentDataExchange.History.get -> Broadside.Viewer.EditHistory?
+Broadside.Viewer.DocumentDataExchange.ImportAsync(System.IO.Stream! input, Broadside.Viewer.DataImportOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DataImportResult!>!
+Broadside.Viewer.DocumentDataExchange.Layer.get -> Broadside.Viewer.AnnotationLayer!
+Broadside.Viewer.DocumentDataExchange.SaveAnnotationsAsync(System.IO.Stream! output, Broadside.Viewer.ViewerDataFormat format, System.Func<Broadside.Viewer.AnnotationTarget, bool>? filter = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentDataExchange.SaveFormDataAsync(System.IO.Stream! output, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.DocumentDataExchange.Session.get -> Broadside.Viewer.DocumentSession!
 Broadside.Viewer.DocumentSession.IsModified.get -> bool
 Broadside.Viewer.DocumentSession.ModifiedChanged -> System.EventHandler?
 Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.DocumentSession.SaveAsync(string! path, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.DocumentSession.SaveAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.IDocumentDataFiles
+Broadside.Viewer.IDocumentDataFiles.ImportDataAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DataImportResult?>!
+Broadside.Viewer.IDocumentDataFiles.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.IDocumentFiles
 Broadside.Viewer.IDocumentFiles.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.IDocumentFiles.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
@@ -66,6 +102,12 @@ Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Hidden = 2 -> Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Overflow = 1 -> Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Primary = 0 -> Broadside.Viewer.ViewerCommandPlacement
+Broadside.Viewer.ViewerDataContent
+Broadside.Viewer.ViewerDataContent.Annotations = 0 -> Broadside.Viewer.ViewerDataContent
+Broadside.Viewer.ViewerDataContent.FormData = 1 -> Broadside.Viewer.ViewerDataContent
+Broadside.Viewer.ViewerDataFormat
+Broadside.Viewer.ViewerDataFormat.Fdf = 1 -> Broadside.Viewer.ViewerDataFormat
+Broadside.Viewer.ViewerDataFormat.Xfdf = 0 -> Broadside.Viewer.ViewerDataFormat
 Broadside.Viewer.ViewerOptions.MaxPasswordAttempts.get -> int
 Broadside.Viewer.ViewerOptions.MaxPasswordAttempts.set -> void
 Broadside.Viewer.ViewerOptions.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
@@ -111,6 +153,8 @@ Broadside.Viewer.ViewerToolbarOptions.WithItems(params string![]! ids) -> Broads
 Broadside.Viewer.ViewerToolbarOptions.WithZoomPresets(params double[]! zooms) -> Broadside.Viewer.ViewerToolbarOptions!
 Broadside.Viewer.ViewerToolbarOptions.ZoomPresets.get -> System.Collections.Generic.IReadOnlyList<double>!
 const Broadside.Viewer.ViewerCommandIds.DarkMode = "darkMode" -> string!
+const Broadside.Viewer.ViewerCommandIds.DataExport = "data.export" -> string!
+const Broadside.Viewer.ViewerCommandIds.DataImport = "data.import" -> string!
 const Broadside.Viewer.ViewerCommandIds.FileDownload = "file.download" -> string!
 const Broadside.Viewer.ViewerCommandIds.FileOpen = "file.open" -> string!
 const Broadside.Viewer.ViewerCommandIds.FileSave = "file.save" -> string!
@@ -126,6 +170,7 @@ const Broadside.Viewer.ViewerCommandIds.ZoomOut = "zoom.out" -> string!
 const Broadside.Viewer.ViewerOptions.DefaultMaxPasswordAttempts = 3 -> int
 static Broadside.Viewer.DocumentSession.OpenAsync(string! path, Broadside.Viewer.ViewerOptions? options, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Broadside.Viewer.DocumentSession!>!
 static Broadside.Viewer.ViewerCommandIds.All.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Broadside.Viewer.ViewerCommandIds.Data.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Broadside.Viewer.ViewerCommandIds.File.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static Broadside.Viewer.ViewerToolbarOptions.DefaultZoomPresets.get -> System.Collections.Generic.IReadOnlyList<double>!
 Broadside.Viewer.AnnotationList

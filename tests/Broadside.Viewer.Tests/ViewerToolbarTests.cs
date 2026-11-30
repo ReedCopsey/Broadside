@@ -478,6 +478,32 @@ public sealed class ViewerToolbarTests
         Assert.Equal(["open-file", "save-as", "save-as"], viewer.Calls.Where(call => call is "open-file" or "save-as"));
     }
 
+    [Fact]
+    public async Task The_data_commands_import_and_export_through_the_views_file_picker()
+    {
+        Assert.DoesNotContain(ViewerCommandIds.DataImport, ViewerCommandIds.All);
+        var viewer = new FakeViewer();
+        using var toolbar = new ViewerToolbar(viewer, new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.Data]));
+        var import = (ViewerButtonCommand)toolbar.Find(ViewerCommandIds.DataImport)!;
+        var export = (ViewerChoiceCommand)toolbar.Find(ViewerCommandIds.DataExport)!;
+        Assert.False(import.IsEnabled || export.IsEnabled); // nothing open
+        Assert.Equal(["Annotations as XFDF", "Annotations as FDF", "Form data as XFDF", "Form data as FDF"], export.Choices);
+
+        await using DocumentSession session = Open(AnnotationSamples.Grid(1, 1));
+        viewer.Open(session);
+        Assert.True(import.IsEnabled && export.IsEnabled);
+        int changes = 0;
+        export.Changed += (_, _) => changes++;
+        import.Execute();
+        export.Selected = 1;
+        export.Selected = 2;
+        Assert.Equal(-1, export.Selected); // an action menu: no choice stays selected
+        Assert.Equal(2, changes); // and each pick says so, for the shell to show the text again
+        Assert.Equal("Export data", export.Text);
+
+        Assert.Equal(["import-data", "export-data Annotations Fdf", "export-data FormData Xfdf"], viewer.Calls.Where(call => call.Contains("-data", StringComparison.Ordinal)));
+    }
+
     private static DocumentSession Open(byte[] bytes, ViewerThreading threading = ViewerThreading.Cooperative) =>
         DocumentSession.Open(bytes, new ViewerOptions().WithDocumentOptions(new PdfOptions().UseStandard14Fonts()).WithThreading(threading));
 
@@ -517,7 +543,7 @@ public sealed class ViewerToolbarTests
     }
 
     /// <summary>A viewer without a view: it records the calls and moves as the toolbar asks.</summary>
-    private sealed class FakeViewer : IDocumentViewer, IDocumentFiles
+    private sealed class FakeViewer : IDocumentViewer, IDocumentFiles, IDocumentDataFiles
     {
         private ColorFilter? _colorFilter;
 
@@ -567,6 +593,18 @@ public sealed class ViewerToolbarTests
         public Task<bool> SaveAsAsync(CancellationToken cancellationToken = default)
         {
             Calls.Add("save-as");
+            return Task.FromResult(true);
+        }
+
+        public Task<DataImportResult?> ImportDataAsync(CancellationToken cancellationToken = default)
+        {
+            Calls.Add("import-data");
+            return Task.FromResult<DataImportResult?>(null);
+        }
+
+        public Task<bool> SaveDataAsync(ViewerDataContent content, ViewerDataFormat format, CancellationToken cancellationToken = default)
+        {
+            Calls.Add($"export-data {content} {format}");
             return Task.FromResult(true);
         }
 

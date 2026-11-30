@@ -153,7 +153,7 @@ public sealed class DigitalIdTests
         string password = ThrowawayPassword();
         using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(new PdfDigitalIdOptions().WithCommonName("Exported").WithKeyType(keyType));
 
-        byte[] pfx = PdfDigitalId.ExportPfx(id, password);
+        byte[] pfx = Pfx(id, password);
 
         using (X509Certificate2 loaded = X509CertificateLoader.LoadPkcs12(pfx, password))
         {
@@ -185,7 +185,7 @@ public sealed class DigitalIdTests
     {
         using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(new PdfDigitalIdOptions().WithCommonName("Unprotected").WithKeyType(PdfDigitalIdKeyType.EcdsaP256));
 
-        byte[] pfx = PdfDigitalId.ExportPfx(id, null);
+        byte[] pfx = Pfx(id, null);
 
         using X509Certificate2 loaded = X509CertificateLoader.LoadPkcs12(pfx, string.Empty);
         Assert.True(loaded.HasPrivateKey);
@@ -197,7 +197,7 @@ public sealed class DigitalIdTests
     {
         string password = ThrowawayPassword();
         using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(new PdfDigitalIdOptions().WithCommonName("OpenSSL reader").WithKeyType(PdfDigitalIdKeyType.Rsa2048));
-        byte[] pfx = PdfDigitalId.ExportPfx(id, password);
+        byte[] pfx = Pfx(id, password);
 
         (int exitCode, string output) = ExternalTool.Run("openssl", pfx, "pkcs12", "-info", "-noout", "-passin", "pass:" + password, "-in");
 
@@ -224,12 +224,20 @@ public sealed class DigitalIdTests
         Assert.Throws<ArgumentException>(() => PdfDigitalId.CreateSelfSigned(Named().WithValidity(TimeSpan.Zero)));
         Assert.Throws<ArgumentException>(() => PdfDigitalId.CreateSelfSigned(Named().WithValidity(TimeSpan.FromDays(-1))));
 
-        Assert.Throws<ArgumentNullException>(() => PdfDigitalId.ExportPfx(null!, "password"));
+        Assert.Throws<ArgumentNullException>(() => PdfDigitalId.SavePfx(null!, new MemoryStream(), "password"));
         using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(Named().WithKeyType(PdfDigitalIdKeyType.EcdsaP256));
         using X509Certificate2 publicOnly = X509CertificateLoader.LoadCertificate(id.RawData);
-        Assert.Throws<ArgumentException>(() => PdfDigitalId.ExportPfx(publicOnly, "password"));
+        Assert.Throws<ArgumentException>(() => PdfDigitalId.SavePfx(publicOnly, new MemoryStream(), "password"));
+        Assert.Throws<ArgumentNullException>(() => PdfDigitalId.SavePfx(id, null!, "password"));
 
         static PdfDigitalIdOptions Named() => new PdfDigitalIdOptions().WithCommonName("Named");
+    }
+
+    private static byte[] Pfx(X509Certificate2 id, string? password)
+    {
+        using var output = new MemoryStream();
+        PdfDigitalId.SavePfx(id, output, password);
+        return output.ToArray();
     }
 
     private static string ThrowawayPassword() => Convert.ToHexString(RandomNumberGenerator.GetBytes(16));

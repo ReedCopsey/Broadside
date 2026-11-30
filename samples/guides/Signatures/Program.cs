@@ -49,7 +49,10 @@ static void SignWithDigitalId()
         .WithCountryCode("GB")); // an RSA 3072 key, valid for five years; WithKeyType and WithValidity change both
 
     string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)); // in an application: a password the user chose
-    File.WriteAllBytes("ada-lovelace.pfx", PdfDigitalId.ExportPfx(id, password)); // PKCS #12, AES-256
+    using (FileStream pfx = File.Create("ada-lovelace.pfx"))
+    {
+        PdfDigitalId.SavePfx(id, pfx, password); // PKCS #12, AES-256
+    }
 
     using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
     using (FileStream output = File.Create("signed-digital-id.pdf"))

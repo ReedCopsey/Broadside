@@ -40,7 +40,7 @@ document.Sign(output, signer, options); // writes the document and the signature
 
 ### Creating a test digital ID
 
-Signing needs a certificate with its private key. To try signing, for tests, or for documents signed and checked within your own organization, `PdfDigitalId.CreateSelfSigned` makes one: a certificate for document signing (key usage `digitalSignature` and `nonRepudiation`, Adobe's document-signing extended key usage) with a new RSA or ECDSA key. `ExportPfx` saves it as a PKCS #12 file encrypted with AES-256 under the password you give; Broadside never keeps or logs the password, and a `null` password leaves the key readable by anyone who gets the file.
+Signing needs a certificate with its private key. To try signing, for tests, or for documents signed and checked within your own organization, `PdfDigitalId.CreateSelfSigned` makes one: a certificate for document signing (key usage `digitalSignature` and `nonRepudiation`, Adobe's document-signing extended key usage) with a new RSA or ECDSA key. `SavePfx` saves it as a PKCS #12 file encrypted with AES-256 under the password you give; Broadside never keeps or logs the password, and a `null` password leaves the key readable by anyone who gets the file.
 
 <!-- snippet: samples/guides/Signatures/Program.cs#digital-id -->
 ```csharp
@@ -52,7 +52,10 @@ using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(new PdfDigitalIdOption
     .WithCountryCode("GB")); // an RSA 3072 key, valid for five years; WithKeyType and WithValidity change both
 
 string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)); // in an application: a password the user chose
-File.WriteAllBytes("ada-lovelace.pfx", PdfDigitalId.ExportPfx(id, password)); // PKCS #12, AES-256
+using (FileStream pfx = File.Create("ada-lovelace.pfx"))
+{
+    PdfDigitalId.SavePfx(id, pfx, password); // PKCS #12, AES-256
+}
 
 using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
 using (FileStream output = File.Create("signed-digital-id.pdf"))

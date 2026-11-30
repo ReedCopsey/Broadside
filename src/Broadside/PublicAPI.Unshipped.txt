@@ -130,7 +130,7 @@ Broadside.Signatures.PdfDigitalIdOptions.WithOrganization(string? organization) 
 Broadside.Signatures.PdfDigitalIdOptions.WithOrganizationalUnit(string? unit) -> Broadside.Signatures.PdfDigitalIdOptions!
 Broadside.Signatures.PdfDigitalIdOptions.WithValidity(System.TimeSpan validity) -> Broadside.Signatures.PdfDigitalIdOptions!
 static Broadside.Signatures.PdfDigitalId.CreateSelfSigned(Broadside.Signatures.PdfDigitalIdOptions! options) -> System.Security.Cryptography.X509Certificates.X509Certificate2!
-static Broadside.Signatures.PdfDigitalId.ExportPfx(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, string? password) -> byte[]!
+static Broadside.Signatures.PdfDigitalId.SavePfx(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.IO.Stream! output, string? password) -> void
 Broadside.Text.SearchableText
 Broadside.Text.SearchableText.Find(Broadside.Text.TextQuery! query, int pageIndex = -1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
 Broadside.Text.SearchableText.Text.get -> string!

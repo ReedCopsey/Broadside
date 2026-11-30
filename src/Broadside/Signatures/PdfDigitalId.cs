@@ -32,8 +32,8 @@ public static class PdfDigitalId
     /// <summary>Adobe's extended key usage for document signing, which Acrobat honors for signing certificates.</summary>
     private const string AdobeDocumentSigningOid = "1.2.840.113583.1.1.5";
 
-    /// <summary>The PBKDF2 iteration count of <see cref="ExportPfx"/>.</summary>
-    private const int ExportIterations = 100_000;
+    /// <summary>The PBKDF2 iteration count of <see cref="SavePfx"/>.</summary>
+    private const int PfxIterations = 100_000;
 
     /// <summary>Creates a self-signed certificate with a new private key, ready to sign with <see cref="PdfCertificateSigner"/>.</summary>
     /// <param name="options">The subject, the key type and the validity.</param>
@@ -131,30 +131,39 @@ public static class PdfDigitalId
     }
 
     /// <summary>
-    /// Exports a certificate and its private key as a PKCS #12 (PFX) file, encrypted with AES-256-CBC under PBES2 (PBKDF2 with
+    /// Saves a certificate and its private key to <paramref name="output"/> as a PKCS #12 (PFX) file, encrypted with AES-256-CBC under PBES2 (PBKDF2 with
     /// HMAC-SHA-256, 100,000 iterations) and protected by an HMAC-SHA-256 MAC, never the legacy 3DES and RC2 encryption.
     /// </summary>
     /// <param name="certificate">The certificate, with its private key.</param>
+    /// <param name="output">The stream the file is written to, from its current position. It is not closed.</param>
     /// <param name="password">
     /// The password that protects the file. Broadside neither keeps nor logs it. <see langword="null"/> exports with an empty
     /// password, which leaves the private key readable by anyone who gets the file: do not do that outside tests.
     /// </param>
-    /// <returns>The PKCS #12 file.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="certificate"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="certificate"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="certificate"/> has no private key.</exception>
     /// <exception cref="PlatformNotSupportedException">The browser (WebAssembly), which cannot export certificates.</exception>
     /// <remarks>RFC 7292 (PKCS #12); RFC 8018 §6.2 (PBES2) and §5.2 (PBKDF2).</remarks>
-    public static byte[] ExportPfx(X509Certificate2 certificate, string? password)
+    public static void SavePfx(X509Certificate2 certificate, Stream output, string? password)
     {
         ArgumentNullException.ThrowIfNull(certificate);
+        ArgumentNullException.ThrowIfNull(output);
         if (!certificate.HasPrivateKey)
         {
             throw new ArgumentException("The certificate has no private key; a digital ID is a certificate with its private key.", nameof(certificate));
         }
 
         ThrowIfBrowser();
-        var parameters = new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, ExportIterations);
-        return certificate.ExportPkcs12(parameters, password ?? string.Empty);
+        var parameters = new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, PfxIterations);
+        byte[] pfx = certificate.ExportPkcs12(parameters, password ?? string.Empty);
+        try
+        {
+            output.Write(pfx);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(pfx);
+        }
     }
 
     private static void AddExtensions(CertificateRequest request, string? email)

@@ -39,12 +39,14 @@ public sealed partial class PdfToolbar : UserControl, IDisposable
 
     private readonly CommandBar _bar = new() { DefaultLabelPosition = CommandBarDefaultLabelPosition.Collapsed, IsDynamicOverflowEnabled = true };
     private readonly List<(ViewerCommand Command, EventHandler Handler)> _subscriptions = [];
+    private PdfView? _themed;
+    private ThemeBrushes? _brushes;
     private string _layout = string.Empty;
 
     /// <summary>Creates the toolbar; set <see cref="Viewer"/> to bind it to a view.</summary>
     public PdfToolbar()
     {
-        AutomationProperties.SetName(_bar, "Document toolbar");
+        AutomationProperties.SetName(_bar, ViewerStrings.Resolve(null, "toolbar.name", null));
         Content = _bar;
     }
 
@@ -83,6 +85,10 @@ public sealed partial class PdfToolbar : UserControl, IDisposable
             old.Dispose();
         }
 
+        _themed?.ThemeChanged -= OnThemeChanged;
+        _themed = viewer as PdfView;
+        _themed?.ThemeChanged += OnThemeChanged;
+
         Toolbar = viewer is null ? null : new ViewerToolbar(viewer, Options);
         Toolbar?.Changed += OnToolbarChanged;
         Rebuild();
@@ -97,8 +103,37 @@ public sealed partial class PdfToolbar : UserControl, IDisposable
     }
 
     // What decides the controls: which commands, where, and whether the bar shows. Item state alone updates the controls in place.
+    // The view's table and culture count too (#665): a new language relabels every control.
     private string LayoutKey() =>
-        Toolbar is not { } toolbar ? string.Empty : string.Join('|', toolbar.Items.Select(item => item.Id + ":" + (int)item.Placement)) + "|" + toolbar.IsVisible;
+        Toolbar is not { } toolbar ? string.Empty : string.Join('|', toolbar.Items.Select(item => item.Id + ":" + (int)item.Placement)) + "|" + toolbar.IsVisible
+            + "|" + toolbar.Viewer.Culture.Name + "|" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(toolbar.Viewer.Strings);
+
+    private void OnThemeChanged(object? sender, EventArgs e) => ApplyTheme();
+
+    // The chrome follows the view's theme when the app chose one; otherwise it keeps the system's look. The brushes are published
+    // under ViewerThemeKeys either way, for an app's own styles.
+    private void ApplyTheme()
+    {
+        if (_themed is not { } view)
+        {
+            return;
+        }
+
+        ThemeBrushes brushes = _brushes = ThemeBrushes.For(view.ActiveTheme, _brushes);
+        brushes.Publish(Resources);
+        if (view.ExplicitTheme is not null)
+        {
+            _bar.Background = brushes.Chrome;
+            _bar.Foreground = brushes.ChromeText;
+        }
+        else
+        {
+            _bar.ClearValue(Control.BackgroundProperty);
+            _bar.ClearValue(Control.ForegroundProperty);
+        }
+    }
+
+    private string Text(string key) => Toolbar is { } toolbar ? toolbar.Viewer.GetText(key) : ViewerStrings.Resolve(null, key, null);
 
     private void Rebuild()
     {
@@ -117,6 +152,9 @@ public sealed partial class PdfToolbar : UserControl, IDisposable
         }
 
         _bar.Visibility = toolbar.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+        _bar.FlowDirection = toolbar.Viewer.IsRightToLeft() ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        AutomationProperties.SetName(_bar, toolbar.Viewer.GetText("toolbar.name"));
+        ApplyTheme();
         foreach (ViewerCommand command in toolbar.Items)
         {
             if (command.Placement == ViewerCommandPlacement.Hidden)
@@ -132,7 +170,7 @@ public sealed partial class PdfToolbar : UserControl, IDisposable
             AutomationProperties.SetName(control, command.Label);
             if (command.ToolTip is { } tip)
             {
-                ToolTipService.SetToolTip(control, command.Shortcut is { } shortcut ? $"{tip} ({shortcut})" : tip);
+                ToolTipService.SetToolTip(control, command.Shortcut is { } shortcut ? toolbar.Viewer.GetText("toolbar.toolTipWithShortcut", tip, shortcut) : tip);
             }
 
             (command.Placement == ViewerCommandPlacement.Overflow ? _bar.SecondaryCommands : _bar.PrimaryCommands).Add(element);
@@ -242,7 +280,7 @@ public sealed partial class PdfToolbar : UserControl, IDisposable
                 box.Text = command.Text;
             }
 
-            count.Text = command.PageCount > 0 ? $"/ {command.PageCount}" : string.Empty;
+            count.Text = command.PageCount > 0 && Toolbar is { } toolbar ? toolbar.Viewer.GetText("toolbar.pageCount", command.PageCount) : string.Empty;
             ToolTipService.SetToolTip(box, command.Error ?? command.ToolTip);
         });
         return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { box, count } };
@@ -254,8 +292,8 @@ public sealed partial class PdfToolbar : UserControl, IDisposable
         AutomationProperties.SetName(box, command.Label);
         var previous = new Button { Content = "‹" };
         var next = new Button { Content = "›" };
-        AutomationProperties.SetName(previous, "Previous match");
-        AutomationProperties.SetName(next, "Next match");
+        AutomationProperties.SetName(previous, Text("toolbar.search.previousMatch"));
+        AutomationProperties.SetName(next, Text("toolbar.search.nextMatch"));
         var status = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 };
         box.KeyDown += (_, e) =>
         {

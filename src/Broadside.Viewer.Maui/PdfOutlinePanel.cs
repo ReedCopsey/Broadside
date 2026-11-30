@@ -13,9 +13,10 @@ public sealed class PdfOutlinePanel : ContentView
 {
     /// <summary>The <see cref="Viewer"/> property.</summary>
     public static readonly BindableProperty ViewerProperty =
-        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfOutlinePanel), null, propertyChanged: (b, _, n) => ((PdfOutlinePanel)b)._follower.Attach((PdfView?)n));
+        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfOutlinePanel), null, propertyChanged: (b, _, n) => ((PdfOutlinePanel)b).Attach((PdfView?)n));
 
     private readonly ViewerFollower _follower;
+    private readonly PanelText _text = new();
     private readonly Label _status = PanelKit.Hint(string.Empty, "outline-status");
     private readonly CollectionView _rows = new() { AutomationId = "outline" };
     private readonly HashSet<int> _open = [];
@@ -45,7 +46,7 @@ public sealed class PdfOutlinePanel : ContentView
             title.SetBinding(Label.FontAttributesProperty, static (OutlineRow r) => r.Attributes);
             title.SetBinding(Label.TextColorProperty, static (OutlineRow r) => r.Color);
             title.SetBinding(BackgroundColorProperty, static (OutlineRow r) => r.Highlight);
-            var page = new Label { FontSize = 11, TextColor = PanelKit.HintColor, VerticalTextAlignment = TextAlignment.Center };
+            var page = new Label { FontSize = 11, TextColor = PanelKit.HintColorFor(_text.Theme), VerticalTextAlignment = TextAlignment.Center };
             page.SetBinding(Label.TextProperty, static (OutlineRow r) => r.PageText);
             var tap = new TapGestureRecognizer();
             tap.Tapped += (s, _) =>
@@ -85,6 +86,12 @@ public sealed class PdfOutlinePanel : ContentView
     public bool Activate(int index) =>
         _rows.ItemsSource is IReadOnlyList<OutlineRow> rows && (uint)index < (uint)rows.Count && Go(rows[index].Entry);
 
+    private void Attach(PdfView? view)
+    {
+        _text.Use(view, this);
+        _follower.Attach(view);
+    }
+
     private async Task LoadAsync()
     {
         int generation = ++_generation;
@@ -94,11 +101,11 @@ public sealed class PdfOutlinePanel : ContentView
         _rows.ItemsSource = null;
         if (_follower.View?.CurrentSession is not { } session)
         {
-            _status.Text = "No document.";
+            _status.Text = _text.Get("sidebar.noDocument");
             return;
         }
 
-        _status.Text = "Reading the outline…";
+        _status.Text = _text.Get("outline.reading");
         DocumentOutline outline;
         try
         {
@@ -114,7 +121,7 @@ public sealed class PdfOutlinePanel : ContentView
         {
             if (generation == _generation)
             {
-                _status.Text = "The outline could not be read: " + exception.Message;
+                _status.Text = _text.Get("sidebar.outline.error", exception.Message);
             }
 
             return;
@@ -127,7 +134,7 @@ public sealed class PdfOutlinePanel : ContentView
 
         _outline = outline;
         _open.UnionWith(outline.Entries.Where(entry => entry.IsOpen).Select(entry => entry.Id));
-        _status.Text = outline.IsEmpty ? "This document has no outline (bookmarks)." : "Tap an entry to go to it; ▸ expands it.";
+        _status.Text = outline.IsEmpty ? _text.Get("outline.empty") : _text.Get("outline.hint");
         MarkCurrent();
     }
 
@@ -144,7 +151,7 @@ public sealed class PdfOutlinePanel : ContentView
             return;
         }
 
-        _rows.ItemsSource = _outline.GetVisible(entry => _open.Contains(entry.Id)).Select(entry => new OutlineRow(entry, _open.Contains(entry.Id), entry.Id == _current)).ToList();
+        _rows.ItemsSource = _outline.GetVisible(entry => _open.Contains(entry.Id)).Select(entry => new OutlineRow(entry, _open.Contains(entry.Id), entry.Id == _current, _text)).ToList();
     }
 
     private void Toggle(OutlineEntry entry)
@@ -170,7 +177,7 @@ public sealed class PdfOutlinePanel : ContentView
     }
 
     /// <summary>One visible outline row.</summary>
-    internal sealed class OutlineRow(OutlineEntry entry, bool isOpen, bool isCurrent)
+    internal sealed class OutlineRow(OutlineEntry entry, bool isOpen, bool isCurrent, PanelText text)
     {
         public OutlineEntry Entry { get; } = entry;
 
@@ -178,9 +185,9 @@ public sealed class PdfOutlinePanel : ContentView
 
         public string Chevron => isOpen ? "▾" : "▸";
 
-        public string ToggleDescription => (isOpen ? "Collapse " : "Expand ") + Entry.Title;
+        public string ToggleDescription => text.Get(isOpen ? "sidebar.outline.collapse" : "sidebar.outline.expand", Entry.Title);
 
-        public string PageText => Entry.PageLabel is { } label ? "p. " + label : string.Empty;
+        public string PageText => Entry.PageLabel is { } label ? text.Get("sidebar.outline.page", label) : string.Empty;
 
         public Thickness Indent => new(Entry.Level * 14, 0, 0, 0);
 
@@ -191,6 +198,6 @@ public sealed class PdfOutlinePanel : ContentView
             ? new Color((float)Entry.Color.Red, (float)Entry.Color.Green, (float)Entry.Color.Blue)
             : null;
 
-        public Color Highlight => isCurrent ? new Color(0.2f, 0.48f, 1f, 0.15f) : Colors.Transparent;
+        public Color Highlight => isCurrent ? PdfView.ToColor(ViewerTheme.WithAlpha(text.Theme.Accent, 0x26)) : Colors.Transparent;
     }
 }

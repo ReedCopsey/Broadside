@@ -44,15 +44,15 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
         + ":where(.bs-organizer-insert:hover,.bs-organizer-insert:focus-visible,.bs-organizer-end:hover,.bs-organizer-end:focus-visible){opacity:1}"
         + ":where(.bs-organizer-end){width:auto;min-height:150px;border:1px dashed GrayText;border-radius:4px}"
         + ":where(.bs-organizer-page){flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:2px solid transparent;border-radius:4px;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}"
-        + ":where(.bs-organizer-page[aria-selected=true]){background:rgba(51,122,255,.18)}"
-        + ":where(.bs-organizer-page.bs-focused){border-color:#337aff}"
-        + ":where(.bs-organizer-page:focus-visible){box-shadow:0 0 0 2px #337aff}"
-        + ":where(.bs-organizer-page img,.bs-organizer-placeholder){display:block;width:100%;height:150px;object-fit:contain;background:#e8e8ec;pointer-events:none}"
+        + ":where(.bs-organizer-page[aria-selected=true]){background:color-mix(in srgb,var(--broadside-accent,#337aff) 18%,transparent)}"
+        + ":where(.bs-organizer-page.bs-focused){border-color:var(--broadside-accent,#337aff)}"
+        + ":where(.bs-organizer-page:focus-visible){box-shadow:0 0 0 2px var(--broadside-focus,#3584e4)}"
+        + ":where(.bs-organizer-page img,.bs-organizer-placeholder){display:block;width:100%;height:150px;object-fit:contain;background:var(--broadside-background,#e8e8ec);pointer-events:none}"
         + ":where(.bs-organizer-page small){font-size:12px}"
         + ":where(.bs-organizer-rotate){position:absolute;top:6px;right:6px;visibility:hidden}"
         + ":where(.bs-organizer-cell:hover .bs-organizer-rotate,.bs-organizer-cell:focus-within .bs-organizer-rotate,.bs-organizer-cell.bs-selected .bs-organizer-rotate){visibility:visible}"
-        + ":where(.bs-organizer-cell.bs-drop-before .bs-organizer-page){box-shadow:-5px 0 0 -1px #337aff}"
-        + ":where(.bs-organizer-cell.bs-drop-after .bs-organizer-page){box-shadow:5px 0 0 -1px #337aff}";
+        + ":where(.bs-organizer-cell.bs-drop-before .bs-organizer-page){box-shadow:-5px 0 0 -1px var(--broadside-accent,#337aff)}"
+        + ":where(.bs-organizer-cell.bs-drop-after .bs-organizer-page){box-shadow:5px 0 0 -1px var(--broadside-accent,#337aff)}";
 
     private readonly int _id;
     private readonly string _gridId;
@@ -302,21 +302,23 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
         bool selection = editable && organizer!.Selected.Count > 0;
 
         builder.OpenElement(0, "style");
-        builder.AddContent(1, Style);
+        builder.AddContent(1, Style + ThemeCss.Rule(_gridId + "-root", ThemeCss.For(Viewer))); // the theme (#665), overridable by the app's CSS
         builder.CloseElement();
 
         builder.OpenElement(2, "div");
         builder.AddAttribute(3, "class", Class is null ? "bs-organizer" : "bs-organizer " + Class);
+        builder.AddAttribute(8, "id", _gridId + "-root");
+        builder.AddAttribute(9, "dir", Viewer?.RightToLeft == true ? "rtl" : null); // the chrome follows the culture (#665)
 
         builder.OpenElement(4, "div");
         builder.AddAttribute(5, "class", "bs-organizer-commands");
         builder.AddAttribute(6, "role", "toolbar");
-        builder.AddAttribute(7, "aria-label", "Page commands");
-        Command(builder, 10, "organizer.rotate-left", "⟲", "Rotate the selected pages counterclockwise", !selection, () => RotateSelected(-1));
-        Command(builder, 20, "organizer.rotate-right", "⟳", "Rotate the selected pages clockwise", !selection, () => RotateSelected(1));
-        Command(builder, 30, "organizer.delete", "Delete", "Delete the selected pages", !selection, () => DeleteSelected());
-        Command(builder, 40, "organizer.insert-blank", "+ Blank", "Insert a blank page after the selection", !editable, () => InsertBlank(InsertionPoint));
-        Command(builder, 50, "organizer.insert-file", "+ From file…", "Insert the pages of another file after the selection", !editable, () => _ = InsertFromFileAsync(InsertionPoint));
+        builder.AddAttribute(7, "aria-label", Text("organizer.commands.name"));
+        Command(builder, 10, "organizer.rotate-left", "⟲", Text("organizer.rotateLeft.toolTip"), !selection, () => RotateSelected(-1));
+        Command(builder, 20, "organizer.rotate-right", "⟳", Text("organizer.rotateRight.toolTip"), !selection, () => RotateSelected(1));
+        Command(builder, 30, "organizer.delete", Text("common.delete"), Text("organizer.delete.toolTip"), !selection, () => DeleteSelected());
+        Command(builder, 40, "organizer.insert-blank", Text("organizer.insertBlank.plus"), Text("organizer.insertBlank.toolTip"), !editable, () => InsertBlank(InsertionPoint));
+        Command(builder, 50, "organizer.insert-file", Text("organizer.insertFile.plus"), Text("organizer.insertFile.toolTip"), !editable, () => _ = InsertFromFileAsync(InsertionPoint));
         builder.CloseElement();
 
         builder.OpenElement(60, "div");
@@ -324,7 +326,7 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
         builder.AddAttribute(62, "class", "bs-organizer-grid");
         builder.AddAttribute(63, "role", "listbox");
         builder.AddAttribute(64, "aria-multiselectable", "true");
-        builder.AddAttribute(65, "aria-label", Label ?? "Pages");
+        builder.AddAttribute(65, "aria-label", Label ?? Text("organizer.pages.name"));
         builder.AddAttribute(66, "data-page-count", _images.Length.ToString(CultureInfo.InvariantCulture));
         builder.AddAttribute(67, "data-rendered", RenderedCount.ToString(CultureInfo.InvariantCulture));
         if (organizer is not null)
@@ -342,8 +344,8 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
                 builder.AddAttribute(71, "type", "button");
                 builder.AddAttribute(72, "class", "bs-organizer-end");
                 builder.AddAttribute(73, "tabindex", "-1");
-                builder.AddAttribute(74, "aria-label", "Insert a blank page at the end");
-                builder.AddAttribute(75, "title", "Insert a blank page at the end");
+                builder.AddAttribute(74, "aria-label", Text("organizer.insertEnd"));
+                builder.AddAttribute(75, "title", Text("organizer.insertEnd"));
                 builder.AddAttribute(76, "data-command", "organizer.insert-end");
                 builder.AddAttribute(77, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => InsertBlank(Organizer?.PageCount ?? 0)));
                 builder.AddContent(78, "+");
@@ -355,7 +357,10 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
         builder.CloseElement();
     }
 
-    private static string Number(int page) => (page + 1).ToString(CultureInfo.InvariantCulture);
+    private string Number(int page) => (page + 1).ToString(Viewer?.Culture ?? CultureInfo.CurrentUICulture);
+
+    private string Text(string key, params ReadOnlySpan<object?> arguments) =>
+        Viewer is { } viewer ? viewer.Text(key, arguments) : ViewerStrings.Resolve(null, key, null, arguments);
 
     private static InputModifiers Modifiers(MouseEventArgs e) =>
         (e.ShiftKey ? InputModifiers.Shift : 0) | (e.CtrlKey ? InputModifiers.Control : 0) | (e.AltKey ? InputModifiers.Alt : 0) | (e.MetaKey ? InputModifiers.Meta : 0);
@@ -390,8 +395,8 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
             builder.AddAttribute(4, "type", "button");
             builder.AddAttribute(5, "class", "bs-organizer-insert");
             builder.AddAttribute(6, "tabindex", "-1");
-            builder.AddAttribute(7, "aria-label", "Insert a blank page before page " + number);
-            builder.AddAttribute(8, "title", "Insert a blank page here");
+            builder.AddAttribute(7, "aria-label", Text("organizer.insertBefore.name", number));
+            builder.AddAttribute(8, "title", Text("organizer.insertHere"));
             builder.AddAttribute(9, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => InsertBlank(page)));
             builder.AddContent(10, "+");
             builder.CloseElement();
@@ -400,7 +405,7 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
         builder.OpenElement(11, "div");
         builder.AddAttribute(12, "class", focused ? "bs-organizer-page bs-focused" : "bs-organizer-page");
         builder.AddAttribute(13, "role", "option");
-        builder.AddAttribute(14, "aria-label", "Page " + number);
+        builder.AddAttribute(14, "aria-label", Text("organizer.page.name", number));
         builder.AddAttribute(15, "aria-selected", selected ? "true" : "false");
         builder.AddAttribute(16, "tabindex", tabStop ? "0" : "-1");
         builder.AddAttribute(17, "draggable", editable ? "true" : "false");
@@ -432,8 +437,8 @@ public sealed class PdfPageOrganizer : ComponentBase, IDisposable
             builder.AddAttribute(29, "type", "button");
             builder.AddAttribute(30, "class", "bs-organizer-rotate");
             builder.AddAttribute(31, "tabindex", "-1");
-            builder.AddAttribute(32, "aria-label", "Rotate page " + number + " clockwise");
-            builder.AddAttribute(33, "title", "Rotate clockwise");
+            builder.AddAttribute(32, "aria-label", Text("organizer.rotatePage.name", number));
+            builder.AddAttribute(33, "title", Text("organizer.rotatePage.toolTip"));
             builder.AddAttribute(34, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => Organizer?.Rotate([page], 1)));
             builder.AddContent(35, "⟳");
             builder.CloseElement();

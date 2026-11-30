@@ -28,7 +28,7 @@ namespace Broadside.Viewer;
 /// </remarks>
 public sealed class RedactionSession
 {
-    private const string MarkName = "Mark for redaction";
+    private const string MarkName = "history.markRedaction";
     private readonly AnnotationLayer _layer;
     private readonly TextSelection _selection;
     private RedactionStyle _style = RedactionStyle.Default;
@@ -182,7 +182,7 @@ public sealed class RedactionSession
         Quad[] quads = ArrayPool<Quad>.Shared.Rent(64);
         try
         {
-            using IDisposable? group = last > first ? _layer.History?.BeginGroup(MarkName) : null;
+            using IDisposable? group = last > first ? _layer.History?.BeginGroup(_layer.Session.Text(MarkName)) : null;
             for (int page = first; page <= last; page++)
             {
                 int count = _selection.GetQuads(page, quads);
@@ -242,7 +242,7 @@ public sealed class RedactionSession
 
         var marks = new List<AnnotationTarget>(all.Length);
         PdfRedactionOptions options = Options();
-        using (all.Length > 1 ? _layer.History?.BeginGroup(MarkName) : null)
+        using (all.Length > 1 ? _layer.History?.BeginGroup(_layer.Session.Text(MarkName)) : null)
         {
             foreach (SearchMatch match in all)
             {
@@ -407,7 +407,7 @@ public sealed class RedactionSession
     {
         if (AnnotationTools.ForbidsAnnotations(_layer.Session.Document))
         {
-            LastError = "The document does not permit adding or changing annotations (ISO 32000-2 §12.8.2.2).";
+            LastError = _layer.Session.Text("annotations.error.forbidden");
             Changed?.Invoke(this, EventArgs.Empty);
             return false;
         }
@@ -420,7 +420,7 @@ public sealed class RedactionSession
         string? error;
         if (!_layer.IsLoaded(pageIndex))
         {
-            error = "The page is not loaded, so it cannot take a redaction mark yet.";
+            error = _layer.Session.Text("redaction.error.pageNotLoaded");
         }
         else
         {
@@ -432,7 +432,7 @@ public sealed class RedactionSession
                     return added;
                 }
 
-                error = "The page cannot show the redaction mark.";
+                error = _layer.Session.Text("redaction.error.pageCannotShow");
             }
             catch (InvalidOperationException exception)
             {

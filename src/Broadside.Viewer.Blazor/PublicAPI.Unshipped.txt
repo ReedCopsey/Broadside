@@ -82,6 +82,8 @@ Broadside.Viewer.Blazor.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.Sidebar
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanel.set -> void
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.SidebarPanels>
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.set -> void
+Broadside.Viewer.Blazor.PdfToolbarItem.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Blazor.PdfToolbarItem.Viewer.set -> void
 Broadside.Viewer.Blazor.PdfViewer.DownloadAsync(string! fileName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Blazor.PdfViewer.OnClosing.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.DocumentClosingEventArgs!>
 Broadside.Viewer.Blazor.PdfViewer.OnClosing.set -> void
@@ -107,6 +109,8 @@ Broadside.Viewer.Blazor.SignatureDialog.Model.set -> void
 Broadside.Viewer.Blazor.SignatureDialog.OnCompleted.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.Blazor.SignatureDialogResult>
 Broadside.Viewer.Blazor.SignatureDialog.OnCompleted.set -> void
 Broadside.Viewer.Blazor.SignatureDialog.SignatureDialog() -> void
+Broadside.Viewer.Blazor.SignatureDialog.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Blazor.SignatureDialog.Viewer.set -> void
 Broadside.Viewer.Blazor.SignatureDialogResult
 Broadside.Viewer.Blazor.SignatureDialogResult.Canceled = 0 -> Broadside.Viewer.Blazor.SignatureDialogResult
 Broadside.Viewer.Blazor.SignatureDialogResult.Digital = 2 -> Broadside.Viewer.Blazor.SignatureDialogResult

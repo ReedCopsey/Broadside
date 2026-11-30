@@ -26,23 +26,39 @@ public enum SignatureDialogResult
 /// <remarks>ISO 32000-2 §12.7.5.5, §12.5.6.13 and §12.8.1. The Image tab reads a PNG file through the platform's file picker.</remarks>
 public sealed class SignatureDialog : ContentPage
 {
-    private static readonly string[] TabNames = ["Draw", "Type", "Image"];
+    private static readonly string[] TabIds = ["draw", "type", "image"];
 
     private readonly Button[] _tabs;
     private readonly View[] _panels;
     private readonly GraphicsView _pad;
-    private readonly Entry _name = new() { Placeholder = "Your name", AutomationId = "signature-name" };
+    private readonly Entry _name = new() { AutomationId = "signature-name" };
     private readonly Label _preview = new() { FontAttributes = FontAttributes.Italic, FontSize = 30 };
-    private readonly Label _imageStatus = new() { Text = "No image chosen" };
+    private readonly Label _imageStatus = new();
+    private readonly IViewerStrings? _strings;
+    private readonly System.Globalization.CultureInfo? _culture;
     private bool _finished;
 
     /// <summary>Initializes a new instance of the <see cref="SignatureDialog"/> class.</summary>
     /// <param name="model">The dialog's state.</param>
     public SignatureDialog(SignatureDialogModel model)
+        : this(model, viewer: null)
+    {
+    }
+
+    /// <summary>Creates the dialog over a model, with its text in a view's table and culture (#665).</summary>
+    /// <param name="model">The dialog's model.</param>
+    /// <param name="viewer">The view whose <see cref="IDocumentViewer.Strings"/> and <see cref="IDocumentViewer.Culture"/> the text uses, or <see langword="null"/> for the defaults.</param>
+    /// <remarks>ISO 32000-2 §12.7.5.5 and §12.8.1. Not a spec feature for the text itself.</remarks>
+    public SignatureDialog(SignatureDialogModel model, IDocumentViewer? viewer)
     {
         ArgumentNullException.ThrowIfNull(model);
         Model = model;
-        Title = "Add signature";
+        _strings = viewer?.Strings;
+        _culture = viewer?.Culture;
+        FlowDirection = ViewerStrings.IsRightToLeft(_culture ?? System.Globalization.CultureInfo.CurrentUICulture) ? Microsoft.Maui.FlowDirection.RightToLeft : Microsoft.Maui.FlowDirection.LeftToRight;
+        Title = Text("signing.title");
+        _name.Placeholder = Text("signing.yourName");
+        _imageStatus.Text = Text("signing.noImage");
 
         _pad = new GraphicsView
         {
@@ -56,11 +72,11 @@ public sealed class SignatureDialog : ContentPage
         _pad.DragInteraction += (_, e) => Model.Pad.PointerMove(e.Touches[0].X, e.Touches[0].Y);
         _pad.EndInteraction += (_, _) => Model.Pad.PointerUp();
         _pad.CancelInteraction += (_, _) => Model.Pad.PointerUp();
-        var clear = new Button { Text = "Clear", HorizontalOptions = LayoutOptions.Start };
+        var clear = new Button { Text = Text("common.clear"), HorizontalOptions = LayoutOptions.Start };
         clear.Clicked += (_, _) => Model.Clear();
 
         _name.TextChanged += (_, e) => Model.TypedName = e.NewTextValue ?? string.Empty;
-        var choose = new Button { Text = "Choose image...", HorizontalOptions = LayoutOptions.Start };
+        var choose = new Button { Text = Text("signing.chooseImage"), HorizontalOptions = LayoutOptions.Start };
         choose.Clicked += async (_, _) => await ChooseImageAsync().ConfigureAwait(true);
 
         _panels =
@@ -69,32 +85,32 @@ public sealed class SignatureDialog : ContentPage
             new VerticalStackLayout { Spacing = 8, Children = { _name, _preview } },
             new VerticalStackLayout { Spacing = 8, Children = { choose, _imageStatus } },
         ];
-        _tabs = new Button[TabNames.Length];
+        _tabs = new Button[TabIds.Length];
         var tabRow = new HorizontalStackLayout { Spacing = 4 };
-        for (int i = 0; i < TabNames.Length; i++)
+        for (int i = 0; i < TabIds.Length; i++)
         {
             int index = i;
-            _tabs[i] = new Button { Text = TabNames[i], AutomationId = "signature-tab-" + TabNames[i].ToUpperInvariant() };
+            _tabs[i] = new Button { Text = Text("signing.tab." + TabIds[i]), AutomationId = "signature-tab-" + TabIds[i].ToUpperInvariant() };
             _tabs[i].Clicked += (_, _) => SelectTab(index);
             tabRow.Add(_tabs[i]);
         }
 
-        var reason = new Entry { Placeholder = "Reason", Text = model.Reason, AutomationId = "signature-reason" };
+        var reason = new Entry { Placeholder = Text("signing.reason"), Text = model.Reason, AutomationId = "signature-reason" };
         reason.TextChanged += (_, e) => Model.Reason = string.IsNullOrWhiteSpace(e.NewTextValue) ? null : e.NewTextValue;
-        var location = new Entry { Placeholder = "Location", Text = model.Location, AutomationId = "signature-location" };
+        var location = new Entry { Placeholder = Text("signing.location"), Text = model.Location, AutomationId = "signature-location" };
         location.TextChanged += (_, e) => Model.Location = string.IsNullOrWhiteSpace(e.NewTextValue) ? null : e.NewTextValue;
 
-        ElectronicButton = new Button { Text = SignatureDialogModel.ElectronicLabel, AutomationId = "signature-electronic" };
+        ElectronicButton = new Button { Text = Text("signing.electronic"), AutomationId = "signature-electronic" };
         ElectronicButton.Clicked += (_, _) => Finish(SignatureDialogResult.Electronic);
-        DigitalButton = new Button { Text = SignatureDialogModel.DigitalLabel, AutomationId = "signature-digital" };
+        DigitalButton = new Button { Text = Text("signing.digital"), AutomationId = "signature-digital" };
         DigitalButton.Clicked += (_, _) => Finish(SignatureDialogResult.Digital);
-        var cancel = new Button { Text = "Cancel", AutomationId = "signature-cancel" };
+        var cancel = new Button { Text = Text("common.cancel"), AutomationId = "signature-cancel" };
         cancel.Clicked += (_, _) => Finish(SignatureDialogResult.Canceled);
 
         var root = new VerticalStackLayout { Padding = 16, Spacing = 12 };
         if (model.Field is { } field)
         {
-            root.Add(new Label { Text = $"Signature field: {field.Name}" });
+            root.Add(new Label { Text = Text("signing.field", field.Name) });
         }
 
         root.Add(tabRow);
@@ -152,7 +168,7 @@ public sealed class SignatureDialog : ContentPage
 
     private async Task ChooseImageAsync()
     {
-        FileResult? file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = "Choose a signature image", FileTypes = FilePickerFileType.Png }).ConfigureAwait(true);
+        FileResult? file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = Text("signing.chooseImage.title"), FileTypes = FilePickerFileType.Png }).ConfigureAwait(true);
         if (file is null)
         {
             return;
@@ -182,13 +198,15 @@ public sealed class SignatureDialog : ContentPage
 
         if (Model.Image is null)
         {
-            _imageStatus.Text = "No image chosen";
+            _imageStatus.Text = Text("signing.noImage");
         }
 
         ElectronicButton.IsEnabled = Model.CanAddElectronic;
         DigitalButton.IsEnabled = Model.CanSignDigitally;
         _pad.Invalidate();
     }
+
+    private string Text(string key, params ReadOnlySpan<object?> arguments) => ViewerStrings.Resolve(_strings, key, _culture, arguments);
 
     private sealed class PadDrawable(SignaturePad pad) : IDrawable
     {

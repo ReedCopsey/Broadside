@@ -30,6 +30,7 @@ internal sealed class ViewerController : IDisposable
     private const DisplayLayers OverlayLayers = DisplayLayers.Annotations | DisplayLayers.FormFields;
     private const DisplayLayers AllLayers = DisplayLayers.Content | OverlayLayers;
 
+    private ViewerTheme? _theme;
     private readonly IViewerHost _host;
     private readonly SynchronizationContext? _ui;
     private readonly int _uiThread;
@@ -288,6 +289,23 @@ internal sealed class ViewerController : IDisposable
     /// Sets the color filter of the open document and of those opened later; null keeps each session's own. A change redraws every
     /// tile from the cached display lists (spec #33 viewer capability 9).
     /// </summary>
+    /// <summary>
+    /// Gets or sets the app's theme (<see cref="ViewerOptions.Theme"/>), or <see langword="null"/> for Light, or Dark under smart dark
+    /// mode (#665). A change shows on the next frame.
+    /// </summary>
+    public ViewerTheme? Theme
+    {
+        get => _theme;
+        set
+        {
+            if (!Equals(_theme, value))
+            {
+                _theme = value;
+                Wake();
+            }
+        }
+    }
+
     public void SetColorFilter(ColorFilter? filter)
     {
         _colorFilter = filter;
@@ -1378,6 +1396,7 @@ internal sealed class ViewerController : IDisposable
         frame.Height = viewport.Height;
         frame.PixelRatio = _ratio;
         frame.IsDark = _session?.ColorFilter == ColorFilter.DarkMode;
+        frame.Theme = ViewerTheme.Resolve(Theme, frame.IsDark);
         int count = _zoom.GetFrame(_parts);
         if (count > _parts.Length)
         {

@@ -14,6 +14,17 @@ Broadside.Viewer.Avalonia.PdfView.OpenFileAsync(System.Threading.CancellationTok
 Broadside.Viewer.Avalonia.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Avalonia.PdfView.PasswordPrompt.set -> void
 Broadside.Viewer.Avalonia.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Avalonia.ViewerThemeKeys
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.AccentBrush = "BroadsideViewerAccentBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.BackgroundBrush = "BroadsideViewerBackgroundBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.ChromeBrush = "BroadsideViewerChromeBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.ChromeTextBrush = "BroadsideViewerChromeTextBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.CurrentMatchBrush = "BroadsideViewerCurrentMatchBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.FocusBrush = "BroadsideViewerFocusBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.PaperBrush = "BroadsideViewerPaperBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.SearchMatchBrush = "BroadsideViewerSearchMatchBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.SelectionBrush = "BroadsideViewerSelectionBrush" -> string!
+const Broadside.Viewer.Avalonia.ViewerThemeKeys.ShadowBrush = "BroadsideViewerShadowBrush" -> string!
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.ItemTemplateProperty -> Avalonia.StyledProperty<Avalonia.Controls.Templates.IDataTemplate?>!
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.OptionsProperty -> Avalonia.StyledProperty<Broadside.Viewer.ViewerToolbarOptions?>!
 static readonly Broadside.Viewer.Avalonia.PdfToolbar.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!

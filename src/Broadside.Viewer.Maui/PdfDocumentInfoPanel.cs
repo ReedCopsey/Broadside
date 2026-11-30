@@ -1,4 +1,3 @@
-using System.Globalization;
 using Broadside.Diagnostics;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
@@ -15,7 +14,7 @@ public sealed class PdfDocumentInfoPanel : ContentView
 {
     /// <summary>The <see cref="Viewer"/> property.</summary>
     public static readonly BindableProperty ViewerProperty =
-        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfDocumentInfoPanel), null, propertyChanged: (b, _, n) => ((PdfDocumentInfoPanel)b)._follower.Attach((PdfView?)n));
+        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfDocumentInfoPanel), null, propertyChanged: (b, _, n) => ((PdfDocumentInfoPanel)b).Attach((PdfView?)n));
 
     /// <summary>The <see cref="FileName"/> property.</summary>
     public static readonly BindableProperty FileNameProperty =
@@ -23,6 +22,7 @@ public sealed class PdfDocumentInfoPanel : ContentView
 
     private const int MaxDiagnostics = 300;
     private readonly ViewerFollower _follower;
+    private readonly PanelText _text = new();
     private readonly Button[] _tabs;
     private readonly ContentView _body = new();
     private readonly CollectionView _diagnostics = new() { AutomationId = "info-diagnostics" };
@@ -31,7 +31,7 @@ public sealed class PdfDocumentInfoPanel : ContentView
     // The two tabs that hold a CollectionView are built once: a view can have one parent only (Android throws when a second layout
     // adds a native view that is still attached to the first), so a tab shows again by changing what it lists, never by a new grid.
     private readonly Label _diagnosticCount = PanelKit.Hint(string.Empty, "info-diagnostic-count");
-    private readonly Label _tagHint = PanelKit.Hint("The logical structure, as assistive technology reads it. Tap an element to expand it.", "info-tag-count");
+    private readonly Label _tagHint;
     private readonly Grid _diagnosticsTab;
     private readonly Grid _tagsTab;
     private PdfDocument? _document;
@@ -42,17 +42,18 @@ public sealed class PdfDocumentInfoPanel : ContentView
     public PdfDocumentInfoPanel()
     {
         _follower = new ViewerFollower(Refresh);
+        _tagHint = _text.Hint("info.tags.hint", "info-tag-count");
         _tabs =
         [
-            PanelKit.Button("Document", "info-tab-document", () => ShowTab(0)),
-            PanelKit.Button("Diagnostics", "info-tab-diagnostics", () => ShowTab(1)),
-            PanelKit.Button("Tags", "info-tab-tags", () => ShowTab(2)),
+            _text.Button("info.tab.document", "info-tab-document", () => ShowTab(0)),
+            _text.Button("info.tab.diagnostics", "info-tab-diagnostics", () => ShowTab(1)),
+            _text.Button("info.tab.tags", "info-tab-tags", () => ShowTab(2)),
         ];
         _diagnostics.ItemTemplate = new DataTemplate(() =>
         {
             var code = new Label { FontAttributes = FontAttributes.Bold, FontSize = 13 };
             code.SetBinding(Label.TextProperty, static (DiagnosticItem d) => d.Code);
-            var severity = new Label { FontSize = 11, TextColor = PanelKit.HintColor };
+            var severity = new Label { FontSize = 11, TextColor = PanelKit.HintColorFor(_text.Theme) };
             severity.SetBinding(Label.TextProperty, static (DiagnosticItem d) => d.Detail);
             var message = new Label { FontSize = 12, LineBreakMode = LineBreakMode.WordWrap };
             message.SetBinding(Label.TextProperty, static (DiagnosticItem d) => d.Message);
@@ -97,6 +98,12 @@ public sealed class PdfDocumentInfoPanel : ContentView
         set => SetValue(FileNameProperty, value);
     }
 
+    private void Attach(PdfView? view)
+    {
+        _text.Use(view, this);
+        _follower.Attach(view);
+    }
+
     /// <summary>Reads the document again: diagnostics grow as pages are read, and an edit can change the facts.</summary>
     public void Refresh()
     {
@@ -116,32 +123,32 @@ public sealed class PdfDocumentInfoPanel : ContentView
     private void ShowTab(int tab)
     {
         _tab = tab;
-        PanelKit.Select(_tabs, _tabs[tab]);
+        PanelKit.Select(_tabs, _tabs[tab], _text.Theme);
         PdfDocument? document = _document;
         if (document is null)
         {
-            _body.Content = PanelKit.Hint("No document.");
+            _body.Content = PanelKit.Hint(_text.Get("sidebar.noDocument"));
             return;
         }
 
         switch (tab)
         {
             case 0:
-                IReadOnlyList<DocumentFact> facts = DocumentFacts.Read(document, FileName, out bool incomplete);
-                var stack = new VerticalStackLayout { Spacing = 8, Children = { PanelKit.Facts(facts, "info-facts") } };
+                IReadOnlyList<DocumentFact> facts = DocumentFacts.Read(document, FileName, out bool incomplete, _text);
+                var stack = new VerticalStackLayout { Spacing = 8, Children = { PanelKit.Facts(facts, "info-facts", _text.Theme) } };
                 if (incomplete)
                 {
-                    stack.Children.Add(PanelKit.Hint("Some facts need parts of the file that are not loaded yet."));
+                    stack.Children.Add(PanelKit.Hint(_text.Get("info.incomplete")));
                 }
 
                 _body.Content = new ScrollView { Content = stack };
                 break;
             case 1:
                 IReadOnlyList<Diagnostic> diagnostics = document.Diagnostics;
-                _diagnostics.ItemsSource = diagnostics.Take(MaxDiagnostics).Select(DiagnosticItem.From).ToList();
+                _diagnostics.ItemsSource = diagnostics.Take(MaxDiagnostics).Select(d => DiagnosticItem.From(d, _text)).ToList();
                 _diagnosticCount.Text = diagnostics.Count == 0
-                    ? "No diagnostics: the file read cleanly so far."
-                    : string.Create(CultureInfo.InvariantCulture, $"{diagnostics.Count} diagnostic(s): what the reader repaired or noticed while opening and reading this file.");
+                    ? _text.Get("info.diagnostics.none")
+                    : _text.Get("info.diagnostics.count", diagnostics.Count);
                 _body.Content = _diagnosticsTab;
                 break;
             default:
@@ -154,7 +161,7 @@ public sealed class PdfDocumentInfoPanel : ContentView
     {
         if (_tree is null || _tree.IsEmpty)
         {
-            _body.Content = PanelKit.Hint("This document is not tagged (no structure tree).", "info-tag-count");
+            _body.Content = PanelKit.Hint(_text.Get("info.tags.none"), "info-tag-count");
             return;
         }
 
@@ -174,9 +181,9 @@ public sealed class PdfDocumentInfoPanel : ContentView
     /// <summary>One listed diagnostic.</summary>
     internal sealed record DiagnosticItem(string Code, string Detail, string Message)
     {
-        public static DiagnosticItem From(Diagnostic diagnostic) => new(
+        public static DiagnosticItem From(Diagnostic diagnostic, PanelText text) => new(
             diagnostic.Code,
-            diagnostic.Severity + (diagnostic.Offset is long offset ? string.Create(CultureInfo.InvariantCulture, $" at byte {offset}") : string.Empty),
+            diagnostic.Offset is long offset ? text.Get("info.diagnostic.atByte", diagnostic.Severity.ToString(), offset) : diagnostic.Severity.ToString(),
             diagnostic.Message);
     }
 

@@ -35,7 +35,7 @@ public sealed class PasswordPromptTests
     [Fact]
     public void The_password_dialog_hands_over_the_typed_password_once_and_cancel_gives_none() => Sta.Run(() =>
     {
-        var dialog = new PasswordDialog("locked.pdf", PdfPasswordFailure.Required, 1);
+        var dialog = new PasswordDialog("locked.pdf", PdfPasswordFailure.Required, 1, new PdfView());
         Assert.Contains("locked.pdf", (string)dialog.Message.Text, StringComparison.Ordinal);
         dialog.Box.Password = "generated-test-value";
         dialog.Finish(accept: true);
@@ -43,7 +43,7 @@ public sealed class PasswordPromptTests
         Assert.Equal(string.Empty, dialog.Box.Password); // cleared once read
         Assert.Null(dialog.TakePassword());
 
-        var retry = new PasswordDialog(null, PdfPasswordFailure.Incorrect, 2);
+        var retry = new PasswordDialog(null, PdfPasswordFailure.Incorrect, 2, new PdfView());
         Assert.Contains("incorrect", (string)retry.Message.Text, StringComparison.Ordinal);
         retry.Box.Password = "ignored";
         retry.Finish(accept: false);

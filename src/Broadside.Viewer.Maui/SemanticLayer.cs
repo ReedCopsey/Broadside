@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Layouts;
 
@@ -277,24 +276,26 @@ internal sealed class SemanticLayer : AbsoluteLayout
 
     internal static string Describe(AccessibilityBridge bridge, AccessibleNode node)
     {
+        string Text(string key, params ReadOnlySpan<object?> arguments) => ViewerStrings.Resolve(bridge.Session.Strings, key, bridge.Session.Culture, arguments);
         string name = (node.Name ?? node.Text).Trim();
         AccessibleStates states = bridge.GetStates(node);
-        string state = (states & AccessibleStates.Checked) != 0 ? ", checked" : string.Empty;
+        string separator = Text("a11y.separator");
+        string state = (states & AccessibleStates.Checked) != 0 ? separator + Text("a11y.state.checked") : string.Empty;
         return node.Role switch
         {
-            AccessibleRole.Link => Join(name, "link"),
-            AccessibleRole.Figure => name.Length == 0 ? "figure" : Join(name, "figure"),
-            AccessibleRole.Button => Join(name, "button"),
-            AccessibleRole.CheckBox => Join(name, "check box") + (state.Length > 0 ? state : ", not checked"),
-            AccessibleRole.RadioButton => Join(name, "radio button") + (state.Length > 0 ? state : ", not selected"),
-            AccessibleRole.TextBox => Join(Join(name, "text field"), node.Value ?? string.Empty),
-            AccessibleRole.ComboBox or AccessibleRole.ListBox => Join(Join(name, "pop-up button"), node.Value ?? string.Empty),
-            AccessibleRole.Annotation or AccessibleRole.Note => Join(name, "comment"),
+            AccessibleRole.Link => Join(name, Text("a11y.role.link")),
+            AccessibleRole.Figure => name.Length == 0 ? Text("a11y.role.figure") : Join(name, Text("a11y.role.figure")),
+            AccessibleRole.Button => Join(name, Text("a11y.role.button")),
+            AccessibleRole.CheckBox => Join(name, Text("a11y.role.checkBox")) + (state.Length > 0 ? state : separator + Text("a11y.state.notChecked")),
+            AccessibleRole.RadioButton => Join(name, Text("a11y.role.radioButton")) + (state.Length > 0 ? state : separator + Text("a11y.state.notSelected")),
+            AccessibleRole.TextBox => Join(Join(name, Text("a11y.role.textField")), node.Value ?? string.Empty),
+            AccessibleRole.ComboBox or AccessibleRole.ListBox => Join(Join(name, Text("a11y.role.popUpButton")), node.Value ?? string.Empty),
+            AccessibleRole.Annotation or AccessibleRole.Note => Join(name, Text("a11y.role.comment")),
             AccessibleRole.Cell or AccessibleRole.ColumnHeader or AccessibleRole.RowHeader when node.Row >= 0 && node.Column >= 0 =>
-                Join(name, string.Create(CultureInfo.InvariantCulture, $"row {node.Row + 1}, column {node.Column + 1}")),
+                Join(name, Text("a11y.cell", node.Row + 1, node.Column + 1)),
             _ => name,
         };
 
-        static string Join(string a, string b) => a.Length == 0 ? b : b.Length == 0 ? a : a + ", " + b;
+        string Join(string a, string b) => a.Length == 0 ? b : b.Length == 0 ? a : a + separator + b;
     }
 }

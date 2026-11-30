@@ -32,7 +32,7 @@ public sealed class SignatureDialog : Window
     private readonly Canvas _canvas;
     private readonly TextBox _name = new() { MinWidth = 260 };
     private readonly TextBlock _preview = new() { FontFamily = new FontFamily("Segoe Script, Times New Roman"), FontStyle = FontStyles.Italic, FontSize = 32 };
-    private readonly TextBlock _imageStatus = new() { Text = "No image chosen", Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBlock _imageStatus = new() { Margin = new Thickness(0, 8, 0, 0) };
 
     /// <summary>Initializes a new instance of the <see cref="SignatureDialog"/> class.</summary>
     /// <param name="model">The dialog's state.</param>
@@ -40,42 +40,43 @@ public sealed class SignatureDialog : Window
     {
         ArgumentNullException.ThrowIfNull(model);
         Model = model;
-        Title = "Add signature";
+        Title = Text("signing.title");
+        FlowDirection = ViewerStrings.IsRightToLeft(Culture) ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
 
         _canvas = new Canvas { Width = model.Pad.Width, Height = model.Pad.Height, Background = Brushes.White, ClipToBounds = true, Cursor = Cursors.Pen };
-        AutomationProperties.SetName(_canvas, "Signature pad");
+        AutomationProperties.SetName(_canvas, Text("signing.pad.name"));
         _canvas.MouseLeftButtonDown += OnPadDown;
         _canvas.MouseMove += OnPadMove;
         _canvas.MouseLeftButtonUp += OnPadUp;
         _canvas.LostMouseCapture += (_, _) => Model.Pad.PointerUp();
 
-        var clear = new Button { Content = "Clear", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(12, 2, 12, 2) };
+        var clear = new Button { Content = Text("common.clear"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(12, 2, 12, 2) };
         clear.Click += (_, _) => Model.Clear();
         var draw = new StackPanel();
         draw.Children.Add(new Border { BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1), Child = _canvas });
         draw.Children.Add(clear);
 
-        AutomationProperties.SetName(_name, "Typed name");
+        AutomationProperties.SetName(_name, Text("signing.typedName.name"));
         _name.TextChanged += (_, _) => Model.TypedName = _name.Text;
         var type = new StackPanel();
-        type.Children.Add(new TextBlock { Text = "Name" });
+        type.Children.Add(new TextBlock { Text = Text("signing.name") });
         type.Children.Add(_name);
         type.Children.Add(_preview);
 
-        var choose = new Button { Content = "Choose image...", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 2, 12, 2) };
+        var choose = new Button { Content = Text("signing.chooseImage"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 2, 12, 2) };
         choose.Click += (_, _) => ChooseImage();
         var image = new StackPanel();
         image.Children.Add(choose);
         image.Children.Add(_imageStatus);
 
         Tabs = new TabControl { Margin = new Thickness(0, 0, 0, 8) };
-        Tabs.Items.Add(new TabItem { Header = "Draw", Content = Padded(draw) });
-        Tabs.Items.Add(new TabItem { Header = "Type", Content = Padded(type) });
-        Tabs.Items.Add(new TabItem { Header = "Image", Content = Padded(image) });
+        Tabs.Items.Add(new TabItem { Header = Text("signing.tab.draw"), Content = Padded(draw) });
+        Tabs.Items.Add(new TabItem { Header = Text("signing.tab.type"), Content = Padded(type) });
+        Tabs.Items.Add(new TabItem { Header = Text("signing.tab.image"), Content = Padded(image) });
         Tabs.SelectionChanged += (_, e) =>
         {
             if (ReferenceEquals(e.OriginalSource, Tabs))
@@ -86,23 +87,23 @@ public sealed class SignatureDialog : Window
 
         var reason = new TextBox { MinWidth = 200, Text = model.Reason ?? string.Empty };
         reason.TextChanged += (_, _) => Model.Reason = string.IsNullOrWhiteSpace(reason.Text) ? null : reason.Text;
-        AutomationProperties.SetName(reason, "Reason");
+        AutomationProperties.SetName(reason, Text("signing.reason"));
         var location = new TextBox { MinWidth = 200, Text = model.Location ?? string.Empty };
         location.TextChanged += (_, _) => Model.Location = string.IsNullOrWhiteSpace(location.Text) ? null : location.Text;
-        AutomationProperties.SetName(location, "Location");
+        AutomationProperties.SetName(location, Text("signing.location"));
         var details = new Grid { Margin = new Thickness(0, 0, 0, 8) };
         details.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         details.ColumnDefinitions.Add(new ColumnDefinition());
         details.RowDefinitions.Add(new RowDefinition());
         details.RowDefinitions.Add(new RowDefinition());
-        AddRow(details, 0, "Reason", reason);
-        AddRow(details, 1, "Location", location);
+        AddRow(details, 0, Text("signing.reason"), reason);
+        AddRow(details, 1, Text("signing.location"), location);
 
-        ElectronicButton = new Button { Content = SignatureDialogModel.ElectronicLabel, Padding = new Thickness(12, 4, 12, 4), IsDefault = true };
+        ElectronicButton = new Button { Content = Text("signing.electronic"), Padding = new Thickness(12, 4, 12, 4), IsDefault = true };
         ElectronicButton.Click += (_, _) => Finish(SignatureDialogResult.Electronic);
-        DigitalButton = new Button { Content = SignatureDialogModel.DigitalLabel, Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
+        DigitalButton = new Button { Content = Text("signing.digital"), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
         DigitalButton.Click += (_, _) => Finish(SignatureDialogResult.Digital);
-        var cancel = new Button { Content = "Cancel", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
+        var cancel = new Button { Content = Text("common.cancel"), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
         cancel.Click += (_, _) => Finish(SignatureDialogResult.Canceled);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         buttons.Children.Add(ElectronicButton);
@@ -112,7 +113,7 @@ public sealed class SignatureDialog : Window
         var root = new StackPanel { Margin = new Thickness(12) };
         if (model.Field is { } field)
         {
-            root.Children.Add(new TextBlock { Text = $"Signature field: {field.Name}", Margin = new Thickness(0, 0, 0, 8) });
+            root.Children.Add(new TextBlock { Text = Text("signing.field", field.Name), Margin = new Thickness(0, 0, 0, 8) });
         }
 
         root.Children.Add(Tabs);
@@ -162,6 +163,11 @@ public sealed class SignatureDialog : Window
         }
     }
 
+    private System.Globalization.CultureInfo Culture => Model.Flow.Session.Culture ?? System.Globalization.CultureInfo.CurrentUICulture;
+
+    // The dialog's text in the session's table and culture (#665).
+    private string Text(string key, params ReadOnlySpan<object?> arguments) => ViewerStrings.Resolve(Model.Flow.Session.Strings, key, Culture, arguments);
+
     private static Border Padded(UIElement content) => new() { Padding = new Thickness(8), Child = content };
 
     private static void AddRow(Grid grid, int row, string label, UIElement input)
@@ -203,7 +209,7 @@ public sealed class SignatureDialog : Window
 
     private void ChooseImage()
     {
-        var picker = new Microsoft.Win32.OpenFileDialog { Filter = "PNG images (*.png)|*.png", Title = "Choose a signature image" };
+        var picker = new Microsoft.Win32.OpenFileDialog { Filter = Text("signing.imageFilter"), Title = Text("signing.chooseImage.title") };
         if (picker.ShowDialog(this) == true)
         {
             Model.Image = System.IO.File.ReadAllBytes(picker.FileName);
@@ -245,7 +251,7 @@ public sealed class SignatureDialog : Window
 
         if (Model.Image is null)
         {
-            _imageStatus.Text = "No image chosen";
+            _imageStatus.Text = Text("signing.noImage");
         }
 
         ElectronicButton.IsEnabled = Model.CanAddElectronic;

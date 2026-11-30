@@ -30,6 +30,9 @@ internal sealed class ViewerController : IAsyncDisposable
     private const DisplayLayers AllLayers = DisplayLayers.Content | DisplayLayers.Annotations | DisplayLayers.FormFields;
 
     private readonly PdfViewer _owner;
+
+    /// <summary>The view, for its text and culture (#665).</summary>
+    internal PdfViewer Owner => _owner;
     private readonly CancellationTokenSource _closing = new();
     private readonly CanvasSurface _surface;
     private readonly HashSet<int> _requested = [];

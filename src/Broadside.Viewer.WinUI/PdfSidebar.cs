@@ -40,7 +40,11 @@ public sealed partial class PdfThumbnailsPanel : UserControl, IDisposable
     /// <summary>Unbinds the panel from its viewer.</summary>
     public void Dispose() => _core.Bind(null);
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        SidebarKit.Follow(this, viewer);
+    }
 }
 
 /// <summary>
@@ -77,7 +81,11 @@ public sealed partial class PdfOutlinePanel : UserControl, IDisposable
     /// <summary>Unbinds the panel from its viewer.</summary>
     public void Dispose() => _core.Bind(null);
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        SidebarKit.Follow(this, viewer);
+    }
 }
 
 /// <summary>
@@ -122,7 +130,11 @@ public sealed partial class PdfSearchPanel : UserControl, IDisposable
     /// <summary>Unbinds the panel from its viewer.</summary>
     public void Dispose() => _core.Bind(null);
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        SidebarKit.Follow(this, viewer);
+    }
 }
 
 /// <summary>
@@ -163,7 +175,11 @@ public sealed partial class PdfAttachmentsPanel : UserControl, IDisposable
     /// <summary>Unbinds the panel from its viewer.</summary>
     public void Dispose() => _core.Bind(null);
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        SidebarKit.Follow(this, viewer);
+    }
 }
 
 /// <summary>
@@ -197,7 +213,11 @@ public sealed partial class PdfLayersPanel : UserControl, IDisposable
     /// <summary>Unbinds the panel from its viewer.</summary>
     public void Dispose() => _core.Bind(null);
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        SidebarKit.Follow(this, viewer);
+    }
 }
 
 /// <summary>
@@ -234,7 +254,11 @@ public sealed partial class PdfAnnotationsPanel : UserControl, IDisposable
     /// <summary>Unbinds the panel from its viewer.</summary>
     public void Dispose() => _core.Bind(null);
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        SidebarKit.Follow(this, viewer);
+    }
 }
 
 /// <summary>
@@ -280,5 +304,9 @@ public sealed partial class PdfSidebar : UserControl, IDisposable
     /// <summary>Unbinds the sidebar from its viewer.</summary>
     public void Dispose() => _core.Bind(null);
 
-    private void OnViewerChanged(IDocumentViewer? viewer) => _core.Bind(viewer);
+    private void OnViewerChanged(IDocumentViewer? viewer)
+    {
+        _core.Bind(viewer);
+        SidebarKit.Follow(this, viewer);
+    }
 }

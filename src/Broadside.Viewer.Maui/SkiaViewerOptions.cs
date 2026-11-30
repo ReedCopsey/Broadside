@@ -34,6 +34,9 @@ internal static class SkiaViewerOptions
             ImageSamplesPerPixel = samplesPerPixel,
             Yield = options?.Yield,
             PasswordPrompt = options?.PasswordPrompt,
+            Strings = options?.Strings, // #665: the session's components show their text in the app's table and culture
+            Culture = options?.Culture,
+            Theme = options?.Theme,
         };
         if (options is not null)
         {

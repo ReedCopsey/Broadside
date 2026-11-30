@@ -1,3 +1,4 @@
+using System.Globalization;
 using Broadside.Content;
 using Broadside.Rendering;
 using Broadside.Security;
@@ -214,6 +215,59 @@ public sealed class ViewerOptions
     public ViewerOptions WithColorFilter(ColorFilter colorFilter)
     {
         ColorFilter = colorFilter;
+        return this;
+    }
+
+    /// <summary>
+    /// Gets or sets the table of the text the viewer shows (labels, tooltips, status lines, accessible names);
+    /// <see langword="null"/> (the default) uses <see cref="ViewerStrings.Default"/>.
+    /// </summary>
+    /// <remarks>Not a spec feature. See <see cref="IViewerStrings"/>; a key the table lacks falls back to English. Issue #665.</remarks>
+    public IViewerStrings? Strings { get; set; }
+
+    /// <summary>
+    /// Gets or sets the culture the viewer's text is shown in, and numbers, dates and page counts are formatted with;
+    /// <see langword="null"/> (the default) follows <see cref="CultureInfo.CurrentUICulture"/>. A right-to-left culture lays the toolbar,
+    /// panels and dialogs out right to left; pages are never mirrored.
+    /// </summary>
+    /// <remarks>Not a spec feature. Text from the document itself is shown as it is, whatever the culture. Issue #665.</remarks>
+    public CultureInfo? Culture { get; set; }
+
+    /// <summary>
+    /// Gets or sets the colors the view draws with around and over the pages and in its chrome; <see langword="null"/> (the default)
+    /// uses <see cref="ViewerTheme.Light"/>, and <see cref="ViewerTheme.Dark"/> while <see cref="ColorFilter"/> is
+    /// <see cref="Rendering.ColorFilter.DarkMode"/>.
+    /// </summary>
+    /// <remarks>Not a spec feature. Issue #665.</remarks>
+    public ViewerTheme? Theme { get; set; }
+
+    /// <summary>Selects <see cref="Strings"/>.</summary>
+    /// <param name="strings">The table, usually <see cref="ViewerStrings.Default"/> with the app's text layered over it.</param>
+    /// <returns>These options.</returns>
+    public ViewerOptions UseStrings(IViewerStrings strings)
+    {
+        ArgumentNullException.ThrowIfNull(strings);
+        Strings = strings;
+        return this;
+    }
+
+    /// <summary>Sets <see cref="Culture"/>.</summary>
+    /// <param name="culture">The culture.</param>
+    /// <returns>These options.</returns>
+    public ViewerOptions WithCulture(CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+        Culture = culture;
+        return this;
+    }
+
+    /// <summary>Sets <see cref="Theme"/>.</summary>
+    /// <param name="theme">The theme.</param>
+    /// <returns>These options.</returns>
+    public ViewerOptions WithTheme(ViewerTheme theme)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        Theme = theme;
         return this;
     }
 

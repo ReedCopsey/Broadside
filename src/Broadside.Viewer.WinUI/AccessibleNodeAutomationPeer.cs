@@ -76,7 +76,7 @@ internal sealed partial class AccessibleNodeAutomationPeer : AutomationPeer
         }
     }
 
-    protected override string GetNameCore() => AccessibleText.GetName(Node);
+    protected override string GetNameCore() => AccessibleText.GetName(Node, _root.View);
 
     protected override string GetAutomationIdCore() => Node.Role == AccessibleRole.Page
         ? string.Create(CultureInfo.InvariantCulture, $"page-{Node.PageIndex}")
@@ -105,12 +105,12 @@ internal sealed partial class AccessibleNodeAutomationPeer : AutomationPeer
 
     protected override string GetLocalizedControlTypeCore() => Node.Role switch
     {
-        AccessibleRole.Page => "page",
-        AccessibleRole.Section => "section",
-        AccessibleRole.Paragraph => "paragraph",
-        AccessibleRole.Heading => "heading",
-        AccessibleRole.Row => "row",
-        AccessibleRole.Note or AccessibleRole.Annotation => "comment",
+        AccessibleRole.Page => _root.View.Text("a11y.role.page"),
+        AccessibleRole.Section => _root.View.Text("a11y.role.section"),
+        AccessibleRole.Paragraph => _root.View.Text("a11y.role.paragraph"),
+        AccessibleRole.Heading => _root.View.Text("a11y.role.heading"),
+        AccessibleRole.Row => _root.View.Text("a11y.role.row"),
+        AccessibleRole.Note or AccessibleRole.Annotation => _root.View.Text("a11y.role.comment"),
         _ => base.GetLocalizedControlTypeCore(),
     };
 
@@ -153,7 +153,7 @@ internal sealed partial class AccessibleNodeAutomationPeer : AutomationPeer
 
     protected override bool IsRequiredForFormCore() => (States() & AccessibleStates.Required) != 0;
 
-    protected override string GetItemStatusCore() => (States() & AccessibleStates.Checked) != 0 ? "checked" : string.Empty;
+    protected override string GetItemStatusCore() => (States() & AccessibleStates.Checked) != 0 ? _root.View.Text("a11y.state.checked") : string.Empty;
 
     private AccessibleStates States() => _root.Controller.Bridge?.GetStates(Node) ?? AccessibleStates.None;
 }

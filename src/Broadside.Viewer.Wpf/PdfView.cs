@@ -71,6 +71,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     private int _openGeneration;
     private bool _disposed;
     private EventHandler? _viewChanged;
+    private ViewerTheme? _publishedTheme;
 
     /// <summary>Initializes a new instance of the <see cref="PdfView"/> class; set <see cref="Source"/> or <see cref="Session"/> to show a document.</summary>
     public PdfView()
@@ -283,6 +284,40 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     /// <inheritdoc/>
     void IDocumentViewer.SetLayout(PageLayoutOptions options) => LayoutOptions = options;
 
+    /// <inheritdoc/>
+    IViewerStrings IDocumentViewer.Strings => Options?.Strings ?? CurrentSession?.Strings ?? ViewerStrings.Default;
+
+    /// <inheritdoc/>
+    System.Globalization.CultureInfo IDocumentViewer.Culture => Options?.Culture ?? CurrentSession?.Culture ?? System.Globalization.CultureInfo.CurrentUICulture;
+
+    // ---- Text and theme (#665) ----
+
+    /// <summary>Raised when the theme the view draws with changes: the chrome bound to the view restyles itself.</summary>
+    internal event EventHandler? ThemeChanged;
+
+    /// <summary>Gets the theme the app chose: <see cref="ViewerOptions.Theme"/>, or the high-contrast theme while Windows is in high contrast.</summary>
+    internal ViewerTheme? ExplicitTheme => Options?.Theme ?? (SystemParameters.HighContrast ? ViewerTheme.HighContrast : null);
+
+    /// <summary>Gets the theme in force: <see cref="ExplicitTheme"/>, or the light or dark theme by the color filter.</summary>
+    internal ViewerTheme ActiveTheme => ViewerTheme.Resolve(ExplicitTheme, Controller.LatestFrame?.IsDark ?? (ColorFilter ?? CurrentSession?.ColorFilter) == Rendering.ColorFilter.DarkMode);
+
+    /// <summary>Gets the view's text for a key, in its table and culture.</summary>
+    internal string Text(string key, params ReadOnlySpan<object?> arguments) => this.GetText(key, arguments);
+
+    // Publishes the theme's brushes under ViewerThemeKeys when the theme in force changed.
+    private void PublishTheme()
+    {
+        ViewerTheme theme = ActiveTheme;
+        if (ReferenceEquals(theme, _publishedTheme))
+        {
+            return;
+        }
+
+        _publishedTheme = theme;
+        ThemeBrushes.For(theme).Publish(Resources);
+        ThemeChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     /// <summary>Closes the document and releases its tiles.</summary>
     public void Dispose()
     {
@@ -337,7 +372,8 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     protected override void OnRender(DrawingContext drawingContext)
     {
         ArgumentNullException.ThrowIfNull(drawingContext);
-        FrameRenderer.Draw(drawingContext, Controller.LatestFrame, ActualWidth, ActualHeight, Controller.PixelRatio);
+        PublishTheme();
+        FrameRenderer.Draw(drawingContext, Controller.LatestFrame, ActualWidth, ActualHeight, Controller.PixelRatio, ExplicitTheme);
     }
 
     /// <inheritdoc/>
@@ -652,6 +688,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         Controller.SetColorFilter(filter);
         InvalidateVisual();
+        PublishTheme();
         _viewChanged?.Invoke(this, EventArgs.Empty);
     }
 

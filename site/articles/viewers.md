@@ -333,3 +333,34 @@ await pages.ExtractAsync([4, 2], output);    // a new file with those pages, in 
 Each change raises `DocumentSession.PagesChanged`, with `OldToNew` mapping every old page index to its new one (-1 for a removed page). The views lay out again and keep the page in view anchored (`PageLayout.Anchor(previous, viewport, oldToNew)`). Tiles, text, annotations, search results and accessibility nodes of pages whose index changed are dropped and read again. A tile still rendering is dropped, never presented.
 
 A deleted page keeps its reference, so undoing the delete puts back the same page object with the attributes it inherited. Outline items and links that point at a deleted page are left as they are and reported when you save. Page labels are not renumbered. `Warning` is raised before a change that invalidates signatures and before a delete in a tagged document; set `Cancel` to refuse it. Remote documents cannot be edited (`CanEdit`).
+
+## Localization and theming
+
+Every piece of text a viewer shows (toolbar labels and tooltips, "3 of 12", "No matches", panel headings, dialog buttons, accessible names) comes from one table, looked up by a stable key such as `toolbar.zoomIn` or `search.status.current`. The English table is embedded in `Broadside.Viewer` (`ViewerStrings.resx`). Text from the document itself (outline titles, field names, the document's language) is shown as it is.
+
+Set the table, the culture and the colors on the view's `ViewerOptions`:
+
+```csharp
+var strings = ViewerStrings.Default
+    .With("toolbar.zoomIn", "Vergrößern")            // one string
+    .With(new MyTranslations());                      // an app table, asked first, key by key
+
+view.Options = new ViewerOptions()
+    .UseStrings(strings)
+    .WithCulture(CultureInfo.GetCultureInfo("de-DE")) // CurrentUICulture by default
+    .WithTheme(ViewerTheme.Light with { Accent = 0xFF00796B, Selection = 0x5500796B });
+```
+
+An app table implements `IViewerStrings.Get(key, culture, arguments)` and returns `null` for a key it does not have; the viewer then falls back to English for that key only. Texts are composite format strings (`{0} of {1}`), and their numbers and dates are formatted with the culture. A translation whose format items do not match the arguments shows the English text instead and writes a debug trace; nothing throws in UI code.
+
+The `qps-ploc` culture is a pseudo-locale for testing: every string comes out accented, bracketed and about 40 percent longer, so text that bypassed the table and layouts too tight for longer languages stand out. Translations ship as satellite assemblies (`Broadside.Viewer.resources.dll`) as they are contributed. English and `qps-ploc` are compiled in; a browser app that ships no translation saves the resource reader by turning the `Broadside.Viewer.ViewerStrings.UseTranslations` feature switch off (`<RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" />`).
+
+A right-to-left culture (Arabic, Hebrew, Persian, Urdu and others) lays the toolbar, the side panels, the page organizer and the dialogs out right to left. Pages are never mirrored. `ViewerStrings.IsRightToLeft(culture)` answers from the culture data, or from the language code in apps built with invariant globalization.
+
+`ViewerTheme` holds the ten colors a view draws with besides the pages' content, each `0xAARRGGBB`: `Background` (around the pages), `Paper`, `Shadow`, `Selection`, `SearchMatch`, `CurrentMatch`, `Focus`, `Chrome` and `ChromeText` (toolbar and panels), and `Accent` (selection handles, selected items). A view without a theme uses `ViewerTheme.Light`, and `ViewerTheme.Dark` while smart dark mode is on. `ViewerTheme.HighContrast` keeps selection and search highlights at a 3:1 contrast against the paper; the WPF view switches to it when Windows high contrast is on and the app set no theme. Toolbar and panels keep the platform's own look until the app sets a theme.
+
+The XAML shells (WPF, WinUI, Uno, Avalonia, MAUI) publish the active colors as brush resources on the view, toolbar and panels, under the keys in `ViewerThemeKeys` (`BroadsideViewerSelectionBrush` and so on), so styles can use them. The Blazor components write them as CSS custom properties (`--broadside-background`, `--broadside-paper`, `--broadside-shadow`, `--broadside-selection`, `--broadside-search-match`, `--broadside-current-match`, `--broadside-focus`, `--broadside-chrome`, `--broadside-chrome-text`, `--broadside-accent`) in a low-specificity rule, so a stylesheet of the app overrides them:
+
+```css
+.my-app .bs-viewer { --broadside-selection: #00796b55; }
+```

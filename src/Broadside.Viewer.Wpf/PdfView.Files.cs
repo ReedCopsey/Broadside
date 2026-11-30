@@ -7,8 +7,6 @@ namespace Broadside.Viewer.Wpf;
 /// <content>Opening, saving and the password prompt (issue #664).</content>
 public sealed partial class PdfView : IDocumentFiles
 {
-    private const string PdfFilter = "PDF documents (*.pdf)|*.pdf|All files (*.*)|*.*";
-
     private readonly FileFlows _files = new();
     private Task _opening = Task.CompletedTask;
 
@@ -98,13 +96,13 @@ public sealed partial class PdfView : IDocumentFiles
 
     private string? PickOpenFile()
     {
-        var dialog = new OpenFileDialog { Filter = PdfFilter, CheckFileExists = true };
+        var dialog = new OpenFileDialog { Filter = Text("files.pdfFilter"), CheckFileExists = true };
         return (Window.GetWindow(this) is { } owner ? dialog.ShowDialog(owner) : dialog.ShowDialog()) == true ? dialog.FileName : null;
     }
 
     private string? PickSaveFile(string suggested)
     {
-        var dialog = new SaveFileDialog { Filter = PdfFilter, FileName = suggested, DefaultExt = ".pdf", AddExtension = true, OverwritePrompt = true };
+        var dialog = new SaveFileDialog { Filter = Text("files.pdfFilter"), FileName = suggested, DefaultExt = ".pdf", AddExtension = true, OverwritePrompt = true };
         return (Window.GetWindow(this) is { } owner ? dialog.ShowDialog(owner) : dialog.ShowDialog()) == true ? dialog.FileName : null;
     }
 
@@ -113,7 +111,7 @@ public sealed partial class PdfView : IDocumentFiles
     {
         public ValueTask<string?> RequestAsync(string? documentName, PdfPasswordFailure failure, int attempt, CancellationToken cancellationToken)
         {
-            var dialog = new PasswordDialog(documentName, failure, attempt) { Owner = Window.GetWindow(view) };
+            var dialog = new PasswordDialog(documentName, failure, attempt, view) { Owner = Window.GetWindow(view) };
             dialog.ShowDialog();
             return ValueTask.FromResult(dialog.TakePassword());
         }

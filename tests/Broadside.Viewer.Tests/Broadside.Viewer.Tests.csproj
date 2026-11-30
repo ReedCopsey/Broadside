@@ -1,5 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <!-- The localization tests (#665) create cultures such as qps-ploc and ar-SA; under the repository's invariant globalization
+         they exist only when cultures are not limited to the predefined (invariant) one. -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../src/Broadside.Viewer/Broadside.Viewer.csproj" />
     <ProjectReference Include="../Broadside.TestSupport/Broadside.TestSupport.csproj" />

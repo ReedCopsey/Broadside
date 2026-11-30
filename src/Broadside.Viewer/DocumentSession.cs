@@ -99,7 +99,20 @@ public sealed class DocumentSession : IDisposable, IAsyncDisposable
         _reads = _cooperative ? null : new DocumentGate();
         RemoteRenderer = options.RemoteRenderer;
         _colorFilter = options.ColorFilter;
+        Strings = options.Strings ?? ViewerStrings.Default;
+        Culture = options.Culture;
     }
+
+    /// <summary>Gets the table of the text the session's components show (the options' <see cref="ViewerOptions.Strings"/>, or the default).</summary>
+    /// <remarks>Not a spec feature. Issue #665.</remarks>
+    public IViewerStrings Strings { get; }
+
+    /// <summary>Gets the culture the session's components show text in, or <see langword="null"/> to follow <see cref="System.Globalization.CultureInfo.CurrentUICulture"/>.</summary>
+    /// <remarks>Not a spec feature. Issue #665.</remarks>
+    public System.Globalization.CultureInfo? Culture { get; }
+
+    /// <summary>Gets the text for a key in the session's table and culture (see <see cref="ViewerStrings.Resolve"/>).</summary>
+    internal string Text(string key, params ReadOnlySpan<object?> arguments) => ViewerStrings.Resolve(Strings, key, Culture, arguments);
 
     /// <summary>Gets the document. The session owns it and disposes it when it closes.</summary>
     public PdfDocument Document { get; }

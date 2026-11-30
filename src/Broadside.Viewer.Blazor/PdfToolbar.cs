@@ -24,11 +24,14 @@ public sealed class PdfToolbar : ComponentBase, IDisposable
     private const string Style =
         ":where(.bs-toolbar){display:flex;flex-wrap:wrap;align-items:center;gap:4px}"
         + ":where(.bs-toolbar-more){position:relative}"
+        + ":where(.bs-toolbar[dir=rtl] .bs-toolbar-overflow){right:auto;left:0}"
         + ":where(.bs-toolbar-more>summary){list-style:none;cursor:pointer;padding:2px 8px}"
-        + ":where(.bs-toolbar-overflow){position:absolute;right:0;z-index:10;display:flex;flex-direction:column;gap:4px;padding:6px;background:Canvas;border:1px solid GrayText;border-radius:4px}"
+        + ":where(.bs-toolbar-overflow){position:absolute;right:0;z-index:10;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--broadside-chrome,Canvas);color:var(--broadside-chrome-text,CanvasText);border:1px solid GrayText;border-radius:4px}"
         + ":where(.bs-toolbar-page,.bs-toolbar-find){display:inline-flex;align-items:center;gap:4px}"
         + ":where(.bs-toolbar-page input){width:4em;text-align:center}";
 
+    private static int _toolbars;
+    private readonly string _id = "bs-toolbar-" + Interlocked.Increment(ref _toolbars).ToString(System.Globalization.CultureInfo.InvariantCulture);
     private IDocumentViewer? _boundViewer;
     private ViewerToolbarOptions? _boundOptions;
 
@@ -72,13 +75,15 @@ public sealed class PdfToolbar : ComponentBase, IDisposable
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.OpenElement(0, "style");
-        builder.AddContent(1, Style);
+        builder.AddContent(1, Style + ThemeCss.Rule(_id, ThemeCss.For(Viewer))); // the theme (#665), overridable by the app's CSS
         builder.CloseElement();
 
         builder.OpenElement(2, "div");
         builder.AddAttribute(3, "class", Class is null ? "bs-toolbar" : "bs-toolbar " + Class);
         builder.AddAttribute(4, "role", "toolbar");
-        builder.AddAttribute(5, "aria-label", Label ?? "Document toolbar");
+        builder.AddAttribute(5, "aria-label", Label ?? Text("toolbar.name"));
+        builder.AddAttribute(16, "id", _id);
+        builder.AddAttribute(17, "dir", Viewer?.IsRightToLeft() == true ? "rtl" : null); // the bar follows the culture (#665)
         builder.AddAttribute(6, "hidden", Toolbar is { IsVisible: false });
         if (Toolbar is { } toolbar)
         {
@@ -100,8 +105,8 @@ public sealed class PdfToolbar : ComponentBase, IDisposable
                 builder.OpenElement(7, "details");
                 builder.AddAttribute(8, "class", "bs-toolbar-more");
                 builder.OpenElement(9, "summary");
-                builder.AddAttribute(10, "aria-label", "More");
-                builder.AddAttribute(11, "title", "More");
+                builder.AddAttribute(10, "aria-label", Text("toolbar.more"));
+                builder.AddAttribute(11, "title", Text("toolbar.more"));
                 builder.AddAttribute(12, "data-command", "toolbar.more");
                 builder.AddContent(13, "⋯");
                 builder.CloseElement();
@@ -132,6 +137,7 @@ public sealed class PdfToolbar : ComponentBase, IDisposable
             builder.OpenComponent<PdfToolbarItem>(1);
             builder.SetKey(command);
             builder.AddComponentParameter(2, nameof(PdfToolbarItem.Command), command);
+            builder.AddComponentParameter(3, nameof(PdfToolbarItem.Viewer), Viewer);
             builder.CloseComponent();
         }
 
@@ -153,4 +159,6 @@ public sealed class PdfToolbar : ComponentBase, IDisposable
     }
 
     private void OnToolbarChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    private string Text(string key) => Viewer?.GetText(key) ?? ViewerStrings.Resolve(null, key, null);
 }

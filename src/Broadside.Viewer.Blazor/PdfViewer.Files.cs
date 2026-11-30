@@ -181,7 +181,7 @@ public sealed partial class PdfViewer : IDocumentFiles
 #pragma warning restore CA1031
             {
                 _pickedName = null;
-                _error = string.Create(CultureInfo.InvariantCulture, $"The document could not be opened: {exception.Message}");
+                _error = Text("files.openError", exception.Message);
                 ReportError(exception);
             }
 
@@ -196,7 +196,7 @@ public sealed partial class PdfViewer : IDocumentFiles
     private Task<string?> AskForPasswordAsync(string? documentName, PdfPasswordFailure failure, int attempt, CancellationToken cancellationToken)
     {
         _password?.Finish(accept: false);
-        var request = new PasswordRequest(FileFlows.PasswordMessage(documentName ?? _pickedName, failure, attempt));
+        var request = new PasswordRequest(FileFlows.PasswordMessage(documentName ?? _pickedName, failure, attempt, Strings, Culture));
         _password = request;
         _focusPassword = true;
         CancellationTokenRegistration canceled = cancellationToken.Register(() => _ = InvokeAsync(() => FinishPassword(request, accept: false)));
@@ -255,13 +255,15 @@ public sealed partial class PdfViewer : IDocumentFiles
         builder.AddAttribute(1, "class", "bs-dialog bs-password");
         builder.AddAttribute(2, "role", "dialog");
         builder.AddAttribute(3, "aria-modal", "true");
-        builder.AddAttribute(4, "aria-label", "Password required");
+        builder.AddAttribute(4, "aria-label", Text("password.title"));
+        builder.AddAttribute(25, "dir", RightToLeft ? "rtl" : null); // the dialog follows the culture; the pages never do (#665)
+
         builder.OpenElement(5, "p");
         builder.AddContent(6, request.Message);
         builder.CloseElement();
         builder.OpenElement(7, "input");
         builder.AddAttribute(8, "type", "password");
-        builder.AddAttribute(9, "aria-label", "Password");
+        builder.AddAttribute(9, "aria-label", Text("password.box.name"));
         builder.AddAttribute(10, "autocomplete", "off");
         builder.AddAttribute(11, "oninput", EventCallback.Factory.Create<ChangeEventArgs>(this, e => TypePassword(e.Value as string)));
         builder.AddAttribute(12, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, e =>
@@ -278,13 +280,13 @@ public sealed partial class PdfViewer : IDocumentFiles
         builder.AddAttribute(16, "type", "button");
         builder.AddAttribute(17, "data-action", "password-cancel");
         builder.AddAttribute(18, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => FinishPassword(request, accept: false)));
-        builder.AddContent(19, "Cancel");
+        builder.AddContent(19, Text("common.cancel"));
         builder.CloseElement();
         builder.OpenElement(20, "button");
         builder.AddAttribute(21, "type", "button");
         builder.AddAttribute(22, "data-action", "password-ok");
         builder.AddAttribute(23, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, () => FinishPassword(request, accept: true)));
-        builder.AddContent(24, "OK");
+        builder.AddContent(24, Text("common.ok"));
         builder.CloseElement();
         builder.CloseElement();
         builder.CloseElement();

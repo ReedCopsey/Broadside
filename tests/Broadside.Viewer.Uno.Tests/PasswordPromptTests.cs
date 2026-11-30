@@ -46,9 +46,9 @@ public sealed class PasswordPromptTests
         Assert.Null(FileFlows.WithPasswordPrompt(null, null));
         Assert.NotNull(FileFlows.WithPasswordPrompt(null, own));
 
-        Assert.Contains("“locked.pdf” is protected", FileFlows.PasswordMessage("locked.pdf", PdfPasswordFailure.Required, 1), StringComparison.Ordinal);
-        Assert.StartsWith("This document is protected", FileFlows.PasswordMessage(null, PdfPasswordFailure.Required, 1), StringComparison.Ordinal);
-        Assert.Contains("incorrect", FileFlows.PasswordMessage(null, PdfPasswordFailure.Incorrect, 2), StringComparison.Ordinal);
+        Assert.Contains("“locked.pdf” is protected", FileFlows.PasswordMessage("locked.pdf", PdfPasswordFailure.Required, 1, null, System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.StartsWith("This document is protected", FileFlows.PasswordMessage(null, PdfPasswordFailure.Required, 1, null, System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        Assert.Contains("incorrect", FileFlows.PasswordMessage(null, PdfPasswordFailure.Incorrect, 2, null, System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
         Assert.Equal("report.pdf", FileFlows.SuggestedFileName(Path.Combine("folder", "report.pdf")));
         Assert.Equal("remote file.pdf", FileFlows.SuggestedFileName("https://example.test/docs/remote%20file.pdf"));

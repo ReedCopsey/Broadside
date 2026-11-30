@@ -76,6 +76,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     private TaskCompletionSource<byte[]>? _capture;
     private int _openGeneration;
     private bool _disposed;
+    private ViewerOptions? _options;
     private EventHandler? _viewChanged;
 
     /// <summary>Creates an empty view; set <see cref="Source"/> or <see cref="Session"/> to show a document.</summary>
@@ -89,8 +90,9 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         _root.Add(_semantics);
         _root.Add(_editorLayer);
         Content = _root;
-        BackgroundColor = Microsoft.Maui.Graphics.Color.FromRgb(ViewerFrame.Background.Red, ViewerFrame.Background.Green, ViewerFrame.Background.Blue);
-        SemanticProperties.SetDescription(this, "Document");
+        _controller.AppTheme = () => Options?.Theme;
+        DocumentChanged += (_, _) => ApplyTheme();
+        ApplyTheme();
     }
 
     /// <summary>Raised when the page, page count, zoom or loading state changes.</summary>
@@ -175,7 +177,19 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     /// absent) decodes JPEG images with SkiaSharp's decoder (<c>Broadside.Rendering.Skia.SkiaImageDecoder</c>, bit-identical to the
     /// managed codec); <c>DocumentOptions.WithPlatformImageDecoder("skia", false)</c> turns it off.
     /// </remarks>
-    public ViewerOptions? Options { get; set; }
+    /// <remarks>
+    /// Its <see cref="ViewerOptions.Strings"/>, <see cref="ViewerOptions.Culture"/> and <see cref="ViewerOptions.Theme"/> also set the
+    /// text and colors of the view and of the toolbar, sidebar and panels bound to it (#665).
+    /// </remarks>
+    public ViewerOptions? Options
+    {
+        get => _options;
+        set
+        {
+            _options = value;
+            ApplyTheme();
+        }
+    }
 
     /// <summary>Gets what the view shows.</summary>
     public PdfViewState State => _controller.State;
@@ -445,8 +459,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     private void ApplyColorFilter(ColorFilter? filter)
     {
         _controller.SetColorFilter(filter);
-        SKColor background = filter == Broadside.Rendering.ColorFilter.DarkMode ? ViewerFrame.DarkBackground : ViewerFrame.Background;
-        BackgroundColor = Microsoft.Maui.Graphics.Color.FromRgb(background.Red, background.Green, background.Blue);
+        ApplyTheme();
         Invalidate();
         _viewChanged?.Invoke(this, EventArgs.Empty);
     }

@@ -156,6 +156,9 @@ internal sealed class ViewerController : IDisposable
     /// <summary>Gets the color filter the open document is drawn with (the session's own until <see cref="SetColorFilter"/>).</summary>
     public ColorFilter ColorFilter => _session?.ColorFilter ?? _colorFilter ?? ColorFilter.None;
 
+    /// <summary>Gets or sets the theme the app chose (<see cref="ViewerOptions.Theme"/>), or null for the light or dark one by the color filter (#665).</summary>
+    public ViewerTheme? Theme { get; set; }
+
     public InputModel? Input => _input;
 
     public ProgressiveZoom? Zoom => _zoom;
@@ -992,6 +995,7 @@ internal sealed class ViewerController : IDisposable
             blank.Width = _width * _ratio;
             blank.Height = _height * _ratio;
             blank.IsDark = ColorFilter == ColorFilter.DarkMode;
+            blank.Theme = ViewerTheme.Resolve(Theme, blank.IsDark);
             _host.Present(blank);
             return false;
         }
@@ -1343,6 +1347,7 @@ internal sealed class ViewerController : IDisposable
         frame.Width = viewport.Width;
         frame.Height = viewport.Height;
         frame.IsDark = ColorFilter == ColorFilter.DarkMode;
+        frame.Theme = ViewerTheme.Resolve(Theme, frame.IsDark);
         int count = _zoom.GetFrame(_parts);
         if (count > _parts.Length)
         {

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Broadside.Forms;
 using Microsoft.Maui.Controls;
 
@@ -15,11 +14,12 @@ public sealed class PdfFormPanel : ContentView
 {
     /// <summary>The <see cref="Viewer"/> property.</summary>
     public static readonly BindableProperty ViewerProperty =
-        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfFormPanel), null, propertyChanged: (b, _, n) => ((PdfFormPanel)b)._follower.Attach((PdfView?)n));
+        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfFormPanel), null, propertyChanged: (b, _, n) => ((PdfFormPanel)b).Attach((PdfView?)n));
 
     private const int MaxPages = 100;
     private readonly ViewerFollower _follower;
     private readonly Label _status = PanelKit.Hint(string.Empty, "form-status");
+    private readonly PanelText _text = new();
     private readonly Label _xfa = PanelKit.Hint(string.Empty, "form-xfa");
     private readonly Label _required = PanelKit.Hint(string.Empty, "form-required");
     private readonly VerticalStackLayout _list = new() { Spacing = 10, AutomationId = "form-fields" };
@@ -40,9 +40,9 @@ public sealed class PdfFormPanel : ContentView
                     _status,
                     _xfa,
                     _list,
-                    PanelKit.Button("Check required fields", "form-check-required", CheckRequired),
+                    _text.Button("forms.checkRequired", "form-check-required", CheckRequired),
                     _required,
-                    PanelKit.Hint("Fill a field here or tap it in the page. Values go through the viewer's annotation layer: the field's appearance is regenerated and only its tiles redraw."),
+                    _text.Hint("forms.hint"),
                 },
             },
         };
@@ -64,6 +64,12 @@ public sealed class PdfFormPanel : ContentView
     /// <summary>Gets the number of widgets the panel lists.</summary>
     public int FieldCount => _fields.Count;
 
+    private void Attach(PdfView? view)
+    {
+        _text.Use(view, this);
+        _follower.Attach(view);
+    }
+
     /// <summary>Reads the form again and shows every field's current value.</summary>
     /// <param name="cancellationToken">Cancels reading the form; the panel keeps what it showed.</param>
     /// <returns>A task that completes when the list shows them.</returns>
@@ -74,13 +80,13 @@ public sealed class PdfFormPanel : ContentView
         {
             _fields = [];
             _list.Children.Clear();
-            _status.Text = "No document.";
+            _status.Text = _text.Get("sidebar.noDocument");
             return;
         }
 
         if (_fields.Count == 0)
         {
-            _status.Text = "Reading the form…";
+            _status.Text = _text.Get("forms.reading");
         }
 
         IReadOnlyList<FormFieldItem> fields;
@@ -98,7 +104,7 @@ public sealed class PdfFormPanel : ContentView
         {
             if (generation == _generation)
             {
-                _status.Text = "The form could not be read: " + exception.Message;
+                _status.Text = _text.Get("forms.error", exception.Message);
             }
 
             return;
@@ -110,11 +116,11 @@ public sealed class PdfFormPanel : ContentView
         }
 
         _fields = fields;
-        _xfa.Text = layer.XfaForm?.Explanation ?? string.Empty;
+        _xfa.Text = layer.XfaForm?.ExplanationFor(_text.Viewer?.Strings, _text.Culture) ?? string.Empty;
         _xfa.IsVisible = layer.XfaForm is not null;
         _status.Text = fields.Count == 0
-            ? "This document has no form fields."
-            : string.Create(CultureInfo.InvariantCulture, $"{fields.Count} field(s){(session.PageCount > MaxPages ? $" on the first {MaxPages} pages" : string.Empty)}");
+            ? _text.Get("forms.empty")
+            : session.PageCount > MaxPages ? _text.Get("forms.countFirstPages", fields.Count, MaxPages) : _text.Get("forms.count", fields.Count);
         _list.Children.Clear();
         foreach (FormFieldItem item in fields)
         {
@@ -133,16 +139,18 @@ public sealed class PdfFormPanel : ContentView
 
         IReadOnlyList<PdfTerminalField> missing = forms.GetMissingRequiredFields();
         _required.Text = missing.Count == 0
-            ? "Every required field has a value."
-            : "Required fields without a value: " + string.Join(", ", missing.Select(f => f.AlternateName ?? f.FullyQualifiedName));
+            ? _text.Get("forms.required.none")
+            : _text.Get("forms.required.missing", string.Join(_text.Get("forms.listSeparator"), missing.Select(f => f.AlternateName ?? f.FullyQualifiedName)));
     }
 
     private VerticalStackLayout Row(Broadside.Viewer.AnnotationLayer layer, FormFieldItem item)
     {
         var label = new Label
         {
-            Text = item.Label + (item.Field.IsRequired ? " *" : string.Empty) + (item.Field.IsReadOnly ? " (read-only)" : string.Empty)
-                + string.Create(CultureInfo.InvariantCulture, $"  · p. {item.Target.PageIndex + 1}"),
+            Text = _text.Get(
+                "forms.field.onPage",
+                item.Field.IsReadOnly ? _text.Get("forms.field.readOnly", item.Label + (item.Field.IsRequired ? " *" : string.Empty)) : item.Label + (item.Field.IsRequired ? " *" : string.Empty),
+                item.Target.PageIndex + 1),
             FontSize = 13,
             LineBreakMode = LineBreakMode.TailTruncation,
         };
@@ -150,10 +158,10 @@ public sealed class PdfFormPanel : ContentView
         {
             PdfTextField text => TextEditor(layer, item, text),
             PdfCheckBoxField check => CheckEditor(layer, item, check),
-            PdfRadioButtonField => PanelKit.Button("Choose this option", "field:" + item.Name, () => Edit(layer, item, l => l.ToggleField())),
+            PdfRadioButtonField => PanelKit.Button(_text.Get("forms.chooseOption"), "field:" + item.Name, () => Edit(layer, item, l => l.ToggleField())),
             PdfChoiceField { IsMultiSelect: true } list => ListEditor(layer, item, list),
             PdfChoiceField choice => ChoiceEditor(layer, item, choice),
-            _ => PanelKit.Hint(item.Field.Kind + " (shown, not editable here)"),
+            _ => PanelKit.Hint(_text.Get("forms.notEditable", item.Field.Kind)),
         };
         editor.IsEnabled = !item.Field.IsReadOnly;
         SemanticProperties.SetDescription(editor, item.Label);

@@ -24,6 +24,7 @@ public sealed class PdfThumbnailsPanel : ContentView
     private const int MaxPages = 500;
     private const int ThumbnailPixels = 220;
     private readonly ViewerFollower _follower;
+    private readonly PanelText _text = new();
     private readonly Label _status = PanelKit.Hint(string.Empty, "thumbnail-status");
     private readonly GridItemsLayout _grid = new(2, ItemsLayoutOrientation.Vertical) { HorizontalItemSpacing = 8, VerticalItemSpacing = 8 };
     private readonly CollectionView _pages;
@@ -38,7 +39,7 @@ public sealed class PdfThumbnailsPanel : ContentView
         _pages = new CollectionView { ItemsLayout = _grid, SelectionMode = SelectionMode.Single, AutomationId = "thumbnails" };
         _pages.ItemTemplate = new DataTemplate(() =>
         {
-            var image = new Image { HeightRequest = 150, Aspect = Aspect.AspectFit, BackgroundColor = Color.FromRgb(0xE8, 0xE8, 0xEC) };
+            var image = new Image { HeightRequest = 150, Aspect = Aspect.AspectFit, BackgroundColor = PdfView.ToColor(_text.Theme.Background) };
             image.SetBinding(Image.SourceProperty, static (ThumbnailItem t) => t.Image);
             var label = new Label { FontSize = 12, HorizontalTextAlignment = TextAlignment.Center };
             label.SetBinding(Label.TextProperty, static (ThumbnailItem t) => t.Label);
@@ -103,6 +104,7 @@ public sealed class PdfThumbnailsPanel : ContentView
     {
         old?.PropertyChanged -= OnViewPropertyChanged;
         view?.PropertyChanged += OnViewPropertyChanged;
+        _text.Use(view, this);
         _follower.Attach(view);
     }
 
@@ -135,15 +137,15 @@ public sealed class PdfThumbnailsPanel : ContentView
         _pages.ItemsSource = null;
         if (_follower.View?.CurrentSession is not { } session)
         {
-            _status.Text = "No document.";
+            _status.Text = _text.Get("sidebar.noDocument");
             return;
         }
 
         int count = Math.Min(session.PageCount, MaxPages);
-        _items = [.. Enumerable.Range(0, count).Select(page => new ThumbnailItem(page, (page + 1).ToString(CultureInfo.InvariantCulture)))];
+        _items = [.. Enumerable.Range(0, count).Select(page => new ThumbnailItem(page, (page + 1).ToString(_text.Culture), _text))];
         _status.Text = session.PageCount > MaxPages
-            ? string.Create(CultureInfo.InvariantCulture, $"The first {MaxPages} of {session.PageCount} pages.")
-            : string.Create(CultureInfo.InvariantCulture, $"{session.PageCount} page(s)");
+            ? _text.Get("thumbnails.firstPages", MaxPages, session.PageCount)
+            : _text.Get("thumbnails.pageCount", session.PageCount);
         MarkCurrent();
         _pages.ItemsSource = _items;
         List<ThumbnailItem> items = _items;
@@ -254,7 +256,7 @@ public sealed class PdfThumbnailsPanel : ContentView
     }
 
     /// <summary>One page of the grid.</summary>
-    internal sealed class ThumbnailItem(int pageIndex, string label) : INotifyPropertyChanged
+    internal sealed class ThumbnailItem(int pageIndex, string label, PanelText text) : INotifyPropertyChanged
     {
         private ImageSource? _image;
         private string _label = label;
@@ -300,6 +302,6 @@ public sealed class PdfThumbnailsPanel : ContentView
 
         public FontAttributes LabelAttributes => _isCurrent ? FontAttributes.Bold : FontAttributes.None;
 
-        public string Description => "Page " + _label;
+        public string Description => text.Get("sidebar.pageHeading", _label);
     }
 }

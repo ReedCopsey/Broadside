@@ -1,3 +1,4 @@
+using System.Globalization;
 using Broadside.Rendering;
 
 namespace Broadside.Viewer;
@@ -51,6 +52,22 @@ public interface IDocumentViewer
     /// keeps the session's own. A change draws every tile again from the cached display lists.
     /// </summary>
     ColorFilter? ColorFilter { get; set; }
+
+    /// <summary>
+    /// Gets the table of the text the view and the models bound to it show; by default the session's
+    /// (<see cref="DocumentSession.Strings"/>), or <see cref="ViewerStrings.Default"/> while nothing is open. Each shell's view returns
+    /// its options' <see cref="ViewerOptions.Strings"/>.
+    /// </summary>
+    /// <remarks>Not a spec feature. Issue #665.</remarks>
+    IViewerStrings Strings => Session?.Strings ?? ViewerStrings.Default;
+
+    /// <summary>
+    /// Gets the culture the view shows its text in and formats numbers with; by default the session's
+    /// (<see cref="DocumentSession.Culture"/>), or <see cref="CultureInfo.CurrentUICulture"/>. Each shell's view returns its options'
+    /// <see cref="ViewerOptions.Culture"/>.
+    /// </summary>
+    /// <remarks>Not a spec feature. Issue #665.</remarks>
+    CultureInfo Culture => Session?.Culture ?? CultureInfo.CurrentUICulture;
 
     /// <summary>Raised on the UI thread when the page, the page count, the zoom, the session, the layout or the color filter changed.</summary>
     event EventHandler? ViewChanged;

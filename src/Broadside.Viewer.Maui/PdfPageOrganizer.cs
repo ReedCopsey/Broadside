@@ -32,16 +32,16 @@ public sealed class PdfPageOrganizer : ContentView
 {
     /// <summary>The <see cref="Viewer"/> property.</summary>
     public static readonly BindableProperty ViewerProperty =
-        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfPageOrganizer), null, propertyChanged: (b, _, n) => ((PdfPageOrganizer)b)._follower.Attach((PdfView?)n));
+        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfPageOrganizer), null, propertyChanged: (b, _, n) => ((PdfPageOrganizer)b).Attach((PdfView?)n));
 
     private const int MaxRendered = 500;
     private const int ThumbnailPixels = 220;
-    private static readonly Color Accent = Color.FromRgb(0x33, 0x7A, 0xFF);
-    private static readonly Color SelectedFill = Color.FromRgba(0x33, 0x7A, 0xFF, 0x30);
-    private static readonly SolidColorBrush AccentBrush = new(Accent);
-    private static readonly SolidColorBrush SelectedBrush = new(SelectedFill);
-
     private readonly ViewerFollower _follower;
+    private readonly PanelText _text = new();
+    private Color _accent = PdfView.ToColor(ViewerTheme.Light.Accent);
+    private Color _selectedFill = PdfView.ToColor(ViewerTheme.WithAlpha(ViewerTheme.Light.Accent, 0x30));
+    private SolidColorBrush _accentBrush = new(PdfView.ToColor(ViewerTheme.Light.Accent));
+    private SolidColorBrush _selectedBrush = new(PdfView.ToColor(ViewerTheme.WithAlpha(ViewerTheme.Light.Accent, 0x30)));
     private readonly Label _status = PanelKit.Hint(string.Empty, "organizer-status");
     private readonly GridItemsLayout _grid = new(2, ItemsLayoutOrientation.Vertical) { HorizontalItemSpacing = 4, VerticalItemSpacing = 8 };
     private readonly CollectionView _pages;
@@ -60,14 +60,14 @@ public sealed class PdfPageOrganizer : ContentView
     {
         _follower = new ViewerFollower(Rebind);
         _pages = new CollectionView { ItemsLayout = _grid, SelectionMode = SelectionMode.None, AutomationId = "organizer-pages" };
-        SemanticProperties.SetDescription(_pages, "Pages");
+        _text.Describe(_pages, "organizer.pages.name");
         _pages.ItemTemplate = new DataTemplate(CreateCell);
-        Button rotateLeft = PanelKit.Button("⟲", "organizer-rotate-left", () => RotateSelected(-1), "Rotate the selected pages counterclockwise");
-        Button rotateRight = PanelKit.Button("⟳", "organizer-rotate-right", () => RotateSelected(1), "Rotate the selected pages clockwise");
-        Button delete = PanelKit.Button("Delete", "organizer-delete", () => DeleteSelected(), "Delete the selected pages");
-        Button blank = PanelKit.Button("+ Blank", "organizer-insert-blank", () => InsertBlank(InsertionPoint), "Insert a blank page after the selection");
-        Button file = PanelKit.Button("+ From file…", "organizer-insert-file", () => _ = InsertFromFileAsync(InsertionPoint), "Insert the pages of another file after the selection");
-        _several = PanelKit.Button("Select several", "organizer-select-several", ToggleSelectSeveral, "Select several pages: each tap adds a page or takes it out");
+        Button rotateLeft = _text.GlyphButton("⟲", "organizer-rotate-left", () => RotateSelected(-1), "organizer.rotateLeft.toolTip");
+        Button rotateRight = _text.GlyphButton("⟳", "organizer-rotate-right", () => RotateSelected(1), "organizer.rotateRight.toolTip");
+        Button delete = _text.Button("common.delete", "organizer-delete", () => DeleteSelected(), "organizer.delete.toolTip");
+        Button blank = _text.Button("organizer.insertBlank.plus", "organizer-insert-blank", () => InsertBlank(InsertionPoint), "organizer.insertBlank.toolTip");
+        Button file = _text.Button("organizer.insertFile.plus", "organizer-insert-file", () => _ = InsertFromFileAsync(InsertionPoint), "organizer.insertFile.toolTip");
+        _several = _text.Button("organizer.selectSeveral", "organizer-select-several", ToggleSelectSeveral, "organizer.selectSeveral.name");
         _selectionCommands = [rotateLeft, rotateRight, delete];
         _editCommands = [blank, file];
         Loaded += (_, _) => _ = ShowAsync();
@@ -276,7 +276,7 @@ public sealed class PdfPageOrganizer : ContentView
     // One thumbnail: a "+" insert gap before it, the page (selection fill, focus ring, a rotate button on hover) and its number.
     private Grid CreateCell()
     {
-        var image = new Image { HeightRequest = 150, Aspect = Aspect.AspectFit, BackgroundColor = Color.FromRgb(0xE8, 0xE8, 0xEC), InputTransparent = true };
+        var image = new Image { HeightRequest = 150, Aspect = Aspect.AspectFit, BackgroundColor = PdfView.ToColor(_text.Theme.Background), InputTransparent = true };
         image.SetBinding(Image.SourceProperty, static (OrganizerItem t) => t.Image);
         var rotate = new Button { Text = "⟳", AutomationId = "organizer-rotate", Padding = new Thickness(6, 2), MinimumHeightRequest = 32, MinimumWidthRequest = 32, HorizontalOptions = Microsoft.Maui.Controls.LayoutOptions.End, VerticalOptions = Microsoft.Maui.Controls.LayoutOptions.Start, Margin = new Thickness(4) };
         rotate.SetBinding(IsVisibleProperty, static (OrganizerItem t) => t.ShowRotate);
@@ -324,7 +324,7 @@ public sealed class PdfPageOrganizer : ContentView
         frame.GestureRecognizers.Add(pointer);
         frame.GestureRecognizers.Add(drag);
 
-        var insert = new Button { Text = "+", AutomationId = "organizer-insert", Padding = new Thickness(0), WidthRequest = 22, MinimumWidthRequest = 22, MinimumHeightRequest = 44, VerticalOptions = Microsoft.Maui.Controls.LayoutOptions.Center, BackgroundColor = Colors.Transparent, TextColor = PanelKit.HintColor };
+        var insert = new Button { Text = "+", AutomationId = "organizer-insert", Padding = new Thickness(0), WidthRequest = 22, MinimumWidthRequest = 22, MinimumHeightRequest = 44, VerticalOptions = Microsoft.Maui.Controls.LayoutOptions.Center, BackgroundColor = Colors.Transparent, TextColor = PanelKit.HintColorFor(_text.Theme) };
         insert.SetBinding(SemanticProperties.DescriptionProperty, static (OrganizerItem t) => t.InsertDescription);
         insert.Clicked += (sender, _) =>
         {
@@ -336,9 +336,9 @@ public sealed class PdfPageOrganizer : ContentView
 
         var number = new Label { FontSize = 12, HorizontalTextAlignment = TextAlignment.Center, InputTransparent = true };
         number.SetBinding(Label.TextProperty, static (OrganizerItem t) => t.Number);
-        var before = new BoxView { WidthRequest = 3, Color = Accent, HorizontalOptions = Microsoft.Maui.Controls.LayoutOptions.Start, InputTransparent = true };
+        var before = new BoxView { WidthRequest = 3, Color = _accent, HorizontalOptions = Microsoft.Maui.Controls.LayoutOptions.Start, InputTransparent = true };
         before.SetBinding(IsVisibleProperty, static (OrganizerItem t) => t.DropBefore);
-        var after = new BoxView { WidthRequest = 3, Color = Accent, HorizontalOptions = Microsoft.Maui.Controls.LayoutOptions.End, InputTransparent = true };
+        var after = new BoxView { WidthRequest = 3, Color = _accent, HorizontalOptions = Microsoft.Maui.Controls.LayoutOptions.End, InputTransparent = true };
         after.SetBinding(IsVisibleProperty, static (OrganizerItem t) => t.DropAfter);
 
         var cell = new Grid
@@ -398,10 +398,21 @@ public sealed class PdfPageOrganizer : ContentView
     private void ToggleSelectSeveral()
     {
         _selectSeveral = !_selectSeveral;
-        PanelKit.Select([_several], _selectSeveral ? _several : null);
+        PanelKit.Select([_several], _selectSeveral ? _several : null, _text.Theme);
     }
 
     // The view shows another document (or none): a new organizer over its session, recorded in the view's edit history.
+    private void Attach(PdfView? view)
+    {
+        _text.Use(view, this);
+        ViewerTheme theme = _text.Theme;
+        _accent = PdfView.ToColor(theme.Accent);
+        _selectedFill = PdfView.ToColor(ViewerTheme.WithAlpha(theme.Accent, 0x30));
+        _accentBrush = new SolidColorBrush(_accent);
+        _selectedBrush = new SolidColorBrush(_selectedFill);
+        _follower.Attach(view);
+    }
+
     private void Rebind()
     {
         Cancel();
@@ -422,7 +433,7 @@ public sealed class PdfPageOrganizer : ContentView
             Organizer = organizer;
         }
 
-        SetItems([.. Enumerable.Range(0, Organizer?.PageCount ?? 0).Select(page => new OrganizerItem(page))]);
+        SetItems([.. Enumerable.Range(0, Organizer?.PageCount ?? 0).Select(page => new OrganizerItem(page, this))]);
         _ = RenderAsync();
     }
 
@@ -438,7 +449,7 @@ public sealed class PdfPageOrganizer : ContentView
         var items = new List<OrganizerItem>(e.PageCount);
         for (int page = 0; page < e.PageCount; page++)
         {
-            items.Add(new OrganizerItem(page));
+            items.Add(new OrganizerItem(page, this));
         }
 
         for (int old = 0; old < e.OldToNew.Count && old < _items.Count; old++)
@@ -476,10 +487,10 @@ public sealed class PdfPageOrganizer : ContentView
         _items = items;
         MarkSelection();
         _status.Text = Organizer is null
-            ? "No document."
+            ? _text.Get("sidebar.noDocument")
             : Organizer.CanEdit
-                ? string.Create(CultureInfo.InvariantCulture, $"{items.Count} page(s)")
-                : string.Create(CultureInfo.InvariantCulture, $"{items.Count} page(s); the pages of a remote document cannot be edited.");
+                ? _text.Get("thumbnails.pageCount", items.Count)
+                : _text.Get("organizer.countReadOnly", items.Count);
         _pages.ItemsSource = items;
         UpdateCommands();
     }
@@ -590,7 +601,7 @@ public sealed class PdfPageOrganizer : ContentView
     }
 
     /// <summary>One page of the grid.</summary>
-    internal sealed class OrganizerItem(int pageIndex) : INotifyPropertyChanged
+    internal sealed class OrganizerItem(int pageIndex, PdfPageOrganizer owner) : INotifyPropertyChanged
     {
         private ImageSource? _image;
         private bool _selected;
@@ -603,13 +614,13 @@ public sealed class PdfPageOrganizer : ContentView
 
         public int PageIndex { get; } = pageIndex;
 
-        public string Number => (PageIndex + 1).ToString(CultureInfo.InvariantCulture);
+        public string Number => (PageIndex + 1).ToString(owner._text.Culture);
 
-        public string Description => "Page " + Number + (_selected ? ", selected" : string.Empty);
+        public string Description => owner._text.Get(_selected ? "organizer.pageSelected.name" : "organizer.page.name", Number);
 
-        public string RotateDescription => "Rotate page " + Number + " clockwise";
+        public string RotateDescription => owner._text.Get("organizer.rotatePage.name", Number);
 
-        public string InsertDescription => "Insert a blank page before page " + Number;
+        public string InsertDescription => owner._text.Get("organizer.insertBefore.name", Number);
 
         /// <summary>The page's rotation when its thumbnail was drawn, or null when unknown.</summary>
         public int? Rotation { get; set; }
@@ -643,9 +654,9 @@ public sealed class PdfPageOrganizer : ContentView
 
         public bool ShowRotate => _hovered || _selected;
 
-        public Brush Ring => _focused ? AccentBrush : _selected ? SelectedBrush : Brush.Transparent;
+        public Brush Ring => _focused ? owner._accentBrush : _selected ? owner._selectedBrush : Brush.Transparent;
 
-        public Color Fill => _selected ? SelectedFill : Colors.Transparent;
+        public Color Fill => _selected ? owner._selectedFill : Colors.Transparent;
 
         public bool DropBefore
         {

@@ -208,8 +208,8 @@ public sealed partial class AccessibleNodeAutomationPeer : AutomationPeer
     /// <inheritdoc/>
     protected override string GetLocalizedControlTypeCore() => Node.Role switch
     {
-        AccessibleRole.Page => "page",
-        AccessibleRole.Annotation or AccessibleRole.Note => "comment",
+        AccessibleRole.Page => ShellText.Get(_owner.Bridge?.Session, "a11y.role.page"),
+        AccessibleRole.Annotation or AccessibleRole.Note => ShellText.Get(_owner.Bridge?.Session, "a11y.role.comment"),
         _ => base.GetLocalizedControlTypeCore() ?? string.Empty,
     };
 }

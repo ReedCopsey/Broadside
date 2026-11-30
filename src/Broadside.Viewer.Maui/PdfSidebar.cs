@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Maui.Controls;
 
 namespace Broadside.Viewer.Maui;
@@ -19,6 +18,7 @@ public sealed class PdfAttachmentsPanel : ContentView
 
     private readonly Label _status = PanelKit.Hint(string.Empty, "attachments-status");
     private readonly VerticalStackLayout _list = new() { Spacing = 4, AutomationId = "attachments" };
+    private readonly PanelText _text = new();
     private ViewerSidebar? _sidebar;
 
     /// <summary>Creates the panel; set <see cref="Viewer"/> to the view whose document it lists.</summary>
@@ -61,6 +61,7 @@ public sealed class PdfAttachmentsPanel : ContentView
             _sidebar.AttachmentOpening += OnOpening;
         }
 
+        _text.Use(view, this);
         Update();
     }
 
@@ -79,32 +80,34 @@ public sealed class PdfAttachmentsPanel : ContentView
         _list.Children.Clear();
         if (_sidebar is not { Session: not null } sidebar)
         {
-            _status.Text = "No document.";
+            _status.Text = _text.Get("sidebar.noDocument");
             return;
         }
 
         if (sidebar.Attachments is not { } attachments)
         {
-            _status.Text = sidebar.GetError(SidebarPanels.Attachments) is { } error ? "The attachments could not be read: " + error : "Reading…";
+            _status.Text = sidebar.GetError(SidebarPanels.Attachments) is { } error ? _text.Get("sidebar.attachments.error", error) : _text.Get("sidebar.reading");
             return;
         }
 
-        _status.Text = attachments.IsEmpty ? "No attachments." : string.Create(CultureInfo.InvariantCulture, $"{attachments.Items.Count} attachment(s){(attachments.IsComplete ? string.Empty : ", more may follow")}");
+        _status.Text = attachments.IsEmpty
+            ? _text.Get("sidebar.attachments.empty")
+            : _text.Get(attachments.IsComplete ? "sidebar.attachments.count" : "sidebar.attachments.countPartial", attachments.Items.Count);
         foreach (AttachmentItem item in attachments.Items)
         {
             var row = new VerticalStackLayout { Spacing = 2, AutomationId = "attachment" };
             row.Children.Add(new Label { Text = item.FileName, FontAttributes = FontAttributes.Bold, LineBreakMode = LineBreakMode.TailTruncation });
-            row.Children.Add(PanelKit.Hint(SidebarText.Describe(item)));
+            row.Children.Add(PanelKit.Hint(SidebarText.Describe(item, _text)));
             var buttons = new List<View>();
             if (item.IsEmbedded)
             {
-                buttons.Add(PanelKit.Button("Open", "attachment-open", () => _ = sidebar.OpenAttachmentAsync(item, AttachmentAction.Open), "Open " + item.FileName));
-                buttons.Add(PanelKit.Button("Save", "attachment-save", () => _ = sidebar.OpenAttachmentAsync(item, AttachmentAction.Save), "Save " + item.FileName));
+                buttons.Add(PanelKit.Button(_text.Get("common.open"), "attachment-open", () => _ = sidebar.OpenAttachmentAsync(item, AttachmentAction.Open), _text.Get("sidebar.attachments.open.name", item.FileName)));
+                buttons.Add(PanelKit.Button(_text.Get("common.save"), "attachment-save", () => _ = sidebar.OpenAttachmentAsync(item, AttachmentAction.Save), _text.Get("sidebar.attachments.save.name", item.FileName)));
             }
 
             if (item.PageIndex is not null)
             {
-                buttons.Add(PanelKit.Button("Show", "attachment-show", () => sidebar.Reveal(item), "Show " + item.FileName + " on its page"));
+                buttons.Add(PanelKit.Button(_text.Get("common.show"), "attachment-show", () => sidebar.Reveal(item), _text.Get("sidebar.attachments.show.name", item.FileName)));
             }
 
             row.Children.Add(PanelKit.Wrap([.. buttons]));
@@ -129,6 +132,7 @@ public sealed class PdfLayersPanel : ContentView
 
     private readonly Label _status = PanelKit.Hint(string.Empty, "layers-status");
     private readonly VerticalStackLayout _list = new() { Spacing = 2, AutomationId = "layers" };
+    private readonly PanelText _text = new();
     private ViewerSidebar? _sidebar;
 
     /// <summary>Creates the panel; set <see cref="Viewer"/> to the view whose layers it switches.</summary>
@@ -139,7 +143,7 @@ public sealed class PdfLayersPanel : ContentView
             Content = new VerticalStackLayout
             {
                 Spacing = 6,
-                Children = { _status, _list, PanelKit.Button("Reset", "layers-reset", () => _sidebar?.ResetLayers(), "Reset the layers to the document's own states") },
+                Children = { _status, _list, _text.Button("common.reset", "layers-reset", () => _sidebar?.ResetLayers(), "sidebar.layers.reset.name") },
             },
         };
         Update();
@@ -170,6 +174,7 @@ public sealed class PdfLayersPanel : ContentView
             _sidebar.Changed += OnChanged;
         }
 
+        _text.Use(view, this);
         Update();
     }
 
@@ -186,17 +191,17 @@ public sealed class PdfLayersPanel : ContentView
         _list.Children.Clear();
         if (_sidebar is not { Session: not null } sidebar)
         {
-            _status.Text = "No document.";
+            _status.Text = _text.Get("sidebar.noDocument");
             return;
         }
 
         if (sidebar.Layers is not { } layers)
         {
-            _status.Text = sidebar.GetError(SidebarPanels.Layers) is { } error ? "The layers could not be read: " + error : "Reading…";
+            _status.Text = sidebar.GetError(SidebarPanels.Layers) is { } error ? _text.Get("sidebar.layers.error", error) : _text.Get("sidebar.reading");
             return;
         }
 
-        _status.Text = layers.IsEmpty ? "No layers." : "Switch a layer to show or hide it.";
+        _status.Text = layers.IsEmpty ? _text.Get("sidebar.layers.empty") : _text.Get("sidebar.layers.hint");
         foreach ((LayerItem item, int depth) in SidebarText.Flatten(layers.Roots))
         {
             if (item.Group is null)
@@ -205,7 +210,7 @@ public sealed class PdfLayersPanel : ContentView
                 continue;
             }
 
-            (View row, Switch toggle) = PanelKit.Toggle(item.Title + (item.IsLocked ? " (locked)" : string.Empty), "layer", item.IsVisible, visible =>
+            (View row, Switch toggle) = PanelKit.Toggle(item.IsLocked ? _text.Get("sidebar.layers.locked", item.Title) : item.Title, "layer", item.IsVisible, visible =>
             {
                 if (!sidebar.SetLayerVisible(item, visible))
                 {
@@ -233,6 +238,7 @@ public sealed class PdfSidebar : ContentView
     private readonly ContentView _host = new();
     private readonly List<Button> _tabs = [];
     private readonly View[] _panels;
+    private readonly PanelText _text = new();
     private int _selected = -1;
 
     /// <summary>Creates the sidebar; set <see cref="Viewer"/> to the view its panels follow.</summary>
@@ -246,12 +252,11 @@ public sealed class PdfSidebar : ContentView
         Annotations = new PdfAnnotationsPanel();
         _panels = [Thumbnails, Outline, Search, Attachments, Layers, Annotations];
         Attachments.Opening += (_, e) => AttachmentOpening?.Invoke(this, e);
-        string[] names = ["Pages", "Outline", "Search", "Attachments", "Layers", "Comments"];
         string[] ids = ["thumbnails", "outline", "search", "attachments", "layers", "annotations"];
-        for (int i = 0; i < names.Length; i++)
+        for (int i = 0; i < ids.Length; i++)
         {
             int index = i;
-            _tabs.Add(PanelKit.Button(names[i], "sidebar-tab-" + ids[i], () => SelectedIndex = index, "Show the " + names[i].ToLowerInvariant() + " panel"));
+            _tabs.Add(_text.Button("sidebar.tab." + ids[i], "sidebar-tab-" + ids[i], () => SelectedIndex = index, "sidebar.tab." + ids[i] + ".name"));
         }
 
         var root = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }, RowSpacing = 4 };
@@ -285,7 +290,7 @@ public sealed class PdfSidebar : ContentView
 
             _selected = index;
             _host.Content = _panels[index];
-            PanelKit.Select(_tabs, _tabs[index]);
+            PanelKit.Select(_tabs, _tabs[index], _text.Theme);
         }
     }
 
@@ -315,13 +320,15 @@ public sealed class PdfSidebar : ContentView
         Attachments.Viewer = view;
         Layers.Viewer = view;
         Annotations.Viewer = view;
+        _text.Use(view, this);
+        PanelKit.Select(_tabs, _tabs[_selected], _text.Theme);
     }
 }
 
 /// <summary>The panels' texts, shared by the attachments and layers panels.</summary>
 internal static class SidebarText
 {
-    public static string Describe(AttachmentItem item)
+    public static string Describe(AttachmentItem item, PanelText text)
     {
         var parts = new List<string>();
         if (item.Description is { Length: > 0 } description)
@@ -336,20 +343,20 @@ internal static class SidebarText
 
         if (item.Size is long size)
         {
-            parts.Add(size < 1024 ? string.Create(CultureInfo.InvariantCulture, $"{size} bytes") : string.Create(CultureInfo.InvariantCulture, $"{size / 1024.0:0.#} KB"));
+            parts.Add(size < 1024 ? text.Get("sidebar.attachment.bytes", size) : text.Get("sidebar.attachment.kilobytes", size / 1024.0));
         }
 
         if (item.PageIndex is int page)
         {
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"on page {page + 1}"));
+            parts.Add(text.Get("sidebar.attachment.onPage", page + 1));
         }
 
-        parts.Add(!item.IsEmbedded ? "not embedded" : item.CheckSum switch
+        parts.Add(text.Get(!item.IsEmbedded ? "sidebar.attachment.notEmbedded" : item.CheckSum switch
         {
-            PdfCheckSumStatus.Matches => "checksum verified",
-            PdfCheckSumStatus.DoesNotMatch => "checksum does not match",
-            _ => "no checksum",
-        });
+            PdfCheckSumStatus.Matches => "sidebar.attachment.checksumVerified",
+            PdfCheckSumStatus.DoesNotMatch => "sidebar.attachment.checksumMismatch",
+            _ => "sidebar.attachment.noChecksum",
+        }));
         return string.Join(" · ", parts);
     }
 

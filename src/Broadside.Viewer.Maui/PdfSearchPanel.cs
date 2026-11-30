@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
 
@@ -14,11 +13,12 @@ public sealed class PdfSearchPanel : ContentView
 {
     /// <summary>The <see cref="Viewer"/> property.</summary>
     public static readonly BindableProperty ViewerProperty =
-        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfSearchPanel), null, propertyChanged: (b, _, n) => ((PdfSearchPanel)b)._follower.Attach((PdfView?)n));
+        BindableProperty.Create(nameof(Viewer), typeof(PdfView), typeof(PdfSearchPanel), null, propertyChanged: (b, _, n) => ((PdfSearchPanel)b).Attach((PdfView?)n));
 
     private const int MaxResults = 200;
     private readonly ViewerFollower _follower;
-    private readonly Entry _query = new() { Placeholder = "Find in document", AutomationId = "search-query", ReturnType = ReturnType.Search, ClearButtonVisibility = ClearButtonVisibility.WhileEditing };
+    private readonly PanelText _text = new();
+    private readonly Entry _query = new() { AutomationId = "search-query", ReturnType = ReturnType.Search, ClearButtonVisibility = ClearButtonVisibility.WhileEditing };
     private readonly CheckBox _matchCase = new() { AutomationId = "search-match-case" };
     private readonly CheckBox _wholeWord = new() { AutomationId = "search-whole-word" };
     private readonly CheckBox _diacritics = new() { AutomationId = "search-diacritics" };
@@ -35,11 +35,12 @@ public sealed class PdfSearchPanel : ContentView
     public PdfSearchPanel()
     {
         _follower = new ViewerFollower(OnDocumentChanged);
-        SemanticProperties.SetDescription(_query, "Find in document");
+        _text.Describe(_query, "sidebar.search.query");
+        _query.Placeholder = _text.Bind("sidebar.search.query", text => _query.Placeholder = text);
         _query.Completed += (_, _) => Run();
         _results.ItemTemplate = new DataTemplate(() =>
         {
-            var page = new Label { FontSize = 11, TextColor = PanelKit.HintColor };
+            var page = new Label { FontSize = 11, TextColor = PanelKit.HintColorFor(_text.Theme) };
             page.SetBinding(Label.TextProperty, static (Row row) => row.Page);
             var context = new Label { FontSize = 13, LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 };
             context.SetBinding(Label.TextProperty, static (Row row) => row.Context);
@@ -53,7 +54,7 @@ public sealed class PdfSearchPanel : ContentView
             }
         };
 
-        _markAll = PanelKit.Button("Mark all results for redaction", "search-mark-redaction", () => _ = MarkAllForRedactionAsync());
+        _markAll = _text.Button("sidebar.search.markRedaction", "search-mark-redaction", () => _ = MarkAllForRedactionAsync());
         _markAll.IsVisible = false;
         var header = new VerticalStackLayout
         {
@@ -64,9 +65,9 @@ public sealed class PdfSearchPanel : ContentView
                 {
                     ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) },
                     ColumnSpacing = 6,
-                    Children = { _query, Column(PanelKit.Button("Find", "search-find", Run), 1) },
+                    Children = { _query, Column(_text.Button("sidebar.search.find", "search-find", Run), 1) },
                 },
-                PanelKit.Wrap(Option(_matchCase, "Match case"), Option(_wholeWord, "Whole word"), Option(_diacritics, "Diacritics")),
+                PanelKit.Wrap(Option(_matchCase, "search.matchCase"), Option(_wholeWord, "search.wholeWord"), Option(_diacritics, "search.diacritics")),
                 new Grid
                 {
                     ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Auto) },
@@ -74,15 +75,15 @@ public sealed class PdfSearchPanel : ContentView
                     Children =
                     {
                         _status,
-                        Column(PanelKit.Button("‹", "search-previous", () => Reveal(_search?.Previous()), "Previous match"), 1),
-                        Column(PanelKit.Button("›", "search-next", () => Reveal(_search?.Next()), "Next match"), 2),
+                        Column(_text.GlyphButton("‹", "search-previous", () => Reveal(_search?.Previous()), "search.previousMatch"), 1),
+                        Column(_text.GlyphButton("›", "search-next", () => Reveal(_search?.Next()), "search.nextMatch"), 2),
                     },
                 },
                 _markAll,
             },
         };
         _status.VerticalTextAlignment = TextAlignment.Center;
-        _status.Text = "Matches are highlighted over the pages while the rest of the document is indexed in the background.";
+        _status.Text = _text.Get("search.hint");
         var root = new Grid { RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }, RowSpacing = 6 };
         root.Add(header);
         root.Add(_results, 0, 1);
@@ -116,14 +117,20 @@ public sealed class PdfSearchPanel : ContentView
         return view;
     }
 
-    private static HorizontalStackLayout Option(CheckBox box, string text)
+    private HorizontalStackLayout Option(CheckBox box, string key)
     {
-        SemanticProperties.SetDescription(box, text);
-        var label = new Label { Text = text, VerticalTextAlignment = TextAlignment.Center };
+        _text.Describe(box, key);
+        var label = _text.Text(new Label { VerticalTextAlignment = TextAlignment.Center }, key);
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => box.IsChecked = !box.IsChecked;
         label.GestureRecognizers.Add(tap);
         return new HorizontalStackLayout { Children = { box, label } };
+    }
+
+    private void Attach(PdfView? view)
+    {
+        _text.Use(view, this);
+        _follower.Attach(view);
     }
 
     private void OnDocumentChanged()
@@ -184,7 +191,7 @@ public sealed class PdfSearchPanel : ContentView
         _markAll.IsVisible = _search is { IsSearchComplete: true, MatchCount: > 0 } && _follower.View?.Redaction is not null;
         if (_search is not { Query.Length: > 0 } search)
         {
-            _status.Text = _search is null ? "Open a document to search it." : "Matches are highlighted over the pages while the rest of the document is indexed in the background.";
+            _status.Text = _search is null ? _text.Get("search.openDocument") : _text.Get("search.hint");
             if (_shownCount != 0)
             {
                 _shownCount = 0;
@@ -202,10 +209,10 @@ public sealed class PdfSearchPanel : ContentView
         }
 
         _status.Text = matches.Count > 0
-            ? string.Create(CultureInfo.InvariantCulture, $"{search.CurrentIndex + 1} of {matches.Count}{(search.IsSearchComplete ? string.Empty : "+")}")
+            ? _text.Get(search.IsSearchComplete ? "sidebar.search.position" : "sidebar.search.positionPartial", search.CurrentIndex + 1, matches.Count)
             : search.IsSearchComplete
-                ? "No matches."
-                : string.Create(CultureInfo.InvariantCulture, $"Searching… {search.SearchedPageCount} of {search.Session.PageCount} pages");
+                ? _text.Get("sidebar.search.noMatches")
+                : _text.Get("sidebar.search.progress", search.SearchedPageCount, search.Session.PageCount);
         int shown = Math.Min(matches.Count, MaxResults);
         if (shown != _shownCount)
         {
@@ -217,7 +224,7 @@ public sealed class PdfSearchPanel : ContentView
                 {
                     if (rows.Count < shown)
                     {
-                        rows.Add(new Row(item.MatchIndex, string.Create(CultureInfo.InvariantCulture, $"Page {group.PageIndex + 1}"), item.Before + item.Text + item.After));
+                        rows.Add(new Row(item.MatchIndex, _text.Get("sidebar.pageHeading", group.PageIndex + 1), item.Before + item.Text + item.After));
                     }
                 }
             }

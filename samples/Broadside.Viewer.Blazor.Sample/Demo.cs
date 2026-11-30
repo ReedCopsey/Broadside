@@ -95,16 +95,25 @@ public sealed class Demo(HttpClient http, NavigationManager navigation, IJSRunti
     /// The options for one document: <see cref="Options"/>, plus the render worker's renderer when the worker runs (#357), so content
     /// tiles are drawn off the page's thread (the session disposes the renderer).
     /// </summary>
-    private static ViewerOptions OptionsFor(Func<IRemoteTileRenderer?> worker) =>
-        Renderers.UseWebGL || worker() is not { } renderer
-            ? Options
-            : new ViewerOptions()
-                .UseEngine(Options.Engine!)
-                .UseBackend(Options.BackendFactory!)
-                .WithIntent(Options.Intent)
-                .WithScaledImageDecode(Options.ScaledImageDecode)
-                .WithImageSamplesPerPixel(Options.ImageSamplesPerPixel)
-                .UseRemoteRenderer(renderer);
+    private static ViewerOptions OptionsFor(Func<IRemoteTileRenderer?> worker)
+    {
+        if (Renderers.UseWebGL || worker() is not { } renderer)
+        {
+            return Options;
+        }
+
+        ViewerOptions options = new ViewerOptions()
+            .UseEngine(Options.Engine!)
+            .UseBackend(Options.BackendFactory!)
+            .WithIntent(Options.Intent)
+            .WithScaledImageDecode(Options.ScaledImageDecode)
+            .WithImageSamplesPerPixel(Options.ImageSamplesPerPixel)
+            .UseRemoteRenderer(renderer);
+        options.Strings = Options.Strings; // the viewer's text and culture (#665, ?culture=)
+        options.Culture = Options.Culture;
+        options.Theme = Options.Theme;
+        return options;
+    }
 
     /// <summary>
     /// Applies the renderer the View panel selected: the software rasterizer draws content tiles in the render worker, WebGL draws them

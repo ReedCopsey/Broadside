@@ -134,6 +134,26 @@ public sealed class EditHistory
         return joined;
     }
 
+    /// <summary>
+    /// Reverts <paramref name="step"/> when it is the latest one and forgets it, leaving nothing to redo: a free text box placed and
+    /// then canceled before anything was typed (#752). Nothing changes when a group is open or the step is not on top.
+    /// </summary>
+    internal bool Discard(IEditStep step)
+    {
+        if (_group is not null || _undo.Count == 0 || !ReferenceEquals(_undo[^1], step) || !Apply(undo: true))
+        {
+            return false;
+        }
+
+        if (_redo.Count > 0 && ReferenceEquals(_redo[^1], step))
+        {
+            _redo.RemoveAt(_redo.Count - 1);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        return true;
+    }
+
     /// <summary>Reverts the latest step.</summary>
     /// <returns>
     /// Whether a step was undone: <see langword="false"/> when there was none, a group is open, the session is closed, or the step could

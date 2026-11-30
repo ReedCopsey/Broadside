@@ -743,7 +743,8 @@ public sealed partial class PdfPage
     internal CosObject? FindInheritedAnnots() => FindAnnots() is (CosObject entry, true) ? entry : null;
 
     /// <summary>Gets the document the page belongs to.</summary>
-    internal PdfDocument Document => _document;
+    /// <remarks>ISO 32000-2 §7.7.3.3: the page tree of that document's catalog holds the page.</remarks>
+    public PdfDocument Document => _document;
 
     /// <summary>
     /// The value an inheritable entry has when the page does not have it itself: the nearest ancestor's entry as stored, not resolved

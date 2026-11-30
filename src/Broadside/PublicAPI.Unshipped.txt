@@ -97,6 +97,7 @@ Broadside.PdfStampLayer
 Broadside.PdfStampLayer.Background = 1 -> Broadside.PdfStampLayer
 Broadside.PdfStampLayer.Foreground = 0 -> Broadside.PdfStampLayer
 Broadside.PdfDocument.FindText(Broadside.Text.TextQuery! query, System.Range? pages = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<Broadside.Text.TextMatch>!
+Broadside.PdfPage.Document.get -> Broadside.PdfDocument!
 Broadside.PdfPage.FindText(Broadside.Text.TextQuery! query) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
 Broadside.PdfPage.FindText(Broadside.Text.TextQuery! query, Broadside.Text.TextExtractionOptions! options) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
 Broadside.Text.SearchableText
@@ -379,7 +380,9 @@ Broadside.PdfImageFit.Fill = 2 -> Broadside.PdfImageFit
 Broadside.PdfImageFit.Fit = 1 -> Broadside.PdfImageFit
 Broadside.PdfImageFit.Stretch = 0 -> Broadside.PdfImageFit
 Broadside.PdfPage.RemoveImage(in Broadside.Images.ExtractedImage placement) -> void
+Broadside.PdfPage.RemoveThumbnail() -> bool
 Broadside.PdfPage.ReplaceImage(in Broadside.Images.ExtractedImage placement, Broadside.Images.PdfImage! replacement, Broadside.PdfImageFit fit = Broadside.PdfImageFit.Stretch) -> void
+Broadside.PdfPage.SetThumbnail(Broadside.Images.PdfImage! image) -> void
 static Broadside.Diagnostics.ContentDiagnostics.ContentFormCopied.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfRedactionOptions.GlyphsOnly.get -> bool
 Broadside.PdfRedactionOptions.GlyphsOnly.set -> void

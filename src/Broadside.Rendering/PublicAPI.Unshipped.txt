@@ -14,6 +14,21 @@ Broadside.Rendering.ColorFilter.Grayscale = 2 -> Broadside.Rendering.ColorFilter
 Broadside.Rendering.PdfDocumentTiffExtensions
 Broadside.Rendering.PdfDocumentTiffExtensions.extension(Broadside.PdfDocument!)
 Broadside.Rendering.PdfDocumentTiffExtensions.extension(Broadside.PdfDocument!).SaveTiff(System.IO.Stream! stream, Broadside.Rendering.RenderOptions? render = null, Broadside.Rendering.TiffOptions? tiff = null) -> void
+Broadside.Rendering.PdfThumbnailExtensions
+Broadside.Rendering.ThumbnailWritingOptions
+Broadside.Rendering.ThumbnailWritingOptions.Compression.get -> Broadside.Images.PdfImageCompression
+Broadside.Rendering.ThumbnailWritingOptions.Compression.set -> void
+Broadside.Rendering.ThumbnailWritingOptions.Grayscale.get -> bool
+Broadside.Rendering.ThumbnailWritingOptions.Grayscale.set -> void
+Broadside.Rendering.ThumbnailWritingOptions.MaxSize.get -> int
+Broadside.Rendering.ThumbnailWritingOptions.MaxSize.set -> void
+Broadside.Rendering.ThumbnailWritingOptions.Quality.get -> int
+Broadside.Rendering.ThumbnailWritingOptions.Quality.set -> void
+Broadside.Rendering.ThumbnailWritingOptions.ThumbnailWritingOptions() -> void
+Broadside.Rendering.ThumbnailWritingOptions.WithCompression(Broadside.Images.PdfImageCompression compression) -> Broadside.Rendering.ThumbnailWritingOptions!
+Broadside.Rendering.ThumbnailWritingOptions.WithGrayscale(bool grayscale) -> Broadside.Rendering.ThumbnailWritingOptions!
+Broadside.Rendering.ThumbnailWritingOptions.WithMaxSize(int maxSize) -> Broadside.Rendering.ThumbnailWritingOptions!
+Broadside.Rendering.ThumbnailWritingOptions.WithQuality(int quality) -> Broadside.Rendering.ThumbnailWritingOptions!
 Broadside.Rendering.TiffColor
 Broadside.Rendering.TiffColor.Bitonal = 2 -> Broadside.Rendering.TiffColor
 Broadside.Rendering.TiffColor.Gray = 1 -> Broadside.Rendering.TiffColor
@@ -51,6 +66,9 @@ Broadside.Rendering.TiffWriter.Complete() -> void
 Broadside.Rendering.TiffWriter.Dispose() -> void
 Broadside.Rendering.TiffWriter.PageCount.get -> int
 Broadside.Rendering.TiffWriter.TiffWriter(System.IO.Stream! stream, Broadside.Rendering.TiffOptions? options = null) -> void
+const Broadside.Rendering.ThumbnailWritingOptions.DefaultMaxSize = 128 -> int
+const Broadside.Rendering.ThumbnailWritingOptions.MaxMaxSize = 1024 -> int
+const Broadside.Rendering.ThumbnailWritingOptions.MinMaxSize = 8 -> int
 const Broadside.Rendering.TiffOptions.DefaultDpi = 72 -> double
 const Broadside.Rendering.TiffOptions.DefaultThreshold = 128 -> byte
 const Broadside.Rendering.TiffOptions.MaxDpi = 1000000 -> double
@@ -137,6 +155,8 @@ Broadside.Rendering.VisualComparisonOptions.WithTolerance(int levels) -> Broadsi
 const Broadside.Rendering.VisualComparisonOptions.DefaultDpi = 96 -> double
 const Broadside.Rendering.VisualComparisonOptions.DefaultMinRegionArea = 16 -> int
 const Broadside.Rendering.VisualComparisonOptions.DefaultTolerance = 16 -> int
+static Broadside.Rendering.PdfThumbnailExtensions.CreateThumbnail(this Broadside.PdfPage! page, Broadside.Rendering.ThumbnailWritingOptions? options = null) -> void
+static Broadside.Rendering.PdfThumbnailExtensions.CreateThumbnails(this Broadside.PdfDocument! document, Broadside.Rendering.ThumbnailWritingOptions? options = null, System.Range? pages = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> int
 static Broadside.Rendering.VisualComparison.Compare(Broadside.PdfPage! oldPage, Broadside.PdfPage! newPage, Broadside.Rendering.VisualComparisonOptions? options = null) -> Broadside.Rendering.VisualComparison!
 Broadside.Rendering.HtmlRenderingExtensions
 static Broadside.Rendering.HtmlRenderingExtensions.UseFigureRasterizer(this Broadside.Layout.HtmlSaveOptions! options) -> Broadside.Layout.HtmlSaveOptions!

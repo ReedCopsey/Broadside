@@ -5,407 +5,404 @@
 namespace Broadside.Viewer;
 
 /// <summary>The viewer's English text, compiled from ViewerStrings.resx (#665).</summary>
-internal static class EnglishStrings
+/// <remarks>One string of key, unit separator, text, record separator: data rather than code, so the ahead-of-time compiled browser build stays small.</remarks>
+internal static partial class EnglishStrings
 {
-    /// <summary>Gets the English text for a key, or <see langword="null"/>.</summary>
-    public static string? Get(string key) => key switch
-    {
-        "a11y.cell" => "row {0}, column {1}",
-        "a11y.document" => "Document",
-        "a11y.figure" => "figure",
-        "a11y.formField" => "Form field",
-        "a11y.list" => "{0}, {1}",
-        "a11y.named.checked" => "{0}, checked",
-        "a11y.named.notChecked" => "{0}, not checked",
-        "a11y.named.notSelected" => "{0}, not selected",
-        "a11y.page" => "Page {0}",
-        "a11y.role.button" => "button",
-        "a11y.role.cell" => "cell",
-        "a11y.role.checkBox" => "check box",
-        "a11y.role.comment" => "comment",
-        "a11y.role.figure" => "figure",
-        "a11y.role.heading" => "heading",
-        "a11y.role.headingLevel" => "heading level {0}",
-        "a11y.role.link" => "link",
-        "a11y.role.note" => "note",
-        "a11y.role.page" => "page",
-        "a11y.role.paragraph" => "paragraph",
-        "a11y.role.popUpButton" => "pop-up button",
-        "a11y.role.radioButton" => "radio button",
-        "a11y.role.row" => "row",
-        "a11y.role.section" => "section",
-        "a11y.role.textField" => "text field",
-        "a11y.separator" => ", ",
-        "a11y.state.checked" => "checked",
-        "a11y.state.notChecked" => "not checked",
-        "a11y.state.notSelected" => "not selected",
-        "a11y.state.readOnly" => "read only",
-        "a11y.state.required" => "required",
-        "a11y.state.unavailable" => "unavailable",
-        "annotations.error.forbidden" => "The document does not permit adding or changing annotations (ISO 32000-2 §12.8.2.2).",
-        "annotations.error.pageCannotShow" => "The page cannot show the annotation.",
-        "annotations.error.pageNotLoaded" => "The page is not loaded, so it cannot take an annotation yet.",
-        "annotations.kind.Caret" => "Caret",
-        "annotations.kind.Circle" => "Circle",
-        "annotations.kind.FileAttachment" => "FileAttachment",
-        "annotations.kind.FreeText" => "FreeText",
-        "annotations.kind.Highlight" => "Highlight",
-        "annotations.kind.Ink" => "Ink",
-        "annotations.kind.Line" => "Line",
-        "annotations.kind.Link" => "Link",
-        "annotations.kind.Movie" => "Movie",
-        "annotations.kind.PolyLine" => "PolyLine",
-        "annotations.kind.Polygon" => "Polygon",
-        "annotations.kind.Popup" => "Popup",
-        "annotations.kind.PrinterMark" => "PrinterMark",
-        "annotations.kind.Projection" => "Projection",
-        "annotations.kind.Redact" => "Redact",
-        "annotations.kind.RichMedia" => "RichMedia",
-        "annotations.kind.Screen" => "Screen",
-        "annotations.kind.Sound" => "Sound",
-        "annotations.kind.Square" => "Square",
-        "annotations.kind.Squiggly" => "Squiggly",
-        "annotations.kind.Stamp" => "Stamp",
-        "annotations.kind.StrikeOut" => "StrikeOut",
-        "annotations.kind.Text" => "Text",
-        "annotations.kind.TrapNet" => "TrapNet",
-        "annotations.kind.Underline" => "Underline",
-        "annotations.kind.Watermark" => "Watermark",
-        "annotations.kind.Widget" => "Widget",
-        "annotations.kind.field" => "Form field",
-        "annotationsPanel.addHeading" => "Add to the page in view",
-        "annotationsPanel.addToPage" => "Add to page {0}",
-        "annotationsPanel.box" => "Box",
-        "annotationsPanel.count" => "{0} in the document",
-        "annotationsPanel.countPartial" => "{0} in the document so far",
-        "annotationsPanel.highlight" => "Highlight selection",
-        "annotationsPanel.hint" => "Added through the viewer's annotation layer: the appearance is generated and only the tiles it touches redraw.",
-        "annotationsPanel.inDocument" => "In the document",
-        "annotationsPanel.move" => "Drag to move annotations",
-        "annotationsPanel.note" => "Note",
-        "annotationsPanel.remove.name" => "Remove {0}",
-        "annotationsPanel.show" => "Show annotations and form fields",
-        "annotationsPanel.stamp" => "Stamp",
-        "annotationsPanel.text" => "Text",
-        "common.apply" => "Apply",
-        "common.cancel" => "Cancel",
-        "common.clear" => "Clear",
-        "common.delete" => "Delete",
-        "common.ok" => "OK",
-        "common.open" => "Open",
-        "common.reset" => "Reset",
-        "common.save" => "Save",
-        "common.show" => "Show",
-        "files.openError" => "The document could not be opened: {0}",
-        "files.openTitle" => "Open a PDF document",
-        "files.pdfDocument" => "PDF document",
-        "files.pdfDocuments" => "PDF documents",
-        "files.pdfFilter" => "PDF documents (*.pdf)|*.pdf|All files (*.*)|*.*",
-        "files.saveTitle" => "Save the PDF document",
-        "forms.checkRequired" => "Check required fields",
-        "forms.chooseOption" => "Choose this option",
-        "forms.count" => "{0} field(s)",
-        "forms.countFirstPages" => "{0} field(s) on the first {1} pages",
-        "forms.empty" => "This document has no form fields.",
-        "forms.error" => "The form could not be read: {0}",
-        "forms.field.onPage" => "{0}  · p. {1}",
-        "forms.field.readOnly" => "{0} (read-only)",
-        "forms.hint" => "Fill a field here or tap it in the page. Values go through the viewer's annotation layer: the field's appearance is regenerated and only its tiles redraw.",
-        "forms.listSeparator" => ", ",
-        "forms.notEditable" => "{0} (shown, not editable here)",
-        "forms.passwordField" => "Password field",
-        "forms.reading" => "Reading the form…",
-        "forms.required.missing" => "Required fields without a value: {0}",
-        "forms.required.none" => "Every required field has a value.",
-        "forms.textField" => "Text field",
-        "history.addAnnotation" => "Add annotation",
-        "history.deleteAnnotation" => "Delete annotation",
-        "history.deletePage" => "Delete page",
-        "history.deletePages" => "Delete pages",
-        "history.drawInk" => "Draw ink",
-        "history.editAnnotation" => "Edit annotation",
-        "history.editField" => "Edit field",
-        "history.erase" => "Erase",
-        "history.highlight" => "Highlight",
-        "history.insertPage" => "Insert page",
-        "history.insertPages" => "Insert pages",
-        "history.markRedaction" => "Mark for redaction",
-        "history.moveAnnotation" => "Move annotation",
-        "history.movePage" => "Move page",
-        "history.movePages" => "Move pages",
-        "history.resetForm" => "Reset form",
-        "history.rotatePage" => "Rotate page",
-        "history.rotatePages" => "Rotate pages",
-        "history.squiggly" => "Squiggly underline",
-        "history.strikeOut" => "Strike out",
-        "history.toggleField" => "Toggle field",
-        "history.underline" => "Underline",
-        "info.author" => "Author",
-        "info.created" => "Created",
-        "info.creator" => "Creator",
-        "info.date" => "{0:u}",
-        "info.diagnostic.atByte" => "{0} at byte {1}",
-        "info.diagnostics.count" => "{0} diagnostic(s): what the reader repaired or noticed while opening and reading this file.",
-        "info.diagnostics.none" => "No diagnostics: the file read cleanly so far.",
-        "info.encrypted" => "Encrypted",
-        "info.file" => "File",
-        "info.incomplete" => "Some facts need parts of the file that are not loaded yet.",
-        "info.keywords" => "Keywords",
-        "info.language" => "Language",
-        "info.linearized" => "Linearized",
-        "info.modified" => "Modified",
-        "info.no" => "no",
-        "info.number" => "{0}",
-        "info.pages" => "Pages",
-        "info.pdfA" => "PDF/A",
-        "info.pdfAPart" => "{0}{1}",
-        "info.pdfUA" => "PDF/UA",
-        "info.producer" => "Producer",
-        "info.subject" => "Subject",
-        "info.tab.diagnostics" => "Diagnostics",
-        "info.tab.document" => "Document",
-        "info.tab.tags" => "Tags",
-        "info.tagged" => "Tagged",
-        "info.tags.hint" => "The logical structure, as assistive technology reads it. Tap an element to expand it.",
-        "info.tags.none" => "This document is not tagged (no structure tree).",
-        "info.title" => "Title",
-        "info.version" => "PDF version",
-        "info.xmpProducer" => "XMP producer",
-        "info.xmpTitle" => "XMP title",
-        "info.yes" => "yes",
-        "layout.continuous" => "Continuous",
-        "layout.horizontal" => "Horizontal",
-        "layout.singlePage" => "Single page",
-        "layout.twoUp" => "Two-up",
-        "layout.twoUpContinuous" => "Two-up continuous",
-        "organizer.commands.name" => "Page commands",
-        "organizer.countReadOnly" => "{0} page(s); the pages of a remote document cannot be edited.",
-        "organizer.delete.name" => "Delete pages",
-        "organizer.delete.toolTip" => "Delete the selected pages",
-        "organizer.gap.after" => "Insert a blank page after page {0}",
-        "organizer.gap.before" => "Insert a blank page before page {0}",
-        "organizer.gap.end" => "Insert a blank page at the end",
-        "organizer.insertBefore.name" => "Insert a blank page before page {0}",
-        "organizer.insertBlank" => "Blank page",
-        "organizer.insertBlank.name" => "Insert a blank page",
-        "organizer.insertBlank.plus" => "+ Blank",
-        "organizer.insertBlank.short" => "+ Blank",
-        "organizer.insertBlank.toolTip" => "Insert a blank page after the selection",
-        "organizer.insertEnd" => "Insert a blank page at the end",
-        "organizer.insertFile" => "From file…",
-        "organizer.insertFile.name" => "Insert pages from a file",
-        "organizer.insertFile.plus" => "+ From file…",
-        "organizer.insertFile.short" => "+ File",
-        "organizer.insertFile.toolTip" => "Insert the pages of another file after the selection",
-        "organizer.insertHere" => "Insert a blank page here",
-        "organizer.name" => "Page organizer",
-        "organizer.page.name" => "Page {0}",
-        "organizer.pageSelected.name" => "Page {0}, selected",
-        "organizer.pages.name" => "Pages",
-        "organizer.rotate.toolTip" => "Rotate clockwise",
-        "organizer.rotateLeft" => "Rotate left",
-        "organizer.rotateLeft.toolTip" => "Rotate the selected pages counterclockwise",
-        "organizer.rotatePage.name" => "Rotate page {0} clockwise",
-        "organizer.rotatePage.toolTip" => "Rotate clockwise",
-        "organizer.rotateRight" => "Rotate right",
-        "organizer.rotateRight.toolTip" => "Rotate the selected pages clockwise",
-        "organizer.selectSeveral" => "Select several",
-        "organizer.selectSeveral.name" => "Select several pages: each tap adds a page or takes it out",
-        "organizer.selected" => "Selected",
-        "outline.empty" => "This document has no outline (bookmarks).",
-        "outline.hint" => "Tap an entry to go to it; ▸ expands it.",
-        "outline.reading" => "Reading the outline…",
-        "page.error.empty" => "Type a page number or label.",
-        "page.error.noDocument" => "No document is open.",
-        "page.error.notFound" => "There is no page \"{0}\".",
-        "password.box.name" => "Password",
-        "password.prompt" => "{0} is protected by a password. Enter it to open the document.",
-        "password.quotedName" => "“{0}”",
-        "password.retry" => "The password is incorrect. Enter the password for {0} again.",
-        "password.thisDocument" => "this document",
-        "password.title" => "Password required",
-        "redaction.confirm.fields" => "Marks cover form fields: their values are cleared.",
-        "redaction.confirm.message" => "Applying {0} on {1} permanently removes the content under them. This cannot be undone.",
-        "redaction.confirm.none" => "There are no redaction marks to apply.",
-        "redaction.confirm.signed" => "The document is signed: applying the redactions invalidates its signatures.",
-        "redaction.confirm.title" => "Apply redactions",
-        "redaction.error.area" => "The area could not be marked for redaction.",
-        "redaction.error.pageCannotShow" => "The page cannot show the redaction mark.",
-        "redaction.error.pageNotLoaded" => "The page is not loaded, so it cannot take a redaction mark yet.",
-        "redaction.error.selection" => "The selection could not be marked for redaction.",
-        "redaction.marks.one" => "1 mark",
-        "redaction.marks.other" => "{0} marks",
-        "redaction.pages.one" => "1 page",
-        "redaction.pages.other" => "{0} pages",
-        "redaction.summary.one" => "1 page redacted",
-        "redaction.summary.other" => "{0} pages redacted",
-        "search.diacritics" => "Diacritics",
-        "search.hint" => "Matches are highlighted over the pages while the rest of the document is indexed in the background.",
-        "search.matchCase" => "Match case",
-        "search.nextMatch" => "Next match",
-        "search.openDocument" => "Open a document to search it.",
-        "search.previousMatch" => "Previous match",
-        "search.status.current" => "{0} of {1}",
-        "search.status.found" => "{0} found",
-        "search.status.noMatches" => "No matches",
-        "search.status.noText" => "No text in this document",
-        "search.status.searching" => "Searching…",
-        "search.wholeWord" => "Whole word",
-        "settings.appearance" => "Appearance",
-        "settings.cover" => "Cover page alone (two-up)",
-        "settings.darkMode.hint" => "Smart dark mode inverts the lightness of text and drawings and keeps their hue; images keep their colors. The tiles are redrawn from the cached display lists.",
-        "settings.gpu" => "Compose on the GPU",
-        "settings.renderer" => "Renderer",
-        "settings.renderer.hint" => "Tiles render off the UI thread with SkiaSharp; they are composed on the GPU (Metal, OpenGL ES or Direct3D) or on the CPU.",
-        "settings.rotateLeft" => "⟲ Left",
-        "settings.rotateLeft.name" => "Rotate left",
-        "settings.rotateRight" => "Right ⟳",
-        "settings.rotateRight.name" => "Rotate right",
-        "settings.rotation" => "Rotation",
-        "settings.rotation.hint" => "A view rotation added to every page's own; the file is not changed.",
-        "settings.rotationValue" => "{0}°",
-        "settings.zoom.hint" => "Pinch, double-tap, Ctrl or ⌘ with the wheel or trackpad, and + / − on a keyboard zoom too.",
-        "settings.zoomValue" => "Zoom {0:0}%",
-        "sidebar.annotation.replies.one" => "({0} reply)",
-        "sidebar.annotation.replies.other" => "({0} replies)",
-        "sidebar.annotation.withAuthor" => "{0} · {1}",
-        "sidebar.annotation.withText" => "{0}: {1}",
-        "sidebar.annotations.empty" => "No annotations.",
-        "sidebar.annotations.error" => "The annotations could not be read: {0}",
-        "sidebar.annotations.unavailable" => "This view has no annotation layer.",
-        "sidebar.attachment.bytes" => "{0} bytes",
-        "sidebar.attachment.checksumMismatch" => "checksum does not match",
-        "sidebar.attachment.checksumVerified" => "checksum verified",
-        "sidebar.attachment.kilobytes" => "{0:0.#} KB",
-        "sidebar.attachment.noChecksum" => "no checksum",
-        "sidebar.attachment.notEmbedded" => "not embedded",
-        "sidebar.attachment.onPage" => "on page {0}",
-        "sidebar.attachments.count" => "{0} attachment(s)",
-        "sidebar.attachments.countPartial" => "{0} attachment(s), more may follow",
-        "sidebar.attachments.empty" => "No attachments.",
-        "sidebar.attachments.error" => "The attachments could not be read: {0}",
-        "sidebar.attachments.open.name" => "Open {0}",
-        "sidebar.attachments.partial" => "Some parts of the document could not be read yet.",
-        "sidebar.attachments.save.name" => "Save {0}",
-        "sidebar.attachments.show.name" => "Show {0} on its page",
-        "sidebar.layers.empty" => "No layers.",
-        "sidebar.layers.error" => "The layers could not be read: {0}",
-        "sidebar.layers.hint" => "Switch a layer to show or hide it.",
-        "sidebar.layers.locked" => "{0} (locked)",
-        "sidebar.layers.reset.name" => "Reset the layers to the document's own states",
-        "sidebar.noDocument" => "No document.",
-        "sidebar.outline.collapse" => "Collapse {0}",
-        "sidebar.outline.empty" => "No outline.",
-        "sidebar.outline.error" => "The outline could not be read: {0}",
-        "sidebar.outline.expand" => "Expand {0}",
-        "sidebar.outline.page" => "p. {0}",
-        "sidebar.pageHeading" => "Page {0}",
-        "sidebar.reading" => "Reading…",
-        "sidebar.search.find" => "Find",
-        "sidebar.search.markRedaction" => "Mark all results for redaction",
-        "sidebar.search.noMatches" => "No matches.",
-        "sidebar.search.position" => "{0} of {1}",
-        "sidebar.search.positionPartial" => "{0} of {1}+",
-        "sidebar.search.progress" => "Searching… {0} of {1} pages",
-        "sidebar.search.query" => "Find in document",
-        "sidebar.search.unavailable" => "This view has no search.",
-        "sidebar.tab.annotations" => "Comments",
-        "sidebar.tab.annotations.name" => "Show the comments panel",
-        "sidebar.tab.attachments" => "Attachments",
-        "sidebar.tab.attachments.name" => "Show the attachments panel",
-        "sidebar.tab.layers" => "Layers",
-        "sidebar.tab.layers.name" => "Show the layers panel",
-        "sidebar.tab.outline" => "Outline",
-        "sidebar.tab.outline.name" => "Show the outline panel",
-        "sidebar.tab.search" => "Search",
-        "sidebar.tab.search.name" => "Show the search panel",
-        "sidebar.tab.thumbnails" => "Pages",
-        "sidebar.tab.thumbnails.name" => "Show the pages panel",
-        "sidebar.thumbnails.error" => "The pages could not be read: {0}",
-        "signatures.chain" => "Chain",
-        "signatures.chain.count" => "{0} certificate(s)",
-        "signatures.count" => "{0} signed field(s)",
-        "signatures.covers" => "Covers",
-        "signatures.covers.earlier" => "an earlier revision (the file changed after signing)",
-        "signatures.covers.whole" => "the whole file",
-        "signatures.empty" => "This document has no signed signature fields.",
-        "signatures.error" => "The signatures could not be validated: {0}",
-        "signatures.format" => "Format",
-        "signatures.hint" => "Integrity (the signed byte ranges against the CMS digest) and the certificate chain. No trust anchors are configured, so a chain that ends at a root the platform does not know is indeterminate rather than valid.",
-        "signatures.issuer" => "Issuer",
-        "signatures.needsWholeFile" => "Validating the signatures needs the whole file.",
-        "signatures.signer" => "Signer",
-        "signatures.status.Indeterminate" => "Indeterminate",
-        "signatures.status.Invalid" => "Invalid",
-        "signatures.status.Valid" => "Valid",
-        "signatures.validating" => "Validating…",
-        "signing.chooseImage" => "Choose image...",
-        "signing.chooseImage.title" => "Choose a signature image",
-        "signing.digital" => "Sign with certificate",
-        "signing.electronic" => "Add signature image",
-        "signing.field" => "Signature field: {0}",
-        "signing.imageChosen" => "Image chosen",
-        "signing.imageFilter" => "PNG images (*.png)|*.png",
-        "signing.location" => "Location",
-        "signing.name" => "Name",
-        "signing.noImage" => "No image chosen",
-        "signing.pad.name" => "Signature pad",
-        "signing.pngImages" => "PNG images",
-        "signing.reason" => "Reason",
-        "signing.tab.draw" => "Draw",
-        "signing.tab.image" => "Image",
-        "signing.tab.type" => "Type",
-        "signing.title" => "Add signature",
-        "signing.typedName.name" => "Typed name",
-        "signing.yourName" => "Your name",
-        "thumbnails.firstPages" => "The first {0} of {1} pages.",
-        "thumbnails.pageCount" => "{0} page(s)",
-        "toolbar.darkMode" => "Dark mode",
-        "toolbar.darkMode.toolTip" => "Smart dark mode",
-        "toolbar.download" => "Download",
-        "toolbar.download.toolTip" => "Download the document",
-        "toolbar.layout" => "Page layout",
-        "toolbar.layout.toolTip" => "Page layout",
-        "toolbar.more" => "More",
-        "toolbar.name" => "Document toolbar",
-        "toolbar.nextMatch" => "Next match",
-        "toolbar.open" => "Open",
-        "toolbar.open.toolTip" => "Open a file",
-        "toolbar.pageCount" => "/ {0}",
-        "toolbar.pageNext" => "Next page",
-        "toolbar.pageNext.toolTip" => "Next page",
-        "toolbar.pageNumber" => "Page number",
-        "toolbar.pageNumber.toolTip" => "Go to a page by number or label",
-        "toolbar.pagePrevious" => "Previous page",
-        "toolbar.pagePrevious.toolTip" => "Previous page",
-        "toolbar.previousMatch" => "Previous match",
-        "toolbar.redo" => "Redo",
-        "toolbar.redo.toolTip" => "Redo",
-        "toolbar.rotate" => "Rotate clockwise",
-        "toolbar.rotate.toolTip" => "Rotate the view clockwise (the file is not changed)",
-        "toolbar.save" => "Save as",
-        "toolbar.save.toolTip" => "Save a copy of the document",
-        "toolbar.search" => "Find",
-        "toolbar.search.nextMatch" => "Next match",
-        "toolbar.search.previousMatch" => "Previous match",
-        "toolbar.search.toolTip" => "Find in the document",
-        "toolbar.toolTipWithShortcut" => "{0} ({1})",
-        "toolbar.undo" => "Undo",
-        "toolbar.undo.toolTip" => "Undo",
-        "toolbar.zoom" => "Zoom",
-        "toolbar.zoom.toolTip" => "Zoom",
-        "toolbar.zoomIn" => "Zoom in",
-        "toolbar.zoomIn.toolTip" => "Zoom in",
-        "toolbar.zoomOut" => "Zoom out",
-        "toolbar.zoomOut.toolTip" => "Zoom out",
-        "viewer.loading" => "Loading…",
-        "viewer.name" => "PDF viewer",
-        "xfa.dynamic" => "This document is a dynamic XFA form. Its pages are generated by XFA, which this viewer does not run, so what is shown may be a placeholder page; the form cannot be filled here.",
-        "xfa.static" => "This document contains an XFA form, which this viewer does not run. The pages and their AcroForm fields are shown and can be filled; values are saved to the AcroForm fields only, not to the XFA data.",
-        "zoom.actualSize" => "Actual size",
-        "zoom.fitPage" => "Fit page",
-        "zoom.fitWidth" => "Fit width",
-        "zoom.percent" => "{0:0.#}%",
-        _ => null,
-    };
+    private const string Table =
+        "a11y.cell\u001Frow {0}, column {1}\u001E" +
+        "a11y.document\u001FDocument\u001E" +
+        "a11y.figure\u001Ffigure\u001E" +
+        "a11y.formField\u001FForm field\u001E" +
+        "a11y.list\u001F{0}, {1}\u001E" +
+        "a11y.named.checked\u001F{0}, checked\u001E" +
+        "a11y.named.notChecked\u001F{0}, not checked\u001E" +
+        "a11y.named.notSelected\u001F{0}, not selected\u001E" +
+        "a11y.page\u001FPage {0}\u001E" +
+        "a11y.role.button\u001Fbutton\u001E" +
+        "a11y.role.cell\u001Fcell\u001E" +
+        "a11y.role.checkBox\u001Fcheck box\u001E" +
+        "a11y.role.comment\u001Fcomment\u001E" +
+        "a11y.role.figure\u001Ffigure\u001E" +
+        "a11y.role.heading\u001Fheading\u001E" +
+        "a11y.role.headingLevel\u001Fheading level {0}\u001E" +
+        "a11y.role.link\u001Flink\u001E" +
+        "a11y.role.note\u001Fnote\u001E" +
+        "a11y.role.page\u001Fpage\u001E" +
+        "a11y.role.paragraph\u001Fparagraph\u001E" +
+        "a11y.role.popUpButton\u001Fpop-up button\u001E" +
+        "a11y.role.radioButton\u001Fradio button\u001E" +
+        "a11y.role.row\u001Frow\u001E" +
+        "a11y.role.section\u001Fsection\u001E" +
+        "a11y.role.textField\u001Ftext field\u001E" +
+        "a11y.separator\u001F, \u001E" +
+        "a11y.state.checked\u001Fchecked\u001E" +
+        "a11y.state.notChecked\u001Fnot checked\u001E" +
+        "a11y.state.notSelected\u001Fnot selected\u001E" +
+        "a11y.state.readOnly\u001Fread only\u001E" +
+        "a11y.state.required\u001Frequired\u001E" +
+        "a11y.state.unavailable\u001Funavailable\u001E" +
+        "annotations.error.forbidden\u001FThe document does not permit adding or changing annotations (ISO 32000-2 §12.8.2.2).\u001E" +
+        "annotations.error.pageCannotShow\u001FThe page cannot show the annotation.\u001E" +
+        "annotations.error.pageNotLoaded\u001FThe page is not loaded, so it cannot take an annotation yet.\u001E" +
+        "annotations.kind.Caret\u001FCaret\u001E" +
+        "annotations.kind.Circle\u001FCircle\u001E" +
+        "annotations.kind.FileAttachment\u001FFileAttachment\u001E" +
+        "annotations.kind.FreeText\u001FFreeText\u001E" +
+        "annotations.kind.Highlight\u001FHighlight\u001E" +
+        "annotations.kind.Ink\u001FInk\u001E" +
+        "annotations.kind.Line\u001FLine\u001E" +
+        "annotations.kind.Link\u001FLink\u001E" +
+        "annotations.kind.Movie\u001FMovie\u001E" +
+        "annotations.kind.PolyLine\u001FPolyLine\u001E" +
+        "annotations.kind.Polygon\u001FPolygon\u001E" +
+        "annotations.kind.Popup\u001FPopup\u001E" +
+        "annotations.kind.PrinterMark\u001FPrinterMark\u001E" +
+        "annotations.kind.Projection\u001FProjection\u001E" +
+        "annotations.kind.Redact\u001FRedact\u001E" +
+        "annotations.kind.RichMedia\u001FRichMedia\u001E" +
+        "annotations.kind.Screen\u001FScreen\u001E" +
+        "annotations.kind.Sound\u001FSound\u001E" +
+        "annotations.kind.Square\u001FSquare\u001E" +
+        "annotations.kind.Squiggly\u001FSquiggly\u001E" +
+        "annotations.kind.Stamp\u001FStamp\u001E" +
+        "annotations.kind.StrikeOut\u001FStrikeOut\u001E" +
+        "annotations.kind.Text\u001FText\u001E" +
+        "annotations.kind.TrapNet\u001FTrapNet\u001E" +
+        "annotations.kind.Underline\u001FUnderline\u001E" +
+        "annotations.kind.Watermark\u001FWatermark\u001E" +
+        "annotations.kind.Widget\u001FWidget\u001E" +
+        "annotations.kind.field\u001FForm field\u001E" +
+        "annotationsPanel.addHeading\u001FAdd to the page in view\u001E" +
+        "annotationsPanel.addToPage\u001FAdd to page {0}\u001E" +
+        "annotationsPanel.box\u001FBox\u001E" +
+        "annotationsPanel.count\u001F{0} in the document\u001E" +
+        "annotationsPanel.countPartial\u001F{0} in the document so far\u001E" +
+        "annotationsPanel.highlight\u001FHighlight selection\u001E" +
+        "annotationsPanel.hint\u001FAdded through the viewer's annotation layer: the appearance is generated and only the tiles it touches redraw.\u001E" +
+        "annotationsPanel.inDocument\u001FIn the document\u001E" +
+        "annotationsPanel.move\u001FDrag to move annotations\u001E" +
+        "annotationsPanel.note\u001FNote\u001E" +
+        "annotationsPanel.remove.name\u001FRemove {0}\u001E" +
+        "annotationsPanel.show\u001FShow annotations and form fields\u001E" +
+        "annotationsPanel.stamp\u001FStamp\u001E" +
+        "annotationsPanel.text\u001FText\u001E" +
+        "common.apply\u001FApply\u001E" +
+        "common.cancel\u001FCancel\u001E" +
+        "common.clear\u001FClear\u001E" +
+        "common.delete\u001FDelete\u001E" +
+        "common.ok\u001FOK\u001E" +
+        "common.open\u001FOpen\u001E" +
+        "common.reset\u001FReset\u001E" +
+        "common.save\u001FSave\u001E" +
+        "common.show\u001FShow\u001E" +
+        "files.openError\u001FThe document could not be opened: {0}\u001E" +
+        "files.openTitle\u001FOpen a PDF document\u001E" +
+        "files.pdfDocument\u001FPDF document\u001E" +
+        "files.pdfDocuments\u001FPDF documents\u001E" +
+        "files.pdfFilter\u001FPDF documents (*.pdf)|*.pdf|All files (*.*)|*.*\u001E" +
+        "files.saveTitle\u001FSave the PDF document\u001E" +
+        "forms.checkRequired\u001FCheck required fields\u001E" +
+        "forms.chooseOption\u001FChoose this option\u001E" +
+        "forms.count\u001F{0} field(s)\u001E" +
+        "forms.countFirstPages\u001F{0} field(s) on the first {1} pages\u001E" +
+        "forms.empty\u001FThis document has no form fields.\u001E" +
+        "forms.error\u001FThe form could not be read: {0}\u001E" +
+        "forms.field.onPage\u001F{0}  · p. {1}\u001E" +
+        "forms.field.readOnly\u001F{0} (read-only)\u001E" +
+        "forms.hint\u001FFill a field here or tap it in the page. Values go through the viewer's annotation layer: the field's appearance is regenerated and only its tiles redraw.\u001E" +
+        "forms.listSeparator\u001F, \u001E" +
+        "forms.notEditable\u001F{0} (shown, not editable here)\u001E" +
+        "forms.passwordField\u001FPassword field\u001E" +
+        "forms.reading\u001FReading the form…\u001E" +
+        "forms.required.missing\u001FRequired fields without a value: {0}\u001E" +
+        "forms.required.none\u001FEvery required field has a value.\u001E" +
+        "forms.textField\u001FText field\u001E" +
+        "history.addAnnotation\u001FAdd annotation\u001E" +
+        "history.deleteAnnotation\u001FDelete annotation\u001E" +
+        "history.deletePage\u001FDelete page\u001E" +
+        "history.deletePages\u001FDelete pages\u001E" +
+        "history.drawInk\u001FDraw ink\u001E" +
+        "history.editAnnotation\u001FEdit annotation\u001E" +
+        "history.editField\u001FEdit field\u001E" +
+        "history.erase\u001FErase\u001E" +
+        "history.highlight\u001FHighlight\u001E" +
+        "history.insertPage\u001FInsert page\u001E" +
+        "history.insertPages\u001FInsert pages\u001E" +
+        "history.markRedaction\u001FMark for redaction\u001E" +
+        "history.moveAnnotation\u001FMove annotation\u001E" +
+        "history.movePage\u001FMove page\u001E" +
+        "history.movePages\u001FMove pages\u001E" +
+        "history.resetForm\u001FReset form\u001E" +
+        "history.rotatePage\u001FRotate page\u001E" +
+        "history.rotatePages\u001FRotate pages\u001E" +
+        "history.squiggly\u001FSquiggly underline\u001E" +
+        "history.strikeOut\u001FStrike out\u001E" +
+        "history.toggleField\u001FToggle field\u001E" +
+        "history.underline\u001FUnderline\u001E" +
+        "info.author\u001FAuthor\u001E" +
+        "info.created\u001FCreated\u001E" +
+        "info.creator\u001FCreator\u001E" +
+        "info.date\u001F{0:u}\u001E" +
+        "info.diagnostic.atByte\u001F{0} at byte {1}\u001E" +
+        "info.diagnostics.count\u001F{0} diagnostic(s): what the reader repaired or noticed while opening and reading this file.\u001E" +
+        "info.diagnostics.none\u001FNo diagnostics: the file read cleanly so far.\u001E" +
+        "info.encrypted\u001FEncrypted\u001E" +
+        "info.file\u001FFile\u001E" +
+        "info.incomplete\u001FSome facts need parts of the file that are not loaded yet.\u001E" +
+        "info.keywords\u001FKeywords\u001E" +
+        "info.language\u001FLanguage\u001E" +
+        "info.linearized\u001FLinearized\u001E" +
+        "info.modified\u001FModified\u001E" +
+        "info.no\u001Fno\u001E" +
+        "info.number\u001F{0}\u001E" +
+        "info.pages\u001FPages\u001E" +
+        "info.pdfA\u001FPDF/A\u001E" +
+        "info.pdfAPart\u001F{0}{1}\u001E" +
+        "info.pdfUA\u001FPDF/UA\u001E" +
+        "info.producer\u001FProducer\u001E" +
+        "info.subject\u001FSubject\u001E" +
+        "info.tab.diagnostics\u001FDiagnostics\u001E" +
+        "info.tab.document\u001FDocument\u001E" +
+        "info.tab.tags\u001FTags\u001E" +
+        "info.tagged\u001FTagged\u001E" +
+        "info.tags.hint\u001FThe logical structure, as assistive technology reads it. Tap an element to expand it.\u001E" +
+        "info.tags.none\u001FThis document is not tagged (no structure tree).\u001E" +
+        "info.title\u001FTitle\u001E" +
+        "info.version\u001FPDF version\u001E" +
+        "info.xmpProducer\u001FXMP producer\u001E" +
+        "info.xmpTitle\u001FXMP title\u001E" +
+        "info.yes\u001Fyes\u001E" +
+        "layout.continuous\u001FContinuous\u001E" +
+        "layout.horizontal\u001FHorizontal\u001E" +
+        "layout.singlePage\u001FSingle page\u001E" +
+        "layout.twoUp\u001FTwo-up\u001E" +
+        "layout.twoUpContinuous\u001FTwo-up continuous\u001E" +
+        "organizer.commands.name\u001FPage commands\u001E" +
+        "organizer.countReadOnly\u001F{0} page(s); the pages of a remote document cannot be edited.\u001E" +
+        "organizer.delete.name\u001FDelete pages\u001E" +
+        "organizer.delete.toolTip\u001FDelete the selected pages\u001E" +
+        "organizer.gap.after\u001FInsert a blank page after page {0}\u001E" +
+        "organizer.gap.before\u001FInsert a blank page before page {0}\u001E" +
+        "organizer.gap.end\u001FInsert a blank page at the end\u001E" +
+        "organizer.insertBefore.name\u001FInsert a blank page before page {0}\u001E" +
+        "organizer.insertBlank\u001FBlank page\u001E" +
+        "organizer.insertBlank.name\u001FInsert a blank page\u001E" +
+        "organizer.insertBlank.plus\u001F+ Blank\u001E" +
+        "organizer.insertBlank.short\u001F+ Blank\u001E" +
+        "organizer.insertBlank.toolTip\u001FInsert a blank page after the selection\u001E" +
+        "organizer.insertEnd\u001FInsert a blank page at the end\u001E" +
+        "organizer.insertFile\u001FFrom file…\u001E" +
+        "organizer.insertFile.name\u001FInsert pages from a file\u001E" +
+        "organizer.insertFile.plus\u001F+ From file…\u001E" +
+        "organizer.insertFile.short\u001F+ File\u001E" +
+        "organizer.insertFile.toolTip\u001FInsert the pages of another file after the selection\u001E" +
+        "organizer.insertHere\u001FInsert a blank page here\u001E" +
+        "organizer.name\u001FPage organizer\u001E" +
+        "organizer.page.name\u001FPage {0}\u001E" +
+        "organizer.pageSelected.name\u001FPage {0}, selected\u001E" +
+        "organizer.pages.name\u001FPages\u001E" +
+        "organizer.rotate.toolTip\u001FRotate clockwise\u001E" +
+        "organizer.rotateLeft\u001FRotate left\u001E" +
+        "organizer.rotateLeft.toolTip\u001FRotate the selected pages counterclockwise\u001E" +
+        "organizer.rotatePage.name\u001FRotate page {0} clockwise\u001E" +
+        "organizer.rotatePage.toolTip\u001FRotate clockwise\u001E" +
+        "organizer.rotateRight\u001FRotate right\u001E" +
+        "organizer.rotateRight.toolTip\u001FRotate the selected pages clockwise\u001E" +
+        "organizer.selectSeveral\u001FSelect several\u001E" +
+        "organizer.selectSeveral.name\u001FSelect several pages: each tap adds a page or takes it out\u001E" +
+        "organizer.selected\u001FSelected\u001E" +
+        "outline.empty\u001FThis document has no outline (bookmarks).\u001E" +
+        "outline.hint\u001FTap an entry to go to it; ▸ expands it.\u001E" +
+        "outline.reading\u001FReading the outline…\u001E" +
+        "page.error.empty\u001FType a page number or label.\u001E" +
+        "page.error.noDocument\u001FNo document is open.\u001E" +
+        "page.error.notFound\u001FThere is no page \"{0}\".\u001E" +
+        "password.box.name\u001FPassword\u001E" +
+        "password.prompt\u001F{0} is protected by a password. Enter it to open the document.\u001E" +
+        "password.quotedName\u001F“{0}”\u001E" +
+        "password.retry\u001FThe password is incorrect. Enter the password for {0} again.\u001E" +
+        "password.thisDocument\u001Fthis document\u001E" +
+        "password.title\u001FPassword required\u001E" +
+        "redaction.confirm.fields\u001FMarks cover form fields: their values are cleared.\u001E" +
+        "redaction.confirm.message\u001FApplying {0} on {1} permanently removes the content under them. This cannot be undone.\u001E" +
+        "redaction.confirm.none\u001FThere are no redaction marks to apply.\u001E" +
+        "redaction.confirm.signed\u001FThe document is signed: applying the redactions invalidates its signatures.\u001E" +
+        "redaction.confirm.title\u001FApply redactions\u001E" +
+        "redaction.error.area\u001FThe area could not be marked for redaction.\u001E" +
+        "redaction.error.pageCannotShow\u001FThe page cannot show the redaction mark.\u001E" +
+        "redaction.error.pageNotLoaded\u001FThe page is not loaded, so it cannot take a redaction mark yet.\u001E" +
+        "redaction.error.selection\u001FThe selection could not be marked for redaction.\u001E" +
+        "redaction.marks.one\u001F1 mark\u001E" +
+        "redaction.marks.other\u001F{0} marks\u001E" +
+        "redaction.pages.one\u001F1 page\u001E" +
+        "redaction.pages.other\u001F{0} pages\u001E" +
+        "redaction.summary.one\u001F1 page redacted\u001E" +
+        "redaction.summary.other\u001F{0} pages redacted\u001E" +
+        "search.diacritics\u001FDiacritics\u001E" +
+        "search.hint\u001FMatches are highlighted over the pages while the rest of the document is indexed in the background.\u001E" +
+        "search.matchCase\u001FMatch case\u001E" +
+        "search.nextMatch\u001FNext match\u001E" +
+        "search.openDocument\u001FOpen a document to search it.\u001E" +
+        "search.previousMatch\u001FPrevious match\u001E" +
+        "search.status.current\u001F{0} of {1}\u001E" +
+        "search.status.found\u001F{0} found\u001E" +
+        "search.status.noMatches\u001FNo matches\u001E" +
+        "search.status.noText\u001FNo text in this document\u001E" +
+        "search.status.searching\u001FSearching…\u001E" +
+        "search.wholeWord\u001FWhole word\u001E" +
+        "settings.appearance\u001FAppearance\u001E" +
+        "settings.cover\u001FCover page alone (two-up)\u001E" +
+        "settings.darkMode.hint\u001FSmart dark mode inverts the lightness of text and drawings and keeps their hue; images keep their colors. The tiles are redrawn from the cached display lists.\u001E" +
+        "settings.gpu\u001FCompose on the GPU\u001E" +
+        "settings.renderer\u001FRenderer\u001E" +
+        "settings.renderer.hint\u001FTiles render off the UI thread with SkiaSharp; they are composed on the GPU (Metal, OpenGL ES or Direct3D) or on the CPU.\u001E" +
+        "settings.rotateLeft\u001F⟲ Left\u001E" +
+        "settings.rotateLeft.name\u001FRotate left\u001E" +
+        "settings.rotateRight\u001FRight ⟳\u001E" +
+        "settings.rotateRight.name\u001FRotate right\u001E" +
+        "settings.rotation\u001FRotation\u001E" +
+        "settings.rotation.hint\u001FA view rotation added to every page's own; the file is not changed.\u001E" +
+        "settings.rotationValue\u001F{0}°\u001E" +
+        "settings.zoom.hint\u001FPinch, double-tap, Ctrl or ⌘ with the wheel or trackpad, and + / − on a keyboard zoom too.\u001E" +
+        "settings.zoomValue\u001FZoom {0:0}%\u001E" +
+        "sidebar.annotation.replies.one\u001F({0} reply)\u001E" +
+        "sidebar.annotation.replies.other\u001F({0} replies)\u001E" +
+        "sidebar.annotation.withAuthor\u001F{0} · {1}\u001E" +
+        "sidebar.annotation.withText\u001F{0}: {1}\u001E" +
+        "sidebar.annotations.empty\u001FNo annotations.\u001E" +
+        "sidebar.annotations.error\u001FThe annotations could not be read: {0}\u001E" +
+        "sidebar.annotations.unavailable\u001FThis view has no annotation layer.\u001E" +
+        "sidebar.attachment.bytes\u001F{0} bytes\u001E" +
+        "sidebar.attachment.checksumMismatch\u001Fchecksum does not match\u001E" +
+        "sidebar.attachment.checksumVerified\u001Fchecksum verified\u001E" +
+        "sidebar.attachment.kilobytes\u001F{0:0.#} KB\u001E" +
+        "sidebar.attachment.noChecksum\u001Fno checksum\u001E" +
+        "sidebar.attachment.notEmbedded\u001Fnot embedded\u001E" +
+        "sidebar.attachment.onPage\u001Fon page {0}\u001E" +
+        "sidebar.attachments.count\u001F{0} attachment(s)\u001E" +
+        "sidebar.attachments.countPartial\u001F{0} attachment(s), more may follow\u001E" +
+        "sidebar.attachments.empty\u001FNo attachments.\u001E" +
+        "sidebar.attachments.error\u001FThe attachments could not be read: {0}\u001E" +
+        "sidebar.attachments.open.name\u001FOpen {0}\u001E" +
+        "sidebar.attachments.partial\u001FSome parts of the document could not be read yet.\u001E" +
+        "sidebar.attachments.save.name\u001FSave {0}\u001E" +
+        "sidebar.attachments.show.name\u001FShow {0} on its page\u001E" +
+        "sidebar.layers.empty\u001FNo layers.\u001E" +
+        "sidebar.layers.error\u001FThe layers could not be read: {0}\u001E" +
+        "sidebar.layers.hint\u001FSwitch a layer to show or hide it.\u001E" +
+        "sidebar.layers.locked\u001F{0} (locked)\u001E" +
+        "sidebar.layers.reset.name\u001FReset the layers to the document's own states\u001E" +
+        "sidebar.noDocument\u001FNo document.\u001E" +
+        "sidebar.outline.collapse\u001FCollapse {0}\u001E" +
+        "sidebar.outline.empty\u001FNo outline.\u001E" +
+        "sidebar.outline.error\u001FThe outline could not be read: {0}\u001E" +
+        "sidebar.outline.expand\u001FExpand {0}\u001E" +
+        "sidebar.outline.page\u001Fp. {0}\u001E" +
+        "sidebar.pageHeading\u001FPage {0}\u001E" +
+        "sidebar.reading\u001FReading…\u001E" +
+        "sidebar.search.find\u001FFind\u001E" +
+        "sidebar.search.markRedaction\u001FMark all results for redaction\u001E" +
+        "sidebar.search.noMatches\u001FNo matches.\u001E" +
+        "sidebar.search.position\u001F{0} of {1}\u001E" +
+        "sidebar.search.positionPartial\u001F{0} of {1}+\u001E" +
+        "sidebar.search.progress\u001FSearching… {0} of {1} pages\u001E" +
+        "sidebar.search.query\u001FFind in document\u001E" +
+        "sidebar.search.unavailable\u001FThis view has no search.\u001E" +
+        "sidebar.tab.annotations\u001FComments\u001E" +
+        "sidebar.tab.annotations.name\u001FShow the comments panel\u001E" +
+        "sidebar.tab.attachments\u001FAttachments\u001E" +
+        "sidebar.tab.attachments.name\u001FShow the attachments panel\u001E" +
+        "sidebar.tab.layers\u001FLayers\u001E" +
+        "sidebar.tab.layers.name\u001FShow the layers panel\u001E" +
+        "sidebar.tab.outline\u001FOutline\u001E" +
+        "sidebar.tab.outline.name\u001FShow the outline panel\u001E" +
+        "sidebar.tab.search\u001FSearch\u001E" +
+        "sidebar.tab.search.name\u001FShow the search panel\u001E" +
+        "sidebar.tab.thumbnails\u001FPages\u001E" +
+        "sidebar.tab.thumbnails.name\u001FShow the pages panel\u001E" +
+        "sidebar.thumbnails.error\u001FThe pages could not be read: {0}\u001E" +
+        "signatures.chain\u001FChain\u001E" +
+        "signatures.chain.count\u001F{0} certificate(s)\u001E" +
+        "signatures.count\u001F{0} signed field(s)\u001E" +
+        "signatures.covers\u001FCovers\u001E" +
+        "signatures.covers.earlier\u001Fan earlier revision (the file changed after signing)\u001E" +
+        "signatures.covers.whole\u001Fthe whole file\u001E" +
+        "signatures.empty\u001FThis document has no signed signature fields.\u001E" +
+        "signatures.error\u001FThe signatures could not be validated: {0}\u001E" +
+        "signatures.format\u001FFormat\u001E" +
+        "signatures.hint\u001FIntegrity (the signed byte ranges against the CMS digest) and the certificate chain. No trust anchors are configured, so a chain that ends at a root the platform does not know is indeterminate rather than valid.\u001E" +
+        "signatures.issuer\u001FIssuer\u001E" +
+        "signatures.needsWholeFile\u001FValidating the signatures needs the whole file.\u001E" +
+        "signatures.signer\u001FSigner\u001E" +
+        "signatures.status.Indeterminate\u001FIndeterminate\u001E" +
+        "signatures.status.Invalid\u001FInvalid\u001E" +
+        "signatures.status.Valid\u001FValid\u001E" +
+        "signatures.validating\u001FValidating…\u001E" +
+        "signing.chooseImage\u001FChoose image...\u001E" +
+        "signing.chooseImage.title\u001FChoose a signature image\u001E" +
+        "signing.digital\u001FSign with certificate\u001E" +
+        "signing.electronic\u001FAdd signature image\u001E" +
+        "signing.field\u001FSignature field: {0}\u001E" +
+        "signing.imageChosen\u001FImage chosen\u001E" +
+        "signing.imageFilter\u001FPNG images (*.png)|*.png\u001E" +
+        "signing.location\u001FLocation\u001E" +
+        "signing.name\u001FName\u001E" +
+        "signing.noImage\u001FNo image chosen\u001E" +
+        "signing.pad.name\u001FSignature pad\u001E" +
+        "signing.pngImages\u001FPNG images\u001E" +
+        "signing.reason\u001FReason\u001E" +
+        "signing.tab.draw\u001FDraw\u001E" +
+        "signing.tab.image\u001FImage\u001E" +
+        "signing.tab.type\u001FType\u001E" +
+        "signing.title\u001FAdd signature\u001E" +
+        "signing.typedName.name\u001FTyped name\u001E" +
+        "signing.yourName\u001FYour name\u001E" +
+        "thumbnails.firstPages\u001FThe first {0} of {1} pages.\u001E" +
+        "thumbnails.pageCount\u001F{0} page(s)\u001E" +
+        "toolbar.darkMode\u001FDark mode\u001E" +
+        "toolbar.darkMode.toolTip\u001FSmart dark mode\u001E" +
+        "toolbar.download\u001FDownload\u001E" +
+        "toolbar.download.toolTip\u001FDownload the document\u001E" +
+        "toolbar.layout\u001FPage layout\u001E" +
+        "toolbar.layout.toolTip\u001FPage layout\u001E" +
+        "toolbar.more\u001FMore\u001E" +
+        "toolbar.name\u001FDocument toolbar\u001E" +
+        "toolbar.nextMatch\u001FNext match\u001E" +
+        "toolbar.open\u001FOpen\u001E" +
+        "toolbar.open.toolTip\u001FOpen a file\u001E" +
+        "toolbar.pageCount\u001F/ {0}\u001E" +
+        "toolbar.pageNext\u001FNext page\u001E" +
+        "toolbar.pageNext.toolTip\u001FNext page\u001E" +
+        "toolbar.pageNumber\u001FPage number\u001E" +
+        "toolbar.pageNumber.toolTip\u001FGo to a page by number or label\u001E" +
+        "toolbar.pagePrevious\u001FPrevious page\u001E" +
+        "toolbar.pagePrevious.toolTip\u001FPrevious page\u001E" +
+        "toolbar.previousMatch\u001FPrevious match\u001E" +
+        "toolbar.redo\u001FRedo\u001E" +
+        "toolbar.redo.toolTip\u001FRedo\u001E" +
+        "toolbar.rotate\u001FRotate clockwise\u001E" +
+        "toolbar.rotate.toolTip\u001FRotate the view clockwise (the file is not changed)\u001E" +
+        "toolbar.save\u001FSave as\u001E" +
+        "toolbar.save.toolTip\u001FSave a copy of the document\u001E" +
+        "toolbar.search\u001FFind\u001E" +
+        "toolbar.search.nextMatch\u001FNext match\u001E" +
+        "toolbar.search.previousMatch\u001FPrevious match\u001E" +
+        "toolbar.search.toolTip\u001FFind in the document\u001E" +
+        "toolbar.toolTipWithShortcut\u001F{0} ({1})\u001E" +
+        "toolbar.undo\u001FUndo\u001E" +
+        "toolbar.undo.toolTip\u001FUndo\u001E" +
+        "toolbar.zoom\u001FZoom\u001E" +
+        "toolbar.zoom.toolTip\u001FZoom\u001E" +
+        "toolbar.zoomIn\u001FZoom in\u001E" +
+        "toolbar.zoomIn.toolTip\u001FZoom in\u001E" +
+        "toolbar.zoomOut\u001FZoom out\u001E" +
+        "toolbar.zoomOut.toolTip\u001FZoom out\u001E" +
+        "viewer.loading\u001FLoading…\u001E" +
+        "viewer.name\u001FPDF viewer\u001E" +
+        "xfa.dynamic\u001FThis document is a dynamic XFA form. Its pages are generated by XFA, which this viewer does not run, so what is shown may be a placeholder page; the form cannot be filled here.\u001E" +
+        "xfa.static\u001FThis document contains an XFA form, which this viewer does not run. The pages and their AcroForm fields are shown and can be filled; values are saved to the AcroForm fields only, not to the XFA data.\u001E" +
+        "zoom.actualSize\u001FActual size\u001E" +
+        "zoom.fitPage\u001FFit page\u001E" +
+        "zoom.fitWidth\u001FFit width\u001E" +
+        "zoom.percent\u001F{0:0.#}%\u001E";
 }

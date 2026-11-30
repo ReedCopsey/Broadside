@@ -134,7 +134,10 @@ internal sealed partial class SvgImporter
             int start = 0;
             for (int i = 0; i <= text.Length; i++)
             {
-                bool positioned = i < text.Length && (Has(run.X, i) || Has(run.Y, i) || Has(run.Dx, i) || Has(run.Dy, i));
+                // A position on the low half of a surrogate pair is ignored: a piece never splits a character.
+                bool positioned = i < text.Length
+                    && !(i > 0 && char.IsLowSurrogate(text[i]) && char.IsHighSurrogate(text[i - 1]))
+                    && (Has(run.X, i) || Has(run.Y, i) || Has(run.Dx, i) || Has(run.Dy, i));
                 if (i > start && (positioned || i == text.Length))
                 {
                     string part = text[start..i];

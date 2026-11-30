@@ -110,6 +110,23 @@ public sealed class SvgRenderingTests
     }
 
     [Fact]
+    public void A_radial_gradient_whose_focal_circle_is_its_end_circle_has_the_first_stop_inside_and_the_last_outside()
+    {
+        // resvg suite paint-servers/radialGradient/fr=0.5.svg (issue #749): fr equal to r threw from CreateRadialShading; resvg draws
+        // a sharp circle.
+        using Bitmap bitmap = Render("""
+            <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+              <radialGradient id="g" fr="0.5"><stop offset="0" stop-color="red"/><stop offset="1" stop-color="blue"/></radialGradient>
+              <rect width="100" height="100" fill="url(#g)"/>
+            </svg>
+            """);
+
+        AssertNear(Red, bitmap.At(50, 50));
+        AssertNear(Red, bitmap.At(50, 10));
+        AssertNear(Blue, bitmap.At(5, 5));
+    }
+
+    [Fact]
     public void Stop_opacity_makes_the_gradient_transparent_through_a_soft_mask()
     {
         using Bitmap bitmap = Render("""

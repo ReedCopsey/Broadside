@@ -195,3 +195,13 @@ must keep them all. Two changes would cut the rest, both bigger than this issue;
 
 Splitting rarely used subsystems (PDF/A conversion, signature validation) into packages is not needed for these: those two
 subsystems are a small part of the probes above.
+
+## Regular expressions only behind `TextQuery.FromRegex`
+
+Measured in the Blazor WebAssembly demo (fully AOT-compiled, 2026-11-29), not in the probes above. `SearchableText.Find` takes
+either kind of query, and `TextQuery.GetRegex` constructed `new Regex(pattern, options, timeout)` for a regular expression query,
+so any app that searched text, even only for literal text as a viewer's search box does, kept the regular expression parser, the
+interpreter and the non-backtracking engine: 0.5 MB of compiled code in `System.Text.RegularExpressions` alone, plus their generic
+instances. The constructor call is now a delegate that only the two `FromRegex` factories set, so the trimmer keeps the engines
+only in an app that builds a regular expression query. The source-generated expressions of the PDF/A checks and the layout package need none of
+them. The same change applies to a Native AOT app that searches literal text.

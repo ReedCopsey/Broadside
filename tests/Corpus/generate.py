@@ -3707,6 +3707,50 @@ def gen_optional_content_pages() -> bytes:
         (12, b"<< /Type /OCG /Name (Unused) >>"),
     ])
 
+
+def gen_optional_content_pattern() -> bytes:
+    """8.11.3.2 optional content inside a tiling pattern's cell (8.7.3.1, issue #750). One 200 x 200 page; groups Shown (ON)
+    and Hidden (OFF in D). Pattern /P (PaintType 1, BBox [0 0 20 20], XStep and YStep 20) has its own Resources with the
+    property lists /s (Shown) and /h (Hidden); its cell paints a blue 10 x 10 square in /OC /s and a red one beside it in
+    /OC /h, so only blue squares show. The page fills 20 20 160 160 with the pattern."""
+    cell = (b"/OC /s BDC 0 0 1 rg 0 0 10 10 re f EMC\n"
+            b"/OC /h BDC 1 0 0 rg 10 10 10 10 re f EMC\n")
+    return simple_file([
+        (1, catalog(b" /OCProperties << /OCGs [5 0 R 6 0 R] /D << /OFF [6 0 R] >> >>")),
+        (2, pages()),
+        (3, page(mediabox=b"[0 0 200 200]", contents=4, resources=False,
+                 extra=b" /Resources << /Pattern << /P 7 0 R >> >>")),
+        (4, stream(b"", b"/Pattern cs /P scn 20 20 160 160 re f\n")),
+        (5, b"<< /Type /OCG /Name (Shown) >>"),
+        (6, b"<< /Type /OCG /Name (Hidden) >>"),
+        (7, stream(b"/Type /Pattern /PatternType 1 /PaintType 1 /TilingType 1 /BBox [0 0 20 20] /XStep 20 /YStep 20"
+                   b" /Resources << /Properties << /s 5 0 R /h 6 0 R >> >>", cell)),
+    ], version="1.5")
+
+
+def gen_optional_content_type3() -> bytes:
+    """8.11.3.2 optional content inside a Type 3 glyph description (9.6.4, issue #750). Two 200 x 200 pages share Type 3
+    font 5, which has no Resources (Table 110: names resolve in the resources of the page that shows it). Glyph a (d0)
+    paints its left half and, in /OC /L, its right half. Page 1 maps /L to Hidden (OFF in D), page 2 to Shown (ON), so page 1
+    shows a half-width bar and page 2 a square. Each page shows (a) at 100 pt from (50, 50)."""
+    glyph = b"1000 0 d0 0 0 500 1000 re f /OC /L BDC 500 0 500 1000 re f EMC"
+    content = b"BT /T 100 Tf 50 50 Td (a) Tj ET\n"
+    return simple_file([
+        (1, catalog(b" /OCProperties << /OCGs [8 0 R 9 0 R] /D << /OFF [9 0 R] >> >>")),
+        (2, pages([3, 4])),
+        (3, page(mediabox=b"[0 0 200 200]", contents=6, resources=False,
+                 extra=b" /Resources << /Font << /T 5 0 R >> /Properties << /L 9 0 R >> >>")),
+        (4, page(mediabox=b"[0 0 200 200]", contents=6, resources=False,
+                 extra=b" /Resources << /Font << /T 5 0 R >> /Properties << /L 8 0 R >> >>")),
+        (5, b"<< /Type /Font /Subtype /Type3 /FontBBox [0 0 1000 1000] /FontMatrix [0.001 0 0 0.001 0 0]"
+            b" /CharProcs << /a 7 0 R >> /Encoding << /Type /Encoding /Differences [97 /a] >>"
+            b" /FirstChar 97 /LastChar 97 /Widths [1000] >>"),
+        (6, stream(b"", content)),
+        (7, stream(b"", glyph)),
+        (8, b"<< /Type /OCG /Name (Shown) >>"),
+        (9, b"<< /Type /OCG /Name (Hidden) >>"),
+    ], version="1.5")
+
 def utf16_text(text: str) -> bytes:
     """7.9.2.2 text string as a hexadecimal string: FEFF byte order mark, then UTF-16BE."""
     return b"<FEFF" + text.encode("utf-16-be").hex().upper().encode() + b">"
@@ -8348,6 +8392,8 @@ FILES = {
     "functions.pdf": gen_functions,
     "optional-content.pdf": gen_optional_content,
     "optional-content-pages.pdf": gen_optional_content_pages,
+    "optional-content-pattern.pdf": gen_optional_content_pattern,
+    "optional-content-type3.pdf": gen_optional_content_type3,
     "embedded-files.pdf": gen_embedded_files,
     "collection-portfolio.pdf": gen_collection_portfolio,
     "associated-files.pdf": gen_associated_files,

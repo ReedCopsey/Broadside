@@ -45,7 +45,8 @@ internal readonly record struct ObjectVisit(CosObject Value, CosReference? Refer
 /// <summary>
 /// Walks the places of a document where associated files (ISO 32000-2 §14.13, PDF 2.0 Application Note 002) and object-level
 /// metadata (§14.3.2, Application Note 003) can be: the catalog, optional content groups, threads, the structure tree, document
-/// parts, embedded files, then each page with its resources (recursively through forms, patterns and Type 3 fonts) and annotations.
+/// parts, embedded files, then each page with its resources (recursively through forms, soft-mask groups, patterns and Type 3 fonts)
+/// and annotations.
 /// Every object is visited once (one visited set for the whole walk); recursion uses an explicit stack. Lazy; reads only.
 /// </summary>
 internal sealed class DocumentObjectWalker(PdfDocument document)
@@ -355,6 +356,22 @@ internal sealed class DocumentObjectWalker(PdfDocument document)
                 }
             }
 
+            // A soft mask's transparency group (§11.6.5.2, Table 144: G) is a form XObject with resources of its own.
+            if (Get(current, Names.ExtGState) is CosDictionary states)
+            {
+                foreach (CosObject entry in states.Values)
+                {
+                    if (document.Resolve(entry) is CosDictionary state
+                        && Get(state, Names.SMask) is CosDictionary mask
+                        && mask.TryGetValue(Names.G, out CosObject? group)
+                        && document.Resolve(group) is CosStream
+                        && Visit(group, ObjectRole.FormXObject, page) is { } visit)
+                    {
+                        found.Add(visit);
+                    }
+                }
+            }
+
             if (Get(current, FileAndLayerNames.Properties) is CosDictionary properties)
             {
                 foreach (KeyValuePair<CosName, CosObject> entry in properties)
@@ -471,6 +488,9 @@ internal sealed class DocumentObjectWalker(PdfDocument document)
         public static readonly CosName Font = new("Font");
         public static readonly CosName Pattern = new("Pattern");
         public static readonly CosName Shading = new("Shading");
+        public static readonly CosName ExtGState = new("ExtGState");
+        public static readonly CosName SMask = new("SMask");
+        public static readonly CosName G = new("G");
         public static readonly CosName DescendantFonts = new("DescendantFonts");
         public static readonly CosName FontDescriptor = new("FontDescriptor");
         public static readonly CosName FontFile = new("FontFile");

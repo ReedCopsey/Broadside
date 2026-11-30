@@ -10,6 +10,7 @@ Broadside.Rendering.Bitmap.SaveTiff(string! path) -> void
 Broadside.Rendering.Bitmap.SaveTiff(string! path, Broadside.Rendering.TiffOptions? options) -> void
 Broadside.Rendering.Bitmap.SaveTiff(System.IO.Stream! stream) -> void
 Broadside.Rendering.Bitmap.SaveTiff(System.IO.Stream! stream, Broadside.Rendering.TiffOptions? options) -> void
+Broadside.Rendering.ColorFilter.Grayscale = 2 -> Broadside.Rendering.ColorFilter
 Broadside.Rendering.PdfDocumentTiffExtensions
 Broadside.Rendering.PdfDocumentTiffExtensions.extension(Broadside.PdfDocument!)
 Broadside.Rendering.PdfDocumentTiffExtensions.extension(Broadside.PdfDocument!).SaveTiff(System.IO.Stream! stream, Broadside.Rendering.RenderOptions? render = null, Broadside.Rendering.TiffOptions? tiff = null) -> void

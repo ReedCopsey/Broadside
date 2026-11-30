@@ -61,6 +61,10 @@ Broadside.Filters.Dct.ArithmeticDecoder                 filter-dct
 Broadside.Images.JpegInfo                               jpeg-reader
 Broadside.Images.Png.PngReader                          png-reader
 Broadside.Images.Import.TiffReader                      tiff
+Broadside.Images.Import.Vp8BoolDecoder                  webp
+Broadside.Images.Import.Vp8Decoder                      webp
+Broadside.Images.Import.Vp8LDecoder                     webp
+Broadside.Images.Import.WebPReader                      webp
 Broadside.Images.Import.TiffDirectory                   tiff
 Broadside.Images.Import.ImportLzwDecoder                tiff gif
 Broadside.Images.Import.GifReader                       gif

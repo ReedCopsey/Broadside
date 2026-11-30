@@ -4,15 +4,16 @@ using Broadside.Images;
 namespace Broadside.Layout.Flow;
 
 /// <summary>
-/// Where an image for the document builder comes from: a PNG, JPEG, TIFF, GIF, BMP or SVG file or bytes, independent of any document, or
+/// Where an image for the document builder comes from: a PNG, JPEG, TIFF, GIF, BMP, WebP or SVG file or bytes, independent of any document, or
 /// an image already in one. A document embeds each source once however many times it is drawn (a logo repeated on 200 invoices is one image XObject).
 /// </summary>
 /// <remarks>
 /// <para>
 /// ISO 32000-2 §8.9.5 (image XObjects): PNG is written through <see cref="PdfDocument.CreateImageFromPng"/>, JPEG through
 /// <see cref="PdfDocument.CreateImageFromJpeg"/>, TIFF through <see cref="PdfDocument.CreateImageFromTiff"/> (its first page), GIF through
-/// <see cref="PdfDocument.CreateImageFromGif"/> (its first frame) and BMP through <see cref="PdfDocument.CreateImageFromBmp"/>, chosen by
-/// the file signature. SVG (markup starting with <c>&lt;svg</c> or <c>&lt;?xml</c>, or gzip-compressed SVGZ) is imported as a form XObject through
+/// <see cref="PdfDocument.CreateImageFromGif"/> (its first frame), BMP through <see cref="PdfDocument.CreateImageFromBmp"/> and WebP
+/// through <see cref="PdfDocument.CreateImageFromWebP"/> (its image, or the first frame of an animation), chosen by the file
+/// signature. SVG (markup starting with <c>&lt;svg</c> or <c>&lt;?xml</c>, or gzip-compressed SVGZ) is imported as a form XObject through
 /// <see cref="PdfDocument.CreateFormXObjectFromSvg(ReadOnlySpan{byte}, Graphics.SvgImportOptions?)"/> and drawn as vector graphics
 /// (§8.10). A file is read once, the first time a document needs it.
 /// A source is immutable and safe to share across documents and threads, except one made <see cref="FromImage"/>, which belongs to its
@@ -30,6 +31,7 @@ public sealed class ImageSource
         Tiff,
         Gif,
         Bmp,
+        WebP,
     }
 
     private readonly string? _path;
@@ -47,7 +49,7 @@ public sealed class ImageSource
         _loaded = path is null;
     }
 
-    /// <summary>Returns a source that reads a PNG, JPEG, TIFF, GIF, BMP or SVG file the first time a document needs it.</summary>
+    /// <summary>Returns a source that reads a PNG, JPEG, TIFF, GIF, BMP, WebP or SVG file the first time a document needs it.</summary>
     /// <param name="path">The file's path.</param>
     /// <returns>The source.</returns>
     /// <exception cref="ArgumentException"><paramref name="path"/> is null or empty.</exception>
@@ -57,10 +59,10 @@ public sealed class ImageSource
         return new ImageSource(path, default, null);
     }
 
-    /// <summary>Returns a source over PNG, JPEG, TIFF, GIF, BMP or SVG bytes. The bytes are not copied; do not change them while a document uses the source.</summary>
-    /// <param name="bytes">The encoded image; of a TIFF file the first page is drawn, of a GIF file the first frame.</param>
+    /// <summary>Returns a source over PNG, JPEG, TIFF, GIF, BMP, WebP or SVG bytes. The bytes are not copied; do not change them while a document uses the source.</summary>
+    /// <param name="bytes">The encoded image; of a TIFF file the first page is drawn, of a GIF or WebP file the first frame.</param>
     /// <returns>The source.</returns>
-    /// <exception cref="ArgumentException">The bytes are none of PNG, JPEG, TIFF, GIF, BMP or SVG.</exception>
+    /// <exception cref="ArgumentException">The bytes are none of PNG, JPEG, TIFF, GIF, BMP, WebP or SVG.</exception>
     public static ImageSource FromBytes(ReadOnlyMemory<byte> bytes)
     {
         if (!IsSvgData(bytes.Span))
@@ -104,6 +106,7 @@ public sealed class ImageSource
             Format.Tiff => document.CreateImageFromTiff(bytes, 0),
             Format.Gif => document.CreateImageFromGif(bytes),
             Format.Bmp => document.CreateImageFromBmp(bytes),
+            Format.WebP => document.CreateImageFromWebP(bytes),
             _ => document.CreateImageFromJpeg(bytes),
         };
     }
@@ -185,11 +188,16 @@ public sealed class ImageSource
             return Format.Gif;
         }
 
+        if (bytes.Length >= 12 && bytes.StartsWith("RIFF"u8) && bytes.Slice(8, 4).SequenceEqual("WEBP"u8))
+        {
+            return Format.WebP;
+        }
+
         if (bytes is [(byte)'B', (byte)'M', ..])
         {
             return Format.Bmp;
         }
 
-        throw new ArgumentException("The image is none of PNG, JPEG, TIFF, GIF or BMP.", parameter);
+        throw new ArgumentException("The image is none of PNG, JPEG, TIFF, GIF, BMP or WebP.", parameter);
     }
 }

@@ -17,6 +17,7 @@ Broadside.Layout.Flow.BarcodeKind.Code39 = 2 -> Broadside.Layout.Flow.BarcodeKin
 Broadside.Layout.Flow.BarcodeKind.DataMatrix = 6 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeKind.Ean13 = 3 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeKind.Gs1128 = 1 -> Broadside.Layout.Flow.BarcodeKind
+Broadside.Layout.Flow.BarcodeKind.Pdf417 = 7 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeKind.QrCode = 5 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeKind.UpcA = 4 -> Broadside.Layout.Flow.BarcodeKind
 Broadside.Layout.Flow.BarcodeOptions
@@ -33,6 +34,37 @@ Broadside.Layout.Flow.BarcodeOptions.WithForeground(Broadside.Graphics.PdfColor 
 Broadside.Layout.Flow.BarcodeOptions.WithQuietZone(bool include) -> Broadside.Layout.Flow.BarcodeOptions!
 Broadside.Layout.Flow.BarcodeOptions.WithText(bool show) -> Broadside.Layout.Flow.BarcodeOptions!
 Broadside.Layout.Flow.ContainerBuilder.Barcode(Broadside.Layout.Flow.Barcode! barcode, Broadside.Layout.Flow.Length width, Broadside.Layout.Flow.Length height, string? alternateText = null, Broadside.Layout.Flow.BarcodeOptions? options = null) -> Broadside.Layout.Flow.DrawingElement
+Broadside.Layout.Flow.DocumentBuilder.WithHyphenation(Broadside.Layout.Flow.Hyphenation! hyphenation) -> Broadside.Layout.Flow.DocumentBuilder
+Broadside.Layout.Flow.GroupElement.Hyphenate(bool enabled = true) -> Broadside.Layout.Flow.GroupElement
+Broadside.Layout.Flow.Hyphenation
+Broadside.Layout.Flow.Hyphenation.Find(string? language) -> Broadside.Layout.Flow.Hyphenator?
+Broadside.Layout.Flow.Hyphenation.Languages.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Broadside.Layout.Flow.Hyphenation.MaxConsecutiveLines.get -> int
+Broadside.Layout.Flow.Hyphenation.MinWordLength.get -> int
+Broadside.Layout.Flow.Hyphenation.WithHyphenator(string! language, Broadside.Layout.Flow.Hyphenator! hyphenator) -> Broadside.Layout.Flow.Hyphenation!
+Broadside.Layout.Flow.Hyphenation.WithHyphenator(string! language, System.Func<Broadside.Layout.Flow.Hyphenator!>! load) -> Broadside.Layout.Flow.Hyphenation!
+Broadside.Layout.Flow.Hyphenation.WithMaxConsecutiveLines(int lines) -> Broadside.Layout.Flow.Hyphenation!
+Broadside.Layout.Flow.Hyphenation.WithMinWordLength(int characters) -> Broadside.Layout.Flow.Hyphenation!
+Broadside.Layout.Flow.Hyphenator
+Broadside.Layout.Flow.Hyphenator.ExceptionCount.get -> int
+Broadside.Layout.Flow.Hyphenator.FindHyphenationPoints(System.ReadOnlySpan<char> word, System.Span<bool> points) -> void
+Broadside.Layout.Flow.Hyphenator.Language.get -> string!
+Broadside.Layout.Flow.Hyphenator.LeftMin.get -> int
+Broadside.Layout.Flow.Hyphenator.PatternCount.get -> int
+Broadside.Layout.Flow.Hyphenator.RightMin.get -> int
+Broadside.Layout.Flow.Hyphenator.Save(System.IO.Stream! stream) -> void
+Broadside.Layout.Flow.Hyphenator.WithLanguage(string! language) -> Broadside.Layout.Flow.Hyphenator!
+Broadside.Layout.Flow.Hyphenator.WithLeftMin(int characters) -> Broadside.Layout.Flow.Hyphenator!
+Broadside.Layout.Flow.Hyphenator.WithRightMin(int characters) -> Broadside.Layout.Flow.Hyphenator!
+Broadside.Layout.Flow.ParagraphElement.Hyphenate(bool enabled = true) -> Broadside.Layout.Flow.ParagraphElement
+Broadside.Layout.Flow.ParagraphStyle.Hyphenation.get -> Broadside.Layout.Flow.Hyphenation?
+Broadside.Layout.Flow.ParagraphStyle.WithHyphenation(Broadside.Layout.Flow.Hyphenation? hyphenation) -> Broadside.Layout.Flow.ParagraphStyle!
+Broadside.Layout.Flow.Style.Hyphenation.get -> Broadside.Layout.Flow.Hyphenation?
+Broadside.Layout.Flow.Style.Hyphenation.init -> void
+static Broadside.Layout.Flow.Hyphenation.None.get -> Broadside.Layout.Flow.Hyphenation!
+static Broadside.Layout.Flow.Hyphenator.FromPatterns(string! language, System.IO.TextReader! patterns, System.IO.TextReader? exceptions = null) -> Broadside.Layout.Flow.Hyphenator!
+static Broadside.Layout.Flow.Hyphenator.Open(System.IO.Stream! stream) -> Broadside.Layout.Flow.Hyphenator!
+static Broadside.Layout.Flow.Hyphenator.Open(System.ReadOnlySpan<byte> data) -> Broadside.Layout.Flow.Hyphenator!
 Broadside.Layout.Flow.QrErrorCorrection
 Broadside.Layout.Flow.QrErrorCorrection.High = 3 -> Broadside.Layout.Flow.QrErrorCorrection
 Broadside.Layout.Flow.QrErrorCorrection.Low = 0 -> Broadside.Layout.Flow.QrErrorCorrection
@@ -43,6 +75,7 @@ static Broadside.Layout.Flow.Barcode.Code39(string! data, bool checkDigit = fals
 static Broadside.Layout.Flow.Barcode.DataMatrix(string! data) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.Ean13(string! digits) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.Gs1128(string! data) -> Broadside.Layout.Flow.Barcode!
+static Broadside.Layout.Flow.Barcode.Pdf417(string! data, int errorCorrectionLevel = 2) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.QrCode(string! data) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.QrCode(string! data, Broadside.Layout.Flow.QrErrorCorrection level) -> Broadside.Layout.Flow.Barcode!
 static Broadside.Layout.Flow.Barcode.QrCode(System.ReadOnlySpan<byte> data) -> Broadside.Layout.Flow.Barcode!

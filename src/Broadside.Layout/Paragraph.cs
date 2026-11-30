@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using Broadside.Annotations;
+using Broadside.Diagnostics;
 using Broadside.Fonts;
 using Broadside.Graphics;
 using Broadside.Objects;
@@ -233,11 +234,12 @@ public sealed class Paragraph : FlowBlock
 
     internal override ContentWidths MeasureWidths(FlowServices services)
     {
-        var breaks = new List<BreakOpportunity>();
-        services.LineBreaker.FindBreaks(Text, breaks);
         byte[]? levels = ResolveLevels(services.Bidi);
         try
         {
+            var breaks = new List<BreakOpportunity>();
+            services.LineBreaker.FindBreaks(Text, breaks);
+            AddHyphenationPoints(breaks, levels, null);
             return MeasureWidths(services.Shaper, breaks, levels);
         }
         finally
@@ -259,7 +261,7 @@ public sealed class Paragraph : FlowBlock
         {
             // The pieces between break opportunities are unbreakable; the lines between mandatory breaks are the unwrapped widths.
             double indent = start == 0 ? Style.FirstLineIndent : 0;
-            bool hyphen = !opportunity.Mandatory && Text[opportunity.Position - 1] == SoftHyphen;
+            bool hyphen = ShowsHyphen(opportunity);
             min = Math.Max(min, indent + Measure(shaper, start, TrimEnd(Text, start, opportunity.Position), hyphen, levels));
             if (opportunity.Mandatory)
             {
@@ -283,11 +285,12 @@ public sealed class Paragraph : FlowBlock
         }
 
         FlowServices services = context.Services;
-        var breaks = new List<BreakOpportunity>();
-        services.LineBreaker.FindBreaks(Text, breaks);
         byte[]? levels = ResolveLevels(services.Bidi);
         try
         {
+            var breaks = new List<BreakOpportunity>();
+            services.LineBreaker.FindBreaks(Text, breaks);
+            AddHyphenationPoints(breaks, levels, context);
             LayOut(context, breaks, levels);
         }
         finally
@@ -333,6 +336,9 @@ public sealed class Paragraph : FlowBlock
         double strutLeading = (strutAdvance - (strutAscent - strutDescent)) / 2;
         var runs = new List<LineRun>();
         bool begun = false;
+        int maxHyphenated = style.Hyphenation?.MaxConsecutiveLines ?? int.MaxValue;
+        int hyphenated = 0;
+        int continuationEnd = -1;
 
         int start = 0;
         int next = 0;
@@ -351,8 +357,14 @@ public sealed class Paragraph : FlowBlock
             for (int candidate = next; candidate < breaks.Count; candidate++)
             {
                 BreakOpportunity opportunity = breaks[candidate];
+                if (opportunity.Hyphen && hyphenated >= maxHyphenated)
+                {
+                    // MaxConsecutiveLines: no further line in a row ends at an automatic point.
+                    continue;
+                }
+
                 int candidateEnd = TrimEnd(Text, start, opportunity.Position);
-                bool candidateHyphen = !opportunity.Mandatory && Text[opportunity.Position - 1] == SoftHyphen;
+                bool candidateHyphen = ShowsHyphen(opportunity);
                 double candidateWidth = Measure(services.Shaper, start, candidateEnd, candidateHyphen, levels);
                 bool fits = candidateWidth <= available + 1e-9;
                 if (!fits && chosen >= 0)
@@ -397,9 +409,13 @@ public sealed class Paragraph : FlowBlock
                 baseline = context.CursorY - above;
             }
 
+            // §14.9.4: a word broken at an automatic point reads back whole: its first part carries the word, the rest nothing.
+            bool automatic = hyphen && breaks[chosen].Hyphen && end == breaks[chosen].Position;
+            Replacement[]? replacements = Replacements(start, end, automatic, continuationEnd);
+
             // UAX #9 L2: visual order. Extraction reads content order, so a line whose runs moved carries its logical text (§14.9.4).
             string? logical = levels is not null && services.Bidi.ReorderLine(CollectionsMarshal.AsSpan(runs))
-                ? Shown(start, end, hyphen).Replace(ObjectReplacement.ToString(), string.Empty, StringComparison.Ordinal)
+                ? Replaced(start, end, hyphen, replacements).Replace(ObjectReplacement.ToString(), string.Empty, StringComparison.Ordinal)
                 : null;
             context.PlaceMarkers(baseline);
             if (!begun)
@@ -410,10 +426,12 @@ public sealed class Paragraph : FlowBlock
 
             if (context.Drawing)
             {
-                DrawLine(context, CollectionsMarshal.AsSpan(runs), context.Left + indent, available, baseline, isLast, hyphen ? end : -1, logical);
+                DrawLine(context, CollectionsMarshal.AsSpan(runs), context.Left + indent, available, baseline, isLast, hyphen ? end : -1, logical, replacements);
             }
 
             context.Advance(lineAdvance);
+            hyphenated = hyphen ? hyphenated + 1 : 0;
+            continuationEnd = automatic ? WordAround(end).End : -1;
 
             next = resume == breaks[chosen].Position ? chosen + 1 : chosen;
             start = resume;
@@ -527,8 +545,11 @@ public sealed class Paragraph : FlowBlock
         return (above, below);
     }
 
-    /// <summary>Draws one line; <paramref name="hyphenAt"/> is the line end when it breaks at a soft hyphen, otherwise -1.</summary>
-    private void DrawLine(FlowContext context, ReadOnlySpan<LineRun> runs, double left, double available, double baseline, bool isLast, int hyphenAt, string? logical)
+    /// <summary>
+    /// Draws one line; <paramref name="hyphenAt"/> is the line end when it breaks at a soft hyphen or hyphenation point, otherwise -1,
+    /// and <paramref name="replacements"/> the parts of words broken at hyphenation points, shown with their replacement text.
+    /// </summary>
+    private void DrawLine(FlowContext context, ReadOnlySpan<LineRun> runs, double left, double available, double baseline, bool isLast, int hyphenAt, string? logical, Replacement[]? replacements)
     {
         ParagraphStyle style = Style;
         double width = 0;
@@ -649,20 +670,20 @@ public sealed class Paragraph : FlowBlock
             }
 
             int runEnd = run.Start + run.Length;
-            ShapedRun shaped = context.Services.Shaper.Shape(Shown(run.Start, runEnd, runEnd == hyphenAt), runStyle, run.RightToLeft);
-            double[]? adjustments = shaped.Adjustments;
-            if (!runStyle.Font.AppliesWordSpacing && extra > 0)
-            {
-                adjustments ??= new double[shaped.Glyphs.Glyphs.Length];
-                AddSpaceAdjustments(shaped.Glyphs, adjustments, -extra * 1000 / runStyle.FontSize);
-            }
-
             if (!_plain)
             {
                 context.BeginPart(new FlowPart(PartType(context, element), element, element.Language));
             }
 
-            canvas.ShowText(shaped.Glyphs, adjustments);
+            if (logical is null && replacements is not null)
+            {
+                ShowReplaced(context, run, runStyle, runEnd == hyphenAt, extra, replacements);
+            }
+            else
+            {
+                ShowRun(context, run.Start, runEnd, runEnd == hyphenAt, runStyle, run.RightToLeft, extra);
+            }
+
             if (!_plain)
             {
                 context.EndPart();
@@ -696,6 +717,317 @@ public sealed class Paragraph : FlowBlock
         {
             Decorate(context, decorated, baseline);
         }
+    }
+
+    /// <summary>Shapes and shows the part of a run from <paramref name="start"/> to <paramref name="end"/>, its spaces widened by <paramref name="extra"/>.</summary>
+    private void ShowRun(FlowContext context, int start, int end, bool hyphen, TextStyle style, bool? rightToLeft, double extra)
+    {
+        ShapedRun shaped = context.Services.Shaper.Shape(Shown(start, end, hyphen), style, rightToLeft);
+        double[]? adjustments = shaped.Adjustments;
+        if (!style.Font.AppliesWordSpacing && extra > 0)
+        {
+            adjustments ??= new double[shaped.Glyphs.Glyphs.Length];
+            AddSpaceAdjustments(shaped.Glyphs, adjustments, -extra * 1000 / style.FontSize);
+        }
+
+        context.Canvas.ShowText(shaped.Glyphs, adjustments);
+    }
+
+    /// <summary>
+    /// Shows a run in parts at the edges of <paramref name="replacements"/>, each part inside one wrapped in a <c>Span</c>
+    /// marked-content sequence whose <c>ActualText</c> is the replacement (ISO 32000-2 §14.9.4).
+    /// </summary>
+    private void ShowReplaced(FlowContext context, LineRun run, TextStyle style, bool hyphen, double extra, Replacement[] replacements)
+    {
+        int end = run.Start + run.Length;
+        for (int from = run.Start; from < end;)
+        {
+            int to = end;
+            string? replacement = null;
+            foreach (Replacement candidate in replacements)
+            {
+                if (candidate.Start <= from && from < candidate.End)
+                {
+                    (to, replacement) = (Math.Min(candidate.End, end), candidate.Text);
+                    break;
+                }
+
+                if (candidate.Start > from && candidate.Start < to)
+                {
+                    to = candidate.Start;
+                }
+            }
+
+            if (replacement is not null)
+            {
+                context.Canvas.BeginMarkedContent("Span", new CosDictionary { [ActualTextKey] = TextString(replacement) });
+            }
+
+            ShowRun(context, from, to, hyphen && to == end, style, run.RightToLeft, extra);
+            if (replacement is not null)
+            {
+                context.Canvas.EndMarkedContent();
+            }
+
+            from = to;
+        }
+    }
+
+    /// <summary>
+    /// The replacement texts of a line from <paramref name="start"/> to <paramref name="end"/>: the rest of a word broken on the line
+    /// before (up to <paramref name="continuationEnd"/>) reads as nothing, and a word broken at the line's <paramref name="automatic"/>
+    /// hyphenation point reads as the whole word. Null when there are none.
+    /// </summary>
+    private Replacement[]? Replacements(int start, int end, bool automatic, int continuationEnd)
+    {
+        Replacement? lead = continuationEnd > start && start < end ? new Replacement(start, Math.Min(continuationEnd, end), string.Empty) : null;
+        Replacement? trail = null;
+        if (automatic)
+        {
+            (int wordStart, int wordEnd) = WordAround(end);
+            if (wordStart >= start && (lead is not { } first || wordStart >= first.End))
+            {
+                trail = new Replacement(wordStart, end, Text[wordStart..wordEnd]);
+            }
+        }
+
+        return (lead, trail) switch
+        {
+            (null, null) => null,
+            ({ } only, null) => [only],
+            (null, { } only) => [only],
+            ({ } first, { } second) => [first, second],
+        };
+    }
+
+    /// <summary>The text of a line as shown, with <paramref name="replacements"/> in place of the parts they cover and no hyphen where one ends the line.</summary>
+    private string Replaced(int start, int end, bool hyphen, Replacement[]? replacements)
+    {
+        if (replacements is null)
+        {
+            return Shown(start, end, hyphen);
+        }
+
+        var builder = new StringBuilder();
+        int from = start;
+        foreach (Replacement replacement in replacements)
+        {
+            builder.Append(Shown(from, replacement.Start, false)).Append(replacement.Text);
+            from = replacement.End;
+        }
+
+        return builder.Append(Shown(from, end, hyphen && from < end)).ToString();
+    }
+
+    /// <summary>The bounds of the run of letters and marks around <paramref name="position"/>: the word a hyphenation point is in.</summary>
+    private (int Start, int End) WordAround(int position)
+    {
+        int start = position;
+        while (start > 0 && IsWordCharacter(Text, start - 1))
+        {
+            start--;
+        }
+
+        int end = position;
+        while (end < Text.Length && IsWordCharacter(Text, end))
+        {
+            end++;
+        }
+
+        return (start, end);
+    }
+
+    /// <summary>Whether a line ending at <paramref name="opportunity"/> shows a hyphen: at a soft hyphen or an automatic hyphenation point.</summary>
+    private bool ShowsHyphen(BreakOpportunity opportunity) =>
+        !opportunity.Mandatory && (opportunity.Hyphen || Text[opportunity.Position - 1] == SoftHyphen);
+
+    /// <summary>
+    /// Adds the automatic hyphenation points of the paragraph's words to <paramref name="breaks"/> (<see cref="ParagraphStyle.Hyphenation"/>):
+    /// for each word of at least <see cref="Hyphenation.MinWordLength"/> letters and marks, inside one run, left to right, with no
+    /// break opportunity of its own, in a font that can show a hyphen, the points of the hyphenator for its language.
+    /// </summary>
+    private void AddHyphenationPoints(List<BreakOpportunity> breaks, byte[]? levels, FlowContext? context)
+    {
+        if (Style.Hyphenation is not { } hyphenation || hyphenation.Languages.Count == 0 || Text.Length == 0)
+        {
+            return;
+        }
+
+        string? inherited = Language ?? Style.HyphenationLanguage ?? context?.Language;
+        List<BreakOpportunity>? points = null;
+        int existing = 0;
+        bool looked = false;
+        string? lastLanguage = null;
+        Hyphenator? hyphenator = null;
+        int position = 0;
+        while (position < Text.Length)
+        {
+            while (position < Text.Length && IsWordSeparator(Text[position]))
+            {
+                position++;
+            }
+
+            int start = position;
+            while (position < Text.Length && !IsWordSeparator(Text[position]))
+            {
+                position++;
+            }
+
+            // The word without the brackets, quotes and punctuation around it; anything else in it (a hyphen, soft hyphen, apostrophe,
+            // digit, symbol) leaves it whole.
+            int end = position;
+            while (start < end && IsEnclosingPunctuation(Text[start]))
+            {
+                start++;
+            }
+
+            while (end > start && IsEnclosingPunctuation(Text[end - 1]))
+            {
+                end--;
+            }
+
+            if (end - start < hyphenation.MinWordLength || !AllWordCharacters(start, end))
+            {
+                continue;
+            }
+
+            int piece = PieceAt(start);
+            if (_starts[piece + 1] < end || _pieces[piece] is not TextRun run || _styles[piece] is not { } style || RightToLeft(levels, start, end))
+            {
+                continue;
+            }
+
+            while (existing < breaks.Count && breaks[existing].Position <= start)
+            {
+                existing++;
+            }
+
+            if (existing < breaks.Count && breaks[existing].Position < end)
+            {
+                // UAX #14 already breaks inside (ideographs): no points of a hyphenator.
+                continue;
+            }
+
+            string? language = run.Language ?? inherited;
+            if (!looked || !string.Equals(language, lastLanguage, StringComparison.OrdinalIgnoreCase))
+            {
+                (hyphenator, lastLanguage, looked) = (hyphenation.Find(language), language, true);
+            }
+
+            if (hyphenator is null)
+            {
+                continue;
+            }
+
+            if (!style.Font.CanEncode("-"))
+            {
+                context?.ReportOnce(
+                    LayoutDiagnostics.CharacterNotEncodable,
+                    $"The font {style.Font.Name} cannot encode the hyphen shown at a hyphenation point, so its words are not hyphenated.");
+                continue;
+            }
+
+            AddPoints(hyphenator, start, end, points ??= []);
+        }
+
+        if (points is null)
+        {
+            return;
+        }
+
+        // Merge by position: the points lie inside words, where the breaker found no opportunity.
+        var merged = new List<BreakOpportunity>(breaks.Count + points.Count);
+        int next = 0;
+        foreach (BreakOpportunity opportunity in breaks)
+        {
+            while (next < points.Count && points[next].Position < opportunity.Position)
+            {
+                merged.Add(points[next++]);
+            }
+
+            merged.Add(opportunity);
+        }
+
+        breaks.Clear();
+        breaks.AddRange(merged);
+    }
+
+    /// <summary>Adds the hyphenation points of the word from <paramref name="start"/> to <paramref name="end"/>.</summary>
+    private void AddPoints(Hyphenator hyphenator, int start, int end, List<BreakOpportunity> points)
+    {
+        const int stackWord = 128;
+        int length = end - start;
+        bool[]? rented = null;
+        Span<bool> flags = length <= stackWord ? stackalloc bool[stackWord] : (rented = ArrayPool<bool>.Shared.Rent(length));
+        try
+        {
+            hyphenator.FindHyphenationPoints(Text.AsSpan(start, length), flags);
+            for (int index = 1; index < length; index++)
+            {
+                if (flags[index])
+                {
+                    points.Add(new BreakOpportunity(start + index, Mandatory: false, Hyphen: true));
+                }
+            }
+        }
+        finally
+        {
+            if (rented is not null)
+            {
+                ArrayPool<bool>.Shared.Return(rented);
+            }
+        }
+    }
+
+    private bool AllWordCharacters(int start, int end)
+    {
+        for (int index = start; index < end; index++)
+        {
+            if (!IsWordCharacter(Text, index))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Whether any of the text from <paramref name="start"/> to <paramref name="end"/> is at an odd (right-to-left) bidi level: never hyphenated.</summary>
+    private static bool RightToLeft(byte[]? levels, int start, int end)
+    {
+        if (levels is null)
+        {
+            return false;
+        }
+
+        for (int index = start; index < end; index++)
+        {
+            if ((levels[index] & 1) != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>What separates words for hyphenation: whitespace, and the object replacement character standing for an image.</summary>
+    private static bool IsWordSeparator(char character) => char.IsWhiteSpace(character) || character == ObjectReplacement;
+
+    /// <summary>Punctuation that may surround a hyphenated word: brackets, quotes and other punctuation (Ps, Pe, Pi, Pf, Po), not dashes.</summary>
+    private static bool IsEnclosingPunctuation(char character) => CharUnicodeInfo.GetUnicodeCategory(character) is
+        UnicodeCategory.OpenPunctuation or UnicodeCategory.ClosePunctuation or UnicodeCategory.InitialQuotePunctuation
+        or UnicodeCategory.FinalQuotePunctuation or UnicodeCategory.OtherPunctuation;
+
+    /// <summary>A letter or mark (general categories L and M), the second half of a surrogate pair judged with its first.</summary>
+    private static bool IsWordCharacter(string text, int index)
+    {
+        if (char.IsLowSurrogate(text[index]) && index > 0 && char.IsHighSurrogate(text[index - 1]))
+        {
+            index--;
+        }
+
+        return CharUnicodeInfo.GetUnicodeCategory(text, index) <= UnicodeCategory.EnclosingMark;
     }
 
     /// <summary>Draws the underlines and strike-throughs of a line and adds the link annotations over its linked runs.</summary>
@@ -950,6 +1282,9 @@ public sealed class Paragraph : FlowBlock
 
         return fitting;
     }
+
+    /// <summary>A part of a line, <see cref="Start"/> to <see cref="End"/>, that reads back as <see cref="Text"/> (ISO 32000-2 §14.9.4).</summary>
+    private readonly record struct Replacement(int Start, int End, string Text);
 
     /// <summary>A text string (ISO 32000-2 §7.9.2.2): PDFDocEncoding when ASCII, else UTF-16BE with its byte order mark.</summary>
     private static CosString TextString(string text) =>

@@ -106,6 +106,16 @@ public static class ColorDiagnostics
     public static DiagnosticCode ColorComponentLimitExceeded { get; } = new(nameof(ColorComponentLimitExceeded), DiagnosticArea.Color, DiagnosticSeverity.Information, "ISO 32000-2 §8.6.8 Table 73",
         "A DeviceN color space has more colorants than the supported limit. This is recorded only; colors set in it are painted through its alternate color space.");
 
+    /// <summary>Gets the <c>ColorConversionImageKept</c> code.</summary>
+    /// <remarks>ISO 32000-2 §8.9.5</remarks>
+    public static DiagnosticCode ColorConversionImageKept { get; } = new(nameof(ColorConversionImageKept), DiagnosticArea.Color, DiagnosticSeverity.Warning, "ISO 32000-2 §8.9.5",
+        "PdfDocument.ConvertColors left an image in its own color space: its samples cannot be decoded, or it has a color key mask or soft mask in its data (SMaskInData), which hold values of the old space. The image is kept as it was.");
+
+    /// <summary>Gets the <c>ColorConversionSpotKept</c> code.</summary>
+    /// <remarks>ISO 32000-2 §8.6.6.4, §8.6.6.5</remarks>
+    public static DiagnosticCode ColorConversionSpotKept { get; } = new(nameof(ColorConversionSpotKept), DiagnosticArea.Color, DiagnosticSeverity.Warning, "ISO 32000-2 §8.6.6.4, §8.6.6.5",
+        "PdfDocument.ConvertColors kept a Separation or DeviceN color space, so its colorants still print on their own plates. Pass PdfColorConversionOptions.WithConvertSpotColors(true) to convert them through their alternate space. A Separation of the colorant None, which paints nothing, is always kept.");
+
     /// <summary>Gets every code of this area, in declaration order.</summary>
     internal static DiagnosticCode[] Codes { get; } =
     [
@@ -129,5 +139,7 @@ public static class ColorDiagnostics
         ContentColorOperatorIgnored,
         ContentPatternMissing,
         ColorComponentLimitExceeded,
+        ColorConversionImageKept,
+        ColorConversionSpotKept,
     ];
 }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Broadside.Annotations;
+using Broadside.Content;
 using Broadside.Graphics;
 using Broadside.Objects;
 
@@ -13,9 +14,10 @@ namespace Broadside.Sanitizing;
 /// </summary>
 /// <remarks>
 /// ISO 32000-2 §12.6 (actions), §7.7.4 (name dictionary), §12.7.3 (XFA), §7.11.4 and §14.13 (embedded and associated files), §14.3
-/// and §14.5 (metadata, page-piece dictionaries), §12.3.4 (thumbnails), §8.11 (optional content), §9.3.6 (rendering mode 3). The
-/// actions are pruned by <see cref="ActionPruner"/>, which <see cref="Writing.PdfAConverter"/> shares; removals go through the
-/// owners the live views use (<see cref="PdfDocument.RemoveEmbeddedFile"/>, <see cref="PdfPage.RemoveAnnotation"/>).
+/// and §14.5 (metadata, page-piece dictionaries), §12.3.4 (thumbnails), §8.11 (optional content, also in tiling patterns §8.7.3,
+/// Type 3 glyphs §9.6.4 and alternate images §8.9.5.4), §9.3.6 (rendering mode 3). The actions are pruned by
+/// <see cref="ActionPruner"/>, which <see cref="Writing.PdfAConverter"/> shares; removals go through the owners the live views use
+/// (<see cref="PdfDocument.RemoveEmbeddedFile"/>, <see cref="PdfPage.RemoveAnnotation"/>).
 /// </remarks>
 internal sealed class DocumentSanitizer
 {
@@ -54,6 +56,12 @@ internal sealed class DocumentSanitizer
     private static readonly CosName RF = new("RF");
     private static readonly CosName S = new("S");
     private static readonly CosName AS = new("AS");
+    private static readonly CosName Alternates = new("Alternates");
+    private static readonly CosName CharProcs = new("CharProcs");
+    private static readonly CosName FontKey = new("Font");
+    private static readonly CosName PatternKey = new("Pattern");
+    private static readonly CosName PatternType = new("PatternType");
+    private static readonly CosName ResourcesKey = new("Resources");
     private static readonly CosName Subtype = new("Subtype");
     private static readonly CosName Thumb = new("Thumb");
     private static readonly CosName Title = new("Title");
@@ -338,6 +346,13 @@ internal sealed class DocumentSanitizer
         {
             _ = _pruner.PruneAdditionalActions(dictionary, AA);
         }
+
+        if (!(dictionary.ContainsKey(Title) && dictionary.ContainsKey(Parent)))
+        {
+            // Any other dictionary's Next that holds an action heads a sequence (§12.6.2), whatever the dictionary is: a damaged file can
+            // leave one where no action entry names it, such as a typeless A below a kept action. An outline item's Next is its sibling.
+            _ = _pruner.PruneNext(dictionary);
+        }
     }
 
     /// <summary>
@@ -473,10 +488,18 @@ internal sealed class DocumentSanitizer
     }
 
     /// <summary>
-    /// The content pass: each page, then each form XObject they use and each annotation appearance, rewritten once by
-    /// <see cref="SanitizeContentEditor"/>; then the resources the runs used lose the XObjects and property lists only hidden content
-    /// named, and with <see cref="PdfSanitizeOptionalContent.FlattenVisible"/> every <c>OC</c> entry and property list of a group.
+    /// The content pass: each page, then each form XObject, tiling pattern and Type 3 font they use and each annotation appearance,
+    /// rewritten once by <see cref="SanitizeContentEditor"/>; then the resources the runs used lose the XObjects and property lists
+    /// only hidden content named, and with <see cref="PdfSanitizeOptionalContent.FlattenVisible"/> every <c>OC</c> entry and
+    /// property list of a group.
     /// </summary>
+    /// <remarks>
+    /// A tiling pattern's cell (§8.7.3.1) and a Type 3 font's glyph descriptions (§9.6.4, Table 110 <c>CharProcs</c>) are rewritten in
+    /// place, in runs of their own with names resolving in their <c>Resources</c>, or, without them, in the resources that name the
+    /// pattern or font. Such a pattern or font named from resources that resolve its names differently is rewritten again for them
+    /// from its original content; when the result differs, those resources get a copy that holds it (<see cref="NestedContent"/>),
+    /// so content that shares the pattern or font elsewhere is not changed.
+    /// </remarks>
     private void SanitizeContent()
     {
         PdfOptionalContentProperties? properties = _options.OptionalContent == PdfSanitizeOptionalContent.Keep ? null : _document.OptionalContent;
@@ -490,6 +513,7 @@ internal sealed class DocumentSanitizer
         var seenResources = new HashSet<CosDictionary>(ReferenceEqualityComparer.Instance);
         var forms = new Queue<CosObject>();
         var seenForms = new HashSet<CosStream>(ReferenceEqualityComparer.Instance);
+        var nested = new NestedContent(this, editor);
 
         void Collect(CosDictionary? dictionary)
         {
@@ -499,16 +523,36 @@ internal sealed class DocumentSanitizer
             }
 
             resources.Add(dictionary);
-            if (Dictionary(dictionary, XObject) is not { } xobjects)
+            if (Dictionary(dictionary, XObject) is { } xobjects)
             {
-                return;
+                foreach (CosObject value in xobjects.Values)
+                {
+                    if (Resolve(value) is CosStream stream && NameOf(stream.Dictionary, Subtype) == "Form" && !editor.IsHidden(stream) && seenForms.Add(stream))
+                    {
+                        forms.Enqueue(value);
+                    }
+                }
             }
 
-            foreach (CosObject value in xobjects.Values)
+            if (Dictionary(dictionary, PatternKey) is { } patterns)
             {
-                if (Resolve(value) is CosStream stream && NameOf(stream.Dictionary, Subtype) == "Form" && !editor.IsHidden(stream) && seenForms.Add(stream))
+                foreach ((CosName name, CosObject value) in patterns.ToArray())
                 {
-                    forms.Enqueue(value);
+                    if (Resolve(value) is CosStream stream && Resolve(stream.Dictionary.GetValueOrDefault(PatternType)) is CosInteger { Value: 1 })
+                    {
+                        nested.Enqueue(stream, dictionary, PatternKey, name);
+                    }
+                }
+            }
+
+            if (Dictionary(dictionary, FontKey) is { } fonts)
+            {
+                foreach ((CosName name, CosObject value) in fonts.ToArray())
+                {
+                    if (Resolve(value) is CosDictionary font && NameOf(font, Subtype) == "Type3")
+                    {
+                        nested.Enqueue(font, dictionary, FontKey, name);
+                    }
                 }
             }
         }
@@ -549,12 +593,19 @@ internal sealed class DocumentSanitizer
             }
         }
 
-        while (forms.Count > 0)
+        while (forms.Count > 0 || nested.Count > 0)
         {
-            if (PdfFormXObject.Create(_document, forms.Dequeue()) is { } form)
+            if (forms.Count > 0)
             {
-                _ = form.RewriteContent(editor);
-                Collect(form.Resources);
+                if (PdfFormXObject.Create(_document, forms.Dequeue()) is { } form)
+                {
+                    _ = form.RewriteContent(editor);
+                    Collect(form.Resources);
+                }
+            }
+            else
+            {
+                Collect(nested.RewriteNext());
             }
         }
 
@@ -564,6 +615,162 @@ internal sealed class DocumentSanitizer
         if (properties is not null)
         {
             CleanResources(resources, editor, properties);
+        }
+    }
+
+    /// <summary>
+    /// The tiling patterns and Type 3 fonts of the content pass (issue #750). Each owner (a pattern's stream, a font dictionary) is
+    /// reached from a resource dictionary under a name; its content streams (the cell, the <c>CharProcs</c>) are rewritten in place
+    /// the first time, with names resolving in the owner's <c>Resources</c>, or else in the resources that named it. Reached again
+    /// from resources that resolve its names differently (it has no <c>Resources</c>, or shares a stream with an owner that resolved
+    /// elsewhere), each stream is rewritten again from its original content; when a result differs from the one stored, those
+    /// resources get a copy of the owner that holds the results, under a copy of their <c>Pattern</c> or <c>Font</c> dictionary, so
+    /// the other content that shares either still shows what it showed.
+    /// </summary>
+    private sealed class NestedContent(DocumentSanitizer sanitizer, SanitizeContentEditor editor)
+    {
+        private readonly Queue<(CosObject Owner, CosDictionary Context, CosName Category, CosName Name)> _pending = new();
+        private readonly Dictionary<(CosObject Owner, CosDictionary Resources), CosObject?> _done = [];
+        private readonly Dictionary<CosStream, (CosDictionary Resources, byte[] Original, byte[]? Result)> _streams = new(ReferenceEqualityComparer.Instance);
+
+        public int Count => _pending.Count;
+
+        private PdfDocument Document => sanitizer._document;
+
+        /// <summary>Queues a pattern's stream or a Type 3 font's dictionary that <paramref name="context"/> names <paramref name="name"/> in its <paramref name="category"/> dictionary.</summary>
+        public void Enqueue(CosObject owner, CosDictionary context, CosName category, CosName name) => _pending.Enqueue((owner, context, category, name));
+
+        /// <summary>Rewrites the next pattern or font for the resources that named it; returns the owner's own resources, to be collected.</summary>
+        public CosDictionary? RewriteNext()
+        {
+            (CosObject owner, CosDictionary context, CosName category, CosName name) = _pending.Dequeue();
+            bool isFont = owner is not CosStream;
+            CosDictionary ownerDictionary = owner as CosDictionary ?? ((CosStream)owner).Dictionary;
+            CosDictionary? own = Document.Resolve(ownerDictionary.GetValueOrDefault(ResourcesKey)) as CosDictionary;
+            CosDictionary resources = own ?? context;
+            if (_done.TryGetValue((owner, resources), out CosObject? replacement))
+            {
+                if (replacement is not null)
+                {
+                    Replace(context, category, name, replacement);
+                }
+
+                return null;
+            }
+
+            List<(CosStream Stream, CosObject Value)> streams = Streams(owner);
+            ContentRunKind kind = isFont ? ContentRunKind.Type3Glyph : ContentRunKind.Pattern;
+            Dictionary<CosStream, byte[]>? differing = null;
+            foreach ((CosStream stream, CosObject value) in streams)
+            {
+                if (!_streams.TryGetValue(stream, out (CosDictionary Resources, byte[] Original, byte[]? Result) done))
+                {
+                    byte[] original = Document.ContentResources.GetContent(stream).ToArray();
+                    byte[]? result = ContentRewriting.Rewrite(original, stream, value as CosReference, resources, kind, Document, editor, ContentInterpreter.DefaultOptions);
+                    if (result is not null)
+                    {
+                        ContentRewriting.StoreUnfiltered(stream, result);
+                    }
+
+                    _streams[stream] = (resources, original, result);
+                }
+                else if (!ReferenceEquals(done.Resources, resources))
+                {
+                    byte[] again = ContentRewriting.Rewrite(done.Original, stream, value as CosReference, resources, kind, Document, editor, ContentInterpreter.DefaultOptions)
+                        ?? done.Original;
+                    if (!again.AsSpan().SequenceEqual(done.Result ?? done.Original))
+                    {
+                        (differing ??= new(ReferenceEqualityComparer.Instance))[stream] = again;
+                    }
+                }
+            }
+
+            replacement = differing is null ? null : Copy(owner, differing);
+            _done[(owner, resources)] = replacement;
+            if (replacement is not null)
+            {
+                Replace(context, category, name, replacement);
+            }
+
+            return own;
+        }
+
+        /// <summary>The content streams of an owner: a pattern's own stream, or a Type 3 font's <c>CharProcs</c> streams, once each.</summary>
+        private List<(CosStream Stream, CosObject Value)> Streams(CosObject owner)
+        {
+            var streams = new List<(CosStream, CosObject)>();
+            if (owner is CosStream pattern)
+            {
+                streams.Add((pattern, pattern));
+            }
+            else if (Document.Resolve(((CosDictionary)owner).GetValueOrDefault(CharProcs)) is CosDictionary procedures)
+            {
+                var seen = new HashSet<CosStream>(ReferenceEqualityComparer.Instance);
+                foreach (CosObject value in procedures.Values)
+                {
+                    if (Document.Resolve(value) is CosStream stream && seen.Add(stream))
+                    {
+                        streams.Add((stream, value));
+                    }
+                }
+            }
+
+            return streams;
+        }
+
+        /// <summary>A copy of an owner with the differing streams' results: a new pattern stream, or a font whose <c>CharProcs</c> names new streams for them.</summary>
+        private CosReference Copy(CosObject owner, Dictionary<CosStream, byte[]> differing)
+        {
+            if (owner is CosStream pattern)
+            {
+                return Document.AddObject(CopyStream(pattern, differing[pattern]));
+            }
+
+            CosDictionary font = Shallow((CosDictionary)owner);
+            var procedures = Shallow((CosDictionary)Document.Resolve(font.GetValueOrDefault(CharProcs)));
+            var copies = new Dictionary<CosStream, CosReference>(ReferenceEqualityComparer.Instance);
+            foreach ((CosName glyph, CosObject value) in procedures.ToArray())
+            {
+                if (Document.Resolve(value) is CosStream stream && differing.TryGetValue(stream, out byte[]? data))
+                {
+                    if (!copies.TryGetValue(stream, out CosReference? copy))
+                    {
+                        copy = Document.AddObject(CopyStream(stream, data));
+                        copies[stream] = copy;
+                    }
+
+                    procedures[glyph] = copy;
+                }
+            }
+
+            font[CharProcs] = procedures;
+            return Document.AddObject(font);
+        }
+
+        private static CosStream CopyStream(CosStream stream, byte[] data)
+        {
+            var copy = new CosStream(Shallow(stream.Dictionary), ReadOnlyMemory<byte>.Empty);
+            ContentRewriting.StoreUnfiltered(copy, data);
+            return copy;
+        }
+
+        /// <summary>Points <paramref name="name"/> of the resources' category dictionary at <paramref name="replacement"/>, in a copy of that dictionary.</summary>
+        private void Replace(CosDictionary context, CosName category, CosName name, CosObject replacement)
+        {
+            CosDictionary entries = Shallow(sanitizer.Dictionary(context, category) ?? new CosDictionary());
+            entries[name] = replacement;
+            context[category] = entries;
+        }
+
+        private static CosDictionary Shallow(CosDictionary dictionary)
+        {
+            var copy = new CosDictionary();
+            foreach ((CosName key, CosObject value) in dictionary)
+            {
+                copy[key] = value;
+            }
+
+            return copy;
         }
     }
 
@@ -592,9 +799,23 @@ internal sealed class DocumentSanitizer
                         xobjects.Remove(name);
                         Count("hidden XObjects (optional content)");
                     }
-                    else if (flatten)
+                    else if (editor.ShownAlternate(stream) is { } alternate)
                     {
-                        stream.Dictionary.Remove(OC);
+                        // §8.9.5.4 c: the base image is hidden and this alternate is what shows; the name now paints it directly.
+                        xobjects[name] = alternate;
+                        Count("hidden images replaced by their alternates (optional content)");
+                        if (flatten && Resolve(alternate) is CosStream shown)
+                        {
+                            shown.Dictionary.Remove(OC);
+                        }
+                    }
+                    else
+                    {
+                        RemoveHiddenAlternates(stream, properties, state, flatten);
+                        if (flatten)
+                        {
+                            stream.Dictionary.Remove(OC);
+                        }
                     }
                 }
             }
@@ -614,6 +835,42 @@ internal sealed class DocumentSanitizer
                     }
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Removes from a shown image's <c>Alternates</c> (§8.9.5.4, Table 89) the alternates whose own <c>OC</c> is off, and the entry
+    /// when none is left; with flattening, the remaining alternates lose their <c>OC</c>. A hidden alternate shows on no screen;
+    /// one marked <c>DefaultForPrinting</c> made the base image print as nothing (rule d), and without it the base image prints.
+    /// </summary>
+    private void RemoveHiddenAlternates(CosStream stream, PdfOptionalContentProperties properties, PdfOptionalContentState state, bool flatten)
+    {
+        if (Resolve(stream.Dictionary.GetValueOrDefault(Alternates)) is not CosArray alternates)
+        {
+            return;
+        }
+
+        for (int index = alternates.Count - 1; index >= 0; index--)
+        {
+            if (Resolve(alternates[index]) is not CosDictionary alternate || !alternate.TryGetValue(OC, out CosObject? group))
+            {
+                continue;
+            }
+
+            if (!properties.IsVisible(group, state))
+            {
+                alternates.RemoveAt(index);
+                Count("hidden alternate images (optional content)");
+            }
+            else if (flatten)
+            {
+                alternate.Remove(OC);
+            }
+        }
+
+        if (alternates.Count == 0)
+        {
+            stream.Dictionary.Remove(Alternates);
         }
     }
 

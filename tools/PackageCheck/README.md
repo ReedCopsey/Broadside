@@ -39,8 +39,8 @@ this tool: it runs inside `dotnet pack` and fails the pack on a breaking change 
 ## The policy
 
 A package without an entry under `packages` gets `default`: Microsoft packages with no native component only (the `microsoft-managed`
-set) and an MIT licence. That is the rule for the core, `Broadside.Rendering`, `Broadside.Layout` and both font packages, and for any
-package added later, which therefore needs no policy change unless it is a backend or carries third-party files. A backend may add its
+set) and an MIT licence. That is the rule for the core and `Broadside.Rendering`, and for any
+package added later, which therefore needs no policy change unless it is a backend or carries third-party files. `Broadside.Layout` lists its ZXing notice and license (the PDF417 codeword patterns, issue #730), and the font packages theirs. A backend may add its
 platform library (`Broadside.Rendering.Skia`: SkiaSharp; the other backends reach theirs through the SDK or a workload, not a package).
 A viewer shell may add its UI framework (and the Microsoft packages that framework pins). Adding a package to an allowlist is a review decision: the
 core's list changes only with the rule that it depends on nothing but Microsoft-shipped packages without native code.

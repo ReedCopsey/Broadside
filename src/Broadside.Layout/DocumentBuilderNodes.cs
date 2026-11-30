@@ -27,6 +27,9 @@ internal sealed class BuildContext(PdfDocument document, bool appending)
 
     public string? Language { get; set; }
 
+    /// <summary>The automatic hyphenation of the document's paragraphs (<see cref="DocumentBuilder.WithHyphenation"/>), or null for none.</summary>
+    public Hyphenation? Hyphenation { get; set; }
+
     public bool Tagging { get; set; } = true;
 
     /// <summary>The deepest heading level the outline lists; 0 for no outline.</summary>

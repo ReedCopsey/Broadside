@@ -10,6 +10,7 @@
       "src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj",
       "src/Broadside.Fonts.Cmaps/Broadside.Fonts.Cmaps.csproj",
       "src/Broadside.Layout/Broadside.Layout.csproj",
+      "src/Broadside.Layout.Hyphenation/Broadside.Layout.Hyphenation.csproj",
       "src/Broadside.Viewer/Broadside.Viewer.csproj",
       "src/Broadside.Viewer.Avalonia/Broadside.Viewer.Avalonia.csproj",
       "src/Broadside.Viewer.Blazor/Broadside.Viewer.Blazor.csproj",
@@ -62,6 +63,7 @@
       "tests/RenderDiff.Tests/RenderDiff.Tests.csproj",
       "tests/BenchGate.Tests/BenchGate.Tests.csproj",
       "tools/ReleaseNotes/ReleaseNotes.csproj",
+      "tools/HyphenationCompiler/HyphenationCompiler.csproj",
       "tests/ReleaseNotes.Tests/ReleaseNotes.Tests.csproj",
       "tests/PackageCheck.Tests/PackageCheck.Tests.csproj"
     ]

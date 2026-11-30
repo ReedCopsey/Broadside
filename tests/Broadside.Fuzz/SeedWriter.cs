@@ -108,7 +108,7 @@ internal static class SeedWriter
         {
             "jpeg-reader" or "filter-dct" => Path.Combine(CorpusLocator.RepositoryRoot, "tests", "Broadside.Tests", "Filters", "Dct"),
             "png-reader" => Path.Combine(CorpusLocator.RepositoryRoot, "tests", "Broadside.Tests", "Graphics", "Png"),
-            "tiff" or "gif" or "bmp" => Path.Combine(CorpusLocator.RepositoryRoot, "tests", "Broadside.Tests", "Images", "Import"),
+            "tiff" or "gif" or "bmp" or "webp" => Path.Combine(CorpusLocator.RepositoryRoot, "tests", "Broadside.Tests", "Images", "Import"),
             _ => null,
         };
         if (images is not null && Directory.Exists(images))
@@ -119,6 +119,7 @@ internal static class SeedWriter
                 "tiff" => "*.tif",
                 "gif" => "*.gif",
                 "bmp" => "*.bmp",
+                "webp" => "*.webp",
                 _ => "*.jpg",
             };
             files.AddRange(Directory.EnumerateFiles(images, pattern, SearchOption.AllDirectories).Order(StringComparer.Ordinal));

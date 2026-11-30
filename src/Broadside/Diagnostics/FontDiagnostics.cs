@@ -71,6 +71,11 @@ public static class FontDiagnostics
     public static DiagnosticCode FontSubstituteUnreadable { get; } = new(nameof(FontSubstituteUnreadable), DiagnosticArea.Font, DiagnosticSeverity.Information, "ISO 32000-2 §9.6.2.2, §9.8.1, §9.8.2",
         "A substitute font program was found for a non-embedded font but cannot be read by the available font program parsers. The glyphs of that font are not drawn.");
 
+    /// <summary>Gets the <c>FontNotEmbeddable</c> code.</summary>
+    /// <remarks>ISO 32000-2 §9.9.1, §9.9.2</remarks>
+    public static DiagnosticCode FontNotEmbeddable { get; } = new(nameof(FontNotEmbeddable), DiagnosticArea.Font, DiagnosticSeverity.Warning, "ISO 32000-2 §9.9.1, §9.9.2",
+        "PdfDocument.EmbedFonts could not embed a font: no resolver supplied a program, the program is a Type 1 program, its fsType restricts embedding, or it lacks a glyph or width the text needs. The font stays unembedded; strict mode throws and leaves the document unchanged.");
+
     /// <summary>Gets the <c>FontTypeInvalid</c> code.</summary>
     /// <remarks>ISO 32000-2 §9.5, §9.6, §9.8</remarks>
     public static DiagnosticCode FontTypeInvalid { get; } = new(nameof(FontTypeInvalid), DiagnosticArea.Font, DiagnosticSeverity.Warning, "ISO 32000-2 §9.5, §9.6, §9.8",
@@ -197,6 +202,7 @@ public static class FontDiagnostics
         FontSubstituted,
         FontProgramNotFound,
         FontSubstituteUnreadable,
+        FontNotEmbeddable,
         FontTypeInvalid,
         FontSubtypeInvalid,
         FontBaseFontMissing,

@@ -11,7 +11,7 @@ using Broadside.Writing;
 
 namespace Broadside;
 
-/// <summary>Importing images (issue #642): TIFF, GIF and BMP files, and any of the supported formats by their signature.</summary>
+/// <summary>Importing images (issues #642 and #751): TIFF, GIF, BMP and WebP files, and any of the supported formats by their signature.</summary>
 public sealed partial class PdfDocument
 {
     private static readonly CosName CcittK = new("K");
@@ -99,7 +99,7 @@ public sealed partial class PdfDocument
     /// at its own size: LZW-decoded (Appendix F), interlaced rows put back in order (Appendix E), the local color table or else the
     /// global one as the <c>Indexed</c> lookup, the indices at 1, 2, 4 or 8 bits as the table needs, written as <c>FlateDecode</c>
     /// data with the PNG predictors. The Graphic Control Extension's transparent index becomes a color key mask
-    /// (<c>Mask [i i]</c>, PDF 1.3). Later frames of an animation are ignored. Image data that ends early keeps the pixels decoded
+    /// (<c>Mask [i i]</c>, PDF 1.3). Later frames of an animation are ignored (<see cref="CreateImagesFromGif"/> composites them). Image data that ends early keeps the pixels decoded
     /// (the rest are index 0), recorded as an <see cref="ImageDiagnostics.ImageImportRepaired"/> diagnostic. A mutation.
     /// </remarks>
     public PdfImage CreateImageFromGif(ReadOnlySpan<byte> gif)
@@ -124,6 +124,172 @@ public sealed partial class PdfDocument
         {
             return WriteImported(image, key);
         }
+    }
+
+    /// <summary>Creates one image XObject per frame of a GIF file, each composited as the animation shows it, or returns the ones this document already has.</summary>
+    /// <param name="gif">The GIF file (GIF87a or GIF89a).</param>
+    /// <returns>
+    /// The frames in file order. A file of one image that covers its logical screen gives the image <see cref="CreateImageFromGif"/>
+    /// makes; otherwise every frame is the logical screen's size, 8-bit <c>DeviceRGB</c> with a soft mask where it is transparent.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="gif"/> is not a GIF file, has no image, its first image is malformed, or its logical screen or an image has more
+    /// pixels than <see cref="PdfOptions.MaxImagePixels"/>.
+    /// </exception>
+    /// <remarks>
+    /// ISO 32000-2 §8.9.5 and §11.6.5.2 (soft masks, PDF 1.4); GIF89a §20 to §23 (CompuServe, 1990). Each image is drawn on a canvas of
+    /// the logical screen's size, transparent at the start, at its position and without its transparent index; before the next
+    /// image, its Graphic Control Extension's disposal method is applied: 0 and 1 keep it, 2 restores its rectangle to the background
+    /// (transparent, as browsers show it), 3 restores the canvas as it was before the image. Each frame is written as
+    /// <c>FlateDecode</c> data with the PNG predictors. Data that ends early in a frame keeps what decoded; a damaged frame after the
+    /// first ends the animation there; both are recorded as <see cref="ImageDiagnostics.ImageImportRepaired"/> diagnostics. Delays
+    /// and the loop count are not kept. A mutation.
+    /// </remarks>
+    public IReadOnlyList<PdfImage> CreateImagesFromGif(ReadOnlySpan<byte> gif)
+    {
+        int count;
+        bool covers;
+        try
+        {
+            (count, covers) = GifReader.Scan(gif);
+        }
+        catch (InvalidDataException e)
+        {
+            throw new ArgumentException(e.Message, nameof(gif), e);
+        }
+
+        if (count == 1 && covers)
+        {
+            return [CreateImageFromGif(gif)];
+        }
+
+        string hash = Hash(gif);
+        if (Cached("GIF", hash, count) is { } cached)
+        {
+            return cached;
+        }
+
+        var images = new List<PdfImage>(count);
+        var repairs = new List<string>();
+        try
+        {
+            GifReader.ReadFrames(gif, Streams.MaxImagePixels, repairs, image =>
+            {
+                using (image)
+                {
+                    images.Add(WriteImported(image, FrameKey("GIF", hash, images.Count)));
+                }
+            });
+        }
+        catch (InvalidDataException e)
+        {
+            throw new ArgumentException(e.Message, nameof(gif), e);
+        }
+
+        foreach (string repair in repairs)
+        {
+            _diagnostics.Report(ImageDiagnostics.ImageImportRepaired, DiagnosticSeverity.Warning, repair);
+        }
+
+        return images;
+    }
+
+    /// <summary>Creates an image XObject from a WebP file (its image, or the first frame of an animation), or returns the one this document already has for it.</summary>
+    /// <param name="webp">The WebP file: lossy (VP8), lossless (VP8L) or extended, still or animated.</param>
+    /// <returns>The image: 8-bit <c>DeviceRGB</c>, or <c>ICCBased</c> from an embedded profile, with a soft mask for its alpha.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="webp"/> is not a WebP file, is malformed (a chunk past the end, a bitstream that is not a key frame or not
+    /// VP8L version 0, a damaged prefix code, an image smaller than its canvas), or has more pixels than
+    /// <see cref="PdfOptions.MaxImagePixels"/>.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// ISO 32000-2 §8.9.5, §8.6.5.5 (ICCBased) and §11.6.5.2 (soft masks, PDF 1.4); RFC 9649 (WebP) and RFC 6386 (VP8). The decoder is
+    /// managed: lossy images are VP8 key frames (boolean entropy decoding, intra prediction, the inverse DCT and WHT, the normal or
+    /// simple loop filter), converted from Y'CbCr 4:2:0 to RGB with bilinear chroma upsampling as libwebp's <c>dwebp</c> does;
+    /// lossless images decode the VP8L transforms, prefix codes, backward references and color cache exactly. Alpha (the
+    /// <c>ALPH</c> chunk, raw or lossless, with its filtering undone, or the VP8L alpha) becomes a soft mask unless every pixel is
+    /// opaque. The pixels are written as <c>FlateDecode</c> data with the PNG predictors.
+    /// </para>
+    /// <para>
+    /// The first frame of an animation is composited on the canvas as <see cref="CreateImagesFromWebP"/> composites it. A frame that
+    /// ends early decodes the rest as zeros and is recorded as an <see cref="ImageDiagnostics.ImageImportRepaired"/> diagnostic.
+    /// Metadata (EXIF, XMP) is not kept. A mutation.
+    /// </para>
+    /// </remarks>
+    public PdfImage CreateImageFromWebP(ReadOnlySpan<byte> webp)
+    {
+        string hash = Hash(webp);
+        string key = FrameKey("WEBP", hash, 0);
+        if (Drawing.TryGet(key, out CosReference known))
+        {
+            return GetImage(known)!;
+        }
+
+        PdfImage? first = null;
+        try
+        {
+            WebPReader.ReadFrames(webp, Streams.MaxImagePixels, 1, image =>
+            {
+                using (image)
+                {
+                    first = WriteImported(image, key);
+                }
+            });
+        }
+        catch (InvalidDataException e)
+        {
+            throw new ArgumentException(e.Message, nameof(webp), e);
+        }
+
+        return first!;
+    }
+
+    /// <summary>Creates one image XObject per frame of a WebP file, each composited as the animation shows it, or returns the ones this document already has.</summary>
+    /// <param name="webp">The WebP file, as for <see cref="CreateImageFromWebP"/>.</param>
+    /// <returns>The frames in file order: one for a still image; for an animation, each the canvas's size.</returns>
+    /// <exception cref="ArgumentException">As for <see cref="CreateImageFromWebP"/>, or a frame leaves the canvas.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §8.9.5 and §11.6.5.2; RFC 9649 §2.7.1.1 and §2.7.2. Each frame (<c>ANMF</c>) is drawn on the canvas, transparent at
+    /// the start, at its offset: alpha-blended over the canvas (non-premultiplied, in libwebp's arithmetic) or replacing it, as its
+    /// blending method says; a frame whose disposal method is 1 has its rectangle cleared to transparent before the next frame.
+    /// Every frame is decoded as for <see cref="CreateImageFromWebP"/>. Durations and the loop count are not kept. A mutation.
+    /// </remarks>
+    public IReadOnlyList<PdfImage> CreateImagesFromWebP(ReadOnlySpan<byte> webp)
+    {
+        int count;
+        try
+        {
+            count = WebPReader.CountFrames(webp);
+        }
+        catch (InvalidDataException e)
+        {
+            throw new ArgumentException(e.Message, nameof(webp), e);
+        }
+
+        string hash = Hash(webp);
+        if (Cached("WEBP", hash, count) is { } cached)
+        {
+            return cached;
+        }
+
+        var images = new List<PdfImage>(count);
+        try
+        {
+            WebPReader.ReadFrames(webp, Streams.MaxImagePixels, count, image =>
+            {
+                using (image)
+                {
+                    images.Add(WriteImported(image, FrameKey("WEBP", hash, images.Count)));
+                }
+            });
+        }
+        catch (InvalidDataException e)
+        {
+            throw new ArgumentException(e.Message, nameof(webp), e);
+        }
+
+        return images;
     }
 
     /// <summary>Creates an image XObject from a Windows bitmap (BMP) file, or returns the one this document already has for the same file.</summary>
@@ -167,22 +333,24 @@ public sealed partial class PdfDocument
     }
 
     /// <summary>Creates the image XObjects of an encoded image file of any supported format, chosen by its signature.</summary>
-    /// <param name="encoded">A JPEG, PNG, TIFF, GIF or BMP file.</param>
-    /// <returns>The images: one per page of a TIFF file, one for any other format.</returns>
-    /// <exception cref="ArgumentException"><paramref name="encoded"/> has none of the five signatures, or the format's reader refuses it.</exception>
+    /// <param name="encoded">A JPEG, PNG, TIFF, GIF, BMP or WebP file.</param>
+    /// <returns>The images: one per page of a TIFF file, one per frame of a GIF or WebP animation, one for any other file.</returns>
+    /// <exception cref="ArgumentException"><paramref name="encoded"/> has none of the six signatures, or the format's reader refuses it.</exception>
     /// <exception cref="NotSupportedException">The TIFF or BMP reader does not support a feature the file uses.</exception>
     /// <remarks>
     /// ISO 32000-2 §8.9.5. The same as <see cref="CreateImageFromJpeg"/>, <see cref="CreateImageFromPng"/>,
-    /// <see cref="CreateImagesFromTiff"/>, <see cref="CreateImageFromGif"/> or <see cref="CreateImageFromBmp"/>. A mutation.
+    /// <see cref="CreateImagesFromTiff"/>, <see cref="CreateImagesFromGif"/>, <see cref="CreateImageFromBmp"/> or
+    /// <see cref="CreateImagesFromWebP"/>. A mutation.
     /// </remarks>
     public IReadOnlyList<PdfImage> CreateImages(ReadOnlySpan<byte> encoded) => SniffImage(encoded) switch
     {
         ImageFormat.Jpeg => [CreateImageFromJpeg(encoded)],
         ImageFormat.Png => [CreateImageFromPng(encoded)],
         ImageFormat.Tiff => CreateImagesFromTiff(encoded),
-        ImageFormat.Gif => [CreateImageFromGif(encoded)],
+        ImageFormat.Gif => CreateImagesFromGif(encoded),
         ImageFormat.Bmp => [CreateImageFromBmp(encoded)],
-        _ => throw new ArgumentException("The data is not a JPEG, PNG, TIFF, GIF or BMP file: it starts with none of their signatures.", nameof(encoded)),
+        ImageFormat.WebP => CreateImagesFromWebP(encoded),
+        _ => throw new ArgumentException("The data is not a JPEG, PNG, TIFF, GIF, BMP or WebP file: it starts with none of their signatures.", nameof(encoded)),
     };
 
     /// <summary>Returns the format of an encoded image by its signature.</summary>
@@ -208,6 +376,11 @@ public sealed partial class PdfDocument
             return ImageFormat.Gif;
         }
 
+        if (WebPReader.IsWebP(encoded))
+        {
+            return ImageFormat.WebP;
+        }
+
         return BmpReader.IsBmp(encoded) ? ImageFormat.Bmp : ImageFormat.Unknown;
     }
 
@@ -226,12 +399,34 @@ public sealed partial class PdfDocument
             {
                 ImageFormat.Tiff => TiffReader.ReadPlacement(encoded, pages![i], little),
                 ImageFormat.Bmp => BmpReader.ReadPlacement(encoded),
+                ImageFormat.Jpeg => ImageDensity.Jpeg(encoded),
+                ImageFormat.Png => ImageDensity.Png(encoded),
                 _ => default,
             };
             placed.Add((images[i], placement));
         }
 
         return placed;
+    }
+
+    private static string FrameKey(string format, string hash, int frame) =>
+        string.Create(CultureInfo.InvariantCulture, $"Image|{format}|{hash}|frame{frame}");
+
+    /// <summary>The <paramref name="count"/> frames this document already made from the same file, or <see langword="null"/>.</summary>
+    private List<PdfImage>? Cached(string format, string hash, int count)
+    {
+        var images = new List<PdfImage>(count);
+        for (int i = 0; i < count; i++)
+        {
+            if (!Drawing.TryGet(FrameKey(format, hash, i), out CosReference known))
+            {
+                return null;
+            }
+
+            images.Add(GetImage(known)!);
+        }
+
+        return images;
     }
 
     private static List<long> ListTiffPages(ReadOnlySpan<byte> tiff, out bool little)
@@ -389,6 +584,9 @@ internal enum ImageFormat
 
     /// <summary>BMP.</summary>
     Bmp,
+
+    /// <summary>WebP.</summary>
+    WebP,
 }
 
 /// <summary>What an image file says about an image's placement: resolution in pixels per inch (0 when unknown) and orientation (1 to 8).</summary>

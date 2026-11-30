@@ -1,0 +1,62 @@
+# The hyph-utf8 pattern sets this package ships, chosen by license (issue #675). Hand-curated: each row's license was read
+# from the upstream hyph-<stem>.tex header; the compiler checks that the header still contains <evidence>.
+# Columns (tab-separated): tag, upstream stem, SPDX license taken (the MIT option where several are offered), evidence, aliases (comma-separated).
+af	af	MIT	name: MIT	
+as	as	MIT	name: MIT	
+be	be	MIT	name: MIT	
+bg	bg	LicenseRef-hyph-bg	This software may be used, modified, copied, distributed, and sold	
+bn	bn	MIT	name: MIT	
+cop	cop	MIT	name: MIT	
+cu	cu	MIT	name: MIT	
+cy	cy	MIT	name: MIT	
+da	da	MIT	name: MIT	
+de-1901	de-1901	MIT	name: MIT	
+de-1996	de-1996	MIT	name: MIT	de
+de-CH-1901	de-ch-1901	MIT	name: MIT	
+el-monoton	el-monoton	MIT	name: MIT	el
+el-polyton	el-polyton	MIT	name: MIT	
+en-GB	en-gb	MIT	name: MIT	
+en-US	en-us	FSFAP	Copying and distribution of this file, with or without modification	en
+es	es	MIT	MIT	
+et	et	MIT	name: MIT	
+eu	eu	LicenseRef-hyph-unicode-data-files	(the "Data Files") to deal in the Data Files	
+fi-x-school	fi-x-school	MIT	name: MIT	
+fr	fr	MIT	name: MIT	
+fur	fur	MIT	name: MIT	
+ga	ga	MIT	name: MIT	
+gl	gl	Unlicense	Unlicence	
+grc	grc	MIT	name: MIT	
+gu	gu	MIT	name: MIT	
+hi	hi	MIT	name: MIT	
+hr	hr	LicenseRef-hyph-unicode-data-files	(the "Data Files") to deal in the Data Files	
+it	it	MIT	name: MIT	
+ka	ka	MIT	name: MIT	
+kk	kk	LicenseRef-public-domain	Public domain	
+kn	kn	MIT	name: MIT	
+la	la	MIT	name: MIT	
+la-x-classic	la-x-classic	MIT	name: MIT	
+la-x-liturgic	la-x-liturgic	MIT	name: MIT	
+lt	lt	MIT	name: MIT	
+ml	ml	MIT	name: MIT	
+mn-Cyrl	mn-cyrl	MIT	name: MIT	mn
+mr	mr	MIT	name: MIT	
+mul-Ethi	mul-ethi	MIT	name: MIT	
+nb	nb	FSFAP	Copying and distribution of this file, with or without modification	no
+nl	nl	MIT	name: MIT	
+nn	nn	FSFAP	Copying and distribution of this file, with or without modification	
+oc	oc	MIT	name: MIT	
+or	or	MIT	name: MIT	
+pa	pa	MIT	name: MIT	
+pi	pi	MIT	name: MIT	
+pl	pl	MIT	name: MIT	
+pt	pt	BSD-3-Clause	BSD 3-clause	
+rm	rm	MIT	name: MIT	
+sa	sa	LicenseRef-hyph-sa	You may freely use, copy, modify and/or distribute this file	
+sk	sk	MIT	name: MIT	
+sl	sl	MIT	name: MIT	
+sq	sq	MIT	name: MIT	
+ta	ta	MIT	name: MIT	
+te	te	MIT	name: MIT	
+tk	tk	MIT	name: MIT	
+uk	uk	MIT	name: MIT	
+zh-Latn-pinyin	zh-latn-pinyin	MIT	name: MIT	

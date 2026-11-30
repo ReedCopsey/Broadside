@@ -67,7 +67,10 @@ public sealed class ShippingSurfaceTests
         {
             string[] paths = [.. PublicApiFiles.Paths(package)];
             Assert.True(File.Exists(paths[0]), $"{package} has no PublicAPI.Shipped.txt.");
-            Assert.Contains(File.ReadLines(paths[0]), line => PublicApiLine.Parse(package, line) is not null);
+            if (!ShippingPackages.Unreleased.Contains(package))
+            {
+                Assert.Contains(File.ReadLines(paths[0]), line => PublicApiLine.Parse(package, line) is not null);
+            }
 
             string[] removed = [.. paths.Where(File.Exists).SelectMany(File.ReadLines).Where(l => l.TrimStart().StartsWith("*REMOVED*", StringComparison.Ordinal))];
             Assert.True(

@@ -494,6 +494,105 @@ fields are out of scope. As with redaction, the old text stays in the original b
 
 Conformance: [ISO 32000-2 §9.10.3 (ToUnicode), §9.9.2 (font subsets) and §14.9.4 (replacement text)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
+## Replacing and removing images
+
+`PdfPage.ReplaceImage` swaps one placement that `ExtractImages` returned for another image, and `PdfPage.RemoveImage` removes it.
+`PdfDocument.ReplaceImage` and `PdfDocument.RemoveImage` act on every use of an image XObject in the document:
+
+<!-- snippet: samples/guides/Editing/Program.cs#image-replace -->
+```csharp
+using PdfDocument document = PdfDocument.Open("brochure.pdf");
+PdfPage page = document.Pages[0];
+IReadOnlyList<ExtractedImage> images = page.ExtractImages();
+PdfImage newLogo = document.CreateImage(new byte[32 * 16 * 3], new PdfImageLayout(32, 16, PdfDeviceRgbColorSpace.Instance), PdfImageCompression.Flate);
+
+// One placement: the new logo keeps its aspect ratio inside the old one's square.
+page.ReplaceImage(images[0], newLogo, PdfImageFit.Fit);
+
+// Every use of an image in the document: each resource entry that names it now names the replacement.
+int retargeted = document.ReplaceImage(images[1].Image, newLogo);
+
+// One placement removed; a marked-content sequence it is the only paint of would go with it.
+page.RemoveImage(images[2]);
+
+// The replaced streams are no longer reachable; a full save without them leaves them out.
+document.Save("brochure-edited.pdf", new PdfSaveOptions().WithIncrementalUpdate(false).WithRemoveUnreachableObjects(true));
+```
+<!-- endsnippet -->
+
+A placement is found again by running the page's content: the paint with the same image, resource name or inline flag, CTM and
+flags, and, when the same image is stacked twice under the same CTM, the same position among those paints. Its `Do` is rewritten to
+name a new resource entry for the replacement, and an inline image (`BI` … `EI`) becomes such a `Do`. The replacement is painted
+under the same CTM: `PdfImageFit.Stretch` (the default) fills the old unit square whatever the aspect ratio, `Fit` keeps the
+replacement's aspect ratio inside it, centered, and `Fill` keeps the aspect ratio, covers the square and is clipped to it. A
+placement inside a form XObject is replaced in a copy of the form (and of each form on the way to it), so whatever else paints the
+form keeps the original; each copy is recorded as `ContentFormCopied`. If the page's content changed since the placement was
+extracted, the call throws `InvalidOperationException`.
+
+The document-wide `ReplaceImage` retargets each `XObject` resource entry that names the image, in pages, forms, soft-mask groups,
+tiling patterns, annotation appearances and Type 3 fonts, and returns how many it changed. The old image stream is never written
+into, so `PdfImage` views of it stay valid; once nothing refers to it, a save with `WithRemoveUnreachableObjects(true)` leaves it
+out. A replacement from another document is copied in first, and one with its own soft mask (from `CreateImageFromPng` with alpha,
+for example) keeps it; the old image's `Alternates`, `OC` and `StructParent` do not carry over.
+
+Removing an image removes its painting operator. When the image is the only paint inside a marked-content sequence
+(`BDC` … `EMC`), the whole sequence goes, its marked-content reference leaves the structure tree, and a `Figure` element left with
+no content is removed as well. The document-wide `RemoveImage` removes every `Do` of the image and the resource entries that name
+it. Replacing an image mask (a stencil painted in the fill color) with a color image is allowed and changes what is painted.
+Resampling and recompressing images is [image optimization](#reducing-file-size); images inside annotation appearances are reached
+only by the document-wide calls.
+
+Conformance: [ISO 32000-2 §8.9.1 (images) and §8.10.1 (form XObjects)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
+
+## Converting colors
+
+`PdfDocument.ConvertColors` rewrites the colors of a document's content in one device color model: gray for fax and archive
+workflows, CMYK for printers that ask for CMYK-only files, RGB for the screen. The page looks the same afterwards, because every
+color goes through the converter rendering uses (`GetColorConverter`), so the document's color management decides: the managed
+default, or the ICC engine of `UseIccColorManagement` with the page's output intent.
+
+<!-- snippet: samples/guides/Editing/Program.cs#convert-colors -->
+```csharp
+using PdfDocument document = PdfDocument.Open("contract.pdf");
+
+// Every color operator, image, shading and group in the content, through the conversion rendering uses.
+PdfColorConversionResult result = document.ConvertColors(DeviceColorModel.Gray, new PdfColorConversionOptions()
+    .WithConvertSpotColors(true)); // spot colors go through their alternate too; by default they are kept and listed
+
+foreach (Broadside.Diagnostics.Diagnostic kept in result.Diagnostics)
+{
+    Console.WriteLine($"Kept: {kept.Message}");
+}
+
+document.Save("contract-gray.pdf", new PdfSaveOptions().WithIncrementalUpdate(false));
+```
+<!-- endsnippet -->
+
+What changes, in the pages, form XObjects, colored tiling pattern cells, Type 3 glyphs and annotation appearances the conversion
+reaches:
+
+- Color operators (`g`, `rg`, `k`, `cs`, `sc`, `scn` and their stroking forms) become the target's `g`, `rg` or `k`. Colors
+  already in the target device space stay, and default color spaces (`DefaultRGB` and the others) are honored.
+- An Indexed space keeps its codes over a new table in the target space, in the content and in images. An uncolored tiling pattern
+  gets its underlying space converted.
+- Other images are decoded, converted and written again: with DCT (quality 100, no chroma subsampling) when they were DCT, with
+  Flate otherwise. Image masks, soft masks and explicit masks stay.
+- Shadings take the target space. A shading function is resampled into a sampled function of 256 samples per input; a mesh without
+  a function gets its vertex colors converted.
+- Transparency groups take the target space, and a luminosity soft mask's backdrop color is converted with it.
+
+A gray target converts to RGB first and takes the luma, 0.30 R + 0.59 G + 0.11 B: the result looks like the original through the
+grayscale color filter of `Broadside.Rendering` (see [Rendering](rendering.md)). Separation and DeviceN colors are kept, so their
+plates still print, unless `WithConvertSpotColors(true)` converts them through their alternate space. Each kept spot space, and each
+image that cannot be converted (its filter cannot be decoded, or it has a color key mask), is listed in
+`PdfColorConversionResult.Diagnostics` as `ColorConversionSpotKept` or `ColorConversionImageKept`. In strict mode the first of them
+throws, and the document is unchanged. `WithPages` converts a range of pages; resources and forms they share with other pages are
+copied first, so the other pages keep their colors. `WithAddOutputIntent()` adds an output intent for the target device: the
+built-in sRGB profile for RGB, or the profile you pass with `WithOutputIntentProfile` for gray and CMYK. Overprint settings are left
+as they are; overprint simulation, ink limits and PDF/X output are out of scope.
+
+Conformance: [ISO 32000-2 §8.6.8 (color operators) and §14.11.5 (output intents)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
+
 ## Metadata
 
 `Properties` holds the title, author, subject, keywords, creator, producer and dates. A save writes them to the document information dictionary and to the XMP metadata stream together, so the two agree:

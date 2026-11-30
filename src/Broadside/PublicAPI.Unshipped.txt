@@ -139,6 +139,21 @@ Broadside.Text.TextQuery.WithWholeWord(bool wholeWord = true) -> Broadside.Text.
 override Broadside.Text.TextQuery.ToString() -> string!
 Broadside.Diagnostics.DiagnosticArea.Redaction = 32 -> Broadside.Diagnostics.DiagnosticArea
 Broadside.Diagnostics.RedactionDiagnostics
+Broadside.PdfDocument.EmbedFonts() -> Broadside.PdfFontEmbedding!
+Broadside.PdfDocument.EmbedFonts(Broadside.PdfFontEmbeddingOptions! options) -> Broadside.PdfFontEmbedding!
+Broadside.PdfFontEmbedding
+Broadside.PdfFontEmbedding.Embedded.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfFontEmbedding.IsComplete.get -> bool
+Broadside.PdfFontEmbedding.NotEmbedded.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.PdfFontEmbeddingOptions
+Broadside.PdfFontEmbeddingOptions.IncludeStandard14.get -> bool
+Broadside.PdfFontEmbeddingOptions.IncludeStandard14.set -> void
+Broadside.PdfFontEmbeddingOptions.Pages.get -> System.Range?
+Broadside.PdfFontEmbeddingOptions.Pages.set -> void
+Broadside.PdfFontEmbeddingOptions.PdfFontEmbeddingOptions() -> void
+Broadside.PdfFontEmbeddingOptions.WithPages(System.Range? pages) -> Broadside.PdfFontEmbeddingOptions!
+Broadside.PdfFontEmbeddingOptions.WithStandard14(bool include = true) -> Broadside.PdfFontEmbeddingOptions!
+static Broadside.Diagnostics.FontDiagnostics.FontNotEmbeddable.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfDocument.Redact() -> Broadside.PdfRedactionResult!
 Broadside.PdfDocument.Redact(Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.AddCaretAnnotation(Broadside.PdfRectangle rect) -> Broadside.Annotations.PdfCaretAnnotation!
@@ -335,6 +350,15 @@ Broadside.PdfDocument.Redact(System.Collections.Generic.IEnumerable<Broadside.Te
 Broadside.PdfDocument.Redact(System.Collections.Generic.IEnumerable<Broadside.Text.TextQuery!>! queries, Broadside.PdfRedactionOptions? options, System.Range? pages) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>! matches) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.Redact(System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>! matches, Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
+Broadside.PdfDocument.RemoveImage(Broadside.Images.PdfImage! image) -> int
+Broadside.PdfDocument.ReplaceImage(Broadside.Images.PdfImage! image, Broadside.Images.PdfImage! replacement) -> int
+Broadside.PdfImageFit
+Broadside.PdfImageFit.Fill = 2 -> Broadside.PdfImageFit
+Broadside.PdfImageFit.Fit = 1 -> Broadside.PdfImageFit
+Broadside.PdfImageFit.Stretch = 0 -> Broadside.PdfImageFit
+Broadside.PdfPage.RemoveImage(in Broadside.Images.ExtractedImage placement) -> void
+Broadside.PdfPage.ReplaceImage(in Broadside.Images.ExtractedImage placement, Broadside.Images.PdfImage! replacement, Broadside.PdfImageFit fit = Broadside.PdfImageFit.Stretch) -> void
+static Broadside.Diagnostics.ContentDiagnostics.ContentFormCopied.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfRedactionOptions.GlyphsOnly.get -> bool
 Broadside.PdfRedactionOptions.GlyphsOnly.set -> void
 Broadside.PdfRedactionOptions.WithGlyphsOnly(bool glyphsOnly = true) -> Broadside.PdfRedactionOptions!
@@ -383,6 +407,38 @@ Broadside.PdfContentFit.Stretch = 2 -> Broadside.PdfContentFit
 Broadside.PdfDocument.CreateBooklet(Broadside.PdfImpositionOptions? options = null, System.Range? pages = null) -> Broadside.PdfDocument!
 Broadside.PdfDocument.CreateNUp(int columns, int rows, Broadside.PdfImpositionOptions? options = null, System.Range? pages = null) -> Broadside.PdfDocument!
 Broadside.PdfDocument.CreateTiles(int columns, int rows, Broadside.PdfImpositionOptions? options = null, System.Range? pages = null) -> Broadside.PdfDocument!
+Broadside.PdfColorConversionOptions
+Broadside.PdfColorConversionOptions.AddOutputIntent.get -> bool
+Broadside.PdfColorConversionOptions.AddOutputIntent.set -> void
+Broadside.PdfColorConversionOptions.BlackPointCompensation.get -> bool
+Broadside.PdfColorConversionOptions.BlackPointCompensation.set -> void
+Broadside.PdfColorConversionOptions.ConvertSpotColors.get -> bool
+Broadside.PdfColorConversionOptions.ConvertSpotColors.set -> void
+Broadside.PdfColorConversionOptions.IncludeAnnotations.get -> bool
+Broadside.PdfColorConversionOptions.IncludeAnnotations.set -> void
+Broadside.PdfColorConversionOptions.Intent.get -> Broadside.Graphics.RenderingIntent
+Broadside.PdfColorConversionOptions.Intent.set -> void
+Broadside.PdfColorConversionOptions.OutputIntentProfile.get -> System.ReadOnlyMemory<byte>
+Broadside.PdfColorConversionOptions.OutputIntentProfile.set -> void
+Broadside.PdfColorConversionOptions.Pages.get -> System.Range?
+Broadside.PdfColorConversionOptions.Pages.set -> void
+Broadside.PdfColorConversionOptions.PdfColorConversionOptions() -> void
+Broadside.PdfColorConversionOptions.WithAddOutputIntent(bool add = true) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithBlackPointCompensation(bool compensate = true) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithConvertSpotColors(bool convert = true) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithIncludeAnnotations(bool include = true) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithIntent(Broadside.Graphics.RenderingIntent intent) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithOutputIntentProfile(System.ReadOnlyMemory<byte> profile) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionOptions.WithPages(System.Range? pages) -> Broadside.PdfColorConversionOptions!
+Broadside.PdfColorConversionResult
+Broadside.PdfColorConversionResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.PdfColorConversionResult.ImagesConverted.get -> int
+Broadside.PdfColorConversionResult.OperatorsRewritten.get -> int
+Broadside.PdfColorConversionResult.ShadingsConverted.get -> int
+Broadside.PdfDocument.ConvertColors(Broadside.Graphics.DeviceColorModel target) -> Broadside.PdfColorConversionResult!
+Broadside.PdfDocument.ConvertColors(Broadside.Graphics.DeviceColorModel target, Broadside.PdfColorConversionOptions! options) -> Broadside.PdfColorConversionResult!
+static Broadside.Diagnostics.ColorDiagnostics.ColorConversionImageKept.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.ColorDiagnostics.ColorConversionSpotKept.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfImpositionOptions
 Broadside.PdfImpositionOptions.Boundary.get -> Broadside.PdfPageBoundary
 Broadside.PdfImpositionOptions.Boundary.set -> void
@@ -432,8 +488,11 @@ static Broadside.Signatures.PdfPreparedSignature.Open(System.IO.Stream! state) -
 Broadside.PdfDocument.CreateImageFromBmp(System.ReadOnlySpan<byte> bmp) -> Broadside.Images.PdfImage!
 Broadside.PdfDocument.CreateImageFromGif(System.ReadOnlySpan<byte> gif) -> Broadside.Images.PdfImage!
 Broadside.PdfDocument.CreateImageFromTiff(System.ReadOnlySpan<byte> tiff, int pageIndex) -> Broadside.Images.PdfImage!
+Broadside.PdfDocument.CreateImageFromWebP(System.ReadOnlySpan<byte> webp) -> Broadside.Images.PdfImage!
 Broadside.PdfDocument.CreateImages(System.ReadOnlySpan<byte> encoded) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
+Broadside.PdfDocument.CreateImagesFromGif(System.ReadOnlySpan<byte> gif) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
 Broadside.PdfDocument.CreateImagesFromTiff(System.ReadOnlySpan<byte> tiff) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
+Broadside.PdfDocument.CreateImagesFromWebP(System.ReadOnlySpan<byte> webp) -> System.Collections.Generic.IReadOnlyList<Broadside.Images.PdfImage!>!
 Broadside.PdfImagePageExtensions
 Broadside.PdfImagePageExtensions.extension(Broadside.PdfDocument!)
 Broadside.PdfImagePageExtensions.extension(Broadside.PdfDocument!).AppendImagePages(System.ReadOnlySpan<byte> encoded) -> void

@@ -1,0 +1,5 @@
+#nullable enable
+Broadside.Layout.Flow.HyphenationPatterns
+static Broadside.Layout.Flow.HyphenationPatterns.Default.get -> Broadside.Layout.Flow.Hyphenation!
+static Broadside.Layout.Flow.HyphenationPatterns.For(string! language) -> Broadside.Layout.Flow.Hyphenator?
+static Broadside.Layout.Flow.HyphenationPatterns.Languages.get -> System.Collections.Generic.IReadOnlyList<string!>!

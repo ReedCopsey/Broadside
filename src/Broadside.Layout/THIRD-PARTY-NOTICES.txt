@@ -1,0 +1,24 @@
+Broadside.Layout third-party notices
+====================================
+
+Broadside is licensed under the MIT License (LICENSE). This package also carries the data below, under its own terms. The license
+texts are in this package under licenses/.
+
+
+1. PDF417 codeword patterns (from ZXing)
+----------------------------------------
+
+Used for:  the bar and space patterns of the PDF417 codewords, clusters 0, 3 and 6 (ISO/IEC 15438 Annex A), compiled into the
+           assembly from src/Broadside.Layout/BarcodePdf417Tables.cs.
+Source:    ZXing, https://github.com/zxing/zxing at commit 7777b180d8e878133b5018bd62fa05277a22a5a9, file
+           core/src/main/java/com/google/zxing/pdf417/encoder/PDF417.java (CODEWORD_TABLE).
+License:   Apache License, Version 2.0 (SPDX: Apache-2.0), shipped as licenses/zxing/LICENSE, with ZXing's NOTICE file as
+           licenses/zxing/NOTICE (its Barcode4J notice applies: the PDF417 encoder derives from Barcode4J).
+Copyright: Copyright 2006 Jeremias Maerki in part, and ZXing Authors in part.
+Modified:  yes. Only the 2,787 numbers were taken, reformatted as C# arrays with five-digit uppercase hexadecimal; none of ZXing's
+           code is used. ISO/IEC 15438 itself was not purchased.
+
+SHA-256 of the files:
+
+  3f62881f0566227a24b12e5a754cc79f39aaa94883038e95c94812e1f50af42f  licenses/zxing/LICENSE  (13,320 bytes)
+  4db4b60aace29ec6c5c4f13ca9cac1930d3c0c54bcc67dceead0c10771120e66  licenses/zxing/NOTICE   (664 bytes)

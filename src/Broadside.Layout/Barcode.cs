@@ -3,7 +3,7 @@ using System.Text;
 namespace Broadside.Layout.Flow;
 
 /// <summary>A barcode symbology <see cref="Barcode"/> encodes.</summary>
-/// <remarks>ISO/IEC 15417, ISO/IEC 16388, ISO/IEC 15420, ISO/IEC 18004 and ISO/IEC 16022, and the GS1 General Specifications for GS1-128.</remarks>
+/// <remarks>ISO/IEC 15417, ISO/IEC 16388, ISO/IEC 15420, ISO/IEC 18004, ISO/IEC 16022 and ISO/IEC 15438, and the GS1 General Specifications for GS1-128.</remarks>
 public enum BarcodeKind
 {
     /// <summary>Code 128 (ISO/IEC 15417).</summary>
@@ -26,6 +26,9 @@ public enum BarcodeKind
 
     /// <summary>Data Matrix ECC 200 (ISO/IEC 16022).</summary>
     DataMatrix,
+
+    /// <summary>PDF417 (ISO/IEC 15438).</summary>
+    Pdf417,
 }
 
 /// <summary>The error correction level of a QR code: the share of codewords it can restore.</summary>
@@ -56,8 +59,8 @@ public enum QrErrorCorrection
 /// immutable and safe to share across threads and documents.
 /// </para>
 /// <para>
-/// The symbologies are ISO/IEC 15417 (Code 128), ISO/IEC 16388 (Code 39), ISO/IEC 15420 (EAN/UPC), ISO/IEC 18004 (QR Code) and ISO/IEC
-/// 16022 (Data Matrix), with the GS1 General Specifications for GS1-128. Drawing needs only paths and fills (ISO 32000-2 §8.5.2, §8.5.3),
+/// The symbologies are ISO/IEC 15417 (Code 128), ISO/IEC 16388 (Code 39), ISO/IEC 15420 (EAN/UPC), ISO/IEC 18004 (QR Code), ISO/IEC
+/// 16022 (Data Matrix) and ISO/IEC 15438 (PDF417), with the GS1 General Specifications for GS1-128. Drawing needs only paths and fills (ISO 32000-2 §8.5.2, §8.5.3),
 /// so no PDF version is raised.
 /// </para>
 /// </remarks>
@@ -89,7 +92,7 @@ public sealed class Barcode
     public int Rows { get; }
 
     /// <summary>Gets the light margin the symbology requires on each side, in modules.</summary>
-    /// <remarks>10 for Code 128, GS1-128 and Code 39, 11 for EAN-13 (its left side; the right needs 7), 9 for UPC-A, 4 for QR Code and 1 for Data Matrix.</remarks>
+    /// <remarks>10 for Code 128, GS1-128 and Code 39, 11 for EAN-13 (its left side; the right needs 7), 9 for UPC-A, 4 for QR Code, 1 for Data Matrix and 2 for PDF417.</remarks>
     public int QuietZone { get; }
 
     /// <summary>Gets the text printed under a linear symbol, or null for a two-dimensional one.</summary>
@@ -253,6 +256,31 @@ public sealed class Barcode
         return new Barcode(BarcodeKind.DataMatrix, data, modules, size, size, 1, null);
     }
 
+    /// <summary>
+    /// Encodes text as a PDF417 symbol at an error correction level: runs of 13 or more digits in numeric compaction, printable ASCII
+    /// (with CR, LF and tab) in text compaction, and other bytes in byte compaction. Latin-1 text is written as it is; other text as UTF-8
+    /// after an ECI. The data columns (1 to 30) and rows (3 to 90) are chosen to make the symbol about three times as wide as it is tall.
+    /// </summary>
+    /// <param name="data">The text.</param>
+    /// <param name="errorCorrectionLevel">The error correction level, 0 to 8: level s adds 2^(s + 1) error correction codewords.</param>
+    /// <returns>The barcode. Each symbol row is three modules tall, so <see cref="Rows"/> is three times the symbol's row count.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="data"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="data"/> is empty, or needs more than the symbol's 928 codewords at the level (the message gives the count).</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="errorCorrectionLevel"/> is not 0 to 8.</exception>
+    /// <remarks>
+    /// ISO/IEC 15438: text, byte and numeric compaction (§5.4), Reed-Solomon error correction over GF(929) (§5.8) and the row indicators
+    /// (§5.3.1). The codeword patterns of Annex A are taken from ZXing (Apache License 2.0); see THIRD-PARTY-NOTICES.txt. ECI 000026 is
+    /// UTF-8.
+    /// </remarks>
+    public static Barcode Pdf417(string data, int errorCorrectionLevel = 2)
+    {
+        NotEmpty(data);
+        ArgumentOutOfRangeException.ThrowIfNegative(errorCorrectionLevel);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(errorCorrectionLevel, 8);
+        (bool[] modules, int width, int symbolRows) = BarcodePdf417.Encode(data, errorCorrectionLevel);
+        return new Barcode(BarcodeKind.Pdf417, data, modules, width, symbolRows * BarcodePdf417.RowHeight, 2, null);
+    }
+
     /// <summary>The name of the symbology as people say it, such as "QR code" or "EAN-13 barcode".</summary>
     internal string KindName => Kind switch
     {
@@ -262,6 +290,7 @@ public sealed class Barcode
         BarcodeKind.Ean13 => "EAN-13 barcode",
         BarcodeKind.UpcA => "UPC-A barcode",
         BarcodeKind.QrCode => "QR code",
+        BarcodeKind.Pdf417 => "PDF417 symbol",
         _ => "Data Matrix code",
     };
 

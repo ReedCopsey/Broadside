@@ -16,8 +16,11 @@ internal sealed record FlowServices(ILineBreaker LineBreaker, ITextShaper Shaper
     public static FlowServices Default { get; } = new(UnicodeLineBreaker.Instance, CanvasFontShaper.Instance, UnicodeBidiResolver.Instance, null);
 }
 
-/// <summary>A position a line may (or, after a mandatory break, must) end at: the index the next line starts from.</summary>
-internal readonly record struct BreakOpportunity(int Position, bool Mandatory);
+/// <summary>
+/// A position a line may (or, after a mandatory break, must) end at: the index the next line starts from. <see cref="Hyphen"/> marks
+/// an automatic hyphenation point (<see cref="Hyphenation"/>), where a line ending shows a hyphen as at a soft hyphen.
+/// </summary>
+internal readonly record struct BreakOpportunity(int Position, bool Mandatory, bool Hyphen = false);
 
 /// <summary>Finds where lines may break. The last opportunity is always the end of the text, mandatory.</summary>
 internal interface ILineBreaker

@@ -101,6 +101,7 @@ public static class Corpus
         "optional-content-type3.pdf",
         "embedded-files.pdf",
         "collection-portfolio.pdf",
+        "collection-folders-nested.pdf",
         "associated-files.pdf",
         "factur-x-minimal.pdf",
         "encrypted-wrapper.pdf",

@@ -3812,6 +3812,46 @@ def gen_collection_portfolio() -> bytes:
     ])
 
 
+def gen_collection_folders_nested() -> bytes:
+    """12.3.5 portable collection with nested folders, in the shape PdfDocument.CreateCollection writes: View /T,
+    Schema (from S, received D, amount N, file F, size Size, O 0 to 4), Sort with S and A arrays (Table 156),
+    D naming a file in the root folder, and a PDF 2.0 Folders tree (12.3.5.2, Table 159): root ID 0 with
+    Free [4 2147483647]; children Estimates (ID 2) and Photos (ID 1) linked by Next in name order, each with
+    Parent; Photos has a child Exterior (ID 3). EmbeddedFiles keys <2>estimate.txt, <3>roof.txt and
+    claim.txt (root folder). Collection items (7.11.6, Tables 46 and 47) are indirect, with a text subitem
+    prefix, a date, an integer and a real. A PDF 2.0 trailer has an ID (7.5.5)."""
+    collection = (b"<< /Type /Collection /View /T /D (claim.txt)"
+                  b" /Schema << /Type /CollectionSchema"
+                  b" /from << /Type /CollectionField /Subtype /S /N (From) /O 0 /V true /E false >>"
+                  b" /received << /Type /CollectionField /Subtype /D /N (Received) /O 1 /V true /E false >>"
+                  b" /amount << /Type /CollectionField /Subtype /N /N (Amount) /O 2 /V true /E true >>"
+                  b" /file << /Type /CollectionField /Subtype /F /N (File) /O 3 /V true /E false >>"
+                  b" /size << /Type /CollectionField /Subtype /Size /N (Size) /O 4 /V false /E false >> >>"
+                  b" /Sort << /Type /CollectionSort /S [/received /from] /A [false false] >>"
+                  b" /Folders 10 0 R >>")
+    return simple_file([
+        (1, catalog(b" /Names << /EmbeddedFiles << /Names [(<2>estimate.txt) 5 0 R (<3>roof.txt) 6 0 R"
+                    b" (claim.txt) 7 0 R] >> >> /Collection 9 0 R")),
+        (2, pages()),
+        (3, page()),
+        (5, b"<< /Type /Filespec /F (estimate.txt) /UF (estimate.txt) /EF << /F 14 0 R /UF 14 0 R >> /CI 17 0 R >>"),
+        (6, b"<< /Type /Filespec /F (roof.txt) /UF (roof.txt) /EF << /F 15 0 R /UF 15 0 R >> /CI 18 0 R >>"),
+        (7, b"<< /Type /Filespec /F (claim.txt) /UF (claim.txt) /EF << /F 16 0 R /UF 16 0 R >> /CI 19 0 R >>"),
+        (9, collection),
+        (10, b"<< /Type /Folder /ID 0 /Name (Claim 1042) /Free [4 2147483647] /Child 12 0 R >>"),
+        (11, b"<< /Type /Folder /ID 1 /Name (Photos) /Parent 10 0 R /Child 13 0 R >>"),
+        (12, b"<< /Type /Folder /ID 2 /Name (Estimates) /Parent 10 0 R /Desc (Contractor bids) /Next 11 0 R >>"),
+        (13, b"<< /Type /Folder /ID 3 /Name (Exterior) /Parent 11 0 R >>"),
+        (14, stream(b"/Type /EmbeddedFile /Subtype /text#2Fplain /Params << /Size 18 >>", b"Roof: 12,400 USD.\n")),
+        (15, stream(b"/Type /EmbeddedFile /Subtype /text#2Fplain /Params << /Size 18 >>", b"Shingles missing.\n")),
+        (16, stream(b"/Type /EmbeddedFile /Subtype /text#2Fplain /Params << /Size 15 >>", b"Claim 1042 v1.\n")),
+        (17, b"<< /Type /CollectionItem /from << /Type /CollectionSubitem /D (Roofer) /P (Bid: ) >>"
+             b" /received (D:20240305120000Z) /amount 12400.5 >>"),
+        (18, b"<< /Type /CollectionItem /from (Adjuster) /received (D:20240301093000Z) /amount 3 >>"),
+        (19, b"<< /Type /CollectionItem /from (Policyholder) >>"),
+    ], version="2.0", trailer_extra=b" /ID [<%s> <%s>]" % ((file_id("collection-folders-nested").hex().encode(),) * 2))
+
+
 WRAPPER_PAYLOAD_NAME = b"Standard Protected PDF.pdf"
 
 
@@ -8396,6 +8436,7 @@ FILES = {
     "optional-content-type3.pdf": gen_optional_content_type3,
     "embedded-files.pdf": gen_embedded_files,
     "collection-portfolio.pdf": gen_collection_portfolio,
+    "collection-folders-nested.pdf": gen_collection_folders_nested,
     "associated-files.pdf": gen_associated_files,
     "factur-x-minimal.pdf": gen_factur_x_minimal,
     "encrypted-wrapper.pdf": gen_encrypted_wrapper,

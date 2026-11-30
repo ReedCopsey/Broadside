@@ -26,6 +26,7 @@
   ccitt-inline.pdf,
   clip-before-path.pdf,
   clipping-paths.pdf,
+  collection-folders-nested.pdf,
   collection-portfolio.pdf,
   color-operators.pdf,
   colorspace-families.pdf,

@@ -1,6 +1,7 @@
 using Broadside.Diagnostics;
 using Broadside.Objects;
 using Broadside.Parsing;
+using Broadside.Writing;
 
 namespace Broadside;
 
@@ -19,6 +20,8 @@ namespace Broadside;
 /// </remarks>
 public sealed class PdfCollection
 {
+    private static readonly System.Buffers.SearchValues<char> ForbiddenFileNameCharacters = System.Buffers.SearchValues.Create("\0/\\:*\"<>|");
+
     private readonly PdfDocument _document;
 
     internal PdfCollection(PdfDocument document, CosDictionary dictionary, CosReference? reference)
@@ -136,6 +139,330 @@ public sealed class PdfCollection
         ArgumentNullException.ThrowIfNull(file);
         PdfCollectionFolder? root = BuildFolders(out Dictionary<int, PdfCollectionFolder> byId);
         return file.FolderId is { } id && byId.TryGetValue(id, out PdfCollectionFolder? folder) ? folder : root;
+    }
+
+    /// <summary>Adds a field (a column of the details view) to the schema, creating the schema when absent.</summary>
+    /// <param name="key">The field's key, which collection items use for their values (<see cref="PdfEmbeddedFileEntry.SetCollectionValue(string, string)"/>).</param>
+    /// <param name="name">The field's name for the user interface (<c>N</c>).</param>
+    /// <param name="type">The kind of data the field shows (<c>Subtype</c>).</param>
+    /// <param name="visible">Whether the field is shown initially (<c>V</c>).</param>
+    /// <param name="editable">Whether the user interface should offer to edit the field (<c>E</c>).</param>
+    /// <returns>A live view of the new field.</returns>
+    /// <exception cref="ArgumentException"><paramref name="key"/> is empty, is <c>Type</c>, or names a field the schema already has.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="type"/> is <see cref="PdfCollectionFieldType.Unknown"/> or not a defined value.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.3.5, Tables 154 and 155: <c>&lt;&lt; /Type /CollectionField /Subtype … /N … /O … /V … /E … &gt;&gt;</c> under
+    /// <paramref name="key"/> in <c>Schema</c> (<c>Type</c> <c>CollectionSchema</c>). <c>O</c> is one more than the highest order the
+    /// schema has, so fields show in the order they are added. Subtypes: <c>S</c>, <c>N</c> and <c>D</c> for values the collection
+    /// items hold; <c>F</c>, <c>Desc</c>, <c>ModDate</c>, <c>CreationDate</c>, <c>Size</c> and <c>CompressedSize</c> (PDF 2.0, which
+    /// a later save raises the document to) for values read from the file specification. A mutation: no read may run concurrently
+    /// with it.
+    /// </remarks>
+    public PdfCollectionField AddField(string key, string name, PdfCollectionFieldType type, bool visible = true, bool editable = false)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(key);
+        ArgumentNullException.ThrowIfNull(name);
+        CosName subtype = FieldSubtype(type);
+        var fieldKey = new CosName(key);
+        if (fieldKey.Equals(KnownNames.Type))
+        {
+            throw new ArgumentException("Type is the schema's own entry, not a field key (ISO 32000-2 §12.3.5, Table 154).", nameof(key));
+        }
+
+        CosDictionary schema = SchemaForWriting();
+        if (schema.ContainsKey(fieldKey))
+        {
+            throw new ArgumentException($"The collection schema already has a field '{key}'.", nameof(key));
+        }
+
+        long order = 0;
+        foreach (PdfCollectionField existing in Schema)
+        {
+            if (existing.Order is { } value && value >= order)
+            {
+                order = Math.Min((long)value + 1, int.MaxValue);
+            }
+        }
+
+        var field = new CosDictionary
+        {
+            [KnownNames.Type] = FileAndLayerNames.CollectionField,
+            [FileAndLayerNames.Subtype] = subtype,
+            [FileAndLayerNames.N] = new CosString(TextStringEncoder.Encode(name)),
+            [FileAndLayerNames.O] = new CosInteger(order),
+            [FileAndLayerNames.V] = Bool(visible),
+            [FileAndLayerNames.E] = Bool(editable),
+        };
+        schema[fieldKey] = field;
+        _document.RequireFeature(VersionedFeatures.Collection);
+        if (type == PdfCollectionFieldType.CompressedSize)
+        {
+            _document.RequireFeature(VersionedFeatures.CollectionCompressedSizeField);
+        }
+
+        return new PdfCollectionField(_document, fieldKey, field);
+    }
+
+    /// <summary>Removes the schema field <paramref name="key"/>, and the key from the sort order.</summary>
+    /// <param name="key">The field's key.</param>
+    /// <returns><see langword="true"/> when the schema had the field.</returns>
+    /// <remarks>
+    /// ISO 32000-2 §12.3.5, Tables 154 and 156: a sort key shall name a schema field, so the key leaves <c>S</c> (with its <c>A</c>
+    /// flag) too, and a sort left without keys is removed. Values the collection items hold for the key stay. A mutation: no read
+    /// may run concurrently with it.
+    /// </remarks>
+    public bool RemoveField(string key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        if (key.Length == 0 || ViewReading.Get(_document, Dictionary, FileAndLayerNames.Schema) is not CosDictionary schema || !schema.Remove(new CosName(key)))
+        {
+            return false;
+        }
+
+        if (Sort is { } sort && sort.Keys.Contains(key))
+        {
+            var keys = new List<string>(sort.Keys);
+            var ascending = new List<bool>(sort.Ascending);
+            for (int index = keys.Count - 1; index >= 0; index--)
+            {
+                if (keys[index] == key)
+                {
+                    keys.RemoveAt(index);
+                    ascending.RemoveAt(index);
+                }
+            }
+
+            if (keys.Count == 0)
+            {
+                Dictionary.Remove(FileAndLayerNames.Sort);
+            }
+            else
+            {
+                WriteSort(keys, ascending);
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Sets the order the files are listed in: by <paramref name="keys"/>, the first key primary and later ones breaking ties.</summary>
+    /// <param name="keys">Keys of schema fields, at least one.</param>
+    /// <param name="ascending">Whether every key sorts ascending (<see langword="true"/>) or descending.</param>
+    /// <exception cref="ArgumentException"><paramref name="keys"/> is empty or names a field the schema does not have.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.3.5, Table 156: <c>&lt;&lt; /Type /CollectionSort /S … /A … &gt;&gt;</c>, with <c>S</c> a name and <c>A</c> a
+    /// boolean for one key, and arrays of the same length for several, replacing any sort the collection has. A mutation: no read may
+    /// run concurrently with it.
+    /// </remarks>
+    public void SetSort(IReadOnlyList<string> keys, bool ascending = true)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        if (keys.Count == 0)
+        {
+            throw new ArgumentException("A collection sort names at least one field (ISO 32000-2 §12.3.5, Table 156).", nameof(keys));
+        }
+
+        HashSet<string> fields = [.. Schema.Select(field => field.Key)];
+        foreach (string key in keys)
+        {
+            if (key is null || !fields.Contains(key))
+            {
+                throw new ArgumentException($"The collection schema has no field '{key}' to sort by (ISO 32000-2 §12.3.5, Table 156).", nameof(keys));
+            }
+        }
+
+        WriteSort(keys, [.. Enumerable.Repeat(ascending, keys.Count)]);
+    }
+
+    /// <summary>Sets the initial presentation (<c>View</c>).</summary>
+    /// <param name="view">Details, tile or hidden; <see cref="PdfCollectionView.Navigator"/> is refused.</param>
+    /// <exception cref="ArgumentException"><paramref name="view"/> is <see cref="PdfCollectionView.Navigator"/>, which needs a navigator (§12.3.6, parse-and-preserve).</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="view"/> is not a defined value.</exception>
+    /// <remarks>ISO 32000-2 §12.3.5, Table 153: <c>D</c>, <c>T</c> or <c>H</c>. A mutation: no read may run concurrently with it.</remarks>
+    public void SetView(PdfCollectionView view) => Dictionary[FileAndLayerNames.View] = ViewName(view);
+
+    /// <summary>Sets the document shown first (<c>D</c>): an embedded file, or the collection's own document.</summary>
+    /// <param name="embeddedFileName">
+    /// The file's EmbeddedFiles key, as text (<see cref="PdfEmbeddedFileEntry.Name"/>); <see langword="null"/> removes <c>D</c>, so the
+    /// document holding the collection is shown first.
+    /// </param>
+    /// <exception cref="ArgumentException"><paramref name="embeddedFileName"/> is empty.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.3.5, Table 153: <c>D</c> holds the key's bytes as stored, or the name as a text string when no entry has that
+    /// key yet. A key that matches no file makes viewers show the first file. Moving the file into a folder
+    /// (<see cref="PdfCollectionFolder.Add"/>) updates <c>D</c> with the key. A mutation: no read may run concurrently with it.
+    /// </remarks>
+    public void SetInitialDocument(string? embeddedFileName)
+    {
+        if (embeddedFileName is null)
+        {
+            Dictionary.Remove(FileAndLayerNames.D);
+            return;
+        }
+
+        ArgumentException.ThrowIfNullOrEmpty(embeddedFileName);
+        CosString? key = _document.Names?.EmbeddedFiles?.Select(entry => entry.Key).FirstOrDefault(key => key.DecodeText() == embeddedFileName);
+        Dictionary[FileAndLayerNames.D] = key ?? new CosString(TextStringEncoder.Encode(embeddedFileName));
+    }
+
+    /// <summary>Creates the collection's root folder (<c>Folders</c>, PDF 2.0), the common ancestor of every folder and file.</summary>
+    /// <param name="name">The root folder's name, a file name (§12.3.5.2).</param>
+    /// <returns>The root folder; add subfolders with <see cref="PdfCollectionFolder.AddFolder"/>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is not a valid file name: empty, longer than 255 characters, holding NUL or one of <c>/ \ : * " &lt; &gt; |</c>, or ending in a full stop.</exception>
+    /// <exception cref="InvalidOperationException">The collection already has folders.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.3.5.2, Table 159: an indirect <c>&lt;&lt; /Type /Folder /ID 0 /Name … /Free [1 2147483647] &gt;&gt;</c>; new
+    /// folders take their IDs from <c>Free</c>. Files whose keys have no folder prefix belong to the root folder. Folders are PDF 2.0,
+    /// which a later save raises the document to (or refuses in strict mode), and many viewers other than Acrobat show a collection's
+    /// files as a flat list. A mutation: no read may run concurrently with it.
+    /// </remarks>
+    public PdfCollectionFolder CreateRootFolder(string name)
+    {
+        ValidateFileName(name, nameof(name));
+        if (ViewReading.Get(_document, Dictionary, FileAndLayerNames.Folders) is CosDictionary)
+        {
+            throw new InvalidOperationException("The collection already has a root folder (ISO 32000-2 §12.3.5, Table 153, Folders).");
+        }
+
+        var root = new CosDictionary
+        {
+            [KnownNames.Type] = FileAndLayerNames.Folder,
+            [FileAndLayerNames.ID] = new CosInteger(0),
+            [FileAndLayerNames.Name] = new CosString(TextStringEncoder.Encode(name)),
+            [FileAndLayerNames.Free] = new CosArray([new CosInteger(1), new CosInteger(int.MaxValue)]),
+        };
+        CosReference reference = _document.AddObject(root);
+        Dictionary[FileAndLayerNames.Folders] = reference;
+        _document.RequireFeature(VersionedFeatures.Collection);
+        _document.RequireFeature(VersionedFeatures.CollectionFolders);
+        return new PdfCollectionFolder(_document, root, reference, null);
+    }
+
+    /// <summary>The <c>View</c> name of a view the library writes; the navigator view is refused.</summary>
+    internal static CosName ViewName(PdfCollectionView view, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(view))] string? parameter = null) => view switch
+    {
+        PdfCollectionView.Details => FileAndLayerNames.D,
+        PdfCollectionView.Tile => new CosName("T"),
+        PdfCollectionView.Hidden => new CosName("H"),
+        PdfCollectionView.Navigator => throw new ArgumentException("The navigator view needs a navigator, which Broadside does not write (ISO 32000-2 §12.3.6).", parameter),
+        _ => throw new ArgumentOutOfRangeException(parameter, view, "Not a collection view."),
+    };
+
+    /// <summary>Checks a folder or file name against the file-name rules of §12.3.5.2.</summary>
+    internal static void ValidateFileName(string name, string parameter)
+    {
+        ArgumentNullException.ThrowIfNull(name, parameter);
+        if (name.Length is 0 or > 255 || name.AsSpan().ContainsAny(ForbiddenFileNameCharacters) || name[^1] == '.')
+        {
+            throw new ArgumentException(
+                $"'{name}' is not a valid file name: 1 to 255 characters, none of NUL / \\ : * \" < > |, not ending in a full stop (ISO 32000-2 §12.3.5.2).",
+                parameter);
+        }
+    }
+
+    /// <summary>The IDs of the folders reachable from the root, and the root's ID (-1 without folders).</summary>
+    internal HashSet<int> FolderIds(out int rootId)
+    {
+        PdfCollectionFolder? root = BuildFolders(out Dictionary<int, PdfCollectionFolder> byId);
+        rootId = root?.Id ?? -1;
+        return [.. byId.Keys];
+    }
+
+    /// <summary>
+    /// Takes a new folder ID from the root folder's <c>Free</c> ranges, skipping IDs in use, and writes the ranges back without it;
+    /// with no free ID left, one more than the highest in use.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Every ID up to 2147483647 is in use.</exception>
+    /// <remarks>ISO 32000-2 §12.3.5.2, Table 159 (<c>Free</c>): "If an ID value is used from the Free entry array, the array shall be updated."</remarks>
+    internal int AllocateFolderId(CosDictionary root, HashSet<int> used)
+    {
+        var ranges = new List<(long Low, long High)>();
+        if (ViewReading.Get(_document, root, FileAndLayerNames.Free) is CosArray free)
+        {
+            for (int index = 0; index + 1 < free.Count; index += 2)
+            {
+                if (_document.Resolve(free[index]) is CosInteger { Value: >= 0 and <= int.MaxValue } low
+                    && _document.Resolve(free[index + 1]) is CosInteger { Value: >= 0 and <= int.MaxValue } high
+                    && low.Value <= high.Value)
+                {
+                    ranges.Add((low.Value, high.Value));
+                }
+            }
+        }
+
+        for (int index = 0; index < ranges.Count; index++)
+        {
+            (long low, long high) = ranges[index];
+            for (long id = low; id <= high; id++)
+            {
+                if (used.Contains((int)id))
+                {
+                    continue;
+                }
+
+                ranges.RemoveAt(index);
+                if (id < high)
+                {
+                    ranges.Insert(index, (id + 1, high));
+                }
+
+                if (id > low)
+                {
+                    ranges.Insert(index, (low, id - 1));
+                }
+
+                root[FileAndLayerNames.Free] = new CosArray([.. ranges.SelectMany(range => new CosObject[] { new CosInteger(range.Low), new CosInteger(range.High) })]);
+                return (int)id;
+            }
+        }
+
+        long next = used.Count == 0 ? 1 : (long)used.Max() + 1;
+        return next <= int.MaxValue ? (int)next : throw new InvalidOperationException("Every collection folder ID is in use.");
+    }
+
+    private static CosName FieldSubtype(PdfCollectionFieldType type) => type switch
+    {
+        PdfCollectionFieldType.Text => FileAndLayerNames.S,
+        PdfCollectionFieldType.Date => FileAndLayerNames.D,
+        PdfCollectionFieldType.Number => FileAndLayerNames.N,
+        PdfCollectionFieldType.FileName => FileAndLayerNames.F,
+        PdfCollectionFieldType.Description => FileAndLayerNames.Desc,
+        PdfCollectionFieldType.ModificationDate => FileAndLayerNames.ModDate,
+        PdfCollectionFieldType.CreationDate => FileAndLayerNames.CreationDate,
+        PdfCollectionFieldType.Size => FileAndLayerNames.Size,
+        PdfCollectionFieldType.CompressedSize => new CosName("CompressedSize"),
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "A collection field is written with one of the subtypes of ISO 32000-2 Table 155."),
+    };
+
+    private static CosBoolean Bool(bool value) => value ? CosBoolean.True : CosBoolean.False;
+
+    private CosDictionary SchemaForWriting()
+    {
+        if (ViewReading.Get(_document, Dictionary, FileAndLayerNames.Schema) is CosDictionary schema)
+        {
+            return schema;
+        }
+
+        var created = new CosDictionary { [KnownNames.Type] = FileAndLayerNames.CollectionSchema };
+        Dictionary[FileAndLayerNames.Schema] = created;
+        return created;
+    }
+
+    private void WriteSort(IReadOnlyList<string> keys, List<bool> ascending)
+    {
+        var sort = new CosDictionary { [KnownNames.Type] = FileAndLayerNames.CollectionSort };
+        if (keys.Count == 1)
+        {
+            sort[FileAndLayerNames.S] = new CosName(keys[0]);
+            sort[FileAndLayerNames.A] = Bool(ascending[0]);
+        }
+        else
+        {
+            sort[FileAndLayerNames.S] = new CosArray([.. keys.Select(key => (CosObject)new CosName(key))]);
+            sort[FileAndLayerNames.A] = new CosArray([.. ascending.Select(flag => (CosObject)Bool(flag))]);
+        }
+
+        Dictionary[FileAndLayerNames.Sort] = sort;
     }
 
     private PdfCollectionFolder? BuildFolders(out Dictionary<int, PdfCollectionFolder> byId)

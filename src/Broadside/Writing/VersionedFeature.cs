@@ -81,6 +81,9 @@ internal sealed record VersionedFeature(string Name, string Clause, PdfVersion M
 /// <item><term><see cref="FileDescription"/></term><description>1.6 (§7.11.3, Table 43, <c>Desc</c>)</description></item>
 /// <item><term><see cref="UnicodeFileName"/></term><description>1.7 (§7.11.3, Table 43, <c>UF</c>)</description></item>
 /// <item><term><see cref="AssociatedFiles"/></term><description>2.0 (§14.13, <c>AF</c> and <c>AFRelationship</c>)</description></item>
+/// <item><term><see cref="Collection"/></term><description>1.7 (§12.3.5, Table 153, <c>Collection</c>; §7.11.6, <c>CI</c>)</description></item>
+/// <item><term><see cref="CollectionFolders"/></term><description>2.0 (§12.3.5.2, Table 159, <c>Folders</c>)</description></item>
+/// <item><term><see cref="CollectionCompressedSizeField"/></term><description>2.0 (§12.3.5, Table 155, <c>CompressedSize</c>)</description></item>
 /// <item><term><see cref="BoundingBoxDestinations"/></term><description>1.1 (§12.3.2.2, Table 149, <c>FitB</c>, <c>FitBH</c>, <c>FitBV</c>)</description></item>
 /// <item><term><see cref="NamedDestinationsTree"/></term><description>1.2 (§12.3.2.4; §7.7.4, Table 32, <c>Dests</c>)</description></item>
 /// <item><term><see cref="PageLabels"/></term><description>1.3 (§12.4.2; §7.7.2, Table 29, <c>PageLabels</c>)</description></item>
@@ -229,6 +232,15 @@ internal static class VersionedFeatures
 
     /// <summary>Gets associated files (<c>AF</c>, <c>AFRelationship</c>): PDF 2.0.</summary>
     public static VersionedFeature AssociatedFiles { get; } = new("associated files (AF, AFRelationship)", "ISO 32000-2 §14.13", Pdf20);
+
+    /// <summary>Gets a portable collection (<c>Collection</c>, with its schema, sort and collection items): PDF 1.7.</summary>
+    public static VersionedFeature Collection { get; } = new("a portable collection (Collection, CI)", "ISO 32000-2 §12.3.5, Table 153; §7.11.6", new PdfVersion(1, 7));
+
+    /// <summary>Gets a portable collection's folders (<c>Folders</c>): PDF 2.0.</summary>
+    public static VersionedFeature CollectionFolders { get; } = new("a portable collection's folders (Folders)", "ISO 32000-2 §12.3.5.2, Table 159", Pdf20);
+
+    /// <summary>Gets a collection schema field of subtype <c>CompressedSize</c>: PDF 2.0.</summary>
+    public static VersionedFeature CollectionCompressedSizeField { get; } = new("a collection field of subtype CompressedSize", "ISO 32000-2 §12.3.5, Table 155", Pdf20);
 
     /// <summary>Gets an unencrypted wrapper document (an encrypted payload, <c>EP</c>, presented by a hidden collection): PDF 2.0.</summary>
     public static VersionedFeature UnencryptedWrapper { get; } = new("an unencrypted wrapper document (EP, AFRelationship EncryptedPayload)", "ISO 32000-2 §7.6.7, Table 28", Pdf20);

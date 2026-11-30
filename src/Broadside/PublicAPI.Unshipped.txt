@@ -545,6 +545,22 @@ Broadside.PdfDocument.CreateFormXObjectFromSvg(System.IO.Stream! svg) -> Broadsi
 Broadside.PdfDocument.CreateFormXObjectFromSvg(System.IO.Stream! svg, Broadside.Graphics.SvgImportOptions? options) -> Broadside.Graphics.PdfFormXObject!
 Broadside.PdfDocument.CreateFormXObjectFromSvg(System.ReadOnlySpan<byte> svg) -> Broadside.Graphics.PdfFormXObject!
 Broadside.PdfDocument.CreateFormXObjectFromSvg(System.ReadOnlySpan<byte> svg, Broadside.Graphics.SvgImportOptions? options) -> Broadside.Graphics.PdfFormXObject!
+Broadside.PdfCollection.AddField(string! key, string! name, Broadside.PdfCollectionFieldType type, bool visible = true, bool editable = false) -> Broadside.PdfCollectionField!
+Broadside.PdfCollection.CreateRootFolder(string! name) -> Broadside.PdfCollectionFolder!
+Broadside.PdfCollection.RemoveField(string! key) -> bool
+Broadside.PdfCollection.SetInitialDocument(string? embeddedFileName) -> void
+Broadside.PdfCollection.SetSort(System.Collections.Generic.IReadOnlyList<string!>! keys, bool ascending = true) -> void
+Broadside.PdfCollection.SetView(Broadside.PdfCollectionView view) -> void
+Broadside.PdfCollectionFolder.Add(Broadside.PdfEmbeddedFileEntry! file) -> void
+Broadside.PdfCollectionFolder.AddFolder(string! name, string? description = null) -> Broadside.PdfCollectionFolder!
+Broadside.PdfDocument.CreateCollection(Broadside.PdfCollectionView view = Broadside.PdfCollectionView.Details) -> Broadside.PdfCollection!
+Broadside.PdfEmbeddedFileEntry.RemoveCollectionValue(string! fieldKey) -> bool
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, double number) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, double number, string? prefix) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, string! text) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, string! text, string? prefix) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, System.DateTimeOffset date) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, System.DateTimeOffset date, string? prefix) -> void
 Broadside.PdfDocument.AddComparisonMarkup(Broadside.Text.TextComparison! comparison, bool isNewSide) -> int
 Broadside.PdfDocument.CompareText(Broadside.PdfDocument! other, Broadside.Text.TextComparisonOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Broadside.Text.TextComparison!
 Broadside.Text.TextChange

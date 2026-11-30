@@ -31,6 +31,8 @@
   colorspace-families.pdf,
   compare-new.pdf,
   compare-old.pdf,
+  compare-original.pdf,
+  compare-revised.pdf,
   dct-baseline.pdf,
   dct-cmyk.pdf,
   dct-progressive.pdf,

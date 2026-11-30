@@ -8,7 +8,7 @@ namespace Broadside;
 /// <remarks>
 /// ISO 32000-2 §12.6.3, Tables 197 to 200. The dictionary is created (direct) when absent and removed when its last trigger is; an
 /// indirect one is changed in place. An <c>AA</c> that is not a dictionary is replaced, with an <c>AdditionalActionsInvalid</c>
-/// diagnostic (ADR 0005). The typed views read the dictionary live, so they see the change at once (ADR 0004). A mutation.
+/// diagnostic, so the repair is visible. The typed views read the dictionary live, so they see the change at once. A mutation.
 /// </remarks>
 internal static class AdditionalActionsWriter
 {

@@ -14,13 +14,13 @@ namespace Broadside.Viewer;
 /// <para>
 /// ISO 32000-2 §12.7.8 (forms data format), through <see cref="PdfDocument.SaveFormData"/> and <see cref="PdfDocument.ImportFormData"/>;
 /// XFDF is ISO 19444-1, which Broadside follows through Adobe's public XFDF 3.0 specification. The exchange holds no copy of the
-/// document (ADR 0004): an export reads it through the session's worker reads, and an import writes into its live dictionaries.
+/// document: an export reads it through the session's worker reads, and an import writes into its live dictionaries.
 /// </para>
 /// <para>
 /// An import runs on the UI thread inside <see cref="DocumentSession.BeginEdit"/>, records one step in the <see cref="History"/> (so
 /// one undo reverts the whole import), re-reads the pages it touched in the <see cref="Layer"/> and redraws their annotation and form
 /// field overlays. The format is detected from the content. Everything the library repaired or skipped comes back in
-/// <see cref="DataImportResult.Diagnostics"/> (ADR 0005), as do the exchange's own skips: a field the document does not have, a
+/// <see cref="DataImportResult.Diagnostics"/>, never dropped silently, as do the exchange's own skips: a field the document does not have, a
 /// read-only field (Table 227) or one a signed signature field locks (§12.7.5.5, Table 236), and a file whose source file
 /// (<c>F</c>, <c>&lt;f href&gt;</c>) is not <see cref="FileName"/>. Strict mode follows the document's <see cref="PdfOptions"/>: the
 /// library's first deviation throws, and the document is left as it was. Scripts in the file are kept as data and never run.

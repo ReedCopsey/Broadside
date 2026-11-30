@@ -34,6 +34,9 @@ namespace Broadside.Writing;
 /// </remarks>
 internal sealed partial class FontEmbedder
 {
+    /// <summary>Gets the embedding of Type 0 fonts over a non-embedded CIDFont that <see cref="Embed"/> takes from <see cref="PdfDocument.EmbedFonts()"/>.</summary>
+    public static CompositeFontEmbedding CompositeFonts { get; } = static (embedder, font, reference, outcomes) => embedder.EmbedCompositeFont(font, reference, outcomes);
+
     private CosReference? EmbedCompositeFont(CosDictionary dictionary, CosReference? reference, List<FontEmbeddingOutcome> outcomes)
     {
         if (_document.GetFont((CosObject?)reference ?? dictionary) is not PdfType0Font font)
@@ -236,7 +239,7 @@ internal sealed partial class FontEmbedder
         }
 
         CidSystemInfo system = cidFont.SystemInfo ?? new CidSystemInfo("Adobe", "Identity", 0);
-        var keys = new CffCidKeys([.. glyphs.Select(pair => (pair.Key, pair.Value))], system.Registry, system.Ordering, system.Supplement);
+        var keys = new CffCidKeys([.. glyphs.Keys], [.. glyphs.Values], system.Registry, system.Ordering, system.Supplement);
         if (CffSubsetter.Subset(cff, [], keys) is not { } cffSubset)
         {
             problem = "its CFF program is damaged, does not use Type 2 charstrings, or draws accents from other glyphs (endchar)";

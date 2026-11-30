@@ -68,7 +68,7 @@ public sealed partial class PdfDocument
         {
             var embedder = new FontEmbedder(this, "Broadside");
             embedder.CollectPages(first, count);
-            outcomes = embedder.Embed(options.IncludeStandard14 ? null : static font => !IsStandard14Name(font), keepWidths: true, compositeFonts: true);
+            outcomes = embedder.Embed(options.IncludeStandard14 ? null : static font => !IsStandard14Name(font), keepWidths: true, compositeFonts: FontEmbedder.CompositeFonts);
         }
 
         List<string> embedded = [], notEmbedded = [];

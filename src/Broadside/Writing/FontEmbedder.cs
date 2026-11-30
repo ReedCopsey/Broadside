@@ -125,10 +125,11 @@ internal sealed partial class FontEmbedder
     /// holds the font's widths (<see cref="PdfDocument.EmbedFonts()"/>), rather than refused (PDF/A, rule 6.2.11.5-1).
     /// </param>
     /// <param name="compositeFonts">
-    /// Whether a Type 0 font over a non-embedded CIDFont is embedded too, keeping its CMap, CIDs and widths
-    /// (<see cref="PdfDocument.EmbedFonts()"/>, issue #768); the PDF/A converter leaves such fonts to its checks.
+    /// Embeds a Type 0 font over a non-embedded CIDFont, keeping its CMap, CIDs and widths (<see cref="PdfDocument.EmbedFonts()"/>
+    /// passes <see cref="CompositeFonts"/>, issue #768); <see langword="null"/> leaves such fonts as they are (the PDF/A converter
+    /// leaves them to its checks). A delegate rather than a flag, so an app that never calls <c>EmbedFonts</c> trims that code.
     /// </param>
-    public IReadOnlyList<FontEmbeddingOutcome> Embed(Func<PdfSimpleFont, bool>? include = null, bool keepWidths = false, bool compositeFonts = false)
+    public IReadOnlyList<FontEmbeddingOutcome> Embed(Func<PdfSimpleFont, bool>? include = null, bool keepWidths = false, CompositeFontEmbedding? compositeFonts = null)
     {
         var outcomes = new List<FontEmbeddingOutcome>();
         var converted = new Dictionary<CosDictionary, PendingFont?>(ReferenceEqualityComparer.Instance);
@@ -140,7 +141,7 @@ internal sealed partial class FontEmbedder
             {
                 if (_document.Resolve(value) is not CosDictionary font
                     || _document.Resolve(font.GetValueOrDefault(Subtype)) is not CosName { Value: "Type1" or "MMType1" or "TrueType" or "Type0" } subtype
-                    || (subtype.Value == "Type0" && !compositeFonts))
+                    || (subtype.Value == "Type0" && compositeFonts is null))
                 {
                     continue;
                 }
@@ -149,7 +150,7 @@ internal sealed partial class FontEmbedder
                 {
                     if (!convertedComposite.TryGetValue(font, out CosReference? composite))
                     {
-                        composite = EmbedCompositeFont(font, value as CosReference, outcomes);
+                        composite = compositeFonts!(this, font, value as CosReference, outcomes);
                         convertedComposite[font] = composite;
                         if (composite is not null)
                         {
@@ -616,6 +617,9 @@ internal sealed partial class FontEmbedder
             owner is null ? null : Document.Resolve(owner.GetValueOrDefault(key)) as CosDictionary;
     }
 }
+
+/// <summary>Embeds one Type 0 font over a non-embedded CIDFont (see <see cref="FontEmbedder.CompositeFonts"/>); returns its replacement, or <see langword="null"/>.</summary>
+internal delegate CosReference? CompositeFontEmbedding(FontEmbedder embedder, CosDictionary font, CosReference? reference, List<FontEmbeddingOutcome> outcomes);
 
 /// <summary>Why a font was not embedded by <see cref="FontEmbedder.Embed"/>; <see cref="None"/> when it was.</summary>
 internal enum FontEmbeddingProblem

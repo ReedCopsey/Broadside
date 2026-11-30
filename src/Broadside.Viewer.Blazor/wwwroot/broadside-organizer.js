@@ -54,21 +54,31 @@ function showGap(o, gap) {
   else if (cells.length > 0) cells[cells.length - 1].classList.add("bs-drop-after");
 }
 
-// Scrolls the grid a step while a drag is held near its top or bottom edge; stops once the pointer leaves the edge or the drag ends.
-function autoScroll(o, x) {
-  const step = () => {
-    const box = o.grid.getBoundingClientRect();
-    const delta = o.dragging ? x.AutoScrollStep(o.pointerY - box.top, o.grid.clientHeight) : 0;
-    const before = o.grid.scrollTop;
-    if (delta !== 0) o.grid.scrollTop = before + delta;
-    if (delta === 0 || o.grid.scrollTop === before) {
-      clearInterval(o.scroller);
-      o.scroller = 0;
-    }
-  };
-  if (!o.scroller && x.AutoScrollStep(o.pointerY - o.grid.getBoundingClientRect().top, o.grid.clientHeight) !== 0) {
-    o.scroller = setInterval(step, 30);
+// What scrolls the grid: the grid itself when the page gives it a height, otherwise the nearest ancestor that scrolls.
+function scrollerOf(grid) {
+  for (let e = grid; e && e !== document.body; e = e.parentElement) {
+    const overflow = getComputedStyle(e).overflowY;
+    if ((overflow === "auto" || overflow === "scroll") && e.scrollHeight > e.clientHeight) return e;
   }
+  return document.scrollingElement;
+}
+
+// Scrolls the grid a step while a drag is held near the top or bottom edge of what scrolls it; stops once the pointer leaves the edge
+// or the drag ends.
+function autoScroll(o, x) {
+  const scroller = scrollerOf(o.grid);
+  if (!scroller) return;
+  const stepOf = () => {
+    const top = scroller === document.scrollingElement ? 0 : scroller.getBoundingClientRect().top + scroller.clientTop;
+    return o.dragging ? x.AutoScrollStep(o.pointerY - top, scroller.clientHeight) : 0;
+  };
+  const step = () => {
+    const delta = stepOf();
+    const before = scroller.scrollTop;
+    if (delta !== 0) scroller.scrollTop = before + delta;
+    if (delta === 0 || scroller.scrollTop === before) stopAutoScroll(o);
+  };
+  if (!o.scroller && stepOf() !== 0) o.scroller = setInterval(step, 30);
 }
 
 function stopAutoScroll(o) {

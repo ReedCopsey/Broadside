@@ -110,23 +110,24 @@ public sealed class PageOrganizerViewTests(BrowserHost host)
         ILocator grid = page.Locator(Grid);
         await grid.WaitForAsync();
 
-        // Blank pages until the grid scrolls (no more than 40).
-        for (int i = 0; i < 40 && await grid.EvaluateAsync<bool>("g => g.scrollHeight <= g.clientHeight + 20"); i++)
+        // Blank pages until the grid overflows what scrolls it (the grid, or here the sample's panel; no more than 40).
+        const string Scroller = "g => { for (let e = g; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 20) return e; } return null; }";
+        for (int i = 0; i < 40 && await grid.EvaluateAsync<bool>("g => (" + Scroller + ")(g) === null"); i++)
         {
             int before = await grid.EvaluateAsync<int>("g => g.querySelectorAll('[role=option]').length");
             await page.Locator(Grid + " .bs-organizer-end").ClickAsync();
             await WaitForCountAsync(page, before + 1);
         }
 
-        Assert.True(await grid.EvaluateAsync<bool>("g => g.scrollHeight > g.clientHeight + 20"), "The grid does not scroll.");
-        await grid.EvaluateAsync("g => { g.scrollTop = 0; }");
+        Assert.True(await grid.EvaluateAsync<bool>("g => (" + Scroller + ")(g) !== null"), "The grid does not scroll.");
+        await grid.EvaluateAsync("g => { (" + Scroller + ")(g).scrollTop = 0; }");
         LocatorBoundingBoxResult from = (await Option(page, 0).BoundingBoxAsync())!;
-        LocatorBoundingBoxResult box = (await grid.BoundingBoxAsync())!;
+        float[] box = await grid.EvaluateAsync<float[]>("g => { const r = (" + Scroller + ")(g).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }");
         await page.Mouse.MoveAsync(from.X + (from.Width / 2), from.Y + (from.Height / 2));
         await page.Mouse.DownAsync();
         await page.Mouse.MoveAsync(from.X + (from.Width / 2), from.Y + (from.Height / 2) + 30, new MouseMoveOptions { Steps = 3 });
-        await page.Mouse.MoveAsync(box.X + (box.Width / 2), box.Y + box.Height - 4, new MouseMoveOptions { Steps = 5 });
-        await page.WaitForFunctionAsync($"() => document.querySelector('{Grid}').scrollTop > 40", null, Wait);
+        await page.Mouse.MoveAsync(box[0] + (box[2] / 2), box[1] + box[3] - 4, new MouseMoveOptions { Steps = 5 });
+        await page.WaitForFunctionAsync("g => (" + Scroller + ")(g).scrollTop > 40", await grid.ElementHandleAsync(), Wait);
         await page.Mouse.UpAsync();
     }
 

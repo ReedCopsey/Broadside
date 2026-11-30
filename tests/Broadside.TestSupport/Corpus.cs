@@ -141,6 +141,8 @@ public static class Corpus
         "image-oversampled.pdf",
         "compare-old.pdf",
         "compare-new.pdf",
+        "compare-original.pdf",
+        "compare-revised.pdf",
         "jpx-lossless.pdf",
         "jpx-subsampled.pdf",
         "jpx-smask-in-data.pdf",

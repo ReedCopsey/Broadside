@@ -109,6 +109,26 @@ internal static partial class EnglishStrings
         "common.reset\u001FReset\u001E" +
         "common.save\u001FSave\u001E" +
         "common.show\u001FShow\u001E" +
+        "compare.change.deleted\u001FPage {0}: deleted \"{1}\"\u001E" +
+        "compare.change.failed\u001FCould not compare page {0}\u001E" +
+        "compare.change.inserted\u001FPage {0}: inserted \"{1}\"\u001E" +
+        "compare.change.pageDeleted\u001FPage {0} deleted\u001E" +
+        "compare.change.pageInserted\u001FPage {0} inserted\u001E" +
+        "compare.change.replaced\u001FPage {0}: \"{1}\" replaced by \"{2}\"\u001E" +
+        "compare.change.visual\u001FPage {0}: changed area\u001E" +
+        "compare.changes\u001FChanges\u001E" +
+        "compare.changes.empty\u001FNo changes found\u001E" +
+        "compare.mode\u001FView\u001E" +
+        "compare.next\u001FNext change\u001E" +
+        "compare.noPage\u001FNo matching page\u001E" +
+        "compare.opacity\u001FRevision opacity\u001E" +
+        "compare.original\u001FOriginal\u001E" +
+        "compare.overlay\u001FOverlay\u001E" +
+        "compare.previous\u001FPrevious change\u001E" +
+        "compare.revised\u001FRevised\u001E" +
+        "compare.sideBySide\u001FSide by side\u001E" +
+        "compare.status.comparing\u001FComparing… {0} changes so far\u001E" +
+        "compare.status.done\u001F{0} changes\u001E" +
         "files.dataFilter\u001FForm data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*\u001E" +
         "files.exportDataTitle\u001FExport data\u001E" +
         "files.fdfFilter\u001FFDF (*.fdf)|*.fdf\u001E" +

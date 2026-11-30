@@ -6485,6 +6485,41 @@ def gen_compare_new() -> bytes:
     return compare_page(b"The quick red fox jumps over the lazy dog.", b"Second line stays exactly the same.", 300)
 
 
+def compare_document(page_lines: list[list[bytes]]) -> bytes:
+    """Letter pages of Helvetica 12 lines from (72, 700), 14 points apart, one list of lines per page: one version of the pair
+    compare-original.pdf and compare-revised.pdf."""
+    objects = [(1, catalog()), (3, HELVETICA)]
+    kids = []
+    for i, lines in enumerate(page_lines):
+        num = 4 + 2 * i
+        kids.append(num)
+        content = b"BT /F1 12 Tf 14 TL 72 700 Td " + b" T* ".join(b"(" + line + b") Tj" for line in lines) + b" ET"
+        objects.append((num, page(contents=num + 1, font=3)))
+        objects.append((num + 1, stream(b"", content)))
+    objects.insert(1, (2, pages(kids)))
+    return simple_file(objects)
+
+
+def gen_compare_original() -> bytes:
+    """The original of a two-document comparison in the viewers (issue #680): 14.8.2.6.2 words on two pages. Against
+    compare-revised.pdf, "delivery" is replaced by "acceptance", a paragraph is inserted after the first and a page is
+    inserted between the two."""
+    return compare_document([
+        [b"The buyer pays the full price on delivery.", b"Payment is due within thirty days."],
+        [b"Either party may end this agreement in writing."],
+    ])
+
+
+def gen_compare_revised() -> bytes:
+    """The revision of compare-original.pdf: one word replaced, one paragraph inserted on page 1, and a new page 2."""
+    return compare_document([
+        [b"The buyer pays the full price on acceptance.", b"Payment is due within thirty days.",
+         b"Late payments carry a fee of two percent."],
+        [b"This page was added in the revision."],
+        [b"Either party may end this agreement in writing."],
+    ])
+
+
 def gen_image_1bpc() -> bytes:
     """8.9.3 sample layout at 1 bit: a 10 x 3 DeviceGray image, 2 bytes per row with 6 padding bits (set to 1); also
     /Interpolate true (8.9.5.3) and /Intent /Perceptual (8.6.5.8)."""
@@ -8442,6 +8477,8 @@ FILES = {
     "image-oversampled.pdf": gen_image_oversampled,
     "compare-old.pdf": gen_compare_old,
     "compare-new.pdf": gen_compare_new,
+    "compare-original.pdf": gen_compare_original,
+    "compare-revised.pdf": gen_compare_revised,
     "jpx-lossless.pdf": gen_jpx_lossless,
     "jpx-subsampled.pdf": gen_jpx_subsampled,
     "jpx-smask-in-data.pdf": gen_jpx_smask_in_data,

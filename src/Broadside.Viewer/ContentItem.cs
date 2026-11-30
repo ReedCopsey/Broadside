@@ -43,7 +43,12 @@ public sealed record ContentItem(int PageIndex, ContentItemKind Kind, PdfRectang
 
     internal int TextLength { get; init; }
 
-    internal double FontSize { get; init; }
+    /// <summary>
+    /// Gets a text block's font size on the page: the largest of its glyphs, in default user space units (the text rendering matrix's
+    /// scale), which a shell's editor in place takes at the view's zoom; 0 for other items.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §9.4.4 (the text rendering matrix).</remarks>
+    public double FontSize { get; init; }
 
     internal long Version { get; init; }
 }

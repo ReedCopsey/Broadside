@@ -10,6 +10,7 @@ Broadside.Viewer.Avalonia.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolb
 Broadside.Viewer.Avalonia.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Avalonia.PdfToolbar.Viewer.set -> void
 Broadside.Viewer.Avalonia.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.Avalonia.PdfView.ContentEditing.get -> Broadside.Viewer.ContentEditing?
 Broadside.Viewer.Avalonia.PdfView.DataExchange.get -> Broadside.Viewer.DocumentDataExchange?
 Broadside.Viewer.Avalonia.PdfView.DataImportOptions.get -> Broadside.Viewer.DataImportOptions?
 Broadside.Viewer.Avalonia.PdfView.DataImportOptions.set -> void

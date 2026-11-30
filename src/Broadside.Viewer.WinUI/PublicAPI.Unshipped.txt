@@ -10,6 +10,7 @@ Broadside.Viewer.WinUI.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolbar?
 Broadside.Viewer.WinUI.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.WinUI.PdfToolbar.Viewer.set -> void
 Broadside.Viewer.WinUI.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.WinUI.PdfView.ContentEditing.get -> Broadside.Viewer.ContentEditing?
 Broadside.Viewer.WinUI.PdfView.DataExchange.get -> Broadside.Viewer.DocumentDataExchange?
 Broadside.Viewer.WinUI.PdfView.DataImportOptions.get -> Broadside.Viewer.DataImportOptions?
 Broadside.Viewer.WinUI.PdfView.DataImportOptions.set -> void

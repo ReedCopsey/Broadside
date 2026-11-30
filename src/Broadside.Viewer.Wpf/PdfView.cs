@@ -66,6 +66,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     private readonly Canvas _editorLayer = new() { Background = null };
     private FrameworkElement? _editorView;
     private FreeTextEdit? _editorFreeText;
+    private ContentItem? _editorContent;
     private bool _rendering;
     private bool _framePending;
     private bool _mouseDown;
@@ -191,6 +192,13 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     /// markups, place notes and stamps, or erase; a pen's eraser end (an inverted stylus) erases (#637).
     /// </summary>
     public AnnotationTools? Tools => Controller.Tools;
+
+    /// <summary>
+    /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
+    /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
+    /// Edits stay within the item's bounds; the page is never reflowed.
+    /// </summary>
+    public ContentEditing? ContentEditing => Controller.ContentEditing;
 
     /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one
@@ -589,6 +597,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
         }
 
         _editorFreeText = editor?.FreeText;
+        _editorContent = editor?.Content;
         if (editor is null)
         {
             return;
@@ -622,6 +631,13 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
         if (_editorFreeText is { } freeText && view is TextBox box)
         {
             box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
+        if (_editorContent is { FontSize: > 0 } block && view is TextBox contentBox)
+        {
+            double area = block.Bounds.Width * block.Bounds.Height;
+            double scale = area > 0 && width > 0 && height > 0 ? Math.Sqrt(width * height / area) : 1;
+            contentBox.FontSize = Math.Max(1, block.FontSize * scale); // the block's points at the view's zoom (#679)
         }
 
         if (view.Visibility != Visibility.Visible)

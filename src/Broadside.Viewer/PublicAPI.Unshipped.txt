@@ -53,6 +53,8 @@ Broadside.Viewer.ContentItem.CanMove.init -> void
 Broadside.Viewer.ContentItem.ContentItem(int PageIndex, Broadside.Viewer.ContentItemKind Kind, Broadside.PdfRectangle Bounds, string? Text, int FirstOperator, int OperatorCount) -> void
 Broadside.Viewer.ContentItem.FirstOperator.get -> int
 Broadside.Viewer.ContentItem.FirstOperator.init -> void
+Broadside.Viewer.ContentItem.FontSize.get -> double
+Broadside.Viewer.ContentItem.FontSize.init -> void
 Broadside.Viewer.ContentItem.IsLocked.get -> bool
 Broadside.Viewer.ContentItem.IsLocked.init -> void
 Broadside.Viewer.ContentItem.Kind.get -> Broadside.Viewer.ContentItemKind

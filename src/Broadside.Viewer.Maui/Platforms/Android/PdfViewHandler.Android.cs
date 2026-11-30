@@ -22,6 +22,8 @@ internal sealed partial class PdfViewHandler
         Keycode.Tab => "Tab",
         Keycode.Enter or Keycode.NumpadEnter => "Enter",
         Keycode.Escape => "Escape",
+        Keycode.ForwardDel => "Delete",
+        Keycode.Del => "Backspace",
         Keycode.Space => " ",
         Keycode.Plus or Keycode.Equals or Keycode.NumpadAdd => "+",
         Keycode.Minus or Keycode.NumpadSubtract => "-",

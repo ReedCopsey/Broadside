@@ -20,6 +20,8 @@ internal static class KeyNames
         VirtualKey.Tab => "Tab",
         VirtualKey.Enter => "Enter",
         VirtualKey.Escape => "Escape",
+        VirtualKey.Delete => "Delete",
+        VirtualKey.Back => "Backspace",
         VirtualKey.Space => " ",
         VirtualKey.Add or (VirtualKey)187 => "+", // the numeric keypad's +, and VK_OEM_PLUS (=/+)
         VirtualKey.Subtract or (VirtualKey)189 => "-", // the keypad's -, and VK_OEM_MINUS

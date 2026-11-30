@@ -16,8 +16,8 @@ namespace Broadside.Viewer.Tests;
 [Collection(HeavyTestCollection.Name)]
 public sealed class ContentEditingTests
 {
-    private static readonly PdfRectangle ImageArea = new(300, 600, 400, 650);
-    private static readonly PdfRectangle PathArea = new(72, 400, 122, 430);
+    private static readonly PdfRectangle ImageArea = ContentEditingSamples.ImageArea;
+    private static readonly PdfRectangle PathArea = ContentEditingSamples.PathArea;
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -264,47 +264,7 @@ public sealed class ContentEditingTests
         await VerifyXunit.Verifier.Verify(text.ToString());
     }
 
-    internal static byte[] Sample()
-    {
-        using var document = PdfDocument.Create();
-        document.Pages.Add(new PdfRectangle(0, 0, 612, 792));
-        document.Pages.Add(new PdfRectangle(0, 0, 612, 792));
-        PdfCanvasFont helvetica = document.GetStandard14Font(Standard14Font.Helvetica);
-        PdfFormXObject form = document.CreateFormXObject(new PdfRectangle(0, 0, 100, 20));
-        using (PdfCanvas canvas = form.CreateCanvas())
-        {
-            Line(canvas, helvetica, 2, 5, "Shared");
-        }
-
-        PdfImage image = document.CreateImageFromPng(PngSamples.Rgb(4, 2, alpha: false, interlaced: false));
-        using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
-        {
-            Line(canvas, helvetica, 72, 700, "Invoice total");
-            Line(canvas, helvetica, 72, 686, "due in thirty days");
-            Line(canvas, helvetica, 72, 500, "Footer note");
-            canvas.DrawImage(image, ImageArea.Left, ImageArea.Bottom, ImageArea.Width, ImageArea.Height);
-            canvas.SetFillColor(PdfColor.FromRgb(0, 0, 1));
-            canvas.Rectangle(PathArea.Left, PathArea.Bottom, PathArea.Width, PathArea.Height);
-            canvas.Fill();
-            canvas.SaveState();
-            canvas.Translate(300, 400);
-            canvas.DrawForm(form);
-            canvas.RestoreState();
-        }
-
-        using var stream = new MemoryStream();
-        document.Save(stream);
-        return stream.ToArray();
-    }
-
-    private static void Line(PdfCanvas canvas, PdfCanvasFont font, double x, double y, string text)
-    {
-        canvas.BeginText();
-        canvas.SetFont(font, 12);
-        canvas.MoveText(x, y);
-        canvas.ShowText(text);
-        canvas.EndText();
-    }
+    internal static byte[] Sample() => ContentEditingSamples.Page();
 
     private static ContentItem Block(Fixture f, string start) =>
         Assert.Single(f.Items, item => item.Kind == ContentItemKind.TextBlock && item.Text!.StartsWith(start, StringComparison.Ordinal));

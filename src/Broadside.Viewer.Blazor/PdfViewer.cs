@@ -161,6 +161,13 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     public AnnotationTools? Tools => _controller?.Tools;
 
     /// <summary>
+    /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
+    /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
+    /// Edits stay within the item's bounds; the page is never reflowed.
+    /// </summary>
+    public ContentEditing? ContentEditing => _controller?.ContentEditing;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null while nothing is open: the field being edited, its text and picked options
     /// (spec #33 viewer capability 12).
     /// </summary>

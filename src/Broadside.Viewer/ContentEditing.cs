@@ -32,8 +32,8 @@ namespace Broadside.Viewer;
 /// </para>
 /// <para>
 /// Each change is one step of the layer's <see cref="AnnotationLayer.History"/> that keeps the page's previous <c>Contents</c> and
-/// resources by reference (ADR 0004), so an undo puts back the stream objects, not a diff. The view shows a change only through a
-/// rebuilt display list (ADR 0006): every change invalidates all the page's layers. Single-threaded: call it from the shell's UI
+/// resources by reference, so an undo puts back the stream objects, not a diff. The view shows a change only through a
+/// rebuilt display list: every change invalidates all the page's layers. Single-threaded: call it from the shell's UI
 /// thread; changes run inside the session's edit (<see cref="DocumentSession.BeginEdit"/>).
 /// </para>
 /// </remarks>
@@ -462,6 +462,7 @@ public sealed partial class ContentEditing
             _ = CommitTextEdit();
         }
 
+        EnsureRead(point.PageIndex);
         ContentItem? hit = HitTest(point);
         if (clicks >= 2 && hit is { Kind: ContentItemKind.TextBlock } && BeginTextEdit(hit))
         {
@@ -572,7 +573,7 @@ public sealed partial class ContentEditing
 
         _selected = block;
         _textEdit = block;
-        _editText = block.Text ?? string.Empty;
+        _editText = (block.Text ?? string.Empty).ReplaceLineEndings(" "); // one line: an edit does not reflow
         EditingChanged?.Invoke(this, EventArgs.Empty);
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
@@ -718,7 +719,7 @@ public sealed partial class ContentEditing
         return true;
     }
 
-    // The page's dictionary keeps its Contents by reference; its resources and their subdictionaries are copied (ADR 0004).
+    // The page's dictionary keeps its Contents by reference; its resources and their subdictionaries are copied.
     private static CosSnapshot Capture(PdfDocument document, PdfPage page)
     {
         var more = new List<CosDictionary>();
@@ -859,6 +860,15 @@ public sealed partial class ContentEditing
         page = Read(Session.Document.Pages[pageIndex], pageIndex, Session.EditCount);
         _pages[pageIndex] = page;
         return true;
+    }
+
+    /// <summary>Reads a page the shell has not read yet, on the first press on it in the mode (a remote document's page needs <see cref="ReadPageAsync"/>).</summary>
+    private void EnsureRead(int pageIndex)
+    {
+        if (!_pages.ContainsKey(pageIndex) && (uint)pageIndex < (uint)Session.PageCount && !Session.IsRemote && !Session.IsClosed)
+        {
+            _pages[pageIndex] = Read(Session.Document.Pages[pageIndex], pageIndex, Session.EditCount);
+        }
     }
 
     private void CheckPage(int pageIndex)

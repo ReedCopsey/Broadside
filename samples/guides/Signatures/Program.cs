@@ -12,6 +12,7 @@ X509Certificate2 certificate = services.Signer;
 X509Certificate2 root = services.Root;
 
 SignBaseline(certificate, root);
+SignWithDigitalId();
 SignWithTimestamp(certificate, root, http);
 AddLongTermValidation(root, http);
 Archive(http);
@@ -35,6 +36,38 @@ static void SignBaseline(X509Certificate2 certificate, X509Certificate2 root)
     using FileStream output = File.Create("signed-b-b.pdf");
     document.Sign(output, signer, options); // writes the document and the signature as an incremental update
     #endregion
+}
+
+static void SignWithDigitalId()
+{
+    #region digital-id
+    // A self-signed ID for trying out signing and for documents checked within your own organization: no one else trusts it.
+    using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(new PdfDigitalIdOptions()
+        .WithCommonName("Ada Lovelace")
+        .WithOrganization("Analytical Engines Ltd")
+        .WithEmail("ada@example.com")
+        .WithCountryCode("GB")); // an RSA 3072 key, valid for five years; WithKeyType and WithValidity change both
+
+    string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)); // in an application: a password the user chose
+    File.WriteAllBytes("ada-lovelace.pfx", PdfDigitalId.ExportPfx(id, password)); // PKCS #12, AES-256
+
+    using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
+    using (FileStream output = File.Create("signed-digital-id.pdf"))
+    {
+        document.Sign(output, new PdfCertificateSigner(id));
+    }
+
+    // Valid only for a validator that trusts the ID; without it the path is untrusted (ChainUntrusted).
+    using PdfDocument signed = PdfDocument.Open("signed-digital-id.pdf");
+    PdfSignatureValidation validation = signed.ValidateSignatures(new PdfSignatureValidationOptions().WithTrustAnchors(id))[0];
+    #endregion
+
+    Sample.Expect(validation.Status == PdfSignatureStatus.Valid, string.Join("; ", validation.Problems));
+    Sample.Expect(
+        signed.ValidateSignatures()[0].Problems.Any(problem => problem.Kind == PdfSignatureProblemKind.ChainUntrusted),
+        "a self-signed ID is untrusted without the anchor");
+    using X509Certificate2 reloaded = X509CertificateLoader.LoadPkcs12FromFile("ada-lovelace.pfx", password);
+    Sample.Expect(reloaded.HasPrivateKey, "the PFX holds the private key");
 }
 
 static void SignWithTimestamp(X509Certificate2 certificate, X509Certificate2 root, HttpClient http)

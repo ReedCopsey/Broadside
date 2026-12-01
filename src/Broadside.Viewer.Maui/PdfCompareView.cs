@@ -47,6 +47,7 @@ public sealed class PdfCompareView : ContentView, IDisposable
     private bool _disposed;
     private CompareMode _mode;
     private ViewerOptions? _options;
+    private SynchronizationContext? _ui; // the UI thread the comparison started on, where its worker-raised changes are applied
 
     /// <summary>Creates an empty compare view; call <see cref="CompareAsync"/>.</summary>
     public PdfCompareView()
@@ -193,6 +194,7 @@ public sealed class PdfCompareView : ContentView, IDisposable
         ArgumentNullException.ThrowIfNull(original);
         ArgumentNullException.ThrowIfNull(revised);
         Reset();
+        _ui = SynchronizationContext.Current;
         OriginalView.Session = original;
         RevisedView.Session = revised;
         DocumentComparison comparison = await DocumentComparison.CreateAsync(original, revised, CompareOptions, cancellationToken).ConfigureAwait(true);
@@ -362,13 +364,18 @@ public sealed class PdfCompareView : ContentView, IDisposable
                 Refresh();
             }
 
-            if (Dispatcher is { } dispatcher)
+            // Never inline: the event comes from a worker, and MAUI elements are touched on the UI thread only.
+            if (_ui is { } ui)
+            {
+                ui.Post(static state => ((Action)state!)(), (Action)Run);
+            }
+            else if (Dispatcher is { } dispatcher)
             {
                 dispatcher.Dispatch(Run);
             }
             else
             {
-                Run();
+                _refreshPosted = false; // no UI thread to post to: the next refresh on the UI thread shows the changes
             }
         }
     }

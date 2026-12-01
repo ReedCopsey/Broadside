@@ -94,10 +94,12 @@ public sealed class RedactionPathTests
             TestSupport.ContentSamples.Stream("ÿ", "/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8"));
         PdfPage page = document.Pages[0];
 
-        PdfRedactionResult result = page.Redact([RedactionSamples.Area(50, 50, 250, 250), RedactionSamples.Area(450, 450, 600, 600)], NoFill);
+        PdfRedactionResult result = page.Redact(
+            [RedactionSamples.Area(50, 50, 250, 250), RedactionSamples.Area(450, 450, 600, 600)],
+            new PdfRedactionOptions().WithFillColor(null).WithImageMode(PdfRedactionImageMode.RemoveImage));
 
         Assert.Equal(2, result.ImagesChanged);
         Assert.Empty(page.ExtractImages());
-        Assert.Single(result.Diagnostics, diagnostic => diagnostic.Kind == Diagnostics.RedactionDiagnostics.RedactionImageRemovedWhole);
+        Assert.Empty(result.Diagnostics);
     }
 }

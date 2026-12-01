@@ -200,8 +200,9 @@ public sealed class RedactionTests
     [Fact]
     public void Strict_mode_throws_for_a_fallback_and_leaves_the_page_unchanged()
     {
-        // The image fills 72 to 172 by 600 to 700; the area covers its top right part.
-        using PdfDocument document = PdfDocument.Open(Corpus.Path("image-smask.pdf"), new PdfOptions().UseStrict());
+        // The image fills 72 to 172 by 600 to 700; the area covers its top right part. Its opacity is in its JPEG 2000 data, so its
+        // samples cannot be blanked and written back: the image would be removed whole.
+        using PdfDocument document = PdfDocument.Open(Corpus.Path("jpx-smask-in-data.pdf"), new PdfOptions().UseStrict());
         PdfPage page = document.Pages[0];
         string before = RedactionSamples.Content(document, page);
 

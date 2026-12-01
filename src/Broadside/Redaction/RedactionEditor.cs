@@ -8,8 +8,9 @@ namespace Broadside.Redaction;
 
 /// <summary>
 /// Removes what a page's or a form's own content draws under redaction areas: glyphs from text-showing operators (kept glyphs keep
-/// their positions), images, subpaths (rectangles cut exactly), the parts of shadings, and the replacement text of the marked content
-/// that held them. Forms painted over an area are copied and the copy rewritten by an editor of their own.
+/// their positions), images (an image an area covers only in part keeps its other samples, <see cref="ImageBlanker"/>), subpaths
+/// (rectangles cut exactly), the parts of shadings, and the replacement text of the marked content that held them. Forms painted over
+/// an area are copied and the copy rewritten by an editor of their own.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -314,9 +315,16 @@ internal sealed class RedactionEditor : ContentEditor
 
         if (!InsideArea(quad) && _session.Options.ImageMode == PdfRedactionImageMode.BlankPixels)
         {
+            if (TryBlankImage(image, out string? failure))
+            {
+                _session.ImagesChanged++;
+                MarkRemoved();
+                return;
+            }
+
             _session.Report(
                 RedactionDiagnostics.RedactionImageRemovedWhole,
-                "An image that a redaction area covers in part is removed whole: blanking only its covered samples is not implemented yet (issue #624).",
+                "An image that a redaction area covers in part is removed whole: " + failure + ".",
                 image.Reference);
         }
 
@@ -324,6 +332,64 @@ internal sealed class RedactionEditor : ContentEditor
         Drop(image.ResourceName);
         _session.ImagesChanged++;
         MarkRemoved();
+    }
+
+    /// <summary>
+    /// Replaces an image that the areas cover in part by a copy whose covered samples are blanked (<see cref="ImageBlanker"/>): an
+    /// image XObject by a new one, which the <c>Do</c> names in the run's private resources; an inline image in place.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §8.9.4 (the image matrix maps the unit square), §8.9.5, §8.9.7, §12.5.6.23.</remarks>
+    private bool TryBlankImage(in ImageEvent image, out string? failure)
+    {
+        if (image.Image is not { } model)
+        {
+            failure = "it cannot be read";
+            return false;
+        }
+
+        if (!image.Ctm.TryInvert(out Matrix inverse))
+        {
+            failure = "its matrix cannot be inverted";
+            return false;
+        }
+
+        var areas = new Quad[_areaCount];
+        var fills = new Annotations.PdfDeviceColor?[_areaCount];
+        for (int index = 0; index < _areaCount; index++)
+        {
+            areas[index] = RedactionGeometry.Transform(_areas[index], inverse);
+            fills[index] = _session.FillOf(index);
+        }
+
+        PdfDocument document = _session.Document;
+        if (image.IsInline)
+        {
+            if (image.InlineDictionary.ToCosObject() is not CosDictionary written)
+            {
+                failure = "its dictionary cannot be read";
+                return false;
+            }
+
+            if (ImageBlanker.BlankInline(document, model, written, areas, fills, out failure) is not { } content)
+            {
+                return false;
+            }
+
+            Replace(CurrentOperator, content);
+            return true;
+        }
+
+        if (ImageBlanker.BlankXObject(document, model, areas, fills, out failure) is not { } stream)
+        {
+            return false;
+        }
+
+        CosName name = AddPrivateXObject(document.AddObject(stream));
+        _writer.Clear();
+        _writer.Name(name).Operator("Do");
+        Replace(CurrentOperator, _writer.Written);
+        Drop(image.ResourceName);
+        return true;
     }
 
     public override void PaintShading(in ShadingEvent shading, ContentContext context)

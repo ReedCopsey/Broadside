@@ -83,6 +83,17 @@ internal sealed class RedactionSession
     /// <summary>Gets a value indicating whether the current run removes glyphs only (search matches with <see cref="PdfRedactionOptions.GlyphsOnly"/>).</summary>
     public bool GlyphsOnly { get; private set; }
 
+    /// <summary>
+    /// Gets the fill of each area of the current page, in the order the page's editor was given them (and every form copy's, which
+    /// keeps that order), or <see langword="null"/> when every area takes <see cref="PdfRedactionOptions.FillColor"/>. Blanked image
+    /// samples take the fill of the area that covers them, so they match the overlay drawn over it (an annotation's <c>IC</c>).
+    /// </summary>
+    public IReadOnlyList<PdfDeviceColor?>? AreaFills { get; private set; }
+
+    /// <summary>Returns the fill of area <paramref name="index"/> of the current run.</summary>
+    public PdfDeviceColor? FillOf(int index) =>
+        AreaFills is { } fills && index < fills.Count ? fills[index] : Options.FillColor;
+
     /// <summary>The extraction redaction searches by default: every glyph, hidden content and artifacts included.</summary>
     public static TextExtractionOptions DefaultExtraction() => new TextExtractionOptions().WithHiddenContent().WithArtifacts();
 
@@ -176,6 +187,7 @@ internal sealed class RedactionSession
                 }
 
                 List<Quad> areas = [];
+                List<PdfDeviceColor?> fills = [];
                 List<RedactionOverlay> overlays = [];
                 foreach (PdfRedactAnnotation mark in marks)
                 {
@@ -187,6 +199,7 @@ internal sealed class RedactionSession
                     }
 
                     areas.AddRange(quads);
+                    fills.AddRange(Enumerable.Repeat(mark.InteriorColor, quads.Count));
                     overlays.Add(new RedactionOverlay(
                         quads, rect, mark.Overlay, mark.InteriorColor, mark.OverlayText, mark.Dictionary.ContainsKey(AnnotationNames.OverlayText) ? mark.DefaultAppearance : null,
                         mark.Justification, mark.RepeatsOverlayText));
@@ -202,7 +215,7 @@ internal sealed class RedactionSession
                     }
                 }
 
-                session.RedactPage(page, areas, overlays);
+                session.RedactPage(page, areas, overlays, fills);
             }
         });
     }
@@ -340,16 +353,19 @@ internal sealed class RedactionSession
     private PdfRedactionResult Result() =>
         new(GlyphsRemoved, ImagesChanged, PathsRemoved, AnnotationsRemoved, FieldsCleared, [.. _diagnostics]);
 
-    private void RedactPage(PdfPage page, IReadOnlyList<Quad> requested, IReadOnlyList<RedactionOverlay> overlays)
+    private void RedactPage(PdfPage page, IReadOnlyList<Quad> requested, IReadOnlyList<RedactionOverlay> overlays, List<PdfDeviceColor?>? fills = null)
     {
         PdfRectangle crop = page.CropBox;
         List<Quad> areas = [];
-        foreach (Quad area in requested)
+        List<PdfDeviceColor?>? kept = fills is null ? null : [];
+        for (int index = 0; index < requested.Count; index++)
         {
             // An area wholly outside the crop box covers nothing that shows; the rest are applied whole.
+            Quad area = requested[index];
             if (RedactionGeometry.Overlaps(area.Bounds, crop))
             {
                 areas.Add(RedactionGeometry.Hull(area));
+                kept?.Add(fills![index]);
             }
         }
 
@@ -360,9 +376,17 @@ internal sealed class RedactionSession
 
         RedactionEditor editor = _pageEditor ??= new RedactionEditor(this);
         editor.Configure([.. areas], page.Dictionary, page.Resources);
-        if (page.RewriteContent(editor, ContentOptions))
+        AreaFills = kept;
+        try
         {
-            editor.PruneXObjects(editor.Output);
+            if (page.RewriteContent(editor, ContentOptions))
+            {
+                editor.PruneXObjects(editor.Output);
+            }
+        }
+        finally
+        {
+            AreaFills = null;
         }
 
         if (ReadInteger(page.Dictionary, StructureNames.StructParents) is int key)

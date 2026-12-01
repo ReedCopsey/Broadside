@@ -42,6 +42,7 @@
   destinations-all.pdf,
   duplicate-font-subsets.pdf,
   duplicate-images.pdf,
+  duplicate-simple-font-subsets.pdf,
   embedded-files.pdf,
   empty-page.pdf,
   encrypted-aes-128.pdf,

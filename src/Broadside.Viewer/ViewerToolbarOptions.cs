@@ -33,7 +33,7 @@ public sealed class ViewerToolbarOptions
     public bool HonorHideToolbar { get; set; } = true;
 
     /// <summary>Sets <see cref="Items"/>: the built-in commands to show, in order; the others are left out.</summary>
-    /// <param name="ids">Identifiers from <see cref="ViewerCommandIds"/> (<see cref="ViewerCommandIds.All"/>, <see cref="ViewerCommandIds.Editing"/>, <see cref="ViewerCommandIds.File"/>, <see cref="ViewerCommandIds.Data"/> and <see cref="ViewerCommandIds.Design"/>), each once.</param>
+    /// <param name="ids">Identifiers from <see cref="ViewerCommandIds"/> (<see cref="ViewerCommandIds.All"/>, <see cref="ViewerCommandIds.Editing"/>, <see cref="ViewerCommandIds.File"/>, <see cref="ViewerCommandIds.Data"/>, <see cref="ViewerCommandIds.Design"/> and <see cref="ViewerCommandIds.Reading"/>), each once.</param>
     /// <returns>These options.</returns>
     /// <exception cref="ArgumentException">An identifier is not a built-in one, or appears twice.</exception>
     public ViewerToolbarOptions WithItems(params string[] ids)
@@ -44,7 +44,8 @@ public sealed class ViewerToolbarOptions
         {
             if (!ViewerCommandIds.All.Contains(id, StringComparer.Ordinal) && !ViewerCommandIds.Editing.Contains(id, StringComparer.Ordinal)
                 && !ViewerCommandIds.File.Contains(id, StringComparer.Ordinal) && !ViewerCommandIds.Data.Contains(id, StringComparer.Ordinal)
-                && !ViewerCommandIds.Design.Contains(id, StringComparer.Ordinal))
+                && !ViewerCommandIds.Design.Contains(id, StringComparer.Ordinal)
+                && !ViewerCommandIds.Reading.Contains(id, StringComparer.Ordinal))
             {
                 throw new ArgumentException($"\"{id}\" is not a built-in toolbar command; add an app's own with ViewerToolbar.Insert.", nameof(ids));
             }

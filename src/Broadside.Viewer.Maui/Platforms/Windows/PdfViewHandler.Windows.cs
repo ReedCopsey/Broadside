@@ -56,6 +56,8 @@ internal sealed partial class PdfViewHandler
         VirtualKey.Tab => "Tab",
         VirtualKey.Enter => "Enter",
         VirtualKey.Escape => "Escape",
+        VirtualKey.Delete => "Delete",
+        VirtualKey.Back => "Backspace",
         VirtualKey.Space => " ",
         VirtualKey.Add or (VirtualKey)187 => "+",
         VirtualKey.Subtract or (VirtualKey)189 => "-",

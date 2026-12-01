@@ -302,6 +302,13 @@ public sealed class ViewerToolbar : IDisposable
             ToolTipKey = "toolbar.formDesign.toolTip",
             ChoiceSource = DesignChoices,
         },
+        ViewerCommandIds.ReadingMode => new ViewerToggleCommand(id, Text("toolbar.readingMode"), IsReflowing, SetReflowing, () => Viewer is IReflowViewer && HasPages)
+        {
+            Glyph = "¶",
+            ToolTip = Text("toolbar.readingMode.toolTip"),
+            LabelKey = "toolbar.readingMode",
+            ToolTipKey = "toolbar.readingMode.toolTip",
+        },
         _ => throw new ArgumentException($"\"{id}\" is not a built-in toolbar command.", nameof(id)),
     };
 
@@ -391,6 +398,16 @@ public sealed class ViewerToolbar : IDisposable
     private EditHistory? History => Viewer.Annotations?.History;
 
     private IDocumentFiles? Files => Viewer as IDocumentFiles;
+
+    private bool IsReflowing() => Viewer is IReflowViewer { ViewMode: ViewMode.Reflow };
+
+    private void SetReflowing(bool on)
+    {
+        if (Viewer is IReflowViewer reflow)
+        {
+            reflow.ViewMode = on ? ViewMode.Reflow : ViewMode.Pages;
+        }
+    }
 
     private IDocumentDataFiles? DataFiles => Viewer as IDocumentDataFiles;
 

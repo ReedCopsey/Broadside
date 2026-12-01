@@ -1,0 +1,83 @@
+﻿before
+BT
+/F1 12 Tf
+72 700 Td
+(Invoice total) Tj
+ET
+BT
+/F1 12 Tf
+72 686 Td
+(due in thirty days) Tj
+ET
+BT
+/F1 12 Tf
+72 500 Td
+(Footer note) Tj
+ET
+q
+100 0 0 50 300 600 cm
+/Im1 Do
+Q
+0 0 1 rg
+72 400 50 30 re
+f
+q
+1 0 0 1 300 400 cm
+/Fm1 Do
+Q
+after replace
+BT
+/F1 12 Tf
+72 700 Td
+(Invoice total) Tj
+ET
+BT
+/F1 12 Tf
+72 686 Td
+(due in thirty days) Tj
+ET
+BT
+/F1 12 Tf
+72 500 Td
+[<5369676E656420636F7079>389] TJ
+
+ET
+q
+100 0 0 50 300 600 cm
+/Im1 Do
+Q
+0 0 1 rg
+72 400 50 30 re
+f
+q
+1 0 0 1 300 400 cm
+/Fm1 Do
+Q
+after move
+BT
+/F1 12 Tf
+72 700 Td
+(Invoice total) Tj
+ET
+BT
+/F1 12 Tf
+72 686 Td
+(due in thirty days) Tj
+ET
+BT
+/F1 12 Tf
+72 500 Td
+[<5369676E656420636F7079>389] TJ
+
+ET
+q
+100 0 0 50 320 570 cm
+/Im1 Do
+Q
+0 0 1 rg
+72 400 50 30 re
+f
+q
+1 0 0 1 300 400 cm
+/Fm1 Do
+Q

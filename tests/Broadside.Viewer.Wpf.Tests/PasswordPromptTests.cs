@@ -89,6 +89,10 @@ public sealed class PasswordPromptTests
             view.Source = null;
             Assert.Equal([true, true], closing); // the canceled open, then the replacement
             view.Dispose();
+
+            // The view closes the session it opened without waiting for its pending reads; wait for it to release the file before the
+            // directory is deleted (Windows keeps an open file from being deleted).
+            await session.DisposeAsync();
         }
         finally
         {

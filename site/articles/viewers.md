@@ -303,6 +303,33 @@ Each shell has a `PdfFormDesignerPane` bound to the view (`Viewer`): it shows th
 
 Design mode does not start on a form with an XFA resource, since editing the AcroForm under XFA breaks it, or on a document whose permissions withhold annotating. A signed signature field cannot be moved, resized, deleted or edited, and a field a signature locks shows `Warning`. A document whose `NeedAppearances` is true keeps it. Tab order, field scripts (format, validate, calculate) and barcode fields are not part of the designer.
 
+## Content editing
+
+Every view has a content-editing mode, `ContentEditing`, for fixing a typo, changing a date or moving a logo without going back to the source document. Turn it on with `IsEditing` and presses on a page go to it instead of the text selection and links: a click selects the text block, image or path under the pointer (text first, then the topmost image or path) and the view frames it; a drag moves it; Delete removes it; Escape clears the selection. A double click on a text block opens the view's field editor over the block, in the block's font size, and focus leaving it (or Enter) replaces the block's text; Escape abandons the edit.
+
+```csharp
+ContentEditing editing = view.ContentEditing!;
+editing.IsEditing = true;
+editing.SignedDocumentEditing += (_, e) => e.Cancel = !ConfirmBreakingSignatures();
+
+IReadOnlyList<ContentItem> items = await editing.ReadPageAsync(0);
+ContentItem logo = items.First(item => item.Kind == ContentItemKind.Image);
+editing.Resize(logo, new PdfRectangle(72, 700, 172, 750));
+ContentItem date = items.First(item => item.Kind == ContentItemKind.TextBlock && item.Text!.StartsWith("Date", StringComparison.Ordinal));
+ContentEditResult result = editing.ReplaceText(date, "Date: 1 December 2026");
+if (result.FontSubstituted)
+{
+    status.Text = editing.Notice; // the original subset font had no glyph for some of the new characters
+}
+```
+
+An item is part of the page's content as read: text blocks are lines of the page's extracted text that follow one another down a column; images, paths and form XObjects are the content's top-level painting operators. Moving and resizing rewrite the `cm` inside the `q` … `Q` that wraps exactly the item, or wrap it in one; deleting removes its operators; `InsertText` and `InsertImage` (PNG or JPEG) draw after the page's content in a `q` … `Q` group. Text is replaced through `PdfPage.ReplaceText`, which keeps the original font where it has the new characters and falls back to another font where it does not (`ContentEditResult.FontSubstituted`, with a one-line `Notice` for the shell to show). Every change is one step of the view's `EditHistory`, which keeps the page's previous content stream object, so Ctrl+Z puts back exactly what was there.
+
+> [!NOTE]
+> Edits do not reflow the page. A replacement is shown on the block's first line, in its place, and text around it does not move; a block's other lines are removed. Keep replacements about as long as the text they replace.
+
+Text in a Type 3 font or without Unicode values can be moved and deleted but not edited (`CanEditText` is false). Content of a form XObject, which other pages may share, is locked (`IsLocked`): flatten the page to edit it. A text block whose text objects also show other text can be edited but not moved (`CanMove` is false). Changing the content of a signed document invalidates its signatures: `SignedDocumentEditing` is raised before the first change, and canceling it refuses the change. Hit testing allocates nothing; a page's items are read once per edit. The framework-free `ContentEditing` (`PointerDown`, `PointerMove`, `PointerUp`, `DeleteSelected`, `BeginTextEdit`, `SetEditText`, `CommitTextEdit`, `CancelTextEdit`, `GetScreenRectangle`) serves custom shells.
+
 ## Redaction
 
 Every view has a redaction mode: mark content, review the marks, then apply them so the content underneath is really removed. Marks are ordinary Redact annotations, so they undo and redo with Ctrl+Z and Ctrl+Y, move, resize and delete like any other annotation, and survive an ordinary save, so a review can span sessions.
@@ -425,6 +452,31 @@ await overlay.RenderPageAsync(pairIndex: 0, scale: 2, surface);
 ```
 
 Scanned pages have no words, so only the visual comparison finds their changes. A page that cannot be read (its text cannot be extracted, or it cannot be rendered) is listed as "Could not compare page N", with the library's `Diagnostics` on the change, and the comparison goes on. Closing either session, disposing the comparison or canceling its token stops it. Both documents are only read, through their sessions' reads, so an edit in either view pauses the comparison until the edit ends. Two documents open at once double the tile and display-list memory, so `CompareFilesAsync` opens each session with half its usual `MaxConcurrency`. The highlight colors are `ViewerTheme.CompareInserted`, `CompareDeleted`, `CompareReplaced` and `CompareVisual`, and the text is under the `compare.*` keys.
+
+## Reading mode (beta)
+
+A letter-size page on a phone is too small to read without panning. The reading mode shows the document's text as one column that wraps to the view instead, with headings, lists, tables, figures and notes in reading order, in the platform's own text controls: the browser or the OS wraps it, scales it with the system's text size, lets the reader select and find it, and reads it aloud. It is also an aid for readers who need large text. Every view has a `ViewMode` (`Pages`, the default, or `Reflow`) and a `ReflowTextScale` (1 by default, 0.5 to 4); in the reading mode the zoom commands change the text size, and the page commands scroll to a page.
+
+```csharp
+view.ViewMode = ViewMode.Reflow;  // keeps the reader's place: the block at the top of the view comes first
+view.ReflowTextScale = 1.5;
+
+toolbar.Options = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.All, .. ViewerCommandIds.Reading]);  // "Reading mode (beta)" toggle
+```
+
+The model behind it is framework-free. `ReflowDocument` reads each page's layout tree (`PdfPage.ExtractLayout`) off the UI thread, the structure tree on a tagged page and the detected columns, headings, lists and tables on an untagged one, and turns it into `ReflowBlock`s: a `Kind` (heading, paragraph, list item, figure, table, caption, note, or a page image), a heading's level or a list item's depth, the text with `ReflowSpan`s for bold, italic and links, the block's bounds on its page, a figure's alternate text, a table's cells and the text's language (ISO 32000-2 §14.8.1, §14.8.2.5, §14.9.2, §14.9.3). Pages are read as the list scrolls to them and kept for `CachedPages` pages.
+
+```csharp
+using ReflowDocument reflow = await ReflowDocument.CreateAsync(session,
+    new ReflowOptions().WithLayoutOptions(new LayoutOptions().WithDetection(LayoutDetection.None)));  // tags only
+IReadOnlyList<ReflowBlock> blocks = await reflow.ReadPageAsync(0);
+int first = reflow.FindBlock(0, visibleArea);                     // a page position, mapped into the reading mode
+using Bitmap figure = await reflow.RenderFigureAsync(blocks[3], 720);  // a figure, drawn at the view's width
+```
+
+Blazor writes the blocks as HTML with their semantics (`h1` to `h6`, `p`, `ul` and `li` with `aria-level`, `table` in a sideways-scrolling region, `figure` with `alt`, `aside role="note"`, `lang` on each block). MAUI shows labels in a `CollectionView`, WPF text blocks in a virtualized list box, Avalonia selectable text blocks in a list box, and Uno and WinUI selectable text blocks in an `ItemsRepeater`; headings carry their heading level for screen readers. The reading mode draws with the theme's chrome, chrome text and accent colors, never with a color filter.
+
+Artifacts (running headers, footers, page numbers) are not part of the layout tree, so they are not part of the reading mode. A page with no text, such as a scan, is shown as its image with a note that it has no text; a page whose text is mostly vertical is shown as its image too; and a page whose layout cannot be read is shown as its image with the reason, so the reading mode never stops at one bad page. On an untagged page with several columns the detected order can be wrong; `LayoutDetection.None` reads tags only. Links inside the document go to their page; links to addresses are shown as links (Blazor opens them in a new tab; the native views leave following them to the app). Editing, form fields and EPUB output are not part of the reading mode.
 
 ## Localization and theming
 

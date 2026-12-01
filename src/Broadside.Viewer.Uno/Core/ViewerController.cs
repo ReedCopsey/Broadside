@@ -71,6 +71,7 @@ internal sealed class ViewerController : IDisposable
     private AnnotationTools? _tools;
     private FormDesigner? _designer;
     private long _designPointer = -1;
+    private ContentEditing? _content;
     private long _toolPointer = -1;
     private SigningFlow? _signing;
     private long? _placementPointer;
@@ -133,6 +134,7 @@ internal sealed class ViewerController : IDisposable
         Annotation,
         Tool,
         Design,
+        Content,
     }
 
     internal TileSurface Surface { get; }
@@ -156,6 +158,8 @@ internal sealed class ViewerController : IDisposable
 
     /// <summary>The form designer of the open document (#678): pointer and key input go to it first while it designs.</summary>
     public FormDesigner? Designer => _designer;
+    /// <summary>Gets the content-editing mode (#679): set <see cref="Viewer.ContentEditing.IsEditing"/> to edit text, images and paths in place.</summary>
+    public ContentEditing? ContentEditing => _content;
 
     /// <summary>Gets the signing flow of the open document (#639), or null.</summary>
     public SigningFlow? Signing => _signing;
@@ -277,6 +281,9 @@ internal sealed class ViewerController : IDisposable
         _tools.PreviewChanged += (_, _) => Wake(); // the preview is an overlay over the frame (ADR 0006)
         _tools.Changed += (_, _) => Wake();
         _tools.EditingChanged += OnToolsEditingChanged; // a free text edit opens the field editor over its box (#752)
+        _content = new ContentEditing(_annotations); // the content-editing mode (#679)
+        _content.Changed += (_, _) => Wake();
+        _content.EditingChanged += OnToolsEditingChanged; // a text block edited in place opens the field editor over it
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
         _designer = new FormDesigner(_annotations, _tools);
         _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
@@ -644,6 +651,16 @@ internal sealed class ViewerController : IDisposable
             }
         }
 
+        if (_content is { IsEditing: true } content && TryGetPagePoint(x, y, out PagePoint contentPoint))
+        {
+            // The content-editing mode takes presses on pages before the annotation tools and the text selection (#679).
+            content.PointerDown(contentPoint, clicks);
+            _toolPointer = pointerId;
+            _mode = PointerMode.Content;
+            Wake();
+            return;
+        }
+
         if (_tools is { } tools && (tools.Active != AnnotationToolKind.None || eraser) && TryGetPagePoint(x, y, out PagePoint toolPoint))
         {
             // The annotation tools take the press before the annotation layer, the text selection and the input model (#637).
@@ -778,6 +795,13 @@ internal sealed class ViewerController : IDisposable
                 }
 
                 return;
+            case PointerMode.Content when pointerId == _toolPointer:
+                if (TryGetPagePoint(x, y, out PagePoint contentMove))
+                {
+                    _content?.PointerMove(contentMove);
+                }
+
+                return;
             case PointerMode.Tool:
             case PointerMode.None when _tools?.GesturePage is not null: // a polygon's next edge follows the pointer between taps
                 ToolMove(pointerId, x, y);
@@ -822,6 +846,19 @@ internal sealed class ViewerController : IDisposable
                 else
                 {
                     _annotations!.PointerCancel();
+                }
+
+                break;
+            case PointerMode.Content when pointerId == _toolPointer:
+                _mode = PointerMode.None;
+                _toolPointer = -1;
+                if (TryGetPagePoint(x, y, out PagePoint contentUp))
+                {
+                    _content?.PointerUp(contentUp);
+                }
+                else
+                {
+                    _content?.PointerCancel();
                 }
 
                 break;
@@ -885,6 +922,11 @@ internal sealed class ViewerController : IDisposable
             case PointerMode.Annotation:
                 _annotations?.PointerCancel();
                 _mode = PointerMode.None;
+                break;
+            case PointerMode.Content when pointerId == _toolPointer:
+                _content?.PointerCancel();
+                _mode = PointerMode.None;
+                _toolPointer = -1;
                 break;
             case PointerMode.Tool when pointerId == _toolPointer:
                 _tools?.PointerCancel();
@@ -1001,6 +1043,12 @@ internal sealed class ViewerController : IDisposable
     /// <summary>The editor's text changed (typing, an input method, a paste): the form filling holds it until the edit ends.</summary>
     public void EditorInput(string text)
     {
+        if (_editor is { Kind: FieldEditorKind.ContentText })
+        {
+            _content?.SetEditText(text ?? string.Empty);
+            return;
+        }
+
         if (_editor is { Kind: FieldEditorKind.FreeText })
         {
             _tools?.SetEditText(text ?? string.Empty);
@@ -1019,6 +1067,14 @@ internal sealed class ViewerController : IDisposable
     /// </summary>
     public bool CommitFieldEdit()
     {
+        if (_editor is { Kind: FieldEditorKind.ContentText })
+        {
+            // The block's text is replaced as one step of the edit history (#679).
+            bool replaced = _content?.CommitTextEdit() is { Applied: true };
+            Wake();
+            return replaced;
+        }
+
         if (_editor is { Kind: FieldEditorKind.FreeText })
         {
             // The free text's text goes to Contents as one step of the edit history (#752).
@@ -1035,6 +1091,13 @@ internal sealed class ViewerController : IDisposable
     /// <summary>Abandons the editor's free text edit (Escape): the annotation keeps its text, and a box just placed with nothing typed goes (#752).</summary>
     public bool CancelFieldEdit()
     {
+        if (_editor is { Kind: FieldEditorKind.ContentText })
+        {
+            bool abandoned = _content?.CancelTextEdit() ?? false;
+            Wake();
+            return abandoned;
+        }
+
         bool canceled = _editor is { Kind: FieldEditorKind.FreeText } && (_tools?.CancelEdit() ?? false);
         Wake();
         return canceled;
@@ -1043,6 +1106,12 @@ internal sealed class ViewerController : IDisposable
     /// <summary>Sets the editor's text (a text field, or an editable combo box's value) and ends the edit.</summary>
     public bool CommitFieldText(string? text)
     {
+        if (_editor is { Kind: FieldEditorKind.ContentText })
+        {
+            _content?.SetEditText(text ?? string.Empty);
+            return CommitFieldEdit();
+        }
+
         if (_editor is { Kind: FieldEditorKind.FreeText })
         {
             _tools?.SetEditText(text ?? string.Empty);
@@ -1467,8 +1536,15 @@ internal sealed class ViewerController : IDisposable
             editor = new FieldEditor(freeText.Target, FieldEditorKind.FreeText, freeText.Text, true, false, null, [], -1) { FreeText = freeText };
         }
 
+        if (editor is null && _content?.Editing is { } block)
+        {
+            // A text block edited in place (#679): one line over the block, its text replaced when the edit ends.
+            editor = new FieldEditor(default, FieldEditorKind.ContentText, _content.EditText, false, false, null, [], -1) { Content = block };
+        }
+
         // The same field keeps its editor (a committed value does not reopen it).
-        if (editor?.Target == _editor?.Target && ReferenceEquals(editor?.FreeText, _editor?.FreeText) && (editor is null) == (_editor is null))
+        if (editor?.Target == _editor?.Target && ReferenceEquals(editor?.FreeText, _editor?.FreeText) && ReferenceEquals(editor?.Content, _editor?.Content)
+            && (editor is null) == (_editor is null))
         {
             return;
         }
@@ -1480,6 +1556,18 @@ internal sealed class ViewerController : IDisposable
 
     private void PlaceEditor(in Viewport viewport)
     {
+        if (_editor is { Kind: FieldEditorKind.ContentText, Content: { } block } && _content is { } content && _zoom is not null)
+        {
+            LayoutRectangle area = content.GetScreenRectangle(block, _zoom.Layout, viewport);
+            if (area != _editorBounds)
+            {
+                _editorBounds = area;
+                _host.EditorMoved(area.X / _ratio, area.Y / _ratio, area.Width / _ratio, area.Height / _ratio);
+            }
+
+            return;
+        }
+
         if (_editor is null || _annotations is null || _annotations.GetCount(_editor.Target.PageIndex) <= _editor.Target.Index)
         {
             return;
@@ -1543,6 +1631,7 @@ internal sealed class ViewerController : IDisposable
         AddSelection(frame, layout, viewport);
         AddToolPreview(frame, layout, viewport);
         AddDesignChrome(frame, layout, viewport);
+        AddContentSelection(frame, layout, viewport);
 
         // Chrome: a pressed link or field, the mouse's hovered one, and the keyboard focus (never a ring after a tap or click).
         if (_annotations!.Pressed is { } pressed)
@@ -1708,6 +1797,22 @@ internal sealed class ViewerController : IDisposable
         "Escape" => InputKey.Escape,
         _ => InputKey.None,
     };
+
+    private void AddContentSelection(ViewerFrame frame, PageLayout layout, in Viewport viewport)
+    {
+        // The content-editing mode's selected item, moved by a drag in progress (#679): a frame over the tiles, never in them (ADR 0006).
+        if (_content is not { IsEditing: true, Selected: { } item, Editing: null } content)
+        {
+            return;
+        }
+
+        LayoutRectangle box = content.GetScreenRectangle(item, layout, viewport);
+        double inset = _ratio;
+        frame.Add(new FrameItem(
+            FrameItemKind.Chrome,
+            new LayoutRectangle(box.X - inset, box.Y - inset, box.Width + (2 * inset), box.Height + (2 * inset)),
+            Stroke: 2 * _ratio));
+    }
 
     private void AddToolPreview(ViewerFrame frame, PageLayout layout, in Viewport viewport)
     {
@@ -1930,6 +2035,11 @@ internal sealed class ViewerController : IDisposable
                 return true;
             case " " when _annotations!.Focused is not null && _annotations.ToggleField():
                 return true;
+            case "Delete" or "Backspace" when _content is { IsEditing: true, Selected: not null, Editing: null } content:
+                return content.DeleteSelected(); // the content-editing mode deletes the selected item (#679)
+            case "Escape" when _content is { IsEditing: true, Selected: not null } content:
+                content.Select(null);
+                return true;
             case "Enter" when _tools is { Active: AnnotationToolKind.Polygon or AnnotationToolKind.PolyLine, GesturePage: not null } tools:
                 tools.Finish();
                 return true;
@@ -2134,6 +2244,8 @@ internal sealed class ViewerController : IDisposable
         _tools = null;
         _designer?.PointerCancel();
         _designer = null;
+        _content?.PointerCancel();
+        _content = null;
         _annotations = null;
         _signing = null;
         _placementPointer = null;

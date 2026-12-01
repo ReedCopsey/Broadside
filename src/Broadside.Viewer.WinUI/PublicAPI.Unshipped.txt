@@ -34,6 +34,7 @@ Broadside.Viewer.WinUI.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolbar?
 Broadside.Viewer.WinUI.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.WinUI.PdfToolbar.Viewer.set -> void
 Broadside.Viewer.WinUI.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.WinUI.PdfView.ContentEditing.get -> Broadside.Viewer.ContentEditing?
 Broadside.Viewer.WinUI.PdfView.DataExchange.get -> Broadside.Viewer.DocumentDataExchange?
 Broadside.Viewer.WinUI.PdfView.DataImportOptions.get -> Broadside.Viewer.DataImportOptions?
 Broadside.Viewer.WinUI.PdfView.DataImportOptions.set -> void
@@ -41,7 +42,13 @@ Broadside.Viewer.WinUI.PdfView.ImportDataAsync(System.Threading.CancellationToke
 Broadside.Viewer.WinUI.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.WinUI.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.WinUI.PdfView.PasswordPrompt.set -> void
+Broadside.Viewer.WinUI.PdfView.ReflowTextScale.get -> double
+Broadside.Viewer.WinUI.PdfView.ReflowTextScale.set -> void
+static readonly Broadside.Viewer.WinUI.PdfView.ReflowTextScaleProperty -> Microsoft.UI.Xaml.DependencyProperty!
 Broadside.Viewer.WinUI.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.WinUI.PdfView.ViewMode.get -> Broadside.Viewer.ViewMode
+Broadside.Viewer.WinUI.PdfView.ViewMode.set -> void
+static readonly Broadside.Viewer.WinUI.PdfView.ViewModeProperty -> Microsoft.UI.Xaml.DependencyProperty!
 Broadside.Viewer.WinUI.ViewerThemeKeys
 const Broadside.Viewer.WinUI.ViewerThemeKeys.AccentBrush = "BroadsideViewerAccentBrush" -> string!
 const Broadside.Viewer.WinUI.ViewerThemeKeys.BackgroundBrush = "BroadsideViewerBackgroundBrush" -> string!

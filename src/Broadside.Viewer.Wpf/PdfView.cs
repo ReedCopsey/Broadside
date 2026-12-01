@@ -66,6 +66,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     private readonly Canvas _editorLayer = new() { Background = null };
     private FrameworkElement? _editorView;
     private FreeTextEdit? _editorFreeText;
+    private ContentItem? _editorContent;
     private bool _rendering;
     private bool _framePending;
     private bool _mouseDown;
@@ -78,6 +79,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     public PdfView()
     {
         Controller = new ViewerController(this, FrameRenderer.CreateImage);
+        _reflowHost = new ReflowList(this);
         InitializeSigning();
         PasswordPrompt = new DialogPrompt(this);
         Focusable = true;
@@ -91,6 +93,8 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
         Stylus.SetIsTapFeedbackEnabled(this, false);
         AddVisualChild(_editorLayer);
         AddLogicalChild(_editorLayer);
+        AddVisualChild(_reflowHost); // the reading mode (#693), collapsed until it shows
+        AddLogicalChild(_reflowHost);
         Unloaded += (_, _) => StopRendering();
         Loaded += (_, _) =>
         {
@@ -199,6 +203,13 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     public FormDesigner? FormDesigner => Controller.Designer;
 
     /// <summary>
+    /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
+    /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
+    /// Edits stay within the item's bounds; the page is never reflowed.
+    /// </summary>
+    public ContentEditing? ContentEditing => Controller.ContentEditing;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one
     /// commit per edit through the form API (filling through the view saves the same file as filling through the API).
     /// </summary>
@@ -212,28 +223,70 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     internal ViewerController Controller { get; }
 
     /// <inheritdoc/>
-    protected override int VisualChildrenCount => 1;
+    protected override int VisualChildrenCount => 2;
 
     /// <inheritdoc/>
-    protected override System.Collections.IEnumerator LogicalChildren => new[] { _editorLayer }.GetEnumerator();
+    protected override System.Collections.IEnumerator LogicalChildren => new FrameworkElement[] { _editorLayer, _reflowHost }.GetEnumerator();
 
     /// <summary>Shows a page (zero-based).</summary>
     /// <param name="pageIndex">The page.</param>
-    public void GoToPage(int pageIndex) => Controller.GoToPage(pageIndex);
+    public void GoToPage(int pageIndex)
+    {
+        if (!ReflowGoToPage(pageIndex))
+        {
+            Controller.GoToPage(pageIndex);
+        }
+    }
 
     /// <summary>Shows the next page or spread.</summary>
-    public void NextPage() => Controller.NextPage();
+    public void NextPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage + 1);
+            return;
+        }
+
+        Controller.NextPage();
+    }
 
     /// <summary>Shows the previous page or spread.</summary>
-    public void PreviousPage() => Controller.PreviousPage();
+    public void PreviousPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage - 1);
+            return;
+        }
+
+        Controller.PreviousPage();
+    }
 
     /// <summary>Zooms to a fit mode or the actual size, animated.</summary>
     /// <param name="mode">The zoom mode.</param>
-    public void ZoomTo(ZoomMode mode) => Controller.ZoomTo(mode);
+    public void ZoomTo(ZoomMode mode)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale = 1; // the reading mode's text is as wide as the view at any size (#693)
+            return;
+        }
+
+        Controller.ZoomTo(mode);
+    }
 
     /// <summary>Zooms by a factor around the view's centre.</summary>
     /// <param name="factor">The factor (above 1 zooms in).</param>
-    public void ZoomBy(double factor) => Controller.ZoomBy(factor);
+    public void ZoomBy(double factor)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale *= factor; // the reading mode zooms its text (#693)
+            return;
+        }
+
+        Controller.ZoomBy(factor);
+    }
 
     /// <summary>Scrolls the view by a distance in device-independent units, as a wheel or touchpad scroll does (no animation).</summary>
     /// <param name="deltaX">The horizontal distance; positive scrolls right.</param>
@@ -274,7 +327,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     DocumentSession? IDocumentViewer.Session => CurrentSession;
 
     /// <inheritdoc/>
-    int IDocumentViewer.PageIndex => State.PageIndex;
+    int IDocumentViewer.PageIndex => Reflowing ? ReflowPage : State.PageIndex;
 
     /// <inheritdoc/>
     int IDocumentViewer.PageCount => State.PageCount;
@@ -322,6 +375,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
 
         _publishedTheme = theme;
         ThemeBrushes.For(theme).Publish(Resources);
+        RestyleReflow(); // the reading mode's colors (#693)
         ThemeChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -344,13 +398,18 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     }
 
     /// <inheritdoc/>
-    protected override Visual GetVisualChild(int index) =>
-        index == 0 ? _editorLayer : throw new ArgumentOutOfRangeException(nameof(index));
+    protected override Visual GetVisualChild(int index) => index switch
+    {
+        0 => _editorLayer,
+        1 => _reflowHost,
+        _ => throw new ArgumentOutOfRangeException(nameof(index)),
+    };
 
     /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)
     {
         _editorLayer.Measure(availableSize);
+        _reflowHost.Measure(availableSize);
         return default;
     }
 
@@ -358,6 +417,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     protected override Size ArrangeOverride(Size finalSize)
     {
         _editorLayer.Arrange(new Rect(finalSize));
+        _reflowHost.Arrange(new Rect(finalSize));
         return finalSize;
     }
 
@@ -393,6 +453,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseDown(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (e.StylusDevice is not null)
         {
             return; // promoted from touch or a pen: their own events drive the view
@@ -416,6 +481,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseMove(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (e.StylusDevice is not null)
         {
             return;
@@ -437,6 +507,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseUp(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (e.StylusDevice is not null || e.ChangedButton != MouseButton.Left || !_mouseDown)
         {
             return;
@@ -465,6 +540,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnMouseWheel(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         Point p = e.GetPosition(this);
 
         // Windows reports 120 per notch, positive away from the user (scroll up); a notch is three lines.
@@ -477,6 +557,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnTouchDown(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         Focus();
         Point p = e.GetTouchPoint(this).Position;
         CaptureTouch(e.TouchDevice);
@@ -489,6 +574,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnTouchMove(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         Point p = e.GetTouchPoint(this).Position;
         Controller.PointerMove(TouchPointers + e.TouchDevice.Id, p.X, p.Y);
         e.Handled = true;
@@ -499,6 +589,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnTouchUp(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         Point p = e.GetTouchPoint(this).Position;
         Controller.PointerUp(TouchPointers + e.TouchDevice.Id, p.X, p.Y);
         ReleaseTouchCapture(e.TouchDevice);
@@ -510,6 +605,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnStylusDown(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (e.StylusDevice.TabletDevice?.Type != TabletDeviceType.Stylus)
         {
             return; // touch arrives as touch events
@@ -527,6 +627,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnStylusMove(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (e.StylusDevice.TabletDevice?.Type == TabletDeviceType.Stylus && !e.InAir)
         {
             Point p = e.GetPosition(this);
@@ -540,6 +645,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnStylusUp(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (e.StylusDevice.TabletDevice?.Type == TabletDeviceType.Stylus)
         {
             Point p = e.GetPosition(this);
@@ -554,6 +664,11 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnKeyDown(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (e.Handled || _editorView is not null)
         {
             return;
@@ -578,6 +693,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
 
     void IViewerHost.StateChanged(PdfViewState state)
     {
+        FollowReflowSession(); // the reading mode follows a new document (#693)
         StateChanged?.Invoke(this, new PdfViewStateChangedEventArgs(state));
         _viewChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -595,6 +711,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
         }
 
         _editorFreeText = editor?.FreeText;
+        _editorContent = editor?.Content;
         if (editor is null)
         {
             return;
@@ -628,6 +745,13 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
         if (_editorFreeText is { } freeText && view is TextBox box)
         {
             box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
+        if (_editorContent is { FontSize: > 0 } block && view is TextBox contentBox)
+        {
+            double area = block.Bounds.Width * block.Bounds.Height;
+            double scale = area > 0 && width > 0 && height > 0 ? Math.Sqrt(width * height / area) : 1;
+            contentBox.FontSize = Math.Max(1, block.FontSize * scale); // the block's points at the view's zoom (#679)
         }
 
         if (view.Visibility != Visibility.Visible)

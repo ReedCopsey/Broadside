@@ -113,6 +113,7 @@ Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.get -> Microsoft.AspNetC
 Broadside.Viewer.Blazor.PdfSidebar.SelectedPanelChanged.set -> void
 Broadside.Viewer.Blazor.PdfToolbarItem.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Blazor.PdfToolbarItem.Viewer.set -> void
+Broadside.Viewer.Blazor.PdfViewer.ContentEditing.get -> Broadside.Viewer.ContentEditing?
 Broadside.Viewer.Blazor.PdfViewer.DataExchange.get -> Broadside.Viewer.DocumentDataExchange?
 Broadside.Viewer.Blazor.PdfViewer.DataImportOptions.get -> Broadside.Viewer.DataImportOptions?
 Broadside.Viewer.Blazor.PdfViewer.DataImportOptions.set -> void
@@ -123,6 +124,8 @@ Broadside.Viewer.Blazor.PdfViewer.OnClosing.set -> void
 Broadside.Viewer.Blazor.PdfViewer.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Blazor.PdfViewer.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Blazor.PdfViewer.PasswordPrompt.set -> void
+Broadside.Viewer.Blazor.PdfViewer.ReflowTextScale.get -> double
+Broadside.Viewer.Blazor.PdfViewer.ReflowTextScale.set -> void
 Broadside.Viewer.Blazor.PdfViewer.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Blazor.PdfViewer.ApplyRedactionsAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.RedactionResult?>!
 Broadside.Viewer.Blazor.PdfViewer.OnRedactionConfirmationRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.RedactionConfirmationEventArgs!>
@@ -147,6 +150,8 @@ Broadside.Viewer.Blazor.PdfViewer.OnSignatureRequested.set -> void
 Broadside.Viewer.Blazor.PdfViewer.ShowSignatureDialog(Broadside.Viewer.SignaturePlacement? placement = null) -> void
 Broadside.Viewer.Blazor.PdfViewer.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Blazor.PdfViewer.Signing.get -> Broadside.Viewer.SigningFlow?
+Broadside.Viewer.Blazor.PdfViewer.ViewMode.get -> Broadside.Viewer.ViewMode
+Broadside.Viewer.Blazor.PdfViewer.ViewMode.set -> void
 Broadside.Viewer.Blazor.SignatureDialog
 Broadside.Viewer.Blazor.SignatureDialog.Model.get -> Broadside.Viewer.SignatureDialogModel!
 Broadside.Viewer.Blazor.SignatureDialog.Model.set -> void

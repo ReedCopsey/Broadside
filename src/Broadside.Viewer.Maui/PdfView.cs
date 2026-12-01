@@ -70,6 +70,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     private View _canvas;
     private View? _editorView;
     private FreeTextEdit? _editorFreeText;
+    private ContentItem? _editorContent;
     private IDispatcherTimer? _timer;
     private bool _framePending;
     private long _lastSemantics;
@@ -93,6 +94,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         Content = _root;
         _controller.AppTheme = () => Options?.Theme;
         DocumentChanged += (_, _) => ApplyTheme();
+        DocumentChanged += (_, _) => OnReflowDocumentChanged(); // issue #693
         ApplyTheme();
     }
 
@@ -224,6 +226,13 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     public FormDesigner? FormDesigner => _controller.Designer;
 
     /// <summary>
+    /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
+    /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
+    /// Edits stay within the item's bounds; the page is never reflowed.
+    /// </summary>
+    public ContentEditing? ContentEditing => _controller.ContentEditing;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one
     /// commit per edit through the form API (filling through the view saves the same file as filling through the API).
     /// </summary>
@@ -235,7 +244,13 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
 
     /// <summary>Shows a page (zero-based).</summary>
     /// <param name="pageIndex">The page.</param>
-    public void GoToPage(int pageIndex) => _controller.GoToPage(pageIndex);
+    public void GoToPage(int pageIndex)
+    {
+        if (!ReflowGoToPage(pageIndex))
+        {
+            _controller.GoToPage(pageIndex);
+        }
+    }
 
     /// <summary>Shows a destination's view, such as an outline entry's <see cref="OutlineEntry.Target"/>: its page, the view it asks for and its zoom.</summary>
     /// <param name="target">The resolved destination.</param>
@@ -243,18 +258,54 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     public void GoTo(ViewTarget target) => _controller.GoTo(target);
 
     /// <summary>Shows the next page or spread.</summary>
-    public void NextPage() => _controller.NextPage();
+    public void NextPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage + 1);
+            return;
+        }
+
+        _controller.NextPage();
+    }
 
     /// <summary>Shows the previous page or spread.</summary>
-    public void PreviousPage() => _controller.PreviousPage();
+    public void PreviousPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage - 1);
+            return;
+        }
+
+        _controller.PreviousPage();
+    }
 
     /// <summary>Zooms to a fit mode or the actual size, animated.</summary>
     /// <param name="mode">The zoom mode.</param>
-    public void ZoomTo(ZoomMode mode) => _controller.ZoomTo(mode);
+    public void ZoomTo(ZoomMode mode)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale = 1; // the reading mode's text is as wide as the view at any size (#693)
+            return;
+        }
+
+        _controller.ZoomTo(mode);
+    }
 
     /// <summary>Zooms by a factor around the view's centre.</summary>
     /// <param name="factor">The factor (above 1 zooms in).</param>
-    public void ZoomBy(double factor) => _controller.ZoomBy(factor);
+    public void ZoomBy(double factor)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale *= factor; // the reading mode zooms its text (#693)
+            return;
+        }
+
+        _controller.ZoomBy(factor);
+    }
 
     /// <summary>Scrolls the least distance that brings an area of a page into view (a found match, an annotation, a field), or centres it.</summary>
     /// <param name="pageIndex">The zero-based page.</param>
@@ -307,7 +358,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     DocumentSession? IDocumentViewer.Session => CurrentSession;
 
     /// <inheritdoc/>
-    int IDocumentViewer.PageIndex => State.PageIndex;
+    int IDocumentViewer.PageIndex => Reflowing ? ReflowPage : State.PageIndex;
 
     /// <inheritdoc/>
     int IDocumentViewer.PageCount => State.PageCount;
@@ -419,6 +470,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         }
 
         _editorFreeText = editor?.FreeText;
+        _editorContent = editor?.Content;
         if (editor is null)
         {
             return;
@@ -441,6 +493,13 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         if (_editorFreeText is { } freeText && view is Editor box)
         {
             box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
+        if (_editorContent is { FontSize: > 0 } block && view is Entry contentBox)
+        {
+            double area = block.Bounds.Width * block.Bounds.Height;
+            double scale = area > 0 && width > 0 && height > 0 ? Math.Sqrt(width * height / area) : 1;
+            contentBox.FontSize = Math.Max(1, block.FontSize * scale); // the block's points at the view's zoom (#679)
         }
 
         if (!view.IsVisible)

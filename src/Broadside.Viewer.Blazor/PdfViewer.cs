@@ -167,6 +167,13 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     public FormDesigner? FormDesigner => _controller?.Designer;
 
     /// <summary>
+    /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
+    /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
+    /// Edits stay within the item's bounds; the page is never reflowed.
+    /// </summary>
+    public ContentEditing? ContentEditing => _controller?.ContentEditing;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null while nothing is open: the field being edited, its text and picked options
     /// (spec #33 viewer capability 12).
     /// </summary>
@@ -177,7 +184,13 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
 
     /// <summary>Scrolls to a page.</summary>
     /// <param name="pageIndex">The zero-based page.</param>
-    public void GoToPage(int pageIndex) => _controller?.GoToPage(pageIndex);
+    public void GoToPage(int pageIndex)
+    {
+        if (!ReflowGoToPage(pageIndex))
+        {
+            _controller?.GoToPage(pageIndex);
+        }
+    }
 
     /// <summary>
     /// Shows a resolved destination (an outline entry's <see cref="OutlineEntry.Target"/>, a named destination): its page, the zoom and
@@ -188,21 +201,51 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     public void GoTo(ViewTarget target) => _controller?.GoTo(target);
 
     /// <summary>Goes to the next page (or spread).</summary>
-    public void NextPage() => _controller?.NextPage();
+    public void NextPage()
+    {
+        if (!ReflowGoToPage(_reflowPage + 1) && !Reflowing)
+        {
+            _controller?.NextPage();
+        }
+    }
 
     /// <summary>Goes to the previous page (or spread).</summary>
-    public void PreviousPage() => _controller?.PreviousPage();
+    public void PreviousPage()
+    {
+        if (!ReflowGoToPage(_reflowPage - 1) && !Reflowing)
+        {
+            _controller?.PreviousPage();
+        }
+    }
 
     /// <summary>Zooms to actual size, the page width or the whole page.</summary>
     /// <param name="mode">The zoom.</param>
-    public void ZoomTo(ZoomMode mode) => _controller?.ZoomTo(mode);
+    public void ZoomTo(ZoomMode mode)
+    {
+        if (Reflowing)
+        {
+            SetTextScale(1); // the reading mode's text is as wide as the view at any size
+            return;
+        }
+
+        _controller?.ZoomTo(mode);
+    }
 
     /// <summary>Draws every tile again, for example after the session's backend changed what it draws with.</summary>
     public void Redraw() => _controller?.Redraw();
 
     /// <summary>Zooms by a factor about the centre of the viewport.</summary>
     /// <param name="factor">The factor (above 1 zooms in).</param>
-    public void ZoomBy(double factor) => _controller?.ZoomBy(factor);
+    public void ZoomBy(double factor)
+    {
+        if (Reflowing)
+        {
+            SetTextScale(_reflowTextScale * factor); // the reading mode zooms its text (#693)
+            return;
+        }
+
+        _controller?.ZoomBy(factor);
+    }
 
     /// <summary>Scrolls the least distance that brings an area of a page into view (a found match, an annotation), or centres it.</summary>
     /// <param name="pageIndex">The zero-based page.</param>
@@ -222,7 +265,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     DocumentSession? IDocumentViewer.Session => _controller?.Session;
 
     /// <inheritdoc/>
-    int IDocumentViewer.PageIndex => State.PageIndex;
+    int IDocumentViewer.PageIndex => Reflowing ? _reflowPage : State.PageIndex;
 
     /// <inheritdoc/>
     int IDocumentViewer.PageCount => State.PageCount;
@@ -280,6 +323,8 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
+        _reflow?.Dispose();
+        _reflow = null;
         if (_controller is not null)
         {
             await _controller.DisposeAsync().ConfigureAwait(true);
@@ -339,6 +384,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
         if (_attached)
         {
             await OpenIfChangedAsync().ConfigureAwait(true);
+            await ApplyReflowParametersAsync().ConfigureAwait(true); // issue #693
         }
     }
 
@@ -346,11 +392,13 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await FocusPasswordAsync().ConfigureAwait(true); // issue #664
+        ScrollReflow(); // issue #693
         if (firstRender && _controller is not null)
         {
             await _controller.AttachAsync().ConfigureAwait(true);
             _attached = true;
             await OpenIfChangedAsync().ConfigureAwait(true);
+            await ApplyReflowParametersAsync().ConfigureAwait(true); // issue #693
         }
     }
 
@@ -378,7 +426,8 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
 
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, "id", _controller.ElementId);
-        builder.AddAttribute(2, "class", Class is null ? "bs-viewer" : "bs-viewer " + Class);
+        string hostClass = Reflowing ? "bs-viewer bs-reflowing" : "bs-viewer"; // the reading mode hides the pages (#693)
+        builder.AddAttribute(2, "class", Class is null ? hostClass : hostClass + " " + Class);
         builder.AddAttribute(3, "tabindex", "0");
         builder.AddAttribute(4, "role", "region");
         builder.AddAttribute(5, "aria-label", Label ?? Text("viewer.name"));
@@ -392,6 +441,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
         builder.OpenElement(7, "canvas");
         builder.AddAttribute(8, "aria-hidden", "true");
         builder.CloseElement();
+        RenderReflow(builder); // issue #693
 
         string? status = _error ?? (_controller.State.IsLoading ? Text("viewer.loading") : null);
         if (status is not null)
@@ -516,6 +566,15 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
         {
             _error = Text("files.openError", exception.Message);
             ReportError(exception);
+        }
+
+        if (Reflowing)
+        {
+            // The reading mode follows the new document from its first page (#693).
+            _reflow?.Detach();
+            _figures.Clear();
+            _viewMode = ViewMode.Pages;
+            await SwitchModeAsync(ViewMode.Reflow).ConfigureAwait(true);
         }
 
         _dirty = true;

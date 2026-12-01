@@ -18,6 +18,8 @@ internal static class KeyNames
         Key.Tab => "Tab",
         Key.Enter => "Enter",
         Key.Escape => "Escape",
+        Key.Delete => "Delete",
+        Key.Back => "Backspace",
         Key.Space => " ",
         Key.F3 => "F3",
         Key.Add or Key.OemPlus => "+",

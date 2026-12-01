@@ -61,6 +61,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     private PdfViewAutomationPeer? _peer;
     private Control? _editorView;
     private FreeTextEdit? _editorFreeText;
+    private ContentItem? _editorContent;
     private Rect _editorBounds;
     private bool _frameRequested;
     private int _openGeneration;
@@ -198,6 +199,13 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     public FormDesigner? FormDesigner => Controller.Designer;
 
     /// <summary>
+    /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
+    /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
+    /// Edits stay within the item's bounds; the page is never reflowed.
+    /// </summary>
+    public ContentEditing? ContentEditing => Controller.ContentEditing;
+
+    /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one
     /// commit per edit through the form API (filling through the view saves the same file as filling through the API).
     /// </summary>
@@ -224,7 +232,13 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
 
     /// <summary>Shows a page (zero-based).</summary>
     /// <param name="pageIndex">The page.</param>
-    public void GoToPage(int pageIndex) => Controller.GoToPage(pageIndex);
+    public void GoToPage(int pageIndex)
+    {
+        if (!ReflowGoToPage(pageIndex))
+        {
+            Controller.GoToPage(pageIndex);
+        }
+    }
 
     /// <summary>
     /// Shows a resolved destination (an outline entry's <see cref="OutlineEntry.Target"/>, a named destination): its page, the zoom and
@@ -235,18 +249,54 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     public void GoTo(ViewTarget target) => Controller.GoTo(target);
 
     /// <summary>Shows the next page or spread.</summary>
-    public void NextPage() => Controller.NextPage();
+    public void NextPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage + 1);
+            return;
+        }
+
+        Controller.NextPage();
+    }
 
     /// <summary>Shows the previous page or spread.</summary>
-    public void PreviousPage() => Controller.PreviousPage();
+    public void PreviousPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage - 1);
+            return;
+        }
+
+        Controller.PreviousPage();
+    }
 
     /// <summary>Zooms to a fit mode or the actual size, animated.</summary>
     /// <param name="mode">The zoom mode.</param>
-    public void ZoomTo(ZoomMode mode) => Controller.ZoomTo(mode);
+    public void ZoomTo(ZoomMode mode)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale = 1; // the reading mode's text is as wide as the view at any size (#693)
+            return;
+        }
+
+        Controller.ZoomTo(mode);
+    }
 
     /// <summary>Zooms by a factor around the viewer's centre.</summary>
     /// <param name="factor">The factor (above 1 zooms in).</param>
-    public void ZoomBy(double factor) => Controller.ZoomBy(factor);
+    public void ZoomBy(double factor)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale *= factor; // the reading mode zooms its text (#693)
+            return;
+        }
+
+        Controller.ZoomBy(factor);
+    }
 
     /// <summary>Scrolls by a distance in device-independent units, as a wheel or trackpad scroll does (no animation).</summary>
     /// <param name="deltaX">The horizontal distance; positive scrolls right.</param>
@@ -329,7 +379,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     System.Globalization.CultureInfo IDocumentViewer.Culture => Options?.Culture ?? CurrentSession?.Culture ?? System.Globalization.CultureInfo.CurrentUICulture;
 
     /// <inheritdoc/>
-    int IDocumentViewer.PageIndex => State.PageIndex;
+    int IDocumentViewer.PageIndex => Reflowing ? ReflowPage : State.PageIndex;
 
     // The view's text table and culture (#665), for its own dialogs.
     private IViewerStrings TextTable => ((IDocumentViewer)this).Strings;
@@ -344,6 +394,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         {
             _publishedTheme = theme;
             ThemeResources.Apply(Resources, theme);
+            RestyleReflow(); // the reading mode's colors (#693)
         }
     }
 
@@ -382,6 +433,14 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         else if (change.Property == AllowAnnotationEditingProperty)
         {
             Controller.AllowAnnotationEditing = AllowAnnotationEditing;
+        }
+        else if (change.Property == ViewModeProperty)
+        {
+            _ = SwitchModeAsync(ViewMode); // issue #693
+        }
+        else if (change.Property == ReflowTextScaleProperty)
+        {
+            RestyleReflow();
         }
         else if (change.Property == ColorFilterProperty)
         {
@@ -433,6 +492,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     protected override Size MeasureOverride(Size availableSize)
     {
         _editorView?.Measure(_editorBounds.Size);
+        _reflowList?.Measure(availableSize);
         double width = double.IsInfinity(availableSize.Width) ? 400 : availableSize.Width;
         double height = double.IsInfinity(availableSize.Height) ? 600 : availableSize.Height;
         return new Size(width, height);
@@ -442,6 +502,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     protected override Size ArrangeOverride(Size finalSize)
     {
         _editorView?.Arrange(_editorBounds);
+        _reflowList?.Arrange(new Rect(finalSize));
         return finalSize;
     }
 
@@ -466,6 +527,11 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPointerPressed(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         PointerPoint point = e.GetCurrentPoint(this);
         PointerKind kind = KindOf(e.Pointer.Type);
         if (kind == PointerKind.Mouse && !point.Properties.IsLeftButtonPressed)
@@ -491,6 +557,11 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPointerMoved(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         Point position = e.GetPosition(this);
         Controller.PointerMove(e.Pointer.Id, position.X, position.Y);
         if (!_pointers.Contains(e.Pointer.Id) && e.Pointer.Type == PointerType.Mouse)
@@ -509,6 +580,11 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPointerReleased(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (_pointers.Remove(e.Pointer.Id))
         {
             Point position = e.GetPosition(this);
@@ -536,6 +612,11 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPointerWheelChanged(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
 
         // Avalonia reports one unit per wheel notch, positive away from the user (scroll up or left); a notch is three lines.
         Point position = e.GetPosition(this);
@@ -548,6 +629,11 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnKeyDown(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (e.Handled || (_editorView is not null && _editorView.IsKeyboardFocusWithin))
         {
             return;
@@ -581,6 +667,8 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         Key.Tab => "Tab",
         Key.Enter => "Enter",
         Key.Escape => "Escape",
+        Key.Delete => "Delete",
+        Key.Back => "Backspace",
         Key.F3 => "F3",
         Key.OemPlus or Key.Add => "+",
         Key.OemMinus or Key.Subtract => "-",
@@ -714,6 +802,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         }
 
         _editorFreeText = editor?.FreeText;
+        _editorContent = editor?.Content;
         if (editor is not null)
         {
             Control view = editor switch
@@ -742,6 +831,13 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         if (_editorFreeText is { } freeText && view is TextBox box)
         {
             box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
+        if (_editorContent is { FontSize: > 0 } block && view is TextBox contentBox)
+        {
+            double area = block.Bounds.Width * block.Bounds.Height;
+            double scale = area > 0 && width > 0 && height > 0 ? Math.Sqrt(width * height / area) : 1;
+            contentBox.FontSize = Math.Max(1, block.FontSize * scale); // the block's points at the view's zoom (#679)
         }
 
         InvalidateArrange();
@@ -936,6 +1032,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         public void StateChanged(PdfViewState state)
         {
             viewer.ApplyTheme();
+            viewer.FollowReflowSession(); // the reading mode follows a new document (#693)
             viewer.StateChanged?.Invoke(viewer, new PdfViewStateChangedEventArgs(state));
             viewer._viewChanged?.Invoke(viewer, EventArgs.Empty);
         }

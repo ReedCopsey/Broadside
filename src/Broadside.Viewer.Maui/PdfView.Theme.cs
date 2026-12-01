@@ -34,6 +34,7 @@ public sealed partial class PdfView
         _controller.Presenter.Background = theme.Background;
         SemanticProperties.SetDescription(this, Text("a11y.document"));
         ViewerThemeKeys.Apply(Resources, theme);
+        RestyleReflow(); // the reading mode's colors (#693)
         if (CurrentSession is not null)
         {
             ((IViewerHost)this).RequestFrame(); // the next frame reads the theme

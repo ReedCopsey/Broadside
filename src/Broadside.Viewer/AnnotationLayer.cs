@@ -1397,6 +1397,13 @@ public sealed class AnnotationLayer : IAccessibleElementSource
         return entry;
     }
 
+    /// <summary>Gets the annotation of a target when its page is loaded and the target is in range (the form designer, #678).</summary>
+    internal bool TryGetAnnotation(AnnotationTarget target, [NotNullWhen(true)] out PdfAnnotation? annotation)
+    {
+        annotation = TryGet(target, out Entry entry) ? entry.Annotation : null;
+        return annotation is not null;
+    }
+
     private bool TryGet(AnnotationTarget target, out Entry entry)
     {
         if ((uint)target.PageIndex < (uint)_pages.Length && _pages[target.PageIndex] is { } page && (uint)target.Index < (uint)page.Count)

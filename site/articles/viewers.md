@@ -285,6 +285,24 @@ Each tool remembers its own style (`GetToolStyle`, `SetToolStyle`). Shift constr
 
 Free text is placed at a default size on a tap or the size you drag, and its text is typed in place: the view opens its field editor over the box, in the box's font size, color and justification. A tap with `FreeText` on an existing box, or a double click on one while `AllowAnnotationEditing` is on, edits its text again; `Tools.BeginEdit(target)` does so from code. Focus leaving the editor (or Tab in the browser) commits the text as one undo step, joined to the placement of a new box; Escape cancels, and removes a new box nothing was typed into. `Tools.Editing` describes the edit in progress for a custom shell, which feeds `SetEditText` and ends it with `CommitEdit` or `CancelEdit`. Pressure, custom stamp images and measurement tools are not part of this release.
 
+## Form designer
+
+Every view has `FormDesigner`, a `FormDesigner` over its annotation layer and annotation tools. Set `IsDesigning` and form fields stop taking input: a press on a widget selects it for design, a drag moves it, and eight handles resize it (Shift keeps the aspect ratio). Set `Placing` to a `FormFieldKind` (`Text`, `MultilineText`, `CheckBox`, `RadioGroup`, `ComboBox`, `ListBox`, `PushButton`, `Signature`) and the next rubber band places that field, or a tap places it at a default size; placing names it `Text1`, `Text2`, `CheckBox1` and so on, and creates the document's interactive form on first use. Arrow keys nudge the selected widget by one point (Shift: ten), Delete removes it, and Escape steps back. The toolbar's `ViewerCommandIds.FormDesign` command (in `ViewerCommandIds.Design`, not in the default toolbar) switches between filling the form, selecting fields and placing each kind.
+
+```csharp
+FormDesigner designer = view.FormDesigner!;
+designer.Placing = FormFieldKind.Text;                       // turns design mode on
+AnnotationTarget field = designer.Place(0, new PdfRectangle(72, 700, 272, 724), FormFieldKind.Text, "city")!.Value;
+FormFieldProperties properties = designer.GetProperties(field)!;
+designer.SetProperties(field, properties with { Tooltip = "City", IsRequired = true, MaxLength = 40 });
+designer.Duplicate(field, 0, -30);                           // a radio button joins its group; other fields are copied
+designer.Changed += (_, _) => status.Text = designer.LastError ?? designer.Warning ?? "";
+```
+
+Each shell has a `PdfFormDesignerPane` bound to the view (`Viewer`): it shows the selected field's `FormFieldProperties` (name, tooltip, required, read-only, hidden, font size, border width, alignment, maximum length, choices one per line with `export|shown` for a different export value, export and default values) and applies them, and duplicates or deletes the widget. `SetProperties` maps onto `PdfFieldOptions` semantics and the field flags, then regenerates the widgets' appearances; a name can change its last part only (renaming under another parent is refused), and a name another field has is refused. Deleting the only widget of a field removes the field (`PdfAcroForm.RemoveField`, which also takes it out of the calculation order); deleting one widget of several removes just that one. Every change is one step in the view's `EditHistory`.
+
+Design mode does not start on a form with an XFA resource, since editing the AcroForm under XFA breaks it, or on a document whose permissions withhold annotating. A signed signature field cannot be moved, resized, deleted or edited, and a field a signature locks shows `Warning`. A document whose `NeedAppearances` is true keeps it. Tab order, field scripts (format, validate, calculate) and barcode fields are not part of the designer.
+
 ## Redaction
 
 Every view has a redaction mode: mark content, review the marks, then apply them so the content underneath is really removed. Marks are ordinary Redact annotations, so they undo and redo with Ctrl+Z and Ctrl+Y, move, resize and delete like any other annotation, and survive an ordinary save, so a review can span sessions.
@@ -377,6 +395,37 @@ Each change raises `DocumentSession.PagesChanged`, with `OldToNew` mapping every
 
 A deleted page keeps its reference, so undoing the delete puts back the same page object with the attributes it inherited. Outline items and links that point at a deleted page are left as they are and reported when you save. Page labels are not renumbered. `Warning` is raised before a change that invalidates signatures and before a delete in a tagged document; set `Cancel` to refuse it. The controls show the warning's `Message` above the grid until the user dismisses it. `Labels` and `GetPageLabel` give the labels the thumbnails show; they are read again after each change (`LabelsChanged`), since labels follow page indices. The MAUI `PdfThumbnailsPanel` follows page changes too. Remote documents cannot be edited (`CanEdit`).
 
+## Comparing documents
+
+`PdfCompareView` shows two versions of a document in two views, side by side, or one above the other when the control is narrower than 640 units. The views scroll and zoom together, page pair by page pair. Changed words are highlighted on both sides: red for deleted on the original, green for inserted on the revision, amber for replaced on both. A list beside the views holds the changes in page order. Click one, or use the previous and next buttons, and both views show it. A page only one version has pairs with nothing. It is listed as an inserted or deleted page, and the other view stays on the page before it under a "No matching page" note. Overlay mode draws both pages of a pair in one image: the original tinted red, the revision tinted cyan, multiplied, so ink both share shows dark and ink only one has shows in that side's color. A slider fades the revision.
+
+```csharp
+var compare = new PdfCompareView { Options = options };
+await compare.CompareAsync(originalSession, revisedSession); // the view leaves these sessions open
+await compare.CompareFilesAsync("contract-v1.pdf", "contract-v2.pdf"); // or: opens, owns and closes them
+compare.NextChange();
+compare.Mode = CompareMode.Overlay;
+```
+
+In Blazor, `<PdfCompareView Original="original" Revised="revised" Options="options" />` takes two open sessions. The Blazor sample shows it with `?compare=1`.
+
+The model is in `Broadside.Viewer` for apps with their own UI. `DocumentComparison.CreateAsync` aligns the pages by their words and returns, then compares the words with `PdfDocument.CompareText` (and, with `CompareOptions.WithVisualComparison`, the pixels of each page pair with `VisualComparison`) off the UI thread. `Changes` grows meanwhile, and `IsComplete` and `Completion` tell when it is done. `GetQuads(side, page, kind, destination)` gives a page's highlights for one kind of change, allocating nothing. `CompareViewSync` keeps any two `IDocumentViewer`s on paired pages, and `CompareOverlay` renders a page pair's overlay tiles through any `IRenderSurface`:
+
+```csharp
+using DocumentComparison comparison = await DocumentComparison.CreateAsync(original, revised,
+    new CompareOptions().WithIgnoreCase().WithVisualComparison(true));
+await comparison.Completion;
+foreach (CompareChange change in comparison.Changes)
+{
+    Console.WriteLine(comparison.Describe(change)); // Page 1: "delivery." replaced by "acceptance."
+}
+
+var overlay = new CompareOverlay(comparison) { Opacity = 0.6, OffsetX = 0, OffsetY = 12 };
+await overlay.RenderPageAsync(pairIndex: 0, scale: 2, surface);
+```
+
+Scanned pages have no words, so only the visual comparison finds their changes. A page that cannot be read (its text cannot be extracted, or it cannot be rendered) is listed as "Could not compare page N", with the library's `Diagnostics` on the change, and the comparison goes on. Closing either session, disposing the comparison or canceling its token stops it. Both documents are only read, through their sessions' reads, so an edit in either view pauses the comparison until the edit ends. Two documents open at once double the tile and display-list memory, so `CompareFilesAsync` opens each session with half its usual `MaxConcurrency`. The highlight colors are `ViewerTheme.CompareInserted`, `CompareDeleted`, `CompareReplaced` and `CompareVisual`, and the text is under the `compare.*` keys.
+
 ## Localization and theming
 
 Every piece of text a viewer shows (toolbar labels and tooltips, "3 of 12", "No matches", panel headings, dialog buttons, accessible names) comes from one table, looked up by a stable key such as `toolbar.zoomIn` or `search.status.current`. The English table is embedded in `Broadside.Viewer` (`ViewerStrings.resx`). Text from the document itself (outline titles, field names, the document's language) is shown as it is.
@@ -396,7 +445,44 @@ view.Options = new ViewerOptions()
 
 An app table implements `IViewerStrings.Get(key, culture, arguments)` and returns `null` for a key it does not have; the viewer then falls back to English for that key only. Texts are composite format strings (`{0} of {1}`), and their numbers and dates are formatted with the culture. A translation whose format items do not match the arguments shows the English text instead and writes a debug trace; nothing throws in UI code.
 
-The `qps-ploc` culture is a pseudo-locale for testing: every string comes out accented, bracketed and about 40 percent longer, so text that bypassed the table and layouts too tight for longer languages stand out. Translations ship as satellite assemblies (`Broadside.Viewer.resources.dll`) as they are contributed. English and `qps-ploc` are compiled in; a browser app that ships no translation saves the resource reader by turning the `Broadside.Viewer.ViewerStrings.UseTranslations` feature switch off (`<RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" />`).
+The `qps-ploc` culture is a pseudo-locale for testing: every string comes out accented, bracketed and about 40 percent longer, so text that bypassed the table and layouts too tight for longer languages stand out. English and `qps-ploc` are compiled in; a browser app that ships no translation saves the resource reader by turning the `Broadside.Viewer.ViewerStrings.UseTranslations` feature switch off (`<RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" />`).
+
+### Translations
+
+`Broadside.Viewer` ships translations of the whole table for nine languages, one satellite assembly each (`<culture>/Broadside.Viewer.resources.dll`, packed in the `Broadside.Viewer` package that every shell depends on). The view's culture picks one: a regional culture falls back to its language (`de-AT` shows German, `zh-TW` Traditional Chinese, also in apps built with invariant globalization), and a culture without a translation shows English. An app's own table (`ViewerStrings.With`) still wins key by key over a shipped translation.
+
+The translations are machine-drafted. Each needs a native speaker's review before 1.1.0 ships; corrections are welcome as pull requests to `src/Broadside.Viewer/ViewerStrings.<culture>.resx` (Chinese: `zh-hans` and `zh-hant` in lower case, so the satellite folders are found on case-sensitive file systems in apps built with invariant globalization). The tests check that every file has exactly the English keys and, key by key, the same format items (`{0}`, `{1:N0}`), in whatever order the language needs.
+
+| Culture | Language | Status |
+|---|---|---|
+| `de` | German | Machine-drafted, needs native-speaker review |
+| `es` | Spanish | Machine-drafted, needs native-speaker review |
+| `fr` | French | Machine-drafted, needs native-speaker review |
+| `it` | Italian | Machine-drafted, needs native-speaker review |
+| `ja` | Japanese | Machine-drafted, needs native-speaker review |
+| `ko` | Korean | Machine-drafted, needs native-speaker review |
+| `pt-BR` | Portuguese (Brazil) | Machine-drafted, needs native-speaker review |
+| `zh-Hans` | Chinese (Simplified) | Machine-drafted, needs native-speaker review |
+| `zh-Hant` | Chinese (Traditional) | Machine-drafted, needs native-speaker review |
+
+The translations add about 36 KB per language to a desktop or mobile app. An app that wants fewer languages lists the ones it keeps in its project file; the satellite assemblies of the others are not copied or published:
+
+```xml
+<PropertyGroup>
+  <SatelliteResourceLanguages>en;de;fr</SatelliteResourceLanguages>
+</PropertyGroup>
+```
+
+A Blazor WebAssembly app downloads each satellite assembly it publishes (about 35 KB each, 315 KB for all nine). The Blazor demo ships English only: it turns the `UseTranslations` switch off and drops the satellite assemblies, which keeps it inside its 42 MiB size budget. A browser app that wants translations leaves the switch on (the default) and lists its languages:
+
+```xml
+<PropertyGroup>
+  <!-- en is the compiled-in table; add the cultures the app offers. -->
+  <SatelliteResourceLanguages>en;de;ja</SatelliteResourceLanguages>
+</PropertyGroup>
+```
+
+Blazor WebAssembly loads the satellite assemblies of the culture the app starts in, so set `CultureInfo.DefaultThreadCurrentUICulture` at startup (before `RunAsync`), as ASP.NET Core's Blazor globalization guide describes; to change language, reload the app with the new culture. A browser app built with invariant globalization creates cultures by name only when `PredefinedCulturesOnly` is `false`.
 
 A right-to-left culture (Arabic, Hebrew, Persian, Urdu and others) lays the toolbar, the side panels, the page organizer and the dialogs out right to left. Pages are never mirrored. `ViewerStrings.IsRightToLeft(culture)` answers from the culture data, or from the language code in apps built with invariant globalization.
 

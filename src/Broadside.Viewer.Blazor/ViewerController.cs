@@ -13,6 +13,13 @@ namespace Broadside.Viewer.Blazor;
 [SupportedOSPlatform("browser")]
 internal sealed class ViewerController : IAsyncDisposable
 {
+    // The kinds of compare change drawn, in drawing order: whole pages under the words on them (#680).
+    private static readonly CompareChangeKind[] CompareKinds =
+    [
+        CompareChangeKind.PageInserted, CompareChangeKind.PageDeleted, CompareChangeKind.VisualOnly,
+        CompareChangeKind.Replaced, CompareChangeKind.Inserted, CompareChangeKind.Deleted,
+    ];
+
     /// <summary>The time a frame gives the tile scheduler; the rest of a 60 Hz frame is left to composing and the browser.</summary>
     private static readonly TimeSpan FrameBudget = TimeSpan.FromMilliseconds(8);
 
@@ -40,6 +47,9 @@ internal sealed class ViewerController : IAsyncDisposable
     private FramePart[] _parts = new FramePart[64];
     private VisiblePage[] _visible = new VisiblePage[8];
     private Quad[] _quads = new Quad[64];
+    private DocumentComparison? _comparison; // a compare view's highlights over this view's pages (#680)
+    private DocumentSide _comparisonSide;
+    private ViewerTheme _comparisonTheme = ViewerTheme.Light;
     private double[] _commands = new double[Stride * 256];
 
     private double _width = 1;
@@ -63,6 +73,8 @@ internal sealed class ViewerController : IAsyncDisposable
     private DocumentSearch? _search;
     private AnnotationLayer? _annotations;
     private AnnotationTools? _tools;
+    private FormDesigner? _designer;
+    private int _designPointer = -1;
     private int _toolPointer = -1;
     private SigningFlow? _signing;
     private long? _placementPointer;
@@ -100,6 +112,7 @@ internal sealed class ViewerController : IAsyncDisposable
         Select,
         Annotation,
         Tool,
+        Design,
     }
 
     /// <summary>Gets the id the JavaScript side knows this viewer by.</summary>
@@ -225,6 +238,8 @@ internal sealed class ViewerController : IAsyncDisposable
         _tools.Changed += (_, _) => Wake();
         _tools.EditingChanged += OnToolsEditingChanged; // a free text edit opens the field editor over its box (#752)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
+        _designer = new FormDesigner(_annotations, _tools);
+        _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };
         _annotations.Accessibility = _bridge;
         _annotations.XfaFormDetected += (_, e) => _owner.RaiseXfaForm(e);
@@ -387,6 +402,9 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>The annotation tools of the open document (#637): pointer input goes to them first while one is active.</summary>
     public AnnotationTools? Tools => _tools;
 
+    /// <summary>The form designer of the open document (#678): pointer and key input go to it first while it designs.</summary>
+    public FormDesigner? Designer => _designer;
+
     /// <summary>Gets the signing flow of the open document (#639), or null.</summary>
     public SigningFlow? Signing => _signing;
 
@@ -483,14 +501,30 @@ internal sealed class ViewerController : IAsyncDisposable
 
         _touched = kind != PointerKind.Mouse; // a finger leaves no hover behind: only a mouse's hover is drawn
 
-        if (_mode == PointerMode.Tool)
+        if (_mode is PointerMode.Tool or PointerMode.Design)
         {
-            // A second finger during a stroke: the stroke is abandoned (#637).
+            // A second finger during a stroke or a design gesture: it is abandoned (#637, #678).
             _tools?.PointerCancel();
+            _designer?.PointerCancel();
             _mode = PointerMode.None;
             _toolPointer = -1;
+            _designPointer = -1;
             Wake();
             return;
+        }
+
+        if (_mode == PointerMode.None && _designer is { IsDesigning: true } designer && TryGetPagePoint(x, y, out PagePoint designPoint))
+        {
+            // The form designer takes the press before the annotation layer: fields stop taking input while it designs (#678).
+            designer.Zoom = _input.Viewport.Zoom;
+            designer.Constrain = (modifiers & InputModifiers.Shift) != 0;
+            if (designer.PointerDown(designPoint))
+            {
+                _designPointer = pointerId;
+                _mode = PointerMode.Design;
+                Wake();
+                return;
+            }
         }
 
         if (_mode == PointerMode.None && _tools is { } tools && (tools.Active != AnnotationToolKind.None || eraser) && TryGetPagePoint(x, y, out PagePoint toolPoint))
@@ -601,6 +635,13 @@ internal sealed class ViewerController : IAsyncDisposable
                 }
 
                 return 1;
+            case PointerMode.Design:
+                if (pointerId == _designPointer && _designer?.GesturePage is int designPage)
+                {
+                    _designer.PointerMove(ToolPoint(designPage, x, y));
+                }
+
+                return 3;
             case PointerMode.Tool:
             case PointerMode.None when _tools?.GesturePage is not null: // a polygon's next edge follows the pointer between taps
                 if (_tools?.GesturePage is int toolPage && (pointerId == _toolPointer || _mode == PointerMode.None))
@@ -663,6 +704,17 @@ internal sealed class ViewerController : IAsyncDisposable
             case PointerMode.Tool:
                 _mode = PointerMode.Tool; // another pointer's release: the tool's own press is still down
                 break;
+            case PointerMode.Design when pointerId == _designPointer:
+                _designPointer = -1;
+                if (_designer?.GesturePage is int designPage)
+                {
+                    _designer.PointerUp(ToolPoint(designPage, x, y));
+                }
+
+                break;
+            case PointerMode.Design:
+                _mode = PointerMode.Design; // another pointer's release: the designer's own press is still down
+                break;
             case PointerMode.Annotation:
                 if (TryGetPagePoint(x, y, out PagePoint point))
                 {
@@ -700,9 +752,15 @@ internal sealed class ViewerController : IAsyncDisposable
             return;
         }
 
-        if (_mode == PointerMode.Tool && pointerId != _toolPointer)
+        if ((_mode == PointerMode.Tool && pointerId != _toolPointer) || (_mode == PointerMode.Design && pointerId != _designPointer))
         {
             return;
+        }
+
+        if (_mode == PointerMode.Design)
+        {
+            _designer?.PointerCancel();
+            _designPointer = -1;
         }
 
         if (_mode == PointerMode.Tool)
@@ -750,6 +808,13 @@ internal sealed class ViewerController : IAsyncDisposable
 
         bool shift = (modifiers & InputModifiers.Shift) != 0;
         bool command = (modifiers & (InputModifiers.Control | InputModifiers.Meta)) != 0;
+        if (!command && _designer is { IsDesigning: true } designer && designer.KeyDown(DesignKey(key), modifiers))
+        {
+            // Arrows nudge the selected widget, Delete removes it, Escape steps back (#678).
+            Wake();
+            return true;
+        }
+
         bool handled = HandleKey(key, shift, command, modifiers);
         if (handled)
         {
@@ -1149,6 +1214,18 @@ internal sealed class ViewerController : IAsyncDisposable
         }
     }
 
+    /// <summary>Shows a comparison's changes on this view's side over its pages (a compare view's, #680); <see langword="null"/> hides them.</summary>
+    internal void SetComparison(DocumentComparison? comparison, DocumentSide side, ViewerTheme theme)
+    {
+        _comparison = comparison;
+        _comparisonSide = side;
+        _comparisonTheme = theme;
+        Wake();
+    }
+
+    /// <summary>Draws the frame again without rendering tiles: the comparison's highlights changed.</summary>
+    internal void RepaintOverlays() => Wake();
+
     private void Wake()
     {
         _needsFrame = true;
@@ -1502,6 +1579,40 @@ internal sealed class ViewerController : IAsyncDisposable
             }
         }
 
+        // A compare view's changes on this view's side (#680): op 9 sets each kind's theme color, op 10 fills a quad, like a tool preview.
+        if (_comparison is { } comparison)
+        {
+            int visible = Math.Min(layout.GetVisiblePages(viewport, _visible), _visible.Length);
+            foreach (CompareChangeKind kind in CompareKinds)
+            {
+                bool colored = false;
+                foreach (VisiblePage page in _visible.AsSpan(0, visible))
+                {
+                    int quads = comparison.GetQuads(_comparisonSide, page.PageIndex, kind, _quads);
+                    if (quads > _quads.Length)
+                    {
+                        _quads = new Quad[quads * 2];
+                        quads = comparison.GetQuads(_comparisonSide, page.PageIndex, kind, _quads);
+                    }
+
+                    if (quads > 0 && !colored)
+                    {
+                        Add(ref records, 9, _comparisonTheme.GetCompareColor(kind));
+                        colored = true;
+                    }
+
+                    foreach (Quad quad in _quads.AsSpan(0, quads))
+                    {
+                        PathPoint a = layout.PageToViewport(viewport, page.PageIndex, quad.BottomLeft.X, quad.BottomLeft.Y);
+                        PathPoint b = layout.PageToViewport(viewport, page.PageIndex, quad.BottomRight.X, quad.BottomRight.Y);
+                        PathPoint c = layout.PageToViewport(viewport, page.PageIndex, quad.TopRight.X, quad.TopRight.Y);
+                        PathPoint e = layout.PageToViewport(viewport, page.PageIndex, quad.TopLeft.X, quad.TopLeft.Y);
+                        Add(ref records, 10, a.X, a.Y, b.X, b.Y, c.X, c.Y, e.X, e.Y);
+                    }
+                }
+            }
+        }
+
         if (!_selection!.IsEmpty)
         {
             int visible = Math.Min(layout.GetVisiblePages(viewport, _visible), _visible.Length);
@@ -1539,6 +1650,22 @@ internal sealed class ViewerController : IAsyncDisposable
             foreach (Quad quad in _quads.AsSpan(0, strokes))
             {
                 Add(ref records, 10, quad.BottomLeft.X, quad.BottomLeft.Y, quad.BottomRight.X, quad.BottomRight.Y, quad.TopRight.X, quad.TopRight.Y, quad.TopLeft.X, quad.TopLeft.Y);
+            }
+        }
+
+        // The form designer's outlines, handles and rubber band (#678): drawn as selection quads (op 3), over the tiles.
+        if (_designer is { IsDesigning: true } designer)
+        {
+            int chrome = designer.GetChromeQuads(layout, viewport, _quads);
+            if (chrome > _quads.Length)
+            {
+                _quads = new Quad[chrome * 2];
+                chrome = designer.GetChromeQuads(layout, viewport, _quads);
+            }
+
+            foreach (Quad quad in _quads.AsSpan(0, chrome))
+            {
+                Add(ref records, 3, quad.BottomLeft.X, quad.BottomLeft.Y, quad.BottomRight.X, quad.BottomRight.Y, quad.TopRight.X, quad.TopRight.Y, quad.TopLeft.X, quad.TopLeft.Y);
             }
         }
 
@@ -1613,6 +1740,18 @@ internal sealed class ViewerController : IAsyncDisposable
         records++;
     }
 
+    private static InputKey DesignKey(string key) => key switch
+    {
+        "ArrowLeft" => InputKey.ArrowLeft,
+        "ArrowRight" => InputKey.ArrowRight,
+        "ArrowUp" => InputKey.ArrowUp,
+        "ArrowDown" => InputKey.ArrowDown,
+        "Delete" => InputKey.Delete,
+        "Backspace" => InputKey.Backspace,
+        "Escape" => InputKey.Escape,
+        _ => InputKey.None,
+    };
+
     /// <summary>A view point on the page of the tools' gesture, on or off the page (the tools clamp it to the crop box).</summary>
     private PagePoint ToolPoint(int page, double x, double y) =>
         _zoom is not null && _input is not null ? _zoom.Layout.ViewportToPage(_input.Viewport, page, x * _ratio, y * _ratio) : new PagePoint(page, double.NaN, double.NaN);
@@ -1655,6 +1794,8 @@ internal sealed class ViewerController : IAsyncDisposable
         _annotations?.ActionRequested -= OnActionRequested;
         _tools?.PointerCancel();
         _tools = null;
+        _designer?.PointerCancel();
+        _designer = null;
         _annotations = null;
         _signing = null;
         _placementPointer = null;

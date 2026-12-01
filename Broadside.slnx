@@ -13,6 +13,7 @@
     <Project Path="bench/SizeProbes/Render/SizeProbe.Render.csproj" />
     <Project Path="bench/SizeProbes/Save/SizeProbe.Save.csproj" />
     <Project Path="bench/SizeProbes/Sign/SizeProbe.Sign.csproj" />
+    <Project Path="bench/SizeProbes/TrustedList/SizeProbe.TrustedList.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj" />
@@ -50,6 +51,7 @@
     <Project Path="src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
     <Project Path="src/Broadside.Layout/Broadside.Layout.csproj" />
     <Project Path="src/Broadside.Layout.Hyphenation/Broadside.Layout.Hyphenation.csproj" />
+    <Project Path="src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
     <Project Path="src/Broadside.Rendering.Android/Broadside.Rendering.Android.csproj" />
     <Project Path="src/Broadside.Rendering.CoreGraphics/Broadside.Rendering.CoreGraphics.csproj" />
     <Project Path="src/Broadside.Rendering.Direct2D/Broadside.Rendering.Direct2D.csproj" />

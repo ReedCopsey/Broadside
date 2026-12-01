@@ -69,7 +69,44 @@ public sealed record ViewerTheme(
         Focus: 0xFFFFFF00,
         Chrome: 0xFF000000,
         ChromeText: 0xFFFFFFFF,
-        Accent: 0xFF00FFFF);
+        Accent: 0xFF00FFFF)
+    {
+        CompareInserted = 0xCC006400,
+        CompareDeleted = 0xCCB00000,
+        CompareReplaced = 0xCC8C4600,
+        CompareVisual = 0xCC5000A0,
+    };
+
+    /// <summary>
+    /// Gets the highlight of words a compare view shows as inserted (<see cref="CompareChangeKind.Inserted"/>), and of a page the
+    /// revision inserted. Default a translucent green; the high-contrast theme's keeps a 3:1 contrast against the paper.
+    /// </summary>
+    /// <remarks>Not a spec feature. Issue #680.</remarks>
+    public uint CompareInserted { get; init; } = 0x6630B030;
+
+    /// <summary>Gets the highlight of words a compare view shows as deleted, and of a page the revision deleted. Default a translucent red.</summary>
+    /// <remarks>Not a spec feature. Issue #680.</remarks>
+    public uint CompareDeleted { get; init; } = 0x66E03030;
+
+    /// <summary>Gets the highlight of words a compare view shows as replaced, on both sides. Default a translucent amber.</summary>
+    /// <remarks>Not a spec feature. Issue #680.</remarks>
+    public uint CompareReplaced { get; init; } = 0x77FFB000;
+
+    /// <summary>Gets the highlight of an area whose pixels changed where no text did. Default a translucent violet.</summary>
+    /// <remarks>Not a spec feature. Issue #680.</remarks>
+    public uint CompareVisual { get; init; } = 0x557A3CFF;
+
+    /// <summary>Returns the highlight color of a kind of compare change.</summary>
+    /// <param name="kind">The kind of change.</param>
+    /// <returns>The color, <c>0xAARRGGBB</c>.</returns>
+    /// <remarks>Not a spec feature. Issue #680.</remarks>
+    public uint GetCompareColor(CompareChangeKind kind) => kind switch
+    {
+        CompareChangeKind.Inserted or CompareChangeKind.PageInserted => CompareInserted,
+        CompareChangeKind.Deleted or CompareChangeKind.PageDeleted => CompareDeleted,
+        CompareChangeKind.Replaced => CompareReplaced,
+        _ => CompareVisual,
+    };
 
     /// <summary>Returns the theme a view draws with: the app's, or <see cref="Dark"/> under smart dark mode, or <see cref="Light"/>.</summary>
     /// <param name="theme">The app's theme (<see cref="ViewerOptions.Theme"/>), or <see langword="null"/>.</param>

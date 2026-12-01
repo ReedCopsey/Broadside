@@ -76,9 +76,9 @@ public sealed class PageTemplate
     /// is unchanged (UAX #14). Alignment runs along the column: left is the top, right the bottom.
     /// </para>
     /// <para>
-    /// Tables, columns, images and drawings are laid out horizontally and turned with the columns as a block, which is recorded as
-    /// <see cref="Diagnostics.LayoutDiagnostics.VerticalBlockRotated"/>; form fields cannot be placed in a vertical section, nor can
-    /// paragraphs in a font with no vertical variant (a Standard 14 font). Tagged output gives the section's elements the layout
+    /// Tables, grids, columns, images and drawings are laid out horizontally and turned with the columns as a block, which is recorded
+    /// as <see cref="Diagnostics.LayoutDiagnostics.VerticalBlockRotated"/>; form fields, floats and footnotes cannot be placed in a
+    /// vertical section, nor can paragraphs in a font with no vertical variant (a Standard 14 font). Tagged output gives the section's elements the layout
     /// attribute <c>WritingMode</c> <c>TbRl</c> (§14.8.5.4.2).
     /// </para>
     /// </remarks>

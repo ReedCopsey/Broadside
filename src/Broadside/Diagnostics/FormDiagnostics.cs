@@ -121,6 +121,11 @@ public static class FormDiagnostics
     public static DiagnosticCode WidgetNotInFieldTree { get; } = new(nameof(WidgetNotInFieldTree), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2",
         "A widget annotation belongs to no terminal field, since neither it nor any dictionary up its Parent chain is a terminal field with a name; it is not treated as a form field.");
 
+    /// <summary>Gets the <c>FieldRemovalInconsistent</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.7.3, §12.7.4.1, §12.5.6.19</remarks>
+    public static DiagnosticCode FieldRemovalInconsistent { get; } = new(nameof(FieldRemovalInconsistent), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.7.3, §12.7.4.1, §12.5.6.19",
+        "A field being removed has a widget that no page's Annots array lists, so the form's Fields and the pages' Annots disagree; the field is removed from the field tree and what the pages do list is removed.");
+
     /// <summary>Gets the <c>FieldEntryInvalid</c> code.</summary>
     /// <remarks>ISO 32000-2 §12.7.4, §12.7.5</remarks>
     public static DiagnosticCode FieldEntryInvalid { get; } = new(nameof(FieldEntryInvalid), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.7.4, §12.7.5",
@@ -252,6 +257,7 @@ public static class FormDiagnostics
         ButtonFlagsConflict,
         SignatureFieldMultipleWidgets,
         WidgetNotInFieldTree,
+        FieldRemovalInconsistent,
         FieldEntryInvalid,
         FieldFlagsInvalid,
         FieldValueTypeInvalid,

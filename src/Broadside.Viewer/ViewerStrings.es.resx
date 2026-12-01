@@ -1,0 +1,1609 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The viewer's Spanish text (es, #665). Machine-drafted; needs native-speaker review before 1.1.0 ships.
+       Keys and format items match ViewerStrings.resx (ViewerStringsTests checks both). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="a11y.cell" xml:space="preserve">
+    <value>fila {0}, columna {1}</value>
+  </data>
+  <data name="a11y.document" xml:space="preserve">
+    <value>Documento</value>
+  </data>
+  <data name="a11y.figure" xml:space="preserve">
+    <value>figura</value>
+  </data>
+  <data name="a11y.formField" xml:space="preserve">
+    <value>Campo de formulario</value>
+  </data>
+  <data name="a11y.list" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="a11y.named.checked" xml:space="preserve">
+    <value>{0}, activado</value>
+  </data>
+  <data name="a11y.named.notChecked" xml:space="preserve">
+    <value>{0}, no activado</value>
+  </data>
+  <data name="a11y.named.notSelected" xml:space="preserve">
+    <value>{0}, no seleccionado</value>
+  </data>
+  <data name="a11y.page" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="a11y.role.button" xml:space="preserve">
+    <value>botón</value>
+  </data>
+  <data name="a11y.role.cell" xml:space="preserve">
+    <value>celda</value>
+  </data>
+  <data name="a11y.role.checkBox" xml:space="preserve">
+    <value>casilla de verificación</value>
+  </data>
+  <data name="a11y.role.comment" xml:space="preserve">
+    <value>comentario</value>
+  </data>
+  <data name="a11y.role.figure" xml:space="preserve">
+    <value>figura</value>
+  </data>
+  <data name="a11y.role.heading" xml:space="preserve">
+    <value>encabezado</value>
+  </data>
+  <data name="a11y.role.headingLevel" xml:space="preserve">
+    <value>encabezado de nivel {0}</value>
+  </data>
+  <data name="a11y.role.link" xml:space="preserve">
+    <value>vínculo</value>
+  </data>
+  <data name="a11y.role.note" xml:space="preserve">
+    <value>nota</value>
+  </data>
+  <data name="a11y.role.page" xml:space="preserve">
+    <value>página</value>
+  </data>
+  <data name="a11y.role.paragraph" xml:space="preserve">
+    <value>párrafo</value>
+  </data>
+  <data name="a11y.role.popUpButton" xml:space="preserve">
+    <value>botón emergente</value>
+  </data>
+  <data name="a11y.role.radioButton" xml:space="preserve">
+    <value>botón de opción</value>
+  </data>
+  <data name="a11y.role.row" xml:space="preserve">
+    <value>fila</value>
+  </data>
+  <data name="a11y.role.section" xml:space="preserve">
+    <value>sección</value>
+  </data>
+  <data name="a11y.role.textField" xml:space="preserve">
+    <value>campo de texto</value>
+  </data>
+  <data name="a11y.separator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="a11y.state.checked" xml:space="preserve">
+    <value>activado</value>
+  </data>
+  <data name="a11y.state.notChecked" xml:space="preserve">
+    <value>no activado</value>
+  </data>
+  <data name="a11y.state.notSelected" xml:space="preserve">
+    <value>no seleccionado</value>
+  </data>
+  <data name="a11y.state.readOnly" xml:space="preserve">
+    <value>solo lectura</value>
+  </data>
+  <data name="a11y.state.required" xml:space="preserve">
+    <value>obligatorio</value>
+  </data>
+  <data name="a11y.state.unavailable" xml:space="preserve">
+    <value>no disponible</value>
+  </data>
+  <data name="annotations.error.forbidden" xml:space="preserve">
+    <value>El documento no permite agregar ni cambiar anotaciones (ISO 32000-2 §12.8.2.2).</value>
+  </data>
+  <data name="annotations.error.pageCannotShow" xml:space="preserve">
+    <value>La página no puede mostrar la anotación.</value>
+  </data>
+  <data name="annotations.error.pageNotLoaded" xml:space="preserve">
+    <value>La página no está cargada, así que aún no puede recibir una anotación.</value>
+  </data>
+  <data name="annotations.kind.Caret" xml:space="preserve">
+    <value>Signo de intercalación</value>
+  </data>
+  <data name="annotations.kind.Circle" xml:space="preserve">
+    <value>Círculo</value>
+  </data>
+  <data name="annotations.kind.field" xml:space="preserve">
+    <value>Campo de formulario</value>
+  </data>
+  <data name="annotations.kind.FileAttachment" xml:space="preserve">
+    <value>Archivo adjunto</value>
+  </data>
+  <data name="annotations.kind.FreeText" xml:space="preserve">
+    <value>Texto libre</value>
+  </data>
+  <data name="annotations.kind.Highlight" xml:space="preserve">
+    <value>Resaltado</value>
+  </data>
+  <data name="annotations.kind.Ink" xml:space="preserve">
+    <value>Tinta</value>
+  </data>
+  <data name="annotations.kind.Line" xml:space="preserve">
+    <value>Línea</value>
+  </data>
+  <data name="annotations.kind.Link" xml:space="preserve">
+    <value>Vínculo</value>
+  </data>
+  <data name="annotations.kind.Movie" xml:space="preserve">
+    <value>Película</value>
+  </data>
+  <data name="annotations.kind.Polygon" xml:space="preserve">
+    <value>Polígono</value>
+  </data>
+  <data name="annotations.kind.PolyLine" xml:space="preserve">
+    <value>Polilínea</value>
+  </data>
+  <data name="annotations.kind.Popup" xml:space="preserve">
+    <value>Ventana emergente</value>
+  </data>
+  <data name="annotations.kind.PrinterMark" xml:space="preserve">
+    <value>Marca de impresora</value>
+  </data>
+  <data name="annotations.kind.Projection" xml:space="preserve">
+    <value>Proyección</value>
+  </data>
+  <data name="annotations.kind.Redact" xml:space="preserve">
+    <value>Censura</value>
+  </data>
+  <data name="annotations.kind.RichMedia" xml:space="preserve">
+    <value>Contenido multimedia</value>
+  </data>
+  <data name="annotations.kind.Screen" xml:space="preserve">
+    <value>Pantalla</value>
+  </data>
+  <data name="annotations.kind.Sound" xml:space="preserve">
+    <value>Sonido</value>
+  </data>
+  <data name="annotations.kind.Square" xml:space="preserve">
+    <value>Rectángulo</value>
+  </data>
+  <data name="annotations.kind.Squiggly" xml:space="preserve">
+    <value>Subrayado ondulado</value>
+  </data>
+  <data name="annotations.kind.Stamp" xml:space="preserve">
+    <value>Sello</value>
+  </data>
+  <data name="annotations.kind.StrikeOut" xml:space="preserve">
+    <value>Tachado</value>
+  </data>
+  <data name="annotations.kind.Text" xml:space="preserve">
+    <value>Nota</value>
+  </data>
+  <data name="annotations.kind.TrapNet" xml:space="preserve">
+    <value>Red de reventado</value>
+  </data>
+  <data name="annotations.kind.Underline" xml:space="preserve">
+    <value>Subrayado</value>
+  </data>
+  <data name="annotations.kind.Watermark" xml:space="preserve">
+    <value>Marca de agua</value>
+  </data>
+  <data name="annotations.kind.Widget" xml:space="preserve">
+    <value>Widget</value>
+  </data>
+  <data name="annotationsPanel.addHeading" xml:space="preserve">
+    <value>Agregar a la página visible</value>
+  </data>
+  <data name="annotationsPanel.addToPage" xml:space="preserve">
+    <value>Agregar a la página {0}</value>
+  </data>
+  <data name="annotationsPanel.box" xml:space="preserve">
+    <value>Rectángulo</value>
+  </data>
+  <data name="annotationsPanel.count" xml:space="preserve">
+    <value>{0} en el documento</value>
+  </data>
+  <data name="annotationsPanel.countPartial" xml:space="preserve">
+    <value>{0} en el documento hasta ahora</value>
+  </data>
+  <data name="annotationsPanel.highlight" xml:space="preserve">
+    <value>Resaltar selección</value>
+  </data>
+  <data name="annotationsPanel.hint" xml:space="preserve">
+    <value>Se agregan mediante la capa de anotaciones del visor: la apariencia se genera y solo se vuelven a dibujar los mosaicos afectados.</value>
+  </data>
+  <data name="annotationsPanel.inDocument" xml:space="preserve">
+    <value>En el documento</value>
+  </data>
+  <data name="annotationsPanel.move" xml:space="preserve">
+    <value>Arrastre para mover las anotaciones</value>
+  </data>
+  <data name="annotationsPanel.note" xml:space="preserve">
+    <value>Nota</value>
+  </data>
+  <data name="annotationsPanel.remove.name" xml:space="preserve">
+    <value>Quitar {0}</value>
+  </data>
+  <data name="annotationsPanel.show" xml:space="preserve">
+    <value>Mostrar anotaciones y campos de formulario</value>
+  </data>
+  <data name="annotationsPanel.stamp" xml:space="preserve">
+    <value>Sello</value>
+  </data>
+  <data name="annotationsPanel.text" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="comments.reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.delete.name" xml:space="preserve">
+    <value>Delete reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.delete.withText.name" xml:space="preserve">
+    <value>Delete reply: {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.placeholder" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.withAuthor" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.review" xml:space="preserve">
+    <value>Review status</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.accepted" xml:space="preserve">
+    <value>Accepted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.cancelled" xml:space="preserve">
+    <value>Canceled</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.completed" xml:space="preserve">
+    <value>Completed</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.none" xml:space="preserve">
+    <value>None</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.rejected" xml:space="preserve">
+    <value>Rejected</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.set.name" xml:space="preserve">
+    <value>Set review status to {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.thread.name" xml:space="preserve">
+    <value>Thread</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.thread.state" xml:space="preserve">
+    <value>[{0}]</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="common.apply" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="common.cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="common.clear" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="common.delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="common.ok" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="common.open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="common.reset" xml:space="preserve">
+    <value>Restablecer</value>
+  </data>
+  <data name="common.save" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="common.show" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="compare.change.deleted" xml:space="preserve">
+    <value>Page {0}: deleted "{1}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.failed" xml:space="preserve">
+    <value>Could not compare page {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.inserted" xml:space="preserve">
+    <value>Page {0}: inserted "{1}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.pageDeleted" xml:space="preserve">
+    <value>Page {0} deleted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.pageInserted" xml:space="preserve">
+    <value>Page {0} inserted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.replaced" xml:space="preserve">
+    <value>Page {0}: "{1}" replaced by "{2}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.visual" xml:space="preserve">
+    <value>Page {0}: changed area</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.changes" xml:space="preserve">
+    <value>Changes</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.changes.empty" xml:space="preserve">
+    <value>No changes found</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.mode" xml:space="preserve">
+    <value>View</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.next" xml:space="preserve">
+    <value>Next change</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.noPage" xml:space="preserve">
+    <value>No matching page</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.opacity" xml:space="preserve">
+    <value>Revision opacity</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.original" xml:space="preserve">
+    <value>Original</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.overlay" xml:space="preserve">
+    <value>Overlay</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.previous" xml:space="preserve">
+    <value>Previous change</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.revised" xml:space="preserve">
+    <value>Revised</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.sideBySide" xml:space="preserve">
+    <value>Side by side</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.status.comparing" xml:space="preserve">
+    <value>Comparing… {0} changes so far</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.status.done" xml:space="preserve">
+    <value>{0} changes</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment" xml:space="preserve">
+    <value>Alignment</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.center" xml:space="preserve">
+    <value>Center</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.left" xml:space="preserve">
+    <value>Left</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.right" xml:space="preserve">
+    <value>Right</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.borderWidth" xml:space="preserve">
+    <value>Border width</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.choices" xml:space="preserve">
+    <value>Choices (one per line)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.defaultCaption" xml:space="preserve">
+    <value>Button</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.defaultValue" xml:space="preserve">
+    <value>Default value</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.exportValue" xml:space="preserve">
+    <value>An export value cannot be empty.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.failed" xml:space="preserve">
+    <value>The change could not be made: {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.hierarchy" xml:space="preserve">
+    <value>A field keeps its parent: change only the last part of its name.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.name" xml:space="preserve">
+    <value>Another field already has that name.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.readOnly" xml:space="preserve">
+    <value>The document's permissions do not allow changing its form.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.signed" xml:space="preserve">
+    <value>A signed signature field cannot be moved, resized, deleted or edited.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.xfa" xml:space="preserve">
+    <value>This form is an XFA form: its fields cannot be designed without breaking it.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.exportValue" xml:space="preserve">
+    <value>Export value</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.fontSize" xml:space="preserve">
+    <value>Font size (0 = auto)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.hidden" xml:space="preserve">
+    <value>Hidden</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.checkBox" xml:space="preserve">
+    <value>Check box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.comboBox" xml:space="preserve">
+    <value>Combo box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.listBox" xml:space="preserve">
+    <value>List box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.multilineText" xml:space="preserve">
+    <value>Multi-line text field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.pushButton" xml:space="preserve">
+    <value>Button</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.radioGroup" xml:space="preserve">
+    <value>Radio buttons</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.signature" xml:space="preserve">
+    <value>Signature field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.text" xml:space="preserve">
+    <value>Text field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.maxLength" xml:space="preserve">
+    <value>Maximum length</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.name" xml:space="preserve">
+    <value>Name</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.off" xml:space="preserve">
+    <value>Fill form</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.pane.empty" xml:space="preserve">
+    <value>Select a field to edit its properties.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.pane.title" xml:space="preserve">
+    <value>Field properties</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.readOnly" xml:space="preserve">
+    <value>Read-only</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.required" xml:space="preserve">
+    <value>Required</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.select" xml:space="preserve">
+    <value>Select fields</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.tooltip" xml:space="preserve">
+    <value>Tooltip</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.warning.locked" xml:space="preserve">
+    <value>A signature locks this field: changing it invalidates that signature.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.dataFilter" xml:space="preserve">
+    <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.exportDataTitle" xml:space="preserve">
+    <value>Export data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.fdfFilter" xml:space="preserve">
+    <value>FDF (*.fdf)|*.fdf</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.formData" xml:space="preserve">
+    <value>Form data (XFDF, FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.importDataTitle" xml:space="preserve">
+    <value>Import annotations and form data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.openError" xml:space="preserve">
+    <value>No se pudo abrir el documento: {0}</value>
+  </data>
+  <data name="files.openTitle" xml:space="preserve">
+    <value>Abrir un documento PDF</value>
+  </data>
+  <data name="files.pdfDocument" xml:space="preserve">
+    <value>Documento PDF</value>
+  </data>
+  <data name="files.pdfDocuments" xml:space="preserve">
+    <value>Documentos PDF</value>
+  </data>
+  <data name="files.pdfFilter" xml:space="preserve">
+    <value>Documentos PDF (*.pdf)|*.pdf|Todos los archivos (*.*)|*.*</value>
+  </data>
+  <data name="files.saveTitle" xml:space="preserve">
+    <value>Guardar el documento PDF</value>
+  </data>
+  <data name="files.xfdfFilter" xml:space="preserve">
+    <value>XFDF (*.xfdf)|*.xfdf</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="forms.checkRequired" xml:space="preserve">
+    <value>Comprobar campos obligatorios</value>
+  </data>
+  <data name="forms.chooseOption" xml:space="preserve">
+    <value>Elegir esta opción</value>
+  </data>
+  <data name="forms.count" xml:space="preserve">
+    <value>{0} campo(s)</value>
+  </data>
+  <data name="forms.countFirstPages" xml:space="preserve">
+    <value>{0} campo(s) en las primeras {1} páginas</value>
+  </data>
+  <data name="forms.empty" xml:space="preserve">
+    <value>Este documento no tiene campos de formulario.</value>
+  </data>
+  <data name="forms.error" xml:space="preserve">
+    <value>No se pudo leer el formulario: {0}</value>
+  </data>
+  <data name="forms.field.onPage" xml:space="preserve">
+    <value>{0}  · pág. {1}</value>
+  </data>
+  <data name="forms.field.readOnly" xml:space="preserve">
+    <value>{0} (solo lectura)</value>
+  </data>
+  <data name="forms.hint" xml:space="preserve">
+    <value>Rellene un campo aquí o tóquelo en la página. Los valores pasan por la capa de anotaciones del visor: la apariencia del campo se regenera y solo se vuelven a dibujar sus mosaicos.</value>
+  </data>
+  <data name="forms.listSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="forms.notEditable" xml:space="preserve">
+    <value>{0} (se muestra, no se puede editar aquí)</value>
+  </data>
+  <data name="forms.passwordField" xml:space="preserve">
+    <value>Campo de contraseña</value>
+  </data>
+  <data name="forms.reading" xml:space="preserve">
+    <value>Leyendo el formulario…</value>
+  </data>
+  <data name="forms.required.missing" xml:space="preserve">
+    <value>Campos obligatorios sin valor: {0}</value>
+  </data>
+  <data name="forms.required.none" xml:space="preserve">
+    <value>Todos los campos obligatorios tienen un valor.</value>
+  </data>
+  <data name="forms.textField" xml:space="preserve">
+    <value>Campo de texto</value>
+  </data>
+  <data name="history.addAnnotation" xml:space="preserve">
+    <value>Agregar anotación</value>
+  </data>
+  <data name="history.deleteAnnotation" xml:space="preserve">
+    <value>Eliminar anotación</value>
+  </data>
+  <data name="history.deleteField" xml:space="preserve">
+    <value>Delete field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.deletePage" xml:space="preserve">
+    <value>Eliminar página</value>
+  </data>
+  <data name="history.deletePages" xml:space="preserve">
+    <value>Eliminar páginas</value>
+  </data>
+  <data name="history.deleteReply" xml:space="preserve">
+    <value>Delete reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.drawInk" xml:space="preserve">
+    <value>Dibujar a mano alzada</value>
+  </data>
+  <data name="history.duplicateField" xml:space="preserve">
+    <value>Duplicate field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.editAnnotation" xml:space="preserve">
+    <value>Editar anotación</value>
+  </data>
+  <data name="history.editComment" xml:space="preserve">
+    <value>Edit comment</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.editField" xml:space="preserve">
+    <value>Editar campo</value>
+  </data>
+  <data name="history.editFieldProperties" xml:space="preserve">
+    <value>Edit field properties</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.erase" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
+  <data name="history.highlight" xml:space="preserve">
+    <value>Resaltar</value>
+  </data>
+  <data name="history.importData" xml:space="preserve">
+    <value>Import data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.insertPage" xml:space="preserve">
+    <value>Insertar página</value>
+  </data>
+  <data name="history.insertPages" xml:space="preserve">
+    <value>Insertar páginas</value>
+  </data>
+  <data name="history.markRedaction" xml:space="preserve">
+    <value>Marcar para censurar</value>
+  </data>
+  <data name="history.moveAnnotation" xml:space="preserve">
+    <value>Mover anotación</value>
+  </data>
+  <data name="history.moveField" xml:space="preserve">
+    <value>Move field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.movePage" xml:space="preserve">
+    <value>Mover página</value>
+  </data>
+  <data name="history.movePages" xml:space="preserve">
+    <value>Mover páginas</value>
+  </data>
+  <data name="history.placeField" xml:space="preserve">
+    <value>Add field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.resetForm" xml:space="preserve">
+    <value>Restablecer formulario</value>
+  </data>
+  <data name="history.resizeField" xml:space="preserve">
+    <value>Resize field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.rotatePage" xml:space="preserve">
+    <value>Girar página</value>
+  </data>
+  <data name="history.rotatePages" xml:space="preserve">
+    <value>Girar páginas</value>
+  </data>
+  <data name="history.setReviewState" xml:space="preserve">
+    <value>Set review state</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.squiggly" xml:space="preserve">
+    <value>Subrayado ondulado</value>
+  </data>
+  <data name="history.strikeOut" xml:space="preserve">
+    <value>Tachar</value>
+  </data>
+  <data name="history.toggleField" xml:space="preserve">
+    <value>Alternar campo</value>
+  </data>
+  <data name="history.underline" xml:space="preserve">
+    <value>Subrayar</value>
+  </data>
+  <data name="info.author" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="info.created" xml:space="preserve">
+    <value>Creado</value>
+  </data>
+  <data name="info.creator" xml:space="preserve">
+    <value>Creador</value>
+  </data>
+  <data name="info.date" xml:space="preserve">
+    <value>{0:u}</value>
+  </data>
+  <data name="info.diagnostic.atByte" xml:space="preserve">
+    <value>{0} en el byte {1}</value>
+  </data>
+  <data name="info.diagnostics.count" xml:space="preserve">
+    <value>{0} diagnóstico(s): lo que el lector reparó o detectó al abrir y leer este archivo.</value>
+  </data>
+  <data name="info.diagnostics.none" xml:space="preserve">
+    <value>Sin diagnósticos: hasta ahora el archivo se leyó sin problemas.</value>
+  </data>
+  <data name="info.encrypted" xml:space="preserve">
+    <value>Cifrado</value>
+  </data>
+  <data name="info.file" xml:space="preserve">
+    <value>Archivo</value>
+  </data>
+  <data name="info.incomplete" xml:space="preserve">
+    <value>Algunos datos necesitan partes del archivo que aún no están cargadas.</value>
+  </data>
+  <data name="info.keywords" xml:space="preserve">
+    <value>Palabras clave</value>
+  </data>
+  <data name="info.language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="info.linearized" xml:space="preserve">
+    <value>Linealizado</value>
+  </data>
+  <data name="info.modified" xml:space="preserve">
+    <value>Modificado</value>
+  </data>
+  <data name="info.no" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="info.number" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="info.pages" xml:space="preserve">
+    <value>Páginas</value>
+  </data>
+  <data name="info.pdfA" xml:space="preserve">
+    <value>PDF/A</value>
+  </data>
+  <data name="info.pdfAPart" xml:space="preserve">
+    <value>{0}{1}</value>
+  </data>
+  <data name="info.pdfUA" xml:space="preserve">
+    <value>PDF/UA</value>
+  </data>
+  <data name="info.producer" xml:space="preserve">
+    <value>Productor</value>
+  </data>
+  <data name="info.subject" xml:space="preserve">
+    <value>Asunto</value>
+  </data>
+  <data name="info.tab.diagnostics" xml:space="preserve">
+    <value>Diagnósticos</value>
+  </data>
+  <data name="info.tab.document" xml:space="preserve">
+    <value>Documento</value>
+  </data>
+  <data name="info.tab.tags" xml:space="preserve">
+    <value>Etiquetas</value>
+  </data>
+  <data name="info.tagged" xml:space="preserve">
+    <value>Etiquetado</value>
+  </data>
+  <data name="info.tags.hint" xml:space="preserve">
+    <value>La estructura lógica, tal como la leen las tecnologías de asistencia. Toque un elemento para expandirlo.</value>
+  </data>
+  <data name="info.tags.none" xml:space="preserve">
+    <value>Este documento no está etiquetado (no tiene árbol de estructura).</value>
+  </data>
+  <data name="info.title" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="info.version" xml:space="preserve">
+    <value>Versión de PDF</value>
+  </data>
+  <data name="info.xmpProducer" xml:space="preserve">
+    <value>Productor XMP</value>
+  </data>
+  <data name="info.xmpTitle" xml:space="preserve">
+    <value>Título XMP</value>
+  </data>
+  <data name="info.yes" xml:space="preserve">
+    <value>sí</value>
+  </data>
+  <data name="layout.continuous" xml:space="preserve">
+    <value>Continua</value>
+  </data>
+  <data name="layout.horizontal" xml:space="preserve">
+    <value>Horizontal</value>
+  </data>
+  <data name="layout.singlePage" xml:space="preserve">
+    <value>Una página</value>
+  </data>
+  <data name="layout.twoUp" xml:space="preserve">
+    <value>Dos páginas</value>
+  </data>
+  <data name="layout.twoUpContinuous" xml:space="preserve">
+    <value>Dos páginas continua</value>
+  </data>
+  <data name="organizer.commands.name" xml:space="preserve">
+    <value>Comandos de página</value>
+  </data>
+  <data name="organizer.countReadOnly" xml:space="preserve">
+    <value>{0} página(s); las páginas de un documento remoto no se pueden editar.</value>
+  </data>
+  <data name="organizer.delete.name" xml:space="preserve">
+    <value>Eliminar páginas</value>
+  </data>
+  <data name="organizer.delete.toolTip" xml:space="preserve">
+    <value>Eliminar las páginas seleccionadas</value>
+  </data>
+  <data name="organizer.dismissWarning.name" xml:space="preserve">
+    <value>Dismiss the warning</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="organizer.gap.after" xml:space="preserve">
+    <value>Insertar una página en blanco después de la página {0}</value>
+  </data>
+  <data name="organizer.gap.before" xml:space="preserve">
+    <value>Insertar una página en blanco antes de la página {0}</value>
+  </data>
+  <data name="organizer.gap.end" xml:space="preserve">
+    <value>Insertar una página en blanco al final</value>
+  </data>
+  <data name="organizer.insertBefore.name" xml:space="preserve">
+    <value>Insertar una página en blanco antes de la página {0}</value>
+  </data>
+  <data name="organizer.insertBlank" xml:space="preserve">
+    <value>Página en blanco</value>
+  </data>
+  <data name="organizer.insertBlank.name" xml:space="preserve">
+    <value>Insertar una página en blanco</value>
+  </data>
+  <data name="organizer.insertBlank.plus" xml:space="preserve">
+    <value>+ En blanco</value>
+  </data>
+  <data name="organizer.insertBlank.short" xml:space="preserve">
+    <value>+ En blanco</value>
+  </data>
+  <data name="organizer.insertBlank.toolTip" xml:space="preserve">
+    <value>Insertar una página en blanco después de la selección</value>
+  </data>
+  <data name="organizer.insertEnd" xml:space="preserve">
+    <value>Insertar una página en blanco al final</value>
+  </data>
+  <data name="organizer.insertFile" xml:space="preserve">
+    <value>Desde archivo…</value>
+  </data>
+  <data name="organizer.insertFile.name" xml:space="preserve">
+    <value>Insertar páginas desde un archivo</value>
+  </data>
+  <data name="organizer.insertFile.plus" xml:space="preserve">
+    <value>+ Desde archivo…</value>
+  </data>
+  <data name="organizer.insertFile.short" xml:space="preserve">
+    <value>+ Archivo</value>
+  </data>
+  <data name="organizer.insertFile.toolTip" xml:space="preserve">
+    <value>Insertar las páginas de otro archivo después de la selección</value>
+  </data>
+  <data name="organizer.insertHere" xml:space="preserve">
+    <value>Insertar una página en blanco aquí</value>
+  </data>
+  <data name="organizer.name" xml:space="preserve">
+    <value>Organizador de páginas</value>
+  </data>
+  <data name="organizer.page.name" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="organizer.pages.name" xml:space="preserve">
+    <value>Páginas</value>
+  </data>
+  <data name="organizer.pageSelected.name" xml:space="preserve">
+    <value>Página {0}, seleccionada</value>
+  </data>
+  <data name="organizer.rotate.toolTip" xml:space="preserve">
+    <value>Girar en sentido horario</value>
+  </data>
+  <data name="organizer.rotateLeft" xml:space="preserve">
+    <value>Girar a la izquierda</value>
+  </data>
+  <data name="organizer.rotateLeft.toolTip" xml:space="preserve">
+    <value>Girar las páginas seleccionadas en sentido antihorario</value>
+  </data>
+  <data name="organizer.rotatePage.name" xml:space="preserve">
+    <value>Girar la página {0} en sentido horario</value>
+  </data>
+  <data name="organizer.rotatePage.toolTip" xml:space="preserve">
+    <value>Girar en sentido horario</value>
+  </data>
+  <data name="organizer.rotateRight" xml:space="preserve">
+    <value>Girar a la derecha</value>
+  </data>
+  <data name="organizer.rotateRight.toolTip" xml:space="preserve">
+    <value>Girar las páginas seleccionadas en sentido horario</value>
+  </data>
+  <data name="organizer.selected" xml:space="preserve">
+    <value>Seleccionada</value>
+  </data>
+  <data name="organizer.selectSeveral" xml:space="preserve">
+    <value>Seleccionar varias</value>
+  </data>
+  <data name="organizer.selectSeveral.name" xml:space="preserve">
+    <value>Seleccionar varias páginas: cada toque agrega o quita una página</value>
+  </data>
+  <data name="organizer.warning.invalidatesSignatures" xml:space="preserve">
+    <value>This document is signed: changing its pages invalidates its signatures.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="organizer.warning.orphansStructure" xml:space="preserve">
+    <value>This document is tagged: deleting pages leaves parts of its structure, which assistive technology reads, without their page.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="outline.empty" xml:space="preserve">
+    <value>Este documento no tiene marcadores.</value>
+  </data>
+  <data name="outline.hint" xml:space="preserve">
+    <value>Toque una entrada para ir a ella; ▸ la expande.</value>
+  </data>
+  <data name="outline.reading" xml:space="preserve">
+    <value>Leyendo los marcadores…</value>
+  </data>
+  <data name="page.error.empty" xml:space="preserve">
+    <value>Escriba un número o una etiqueta de página.</value>
+  </data>
+  <data name="page.error.noDocument" xml:space="preserve">
+    <value>No hay ningún documento abierto.</value>
+  </data>
+  <data name="page.error.notFound" xml:space="preserve">
+    <value>No existe la página «{0}».</value>
+  </data>
+  <data name="password.box.name" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="password.prompt" xml:space="preserve">
+    <value>{0} está protegido con contraseña. Introdúzcala para abrir el documento.</value>
+  </data>
+  <data name="password.quotedName" xml:space="preserve">
+    <value>«{0}»</value>
+  </data>
+  <data name="password.retry" xml:space="preserve">
+    <value>La contraseña es incorrecta. Vuelva a introducir la contraseña de {0}.</value>
+  </data>
+  <data name="password.thisDocument" xml:space="preserve">
+    <value>este documento</value>
+  </data>
+  <data name="password.title" xml:space="preserve">
+    <value>Se requiere contraseña</value>
+  </data>
+  <data name="redaction.confirm.fields" xml:space="preserve">
+    <value>Las marcas cubren campos de formulario: sus valores se borrarán.</value>
+  </data>
+  <data name="redaction.confirm.message" xml:space="preserve">
+    <value>Al aplicar {0} en {1} se elimina de forma permanente el contenido que hay debajo. Esta acción no se puede deshacer.</value>
+  </data>
+  <data name="redaction.confirm.none" xml:space="preserve">
+    <value>No hay marcas de censura que aplicar.</value>
+  </data>
+  <data name="redaction.confirm.signed" xml:space="preserve">
+    <value>El documento está firmado: aplicar las censuras invalida sus firmas.</value>
+  </data>
+  <data name="redaction.confirm.title" xml:space="preserve">
+    <value>Aplicar censuras</value>
+  </data>
+  <data name="redaction.error.area" xml:space="preserve">
+    <value>No se pudo marcar el área para censurar.</value>
+  </data>
+  <data name="redaction.error.pageCannotShow" xml:space="preserve">
+    <value>La página no puede mostrar la marca de censura.</value>
+  </data>
+  <data name="redaction.error.pageNotLoaded" xml:space="preserve">
+    <value>La página no está cargada, así que aún no puede recibir una marca de censura.</value>
+  </data>
+  <data name="redaction.error.selection" xml:space="preserve">
+    <value>No se pudo marcar la selección para censurar.</value>
+  </data>
+  <data name="redaction.marks.one" xml:space="preserve">
+    <value>1 marca</value>
+  </data>
+  <data name="redaction.marks.other" xml:space="preserve">
+    <value>{0} marcas</value>
+  </data>
+  <data name="redaction.pages.one" xml:space="preserve">
+    <value>1 página</value>
+  </data>
+  <data name="redaction.pages.other" xml:space="preserve">
+    <value>{0} páginas</value>
+  </data>
+  <data name="redaction.summary.one" xml:space="preserve">
+    <value>1 página censurada</value>
+  </data>
+  <data name="redaction.summary.other" xml:space="preserve">
+    <value>{0} páginas censuradas</value>
+  </data>
+  <data name="search.diacritics" xml:space="preserve">
+    <value>Diacríticos</value>
+  </data>
+  <data name="search.hint" xml:space="preserve">
+    <value>Las coincidencias se resaltan sobre las páginas mientras el resto del documento se indexa en segundo plano.</value>
+  </data>
+  <data name="search.matchCase" xml:space="preserve">
+    <value>Coincidir mayúsculas y minúsculas</value>
+  </data>
+  <data name="search.nextMatch" xml:space="preserve">
+    <value>Siguiente coincidencia</value>
+  </data>
+  <data name="search.openDocument" xml:space="preserve">
+    <value>Abra un documento para buscar en él.</value>
+  </data>
+  <data name="search.previousMatch" xml:space="preserve">
+    <value>Coincidencia anterior</value>
+  </data>
+  <data name="search.status.current" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="search.status.found" xml:space="preserve">
+    <value>{0} encontradas</value>
+  </data>
+  <data name="search.status.noMatches" xml:space="preserve">
+    <value>Sin coincidencias</value>
+  </data>
+  <data name="search.status.noText" xml:space="preserve">
+    <value>No hay texto en este documento</value>
+  </data>
+  <data name="search.status.searching" xml:space="preserve">
+    <value>Buscando…</value>
+  </data>
+  <data name="search.wholeWord" xml:space="preserve">
+    <value>Palabra completa</value>
+  </data>
+  <data name="settings.appearance" xml:space="preserve">
+    <value>Apariencia</value>
+  </data>
+  <data name="settings.cover" xml:space="preserve">
+    <value>Portada sola (dos páginas)</value>
+  </data>
+  <data name="settings.darkMode.hint" xml:space="preserve">
+    <value>El modo oscuro inteligente invierte la luminosidad del texto y los dibujos y conserva su tono; las imágenes conservan sus colores. Los mosaicos se vuelven a dibujar a partir de las listas de visualización en caché.</value>
+  </data>
+  <data name="settings.gpu" xml:space="preserve">
+    <value>Componer en la GPU</value>
+  </data>
+  <data name="settings.renderer" xml:space="preserve">
+    <value>Representador</value>
+  </data>
+  <data name="settings.renderer.hint" xml:space="preserve">
+    <value>Los mosaicos se representan fuera del subproceso de la interfaz con SkiaSharp; se componen en la GPU (Metal, OpenGL ES o Direct3D) o en la CPU.</value>
+  </data>
+  <data name="settings.rotateLeft" xml:space="preserve">
+    <value>⟲ Izquierda</value>
+  </data>
+  <data name="settings.rotateLeft.name" xml:space="preserve">
+    <value>Girar a la izquierda</value>
+  </data>
+  <data name="settings.rotateRight" xml:space="preserve">
+    <value>Derecha ⟳</value>
+  </data>
+  <data name="settings.rotateRight.name" xml:space="preserve">
+    <value>Girar a la derecha</value>
+  </data>
+  <data name="settings.rotation" xml:space="preserve">
+    <value>Rotación</value>
+  </data>
+  <data name="settings.rotation.hint" xml:space="preserve">
+    <value>Una rotación de la vista que se suma a la de cada página; el archivo no cambia.</value>
+  </data>
+  <data name="settings.rotationValue" xml:space="preserve">
+    <value>{0}°</value>
+  </data>
+  <data name="settings.zoom.hint" xml:space="preserve">
+    <value>Pellizcar, tocar dos veces, Ctrl o ⌘ con la rueda o el trackpad, y + / − en el teclado también aplican zoom.</value>
+  </data>
+  <data name="settings.zoomValue" xml:space="preserve">
+    <value>Zoom {0:0}%</value>
+  </data>
+  <data name="sidebar.annotation.replies.one" xml:space="preserve">
+    <value>({0} respuesta)</value>
+  </data>
+  <data name="sidebar.annotation.replies.other" xml:space="preserve">
+    <value>({0} respuestas)</value>
+  </data>
+  <data name="sidebar.annotation.withAuthor" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="sidebar.annotation.withText" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="sidebar.annotations.empty" xml:space="preserve">
+    <value>No hay comentarios.</value>
+  </data>
+  <data name="sidebar.annotations.error" xml:space="preserve">
+    <value>No se pudieron leer las anotaciones: {0}</value>
+  </data>
+  <data name="sidebar.annotations.unavailable" xml:space="preserve">
+    <value>Esta vista no tiene capa de anotaciones.</value>
+  </data>
+  <data name="sidebar.attachment.bytes" xml:space="preserve">
+    <value>{0} bytes</value>
+  </data>
+  <data name="sidebar.attachment.checksumMismatch" xml:space="preserve">
+    <value>la suma de comprobación no coincide</value>
+  </data>
+  <data name="sidebar.attachment.checksumVerified" xml:space="preserve">
+    <value>suma de comprobación verificada</value>
+  </data>
+  <data name="sidebar.attachment.kilobytes" xml:space="preserve">
+    <value>{0:0.#} KB</value>
+  </data>
+  <data name="sidebar.attachment.noChecksum" xml:space="preserve">
+    <value>sin suma de comprobación</value>
+  </data>
+  <data name="sidebar.attachment.notEmbedded" xml:space="preserve">
+    <value>no incrustado</value>
+  </data>
+  <data name="sidebar.attachment.onPage" xml:space="preserve">
+    <value>en la página {0}</value>
+  </data>
+  <data name="sidebar.attachments.count" xml:space="preserve">
+    <value>{0} archivo(s) adjunto(s)</value>
+  </data>
+  <data name="sidebar.attachments.countPartial" xml:space="preserve">
+    <value>{0} archivo(s) adjunto(s), puede haber más</value>
+  </data>
+  <data name="sidebar.attachments.empty" xml:space="preserve">
+    <value>No hay archivos adjuntos.</value>
+  </data>
+  <data name="sidebar.attachments.error" xml:space="preserve">
+    <value>No se pudieron leer los archivos adjuntos: {0}</value>
+  </data>
+  <data name="sidebar.attachments.open.name" xml:space="preserve">
+    <value>Abrir {0}</value>
+  </data>
+  <data name="sidebar.attachments.partial" xml:space="preserve">
+    <value>Aún no se pudieron leer algunas partes del documento.</value>
+  </data>
+  <data name="sidebar.attachments.save.name" xml:space="preserve">
+    <value>Guardar {0}</value>
+  </data>
+  <data name="sidebar.attachments.show.name" xml:space="preserve">
+    <value>Mostrar {0} en su página</value>
+  </data>
+  <data name="sidebar.layers.empty" xml:space="preserve">
+    <value>No hay capas.</value>
+  </data>
+  <data name="sidebar.layers.error" xml:space="preserve">
+    <value>No se pudieron leer las capas: {0}</value>
+  </data>
+  <data name="sidebar.layers.hint" xml:space="preserve">
+    <value>Active o desactive una capa para mostrarla u ocultarla.</value>
+  </data>
+  <data name="sidebar.layers.locked" xml:space="preserve">
+    <value>{0} (bloqueada)</value>
+  </data>
+  <data name="sidebar.layers.reset.name" xml:space="preserve">
+    <value>Restablecer las capas a los estados del propio documento</value>
+  </data>
+  <data name="sidebar.noDocument" xml:space="preserve">
+    <value>No hay ningún documento.</value>
+  </data>
+  <data name="sidebar.outline.collapse" xml:space="preserve">
+    <value>Contraer {0}</value>
+  </data>
+  <data name="sidebar.outline.empty" xml:space="preserve">
+    <value>No hay marcadores.</value>
+  </data>
+  <data name="sidebar.outline.error" xml:space="preserve">
+    <value>No se pudieron leer los marcadores: {0}</value>
+  </data>
+  <data name="sidebar.outline.expand" xml:space="preserve">
+    <value>Expandir {0}</value>
+  </data>
+  <data name="sidebar.outline.page" xml:space="preserve">
+    <value>pág. {0}</value>
+  </data>
+  <data name="sidebar.pageHeading" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="sidebar.reading" xml:space="preserve">
+    <value>Leyendo…</value>
+  </data>
+  <data name="sidebar.search.find" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="sidebar.search.markRedaction" xml:space="preserve">
+    <value>Marcar todos los resultados para censurar</value>
+  </data>
+  <data name="sidebar.search.noMatches" xml:space="preserve">
+    <value>Sin coincidencias.</value>
+  </data>
+  <data name="sidebar.search.position" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="sidebar.search.positionPartial" xml:space="preserve">
+    <value>{0} de {1}+</value>
+  </data>
+  <data name="sidebar.search.progress" xml:space="preserve">
+    <value>Buscando… {0} de {1} páginas</value>
+  </data>
+  <data name="sidebar.search.query" xml:space="preserve">
+    <value>Buscar en el documento</value>
+  </data>
+  <data name="sidebar.search.unavailable" xml:space="preserve">
+    <value>Esta vista no tiene búsqueda.</value>
+  </data>
+  <data name="sidebar.tab.annotations" xml:space="preserve">
+    <value>Comentarios</value>
+  </data>
+  <data name="sidebar.tab.annotations.name" xml:space="preserve">
+    <value>Mostrar el panel de comentarios</value>
+  </data>
+  <data name="sidebar.tab.attachments" xml:space="preserve">
+    <value>Archivos adjuntos</value>
+  </data>
+  <data name="sidebar.tab.attachments.name" xml:space="preserve">
+    <value>Mostrar el panel de archivos adjuntos</value>
+  </data>
+  <data name="sidebar.tab.layers" xml:space="preserve">
+    <value>Capas</value>
+  </data>
+  <data name="sidebar.tab.layers.name" xml:space="preserve">
+    <value>Mostrar el panel de capas</value>
+  </data>
+  <data name="sidebar.tab.outline" xml:space="preserve">
+    <value>Marcadores</value>
+  </data>
+  <data name="sidebar.tab.outline.name" xml:space="preserve">
+    <value>Mostrar el panel de marcadores</value>
+  </data>
+  <data name="sidebar.tab.search" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="sidebar.tab.search.name" xml:space="preserve">
+    <value>Mostrar el panel de búsqueda</value>
+  </data>
+  <data name="sidebar.tab.thumbnails" xml:space="preserve">
+    <value>Páginas</value>
+  </data>
+  <data name="sidebar.tab.thumbnails.name" xml:space="preserve">
+    <value>Mostrar el panel de páginas</value>
+  </data>
+  <data name="sidebar.thumbnails.error" xml:space="preserve">
+    <value>No se pudieron leer las páginas: {0}</value>
+  </data>
+  <data name="signatures.chain" xml:space="preserve">
+    <value>Cadena</value>
+  </data>
+  <data name="signatures.chain.count" xml:space="preserve">
+    <value>{0} certificado(s)</value>
+  </data>
+  <data name="signatures.count" xml:space="preserve">
+    <value>{0} campo(s) firmado(s)</value>
+  </data>
+  <data name="signatures.covers" xml:space="preserve">
+    <value>Abarca</value>
+  </data>
+  <data name="signatures.covers.earlier" xml:space="preserve">
+    <value>una revisión anterior (el archivo cambió después de firmarse)</value>
+  </data>
+  <data name="signatures.covers.whole" xml:space="preserve">
+    <value>todo el archivo</value>
+  </data>
+  <data name="signatures.empty" xml:space="preserve">
+    <value>Este documento no tiene campos de firma firmados.</value>
+  </data>
+  <data name="signatures.error" xml:space="preserve">
+    <value>No se pudieron validar las firmas: {0}</value>
+  </data>
+  <data name="signatures.format" xml:space="preserve">
+    <value>Formato</value>
+  </data>
+  <data name="signatures.hint" xml:space="preserve">
+    <value>Integridad (los intervalos de bytes firmados frente al resumen CMS) y la cadena de certificados. No hay anclajes de confianza configurados, así que una cadena que termina en una raíz que la plataforma no conoce es indeterminada en lugar de válida.</value>
+  </data>
+  <data name="signatures.issuer" xml:space="preserve">
+    <value>Emisor</value>
+  </data>
+  <data name="signatures.needsWholeFile" xml:space="preserve">
+    <value>Para validar las firmas se necesita el archivo completo.</value>
+  </data>
+  <data name="signatures.signer" xml:space="preserve">
+    <value>Firmante</value>
+  </data>
+  <data name="signatures.status.Indeterminate" xml:space="preserve">
+    <value>Indeterminada</value>
+  </data>
+  <data name="signatures.status.Invalid" xml:space="preserve">
+    <value>No válida</value>
+  </data>
+  <data name="signatures.status.Valid" xml:space="preserve">
+    <value>Válida</value>
+  </data>
+  <data name="signatures.validating" xml:space="preserve">
+    <value>Validando…</value>
+  </data>
+  <data name="signing.chooseImage" xml:space="preserve">
+    <value>Elegir imagen...</value>
+  </data>
+  <data name="signing.chooseImage.title" xml:space="preserve">
+    <value>Elegir una imagen de firma</value>
+  </data>
+  <data name="signing.digital" xml:space="preserve">
+    <value>Firmar con certificado</value>
+  </data>
+  <data name="signing.electronic" xml:space="preserve">
+    <value>Agregar imagen de firma</value>
+  </data>
+  <data name="signing.field" xml:space="preserve">
+    <value>Campo de firma: {0}</value>
+  </data>
+  <data name="signing.imageChosen" xml:space="preserve">
+    <value>Imagen elegida</value>
+  </data>
+  <data name="signing.imageFilter" xml:space="preserve">
+    <value>Imágenes PNG (*.png)|*.png</value>
+  </data>
+  <data name="signing.location" xml:space="preserve">
+    <value>Ubicación</value>
+  </data>
+  <data name="signing.name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="signing.noImage" xml:space="preserve">
+    <value>No se eligió ninguna imagen</value>
+  </data>
+  <data name="signing.pad.name" xml:space="preserve">
+    <value>Panel de firma</value>
+  </data>
+  <data name="signing.pngImages" xml:space="preserve">
+    <value>Imágenes PNG</value>
+  </data>
+  <data name="signing.reason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="signing.tab.draw" xml:space="preserve">
+    <value>Dibujar</value>
+  </data>
+  <data name="signing.tab.image" xml:space="preserve">
+    <value>Imagen</value>
+  </data>
+  <data name="signing.tab.type" xml:space="preserve">
+    <value>Escribir</value>
+  </data>
+  <data name="signing.title" xml:space="preserve">
+    <value>Agregar firma</value>
+  </data>
+  <data name="signing.typedName.name" xml:space="preserve">
+    <value>Nombre escrito</value>
+  </data>
+  <data name="signing.yourName" xml:space="preserve">
+    <value>Su nombre</value>
+  </data>
+  <data name="thumbnails.firstPages" xml:space="preserve">
+    <value>Las primeras {0} de {1} páginas.</value>
+  </data>
+  <data name="thumbnails.pageCount" xml:space="preserve">
+    <value>{0} página(s)</value>
+  </data>
+  <data name="toolbar.darkMode" xml:space="preserve">
+    <value>Modo oscuro</value>
+  </data>
+  <data name="toolbar.darkMode.toolTip" xml:space="preserve">
+    <value>Modo oscuro inteligente</value>
+  </data>
+  <data name="toolbar.dataExport" xml:space="preserve">
+    <value>Export data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.annotationsFdf" xml:space="preserve">
+    <value>Annotations as FDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.annotationsXfdf" xml:space="preserve">
+    <value>Annotations as XFDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.formFdf" xml:space="preserve">
+    <value>Form data as FDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.formXfdf" xml:space="preserve">
+    <value>Form data as XFDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.toolTip" xml:space="preserve">
+    <value>Export annotations or form data (XFDF or FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataImport" xml:space="preserve">
+    <value>Import data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataImport.toolTip" xml:space="preserve">
+    <value>Import annotations and form data (XFDF or FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.download" xml:space="preserve">
+    <value>Descargar</value>
+  </data>
+  <data name="toolbar.download.toolTip" xml:space="preserve">
+    <value>Descargar el documento</value>
+  </data>
+  <data name="toolbar.formDesign" xml:space="preserve">
+    <value>Design form</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.formDesign.toolTip" xml:space="preserve">
+    <value>Fill the form, or place, move and edit its fields</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.layout" xml:space="preserve">
+    <value>Diseño de página</value>
+  </data>
+  <data name="toolbar.layout.toolTip" xml:space="preserve">
+    <value>Diseño de página</value>
+  </data>
+  <data name="toolbar.more" xml:space="preserve">
+    <value>Más</value>
+  </data>
+  <data name="toolbar.name" xml:space="preserve">
+    <value>Barra de herramientas del documento</value>
+  </data>
+  <data name="toolbar.nextMatch" xml:space="preserve">
+    <value>Siguiente coincidencia</value>
+  </data>
+  <data name="toolbar.open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="toolbar.open.toolTip" xml:space="preserve">
+    <value>Abrir un archivo</value>
+  </data>
+  <data name="toolbar.pageCount" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="toolbar.pageNext" xml:space="preserve">
+    <value>Página siguiente</value>
+  </data>
+  <data name="toolbar.pageNext.toolTip" xml:space="preserve">
+    <value>Página siguiente</value>
+  </data>
+  <data name="toolbar.pageNumber" xml:space="preserve">
+    <value>Número de página</value>
+  </data>
+  <data name="toolbar.pageNumber.toolTip" xml:space="preserve">
+    <value>Ir a una página por número o etiqueta</value>
+  </data>
+  <data name="toolbar.pagePrevious" xml:space="preserve">
+    <value>Página anterior</value>
+  </data>
+  <data name="toolbar.pagePrevious.toolTip" xml:space="preserve">
+    <value>Página anterior</value>
+  </data>
+  <data name="toolbar.previousMatch" xml:space="preserve">
+    <value>Coincidencia anterior</value>
+  </data>
+  <data name="toolbar.redo" xml:space="preserve">
+    <value>Rehacer</value>
+  </data>
+  <data name="toolbar.redo.toolTip" xml:space="preserve">
+    <value>Rehacer</value>
+  </data>
+  <data name="toolbar.rotate" xml:space="preserve">
+    <value>Girar en sentido horario</value>
+  </data>
+  <data name="toolbar.rotate.toolTip" xml:space="preserve">
+    <value>Girar la vista en sentido horario (el archivo no cambia)</value>
+  </data>
+  <data name="toolbar.save" xml:space="preserve">
+    <value>Guardar como</value>
+  </data>
+  <data name="toolbar.save.toolTip" xml:space="preserve">
+    <value>Guardar una copia del documento</value>
+  </data>
+  <data name="toolbar.search" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="toolbar.search.nextMatch" xml:space="preserve">
+    <value>Siguiente coincidencia</value>
+  </data>
+  <data name="toolbar.search.previousMatch" xml:space="preserve">
+    <value>Coincidencia anterior</value>
+  </data>
+  <data name="toolbar.search.toolTip" xml:space="preserve">
+    <value>Buscar en el documento</value>
+  </data>
+  <data name="toolbar.toolTipWithShortcut" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="toolbar.undo" xml:space="preserve">
+    <value>Deshacer</value>
+  </data>
+  <data name="toolbar.undo.toolTip" xml:space="preserve">
+    <value>Deshacer</value>
+  </data>
+  <data name="toolbar.zoom" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="toolbar.zoom.toolTip" xml:space="preserve">
+    <value>Zoom</value>
+  </data>
+  <data name="toolbar.zoomIn" xml:space="preserve">
+    <value>Acercar</value>
+  </data>
+  <data name="toolbar.zoomIn.toolTip" xml:space="preserve">
+    <value>Acercar</value>
+  </data>
+  <data name="toolbar.zoomOut" xml:space="preserve">
+    <value>Alejar</value>
+  </data>
+  <data name="toolbar.zoomOut.toolTip" xml:space="preserve">
+    <value>Alejar</value>
+  </data>
+  <data name="viewer.loading" xml:space="preserve">
+    <value>Cargando…</value>
+  </data>
+  <data name="viewer.name" xml:space="preserve">
+    <value>Visor de PDF</value>
+  </data>
+  <data name="xfa.dynamic" xml:space="preserve">
+    <value>Este documento es un formulario XFA dinámico. Sus páginas las genera XFA, que este visor no ejecuta, por lo que lo que se muestra puede ser una página de marcador de posición; el formulario no se puede rellenar aquí.</value>
+  </data>
+  <data name="xfa.static" xml:space="preserve">
+    <value>Este documento contiene un formulario XFA, que este visor no ejecuta. Se muestran las páginas y sus campos AcroForm, que se pueden rellenar; los valores se guardan solo en los campos AcroForm, no en los datos XFA.</value>
+  </data>
+  <data name="zoom.actualSize" xml:space="preserve">
+    <value>Tamaño real</value>
+  </data>
+  <data name="zoom.fitPage" xml:space="preserve">
+    <value>Ajustar página</value>
+  </data>
+  <data name="zoom.fitWidth" xml:space="preserve">
+    <value>Ajustar ancho</value>
+  </data>
+  <data name="zoom.percent" xml:space="preserve">
+    <value>{0:0.#}%</value>
+  </data>
+</root>

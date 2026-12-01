@@ -99,6 +99,9 @@ public abstract class PdfAction
 
     private protected PdfDocument Document { get; }
 
+    /// <summary>Gets the document the action belongs to, which writers check before linking it.</summary>
+    internal PdfDocument OwningDocument => Document;
+
     /// <summary>Gets the reference diagnostics name: the action's own, or the object holding it.</summary>
     private protected CosReference? Owner { get; private init; }
 

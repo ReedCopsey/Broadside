@@ -1,0 +1,1609 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The viewer's Japanese text (ja, #665). Machine-drafted; needs native-speaker review before 1.1.0 ships.
+       Keys and format items match ViewerStrings.resx (ViewerStringsTests checks both). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="a11y.cell" xml:space="preserve">
+    <value>{0} 行、{1} 列</value>
+  </data>
+  <data name="a11y.document" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="a11y.figure" xml:space="preserve">
+    <value>図</value>
+  </data>
+  <data name="a11y.formField" xml:space="preserve">
+    <value>フォームフィールド</value>
+  </data>
+  <data name="a11y.list" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="a11y.named.checked" xml:space="preserve">
+    <value>{0}、チェックあり</value>
+  </data>
+  <data name="a11y.named.notChecked" xml:space="preserve">
+    <value>{0}、チェックなし</value>
+  </data>
+  <data name="a11y.named.notSelected" xml:space="preserve">
+    <value>{0}、未選択</value>
+  </data>
+  <data name="a11y.page" xml:space="preserve">
+    <value>ページ {0}</value>
+  </data>
+  <data name="a11y.role.button" xml:space="preserve">
+    <value>ボタン</value>
+  </data>
+  <data name="a11y.role.cell" xml:space="preserve">
+    <value>セル</value>
+  </data>
+  <data name="a11y.role.checkBox" xml:space="preserve">
+    <value>チェックボックス</value>
+  </data>
+  <data name="a11y.role.comment" xml:space="preserve">
+    <value>コメント</value>
+  </data>
+  <data name="a11y.role.figure" xml:space="preserve">
+    <value>図</value>
+  </data>
+  <data name="a11y.role.heading" xml:space="preserve">
+    <value>見出し</value>
+  </data>
+  <data name="a11y.role.headingLevel" xml:space="preserve">
+    <value>見出しレベル {0}</value>
+  </data>
+  <data name="a11y.role.link" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="a11y.role.note" xml:space="preserve">
+    <value>ノート</value>
+  </data>
+  <data name="a11y.role.page" xml:space="preserve">
+    <value>ページ</value>
+  </data>
+  <data name="a11y.role.paragraph" xml:space="preserve">
+    <value>段落</value>
+  </data>
+  <data name="a11y.role.popUpButton" xml:space="preserve">
+    <value>ポップアップボタン</value>
+  </data>
+  <data name="a11y.role.radioButton" xml:space="preserve">
+    <value>ラジオボタン</value>
+  </data>
+  <data name="a11y.role.row" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="a11y.role.section" xml:space="preserve">
+    <value>セクション</value>
+  </data>
+  <data name="a11y.role.textField" xml:space="preserve">
+    <value>テキストフィールド</value>
+  </data>
+  <data name="a11y.separator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="a11y.state.checked" xml:space="preserve">
+    <value>チェックあり</value>
+  </data>
+  <data name="a11y.state.notChecked" xml:space="preserve">
+    <value>チェックなし</value>
+  </data>
+  <data name="a11y.state.notSelected" xml:space="preserve">
+    <value>未選択</value>
+  </data>
+  <data name="a11y.state.readOnly" xml:space="preserve">
+    <value>読み取り専用</value>
+  </data>
+  <data name="a11y.state.required" xml:space="preserve">
+    <value>必須</value>
+  </data>
+  <data name="a11y.state.unavailable" xml:space="preserve">
+    <value>使用不可</value>
+  </data>
+  <data name="annotations.error.forbidden" xml:space="preserve">
+    <value>このドキュメントでは注釈の追加や変更が許可されていません (ISO 32000-2 §12.8.2.2)。</value>
+  </data>
+  <data name="annotations.error.pageCannotShow" xml:space="preserve">
+    <value>このページには注釈を表示できません。</value>
+  </data>
+  <data name="annotations.error.pageNotLoaded" xml:space="preserve">
+    <value>ページが読み込まれていないため、まだ注釈を追加できません。</value>
+  </data>
+  <data name="annotations.kind.Caret" xml:space="preserve">
+    <value>キャレット</value>
+  </data>
+  <data name="annotations.kind.Circle" xml:space="preserve">
+    <value>楕円</value>
+  </data>
+  <data name="annotations.kind.field" xml:space="preserve">
+    <value>フォームフィールド</value>
+  </data>
+  <data name="annotations.kind.FileAttachment" xml:space="preserve">
+    <value>添付ファイル</value>
+  </data>
+  <data name="annotations.kind.FreeText" xml:space="preserve">
+    <value>テキストボックス</value>
+  </data>
+  <data name="annotations.kind.Highlight" xml:space="preserve">
+    <value>ハイライト</value>
+  </data>
+  <data name="annotations.kind.Ink" xml:space="preserve">
+    <value>手書き</value>
+  </data>
+  <data name="annotations.kind.Line" xml:space="preserve">
+    <value>線</value>
+  </data>
+  <data name="annotations.kind.Link" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="annotations.kind.Movie" xml:space="preserve">
+    <value>ムービー</value>
+  </data>
+  <data name="annotations.kind.Polygon" xml:space="preserve">
+    <value>多角形</value>
+  </data>
+  <data name="annotations.kind.PolyLine" xml:space="preserve">
+    <value>折れ線</value>
+  </data>
+  <data name="annotations.kind.Popup" xml:space="preserve">
+    <value>ポップアップ</value>
+  </data>
+  <data name="annotations.kind.PrinterMark" xml:space="preserve">
+    <value>プリンターマーク</value>
+  </data>
+  <data name="annotations.kind.Projection" xml:space="preserve">
+    <value>投影</value>
+  </data>
+  <data name="annotations.kind.Redact" xml:space="preserve">
+    <value>墨消し</value>
+  </data>
+  <data name="annotations.kind.RichMedia" xml:space="preserve">
+    <value>リッチメディア</value>
+  </data>
+  <data name="annotations.kind.Screen" xml:space="preserve">
+    <value>スクリーン</value>
+  </data>
+  <data name="annotations.kind.Sound" xml:space="preserve">
+    <value>サウンド</value>
+  </data>
+  <data name="annotations.kind.Square" xml:space="preserve">
+    <value>長方形</value>
+  </data>
+  <data name="annotations.kind.Squiggly" xml:space="preserve">
+    <value>波線</value>
+  </data>
+  <data name="annotations.kind.Stamp" xml:space="preserve">
+    <value>スタンプ</value>
+  </data>
+  <data name="annotations.kind.StrikeOut" xml:space="preserve">
+    <value>取り消し線</value>
+  </data>
+  <data name="annotations.kind.Text" xml:space="preserve">
+    <value>ノート注釈</value>
+  </data>
+  <data name="annotations.kind.TrapNet" xml:space="preserve">
+    <value>トラップネットワーク</value>
+  </data>
+  <data name="annotations.kind.Underline" xml:space="preserve">
+    <value>下線</value>
+  </data>
+  <data name="annotations.kind.Watermark" xml:space="preserve">
+    <value>透かし</value>
+  </data>
+  <data name="annotations.kind.Widget" xml:space="preserve">
+    <value>ウィジェット</value>
+  </data>
+  <data name="annotationsPanel.addHeading" xml:space="preserve">
+    <value>表示中のページに追加</value>
+  </data>
+  <data name="annotationsPanel.addToPage" xml:space="preserve">
+    <value>ページ {0} に追加</value>
+  </data>
+  <data name="annotationsPanel.box" xml:space="preserve">
+    <value>ボックス</value>
+  </data>
+  <data name="annotationsPanel.count" xml:space="preserve">
+    <value>ドキュメント内に {0} 件</value>
+  </data>
+  <data name="annotationsPanel.countPartial" xml:space="preserve">
+    <value>ドキュメント内に {0} 件 (検出済み)</value>
+  </data>
+  <data name="annotationsPanel.highlight" xml:space="preserve">
+    <value>選択範囲をハイライト</value>
+  </data>
+  <data name="annotationsPanel.hint" xml:space="preserve">
+    <value>ビューアーの注釈レイヤーを通じて追加されます。外観が生成され、影響を受けるタイルだけが再描画されます。</value>
+  </data>
+  <data name="annotationsPanel.inDocument" xml:space="preserve">
+    <value>ドキュメント内</value>
+  </data>
+  <data name="annotationsPanel.move" xml:space="preserve">
+    <value>ドラッグして注釈を移動</value>
+  </data>
+  <data name="annotationsPanel.note" xml:space="preserve">
+    <value>ノート</value>
+  </data>
+  <data name="annotationsPanel.remove.name" xml:space="preserve">
+    <value>{0} を削除</value>
+  </data>
+  <data name="annotationsPanel.show" xml:space="preserve">
+    <value>注釈とフォームフィールドを表示</value>
+  </data>
+  <data name="annotationsPanel.stamp" xml:space="preserve">
+    <value>スタンプ</value>
+  </data>
+  <data name="annotationsPanel.text" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="comments.reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.delete.name" xml:space="preserve">
+    <value>Delete reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.delete.withText.name" xml:space="preserve">
+    <value>Delete reply: {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.placeholder" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.withAuthor" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.review" xml:space="preserve">
+    <value>Review status</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.accepted" xml:space="preserve">
+    <value>Accepted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.cancelled" xml:space="preserve">
+    <value>Canceled</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.completed" xml:space="preserve">
+    <value>Completed</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.none" xml:space="preserve">
+    <value>None</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.rejected" xml:space="preserve">
+    <value>Rejected</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.set.name" xml:space="preserve">
+    <value>Set review status to {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.thread.name" xml:space="preserve">
+    <value>Thread</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.thread.state" xml:space="preserve">
+    <value>[{0}]</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="common.apply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="common.cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="common.clear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="common.delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="common.ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="common.open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="common.reset" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="common.save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="common.show" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="compare.change.deleted" xml:space="preserve">
+    <value>Page {0}: deleted "{1}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.failed" xml:space="preserve">
+    <value>Could not compare page {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.inserted" xml:space="preserve">
+    <value>Page {0}: inserted "{1}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.pageDeleted" xml:space="preserve">
+    <value>Page {0} deleted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.pageInserted" xml:space="preserve">
+    <value>Page {0} inserted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.replaced" xml:space="preserve">
+    <value>Page {0}: "{1}" replaced by "{2}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.visual" xml:space="preserve">
+    <value>Page {0}: changed area</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.changes" xml:space="preserve">
+    <value>Changes</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.changes.empty" xml:space="preserve">
+    <value>No changes found</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.mode" xml:space="preserve">
+    <value>View</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.next" xml:space="preserve">
+    <value>Next change</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.noPage" xml:space="preserve">
+    <value>No matching page</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.opacity" xml:space="preserve">
+    <value>Revision opacity</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.original" xml:space="preserve">
+    <value>Original</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.overlay" xml:space="preserve">
+    <value>Overlay</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.previous" xml:space="preserve">
+    <value>Previous change</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.revised" xml:space="preserve">
+    <value>Revised</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.sideBySide" xml:space="preserve">
+    <value>Side by side</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.status.comparing" xml:space="preserve">
+    <value>Comparing… {0} changes so far</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.status.done" xml:space="preserve">
+    <value>{0} changes</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment" xml:space="preserve">
+    <value>Alignment</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.center" xml:space="preserve">
+    <value>Center</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.left" xml:space="preserve">
+    <value>Left</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.right" xml:space="preserve">
+    <value>Right</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.borderWidth" xml:space="preserve">
+    <value>Border width</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.choices" xml:space="preserve">
+    <value>Choices (one per line)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.defaultCaption" xml:space="preserve">
+    <value>Button</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.defaultValue" xml:space="preserve">
+    <value>Default value</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.exportValue" xml:space="preserve">
+    <value>An export value cannot be empty.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.failed" xml:space="preserve">
+    <value>The change could not be made: {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.hierarchy" xml:space="preserve">
+    <value>A field keeps its parent: change only the last part of its name.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.name" xml:space="preserve">
+    <value>Another field already has that name.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.readOnly" xml:space="preserve">
+    <value>The document's permissions do not allow changing its form.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.signed" xml:space="preserve">
+    <value>A signed signature field cannot be moved, resized, deleted or edited.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.xfa" xml:space="preserve">
+    <value>This form is an XFA form: its fields cannot be designed without breaking it.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.exportValue" xml:space="preserve">
+    <value>Export value</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.fontSize" xml:space="preserve">
+    <value>Font size (0 = auto)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.hidden" xml:space="preserve">
+    <value>Hidden</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.checkBox" xml:space="preserve">
+    <value>Check box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.comboBox" xml:space="preserve">
+    <value>Combo box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.listBox" xml:space="preserve">
+    <value>List box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.multilineText" xml:space="preserve">
+    <value>Multi-line text field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.pushButton" xml:space="preserve">
+    <value>Button</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.radioGroup" xml:space="preserve">
+    <value>Radio buttons</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.signature" xml:space="preserve">
+    <value>Signature field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.text" xml:space="preserve">
+    <value>Text field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.maxLength" xml:space="preserve">
+    <value>Maximum length</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.name" xml:space="preserve">
+    <value>Name</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.off" xml:space="preserve">
+    <value>Fill form</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.pane.empty" xml:space="preserve">
+    <value>Select a field to edit its properties.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.pane.title" xml:space="preserve">
+    <value>Field properties</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.readOnly" xml:space="preserve">
+    <value>Read-only</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.required" xml:space="preserve">
+    <value>Required</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.select" xml:space="preserve">
+    <value>Select fields</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.tooltip" xml:space="preserve">
+    <value>Tooltip</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.warning.locked" xml:space="preserve">
+    <value>A signature locks this field: changing it invalidates that signature.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.dataFilter" xml:space="preserve">
+    <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.exportDataTitle" xml:space="preserve">
+    <value>Export data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.fdfFilter" xml:space="preserve">
+    <value>FDF (*.fdf)|*.fdf</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.formData" xml:space="preserve">
+    <value>Form data (XFDF, FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.importDataTitle" xml:space="preserve">
+    <value>Import annotations and form data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.openError" xml:space="preserve">
+    <value>ドキュメントを開けませんでした: {0}</value>
+  </data>
+  <data name="files.openTitle" xml:space="preserve">
+    <value>PDF ドキュメントを開く</value>
+  </data>
+  <data name="files.pdfDocument" xml:space="preserve">
+    <value>PDF ドキュメント</value>
+  </data>
+  <data name="files.pdfDocuments" xml:space="preserve">
+    <value>PDF ドキュメント</value>
+  </data>
+  <data name="files.pdfFilter" xml:space="preserve">
+    <value>PDF ドキュメント (*.pdf)|*.pdf|すべてのファイル (*.*)|*.*</value>
+  </data>
+  <data name="files.saveTitle" xml:space="preserve">
+    <value>PDF ドキュメントを保存</value>
+  </data>
+  <data name="files.xfdfFilter" xml:space="preserve">
+    <value>XFDF (*.xfdf)|*.xfdf</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="forms.checkRequired" xml:space="preserve">
+    <value>必須フィールドを確認</value>
+  </data>
+  <data name="forms.chooseOption" xml:space="preserve">
+    <value>このオプションを選択</value>
+  </data>
+  <data name="forms.count" xml:space="preserve">
+    <value>{0} 個のフィールド</value>
+  </data>
+  <data name="forms.countFirstPages" xml:space="preserve">
+    <value>最初の {1} ページに {0} 個のフィールド</value>
+  </data>
+  <data name="forms.empty" xml:space="preserve">
+    <value>このドキュメントにはフォームフィールドがありません。</value>
+  </data>
+  <data name="forms.error" xml:space="preserve">
+    <value>フォームを読み取れませんでした: {0}</value>
+  </data>
+  <data name="forms.field.onPage" xml:space="preserve">
+    <value>{0}  · {1} ページ</value>
+  </data>
+  <data name="forms.field.readOnly" xml:space="preserve">
+    <value>{0} (読み取り専用)</value>
+  </data>
+  <data name="forms.hint" xml:space="preserve">
+    <value>ここでフィールドに入力するか、ページ上のフィールドをタップしてください。値はビューアーの注釈レイヤーを通じて設定され、フィールドの外観が再生成されて、そのタイルだけが再描画されます。</value>
+  </data>
+  <data name="forms.listSeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="forms.notEditable" xml:space="preserve">
+    <value>{0} (表示のみ、ここでは編集できません)</value>
+  </data>
+  <data name="forms.passwordField" xml:space="preserve">
+    <value>パスワードフィールド</value>
+  </data>
+  <data name="forms.reading" xml:space="preserve">
+    <value>フォームを読み取っています…</value>
+  </data>
+  <data name="forms.required.missing" xml:space="preserve">
+    <value>値が未入力の必須フィールド: {0}</value>
+  </data>
+  <data name="forms.required.none" xml:space="preserve">
+    <value>すべての必須フィールドに値が入力されています。</value>
+  </data>
+  <data name="forms.textField" xml:space="preserve">
+    <value>テキストフィールド</value>
+  </data>
+  <data name="history.addAnnotation" xml:space="preserve">
+    <value>注釈を追加</value>
+  </data>
+  <data name="history.deleteAnnotation" xml:space="preserve">
+    <value>注釈を削除</value>
+  </data>
+  <data name="history.deleteField" xml:space="preserve">
+    <value>Delete field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.deletePage" xml:space="preserve">
+    <value>ページを削除</value>
+  </data>
+  <data name="history.deletePages" xml:space="preserve">
+    <value>ページを削除</value>
+  </data>
+  <data name="history.deleteReply" xml:space="preserve">
+    <value>Delete reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.drawInk" xml:space="preserve">
+    <value>手書きで描画</value>
+  </data>
+  <data name="history.duplicateField" xml:space="preserve">
+    <value>Duplicate field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.editAnnotation" xml:space="preserve">
+    <value>注釈を編集</value>
+  </data>
+  <data name="history.editComment" xml:space="preserve">
+    <value>Edit comment</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.editField" xml:space="preserve">
+    <value>フィールドを編集</value>
+  </data>
+  <data name="history.editFieldProperties" xml:space="preserve">
+    <value>Edit field properties</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.erase" xml:space="preserve">
+    <value>消去</value>
+  </data>
+  <data name="history.highlight" xml:space="preserve">
+    <value>ハイライト</value>
+  </data>
+  <data name="history.importData" xml:space="preserve">
+    <value>Import data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.insertPage" xml:space="preserve">
+    <value>ページを挿入</value>
+  </data>
+  <data name="history.insertPages" xml:space="preserve">
+    <value>ページを挿入</value>
+  </data>
+  <data name="history.markRedaction" xml:space="preserve">
+    <value>墨消し用にマーク</value>
+  </data>
+  <data name="history.moveAnnotation" xml:space="preserve">
+    <value>注釈を移動</value>
+  </data>
+  <data name="history.moveField" xml:space="preserve">
+    <value>Move field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.movePage" xml:space="preserve">
+    <value>ページを移動</value>
+  </data>
+  <data name="history.movePages" xml:space="preserve">
+    <value>ページを移動</value>
+  </data>
+  <data name="history.placeField" xml:space="preserve">
+    <value>Add field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.resetForm" xml:space="preserve">
+    <value>フォームをリセット</value>
+  </data>
+  <data name="history.resizeField" xml:space="preserve">
+    <value>Resize field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.rotatePage" xml:space="preserve">
+    <value>ページを回転</value>
+  </data>
+  <data name="history.rotatePages" xml:space="preserve">
+    <value>ページを回転</value>
+  </data>
+  <data name="history.setReviewState" xml:space="preserve">
+    <value>Set review state</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.squiggly" xml:space="preserve">
+    <value>波線</value>
+  </data>
+  <data name="history.strikeOut" xml:space="preserve">
+    <value>取り消し線</value>
+  </data>
+  <data name="history.toggleField" xml:space="preserve">
+    <value>フィールドを切り替え</value>
+  </data>
+  <data name="history.underline" xml:space="preserve">
+    <value>下線</value>
+  </data>
+  <data name="info.author" xml:space="preserve">
+    <value>作成者</value>
+  </data>
+  <data name="info.created" xml:space="preserve">
+    <value>作成日</value>
+  </data>
+  <data name="info.creator" xml:space="preserve">
+    <value>アプリケーション</value>
+  </data>
+  <data name="info.date" xml:space="preserve">
+    <value>{0:u}</value>
+  </data>
+  <data name="info.diagnostic.atByte" xml:space="preserve">
+    <value>{0} (バイト {1})</value>
+  </data>
+  <data name="info.diagnostics.count" xml:space="preserve">
+    <value>{0} 件の診断: このファイルを開いて読み取る際にリーダーが修復または検出した内容です。</value>
+  </data>
+  <data name="info.diagnostics.none" xml:space="preserve">
+    <value>診断はありません。これまでのところファイルは正常に読み取られています。</value>
+  </data>
+  <data name="info.encrypted" xml:space="preserve">
+    <value>暗号化</value>
+  </data>
+  <data name="info.file" xml:space="preserve">
+    <value>ファイル</value>
+  </data>
+  <data name="info.incomplete" xml:space="preserve">
+    <value>一部の情報は、まだ読み込まれていないファイルの部分を必要とします。</value>
+  </data>
+  <data name="info.keywords" xml:space="preserve">
+    <value>キーワード</value>
+  </data>
+  <data name="info.language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="info.linearized" xml:space="preserve">
+    <value>Web 表示用に最適化</value>
+  </data>
+  <data name="info.modified" xml:space="preserve">
+    <value>更新日</value>
+  </data>
+  <data name="info.no" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
+  <data name="info.number" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="info.pages" xml:space="preserve">
+    <value>ページ数</value>
+  </data>
+  <data name="info.pdfA" xml:space="preserve">
+    <value>PDF/A</value>
+  </data>
+  <data name="info.pdfAPart" xml:space="preserve">
+    <value>{0}{1}</value>
+  </data>
+  <data name="info.pdfUA" xml:space="preserve">
+    <value>PDF/UA</value>
+  </data>
+  <data name="info.producer" xml:space="preserve">
+    <value>PDF 変換</value>
+  </data>
+  <data name="info.subject" xml:space="preserve">
+    <value>サブタイトル</value>
+  </data>
+  <data name="info.tab.diagnostics" xml:space="preserve">
+    <value>診断</value>
+  </data>
+  <data name="info.tab.document" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="info.tab.tags" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="info.tagged" xml:space="preserve">
+    <value>タグ付き</value>
+  </data>
+  <data name="info.tags.hint" xml:space="preserve">
+    <value>支援技術が読み取る論理構造です。要素をタップすると展開します。</value>
+  </data>
+  <data name="info.tags.none" xml:space="preserve">
+    <value>このドキュメントにはタグが付いていません (構造ツリーがありません)。</value>
+  </data>
+  <data name="info.title" xml:space="preserve">
+    <value>タイトル</value>
+  </data>
+  <data name="info.version" xml:space="preserve">
+    <value>PDF のバージョン</value>
+  </data>
+  <data name="info.xmpProducer" xml:space="preserve">
+    <value>XMP PDF 変換</value>
+  </data>
+  <data name="info.xmpTitle" xml:space="preserve">
+    <value>XMP タイトル</value>
+  </data>
+  <data name="info.yes" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="layout.continuous" xml:space="preserve">
+    <value>連続</value>
+  </data>
+  <data name="layout.horizontal" xml:space="preserve">
+    <value>横方向</value>
+  </data>
+  <data name="layout.singlePage" xml:space="preserve">
+    <value>単一ページ</value>
+  </data>
+  <data name="layout.twoUp" xml:space="preserve">
+    <value>見開き</value>
+  </data>
+  <data name="layout.twoUpContinuous" xml:space="preserve">
+    <value>見開き (連続)</value>
+  </data>
+  <data name="organizer.commands.name" xml:space="preserve">
+    <value>ページのコマンド</value>
+  </data>
+  <data name="organizer.countReadOnly" xml:space="preserve">
+    <value>{0} ページ。リモートドキュメントのページは編集できません。</value>
+  </data>
+  <data name="organizer.delete.name" xml:space="preserve">
+    <value>ページを削除</value>
+  </data>
+  <data name="organizer.delete.toolTip" xml:space="preserve">
+    <value>選択したページを削除</value>
+  </data>
+  <data name="organizer.dismissWarning.name" xml:space="preserve">
+    <value>Dismiss the warning</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="organizer.gap.after" xml:space="preserve">
+    <value>ページ {0} の後に空白ページを挿入</value>
+  </data>
+  <data name="organizer.gap.before" xml:space="preserve">
+    <value>ページ {0} の前に空白ページを挿入</value>
+  </data>
+  <data name="organizer.gap.end" xml:space="preserve">
+    <value>末尾に空白ページを挿入</value>
+  </data>
+  <data name="organizer.insertBefore.name" xml:space="preserve">
+    <value>ページ {0} の前に空白ページを挿入</value>
+  </data>
+  <data name="organizer.insertBlank" xml:space="preserve">
+    <value>空白ページ</value>
+  </data>
+  <data name="organizer.insertBlank.name" xml:space="preserve">
+    <value>空白ページを挿入</value>
+  </data>
+  <data name="organizer.insertBlank.plus" xml:space="preserve">
+    <value>+ 空白</value>
+  </data>
+  <data name="organizer.insertBlank.short" xml:space="preserve">
+    <value>+ 空白</value>
+  </data>
+  <data name="organizer.insertBlank.toolTip" xml:space="preserve">
+    <value>選択範囲の後に空白ページを挿入</value>
+  </data>
+  <data name="organizer.insertEnd" xml:space="preserve">
+    <value>末尾に空白ページを挿入</value>
+  </data>
+  <data name="organizer.insertFile" xml:space="preserve">
+    <value>ファイルから…</value>
+  </data>
+  <data name="organizer.insertFile.name" xml:space="preserve">
+    <value>ファイルからページを挿入</value>
+  </data>
+  <data name="organizer.insertFile.plus" xml:space="preserve">
+    <value>+ ファイルから…</value>
+  </data>
+  <data name="organizer.insertFile.short" xml:space="preserve">
+    <value>+ ファイル</value>
+  </data>
+  <data name="organizer.insertFile.toolTip" xml:space="preserve">
+    <value>選択範囲の後に別のファイルのページを挿入</value>
+  </data>
+  <data name="organizer.insertHere" xml:space="preserve">
+    <value>ここに空白ページを挿入</value>
+  </data>
+  <data name="organizer.name" xml:space="preserve">
+    <value>ページの整理</value>
+  </data>
+  <data name="organizer.page.name" xml:space="preserve">
+    <value>ページ {0}</value>
+  </data>
+  <data name="organizer.pages.name" xml:space="preserve">
+    <value>ページ</value>
+  </data>
+  <data name="organizer.pageSelected.name" xml:space="preserve">
+    <value>ページ {0}、選択済み</value>
+  </data>
+  <data name="organizer.rotate.toolTip" xml:space="preserve">
+    <value>時計回りに回転</value>
+  </data>
+  <data name="organizer.rotateLeft" xml:space="preserve">
+    <value>左に回転</value>
+  </data>
+  <data name="organizer.rotateLeft.toolTip" xml:space="preserve">
+    <value>選択したページを反時計回りに回転</value>
+  </data>
+  <data name="organizer.rotatePage.name" xml:space="preserve">
+    <value>ページ {0} を時計回りに回転</value>
+  </data>
+  <data name="organizer.rotatePage.toolTip" xml:space="preserve">
+    <value>時計回りに回転</value>
+  </data>
+  <data name="organizer.rotateRight" xml:space="preserve">
+    <value>右に回転</value>
+  </data>
+  <data name="organizer.rotateRight.toolTip" xml:space="preserve">
+    <value>選択したページを時計回りに回転</value>
+  </data>
+  <data name="organizer.selected" xml:space="preserve">
+    <value>選択済み</value>
+  </data>
+  <data name="organizer.selectSeveral" xml:space="preserve">
+    <value>複数選択</value>
+  </data>
+  <data name="organizer.selectSeveral.name" xml:space="preserve">
+    <value>複数のページを選択: タップするたびにページが追加または除外されます</value>
+  </data>
+  <data name="organizer.warning.invalidatesSignatures" xml:space="preserve">
+    <value>This document is signed: changing its pages invalidates its signatures.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="organizer.warning.orphansStructure" xml:space="preserve">
+    <value>This document is tagged: deleting pages leaves parts of its structure, which assistive technology reads, without their page.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="outline.empty" xml:space="preserve">
+    <value>このドキュメントにはしおりがありません。</value>
+  </data>
+  <data name="outline.hint" xml:space="preserve">
+    <value>項目をタップするとその場所に移動します。▸ で展開します。</value>
+  </data>
+  <data name="outline.reading" xml:space="preserve">
+    <value>しおりを読み取っています…</value>
+  </data>
+  <data name="page.error.empty" xml:space="preserve">
+    <value>ページ番号またはラベルを入力してください。</value>
+  </data>
+  <data name="page.error.noDocument" xml:space="preserve">
+    <value>ドキュメントが開かれていません。</value>
+  </data>
+  <data name="page.error.notFound" xml:space="preserve">
+    <value>ページ「{0}」はありません。</value>
+  </data>
+  <data name="password.box.name" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="password.prompt" xml:space="preserve">
+    <value>{0} はパスワードで保護されています。ドキュメントを開くにはパスワードを入力してください。</value>
+  </data>
+  <data name="password.quotedName" xml:space="preserve">
+    <value>「{0}」</value>
+  </data>
+  <data name="password.retry" xml:space="preserve">
+    <value>パスワードが正しくありません。{0} のパスワードをもう一度入力してください。</value>
+  </data>
+  <data name="password.thisDocument" xml:space="preserve">
+    <value>このドキュメント</value>
+  </data>
+  <data name="password.title" xml:space="preserve">
+    <value>パスワードが必要です</value>
+  </data>
+  <data name="redaction.confirm.fields" xml:space="preserve">
+    <value>マークがフォームフィールドを覆っています。フィールドの値は消去されます。</value>
+  </data>
+  <data name="redaction.confirm.message" xml:space="preserve">
+    <value>{1} の {0} を適用すると、その下のコンテンツが完全に削除されます。この操作は元に戻せません。</value>
+  </data>
+  <data name="redaction.confirm.none" xml:space="preserve">
+    <value>適用する墨消しマークはありません。</value>
+  </data>
+  <data name="redaction.confirm.signed" xml:space="preserve">
+    <value>このドキュメントは署名されています。墨消しを適用すると署名は無効になります。</value>
+  </data>
+  <data name="redaction.confirm.title" xml:space="preserve">
+    <value>墨消しを適用</value>
+  </data>
+  <data name="redaction.error.area" xml:space="preserve">
+    <value>この領域を墨消し用にマークできませんでした。</value>
+  </data>
+  <data name="redaction.error.pageCannotShow" xml:space="preserve">
+    <value>このページには墨消しマークを表示できません。</value>
+  </data>
+  <data name="redaction.error.pageNotLoaded" xml:space="preserve">
+    <value>ページが読み込まれていないため、まだ墨消しマークを追加できません。</value>
+  </data>
+  <data name="redaction.error.selection" xml:space="preserve">
+    <value>選択範囲を墨消し用にマークできませんでした。</value>
+  </data>
+  <data name="redaction.marks.one" xml:space="preserve">
+    <value>1 個のマーク</value>
+  </data>
+  <data name="redaction.marks.other" xml:space="preserve">
+    <value>{0} 個のマーク</value>
+  </data>
+  <data name="redaction.pages.one" xml:space="preserve">
+    <value>1 ページ</value>
+  </data>
+  <data name="redaction.pages.other" xml:space="preserve">
+    <value>{0} ページ</value>
+  </data>
+  <data name="redaction.summary.one" xml:space="preserve">
+    <value>1 ページを墨消ししました</value>
+  </data>
+  <data name="redaction.summary.other" xml:space="preserve">
+    <value>{0} ページを墨消ししました</value>
+  </data>
+  <data name="search.diacritics" xml:space="preserve">
+    <value>発音区別符号</value>
+  </data>
+  <data name="search.hint" xml:space="preserve">
+    <value>ドキュメントの残りの部分をバックグラウンドでインデックス化している間、一致箇所がページ上でハイライトされます。</value>
+  </data>
+  <data name="search.matchCase" xml:space="preserve">
+    <value>大文字と小文字を区別</value>
+  </data>
+  <data name="search.nextMatch" xml:space="preserve">
+    <value>次の一致</value>
+  </data>
+  <data name="search.openDocument" xml:space="preserve">
+    <value>検索するにはドキュメントを開いてください。</value>
+  </data>
+  <data name="search.previousMatch" xml:space="preserve">
+    <value>前の一致</value>
+  </data>
+  <data name="search.status.current" xml:space="preserve">
+    <value>{1} 件中 {0} 件目</value>
+  </data>
+  <data name="search.status.found" xml:space="preserve">
+    <value>{0} 件見つかりました</value>
+  </data>
+  <data name="search.status.noMatches" xml:space="preserve">
+    <value>一致なし</value>
+  </data>
+  <data name="search.status.noText" xml:space="preserve">
+    <value>このドキュメントにはテキストがありません</value>
+  </data>
+  <data name="search.status.searching" xml:space="preserve">
+    <value>検索中…</value>
+  </data>
+  <data name="search.wholeWord" xml:space="preserve">
+    <value>単語単位</value>
+  </data>
+  <data name="settings.appearance" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="settings.cover" xml:space="preserve">
+    <value>表紙を単独で表示 (見開き)</value>
+  </data>
+  <data name="settings.darkMode.hint" xml:space="preserve">
+    <value>スマートダークモードは、テキストと図形の色相を保ったまま明度を反転します。画像の色は変わりません。タイルはキャッシュされた表示リストから再描画されます。</value>
+  </data>
+  <data name="settings.gpu" xml:space="preserve">
+    <value>GPU で合成</value>
+  </data>
+  <data name="settings.renderer" xml:space="preserve">
+    <value>レンダラー</value>
+  </data>
+  <data name="settings.renderer.hint" xml:space="preserve">
+    <value>タイルは UI スレッド外で SkiaSharp によってレンダリングされ、GPU (Metal、OpenGL ES、Direct3D) または CPU で合成されます。</value>
+  </data>
+  <data name="settings.rotateLeft" xml:space="preserve">
+    <value>⟲ 左</value>
+  </data>
+  <data name="settings.rotateLeft.name" xml:space="preserve">
+    <value>左に回転</value>
+  </data>
+  <data name="settings.rotateRight" xml:space="preserve">
+    <value>右 ⟳</value>
+  </data>
+  <data name="settings.rotateRight.name" xml:space="preserve">
+    <value>右に回転</value>
+  </data>
+  <data name="settings.rotation" xml:space="preserve">
+    <value>回転</value>
+  </data>
+  <data name="settings.rotation.hint" xml:space="preserve">
+    <value>各ページ本来の回転に加えて適用される表示上の回転です。ファイルは変更されません。</value>
+  </data>
+  <data name="settings.rotationValue" xml:space="preserve">
+    <value>{0}°</value>
+  </data>
+  <data name="settings.zoom.hint" xml:space="preserve">
+    <value>ピンチ、ダブルタップ、Ctrl または ⌘ を押しながらホイールやトラックパッドを操作、キーボードの + / − でもズームできます。</value>
+  </data>
+  <data name="settings.zoomValue" xml:space="preserve">
+    <value>ズーム {0:0}%</value>
+  </data>
+  <data name="sidebar.annotation.replies.one" xml:space="preserve">
+    <value>({0} 件の返信)</value>
+  </data>
+  <data name="sidebar.annotation.replies.other" xml:space="preserve">
+    <value>({0} 件の返信)</value>
+  </data>
+  <data name="sidebar.annotation.withAuthor" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="sidebar.annotation.withText" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="sidebar.annotations.empty" xml:space="preserve">
+    <value>注釈はありません。</value>
+  </data>
+  <data name="sidebar.annotations.error" xml:space="preserve">
+    <value>注釈を読み取れませんでした: {0}</value>
+  </data>
+  <data name="sidebar.annotations.unavailable" xml:space="preserve">
+    <value>このビューには注釈レイヤーがありません。</value>
+  </data>
+  <data name="sidebar.attachment.bytes" xml:space="preserve">
+    <value>{0} バイト</value>
+  </data>
+  <data name="sidebar.attachment.checksumMismatch" xml:space="preserve">
+    <value>チェックサムが一致しません</value>
+  </data>
+  <data name="sidebar.attachment.checksumVerified" xml:space="preserve">
+    <value>チェックサム確認済み</value>
+  </data>
+  <data name="sidebar.attachment.kilobytes" xml:space="preserve">
+    <value>{0:0.#} KB</value>
+  </data>
+  <data name="sidebar.attachment.noChecksum" xml:space="preserve">
+    <value>チェックサムなし</value>
+  </data>
+  <data name="sidebar.attachment.notEmbedded" xml:space="preserve">
+    <value>埋め込まれていません</value>
+  </data>
+  <data name="sidebar.attachment.onPage" xml:space="preserve">
+    <value>{0} ページ</value>
+  </data>
+  <data name="sidebar.attachments.count" xml:space="preserve">
+    <value>{0} 個の添付ファイル</value>
+  </data>
+  <data name="sidebar.attachments.countPartial" xml:space="preserve">
+    <value>{0} 個の添付ファイル (さらにある可能性があります)</value>
+  </data>
+  <data name="sidebar.attachments.empty" xml:space="preserve">
+    <value>添付ファイルはありません。</value>
+  </data>
+  <data name="sidebar.attachments.error" xml:space="preserve">
+    <value>添付ファイルを読み取れませんでした: {0}</value>
+  </data>
+  <data name="sidebar.attachments.open.name" xml:space="preserve">
+    <value>{0} を開く</value>
+  </data>
+  <data name="sidebar.attachments.partial" xml:space="preserve">
+    <value>ドキュメントの一部はまだ読み取れていません。</value>
+  </data>
+  <data name="sidebar.attachments.save.name" xml:space="preserve">
+    <value>{0} を保存</value>
+  </data>
+  <data name="sidebar.attachments.show.name" xml:space="preserve">
+    <value>{0} をそのページに表示</value>
+  </data>
+  <data name="sidebar.layers.empty" xml:space="preserve">
+    <value>レイヤーはありません。</value>
+  </data>
+  <data name="sidebar.layers.error" xml:space="preserve">
+    <value>レイヤーを読み取れませんでした: {0}</value>
+  </data>
+  <data name="sidebar.layers.hint" xml:space="preserve">
+    <value>レイヤーを切り替えて表示または非表示にします。</value>
+  </data>
+  <data name="sidebar.layers.locked" xml:space="preserve">
+    <value>{0} (ロック済み)</value>
+  </data>
+  <data name="sidebar.layers.reset.name" xml:space="preserve">
+    <value>レイヤーをドキュメント本来の状態にリセット</value>
+  </data>
+  <data name="sidebar.noDocument" xml:space="preserve">
+    <value>ドキュメントがありません。</value>
+  </data>
+  <data name="sidebar.outline.collapse" xml:space="preserve">
+    <value>{0} を折りたたむ</value>
+  </data>
+  <data name="sidebar.outline.empty" xml:space="preserve">
+    <value>しおりはありません。</value>
+  </data>
+  <data name="sidebar.outline.error" xml:space="preserve">
+    <value>しおりを読み取れませんでした: {0}</value>
+  </data>
+  <data name="sidebar.outline.expand" xml:space="preserve">
+    <value>{0} を展開</value>
+  </data>
+  <data name="sidebar.outline.page" xml:space="preserve">
+    <value>{0} ページ</value>
+  </data>
+  <data name="sidebar.pageHeading" xml:space="preserve">
+    <value>ページ {0}</value>
+  </data>
+  <data name="sidebar.reading" xml:space="preserve">
+    <value>読み取り中…</value>
+  </data>
+  <data name="sidebar.search.find" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="sidebar.search.markRedaction" xml:space="preserve">
+    <value>すべての検索結果を墨消し用にマーク</value>
+  </data>
+  <data name="sidebar.search.noMatches" xml:space="preserve">
+    <value>一致なし。</value>
+  </data>
+  <data name="sidebar.search.position" xml:space="preserve">
+    <value>{1} 件中 {0} 件目</value>
+  </data>
+  <data name="sidebar.search.positionPartial" xml:space="preserve">
+    <value>{1}+ 件中 {0} 件目</value>
+  </data>
+  <data name="sidebar.search.progress" xml:space="preserve">
+    <value>検索中… {1} ページ中 {0} ページ</value>
+  </data>
+  <data name="sidebar.search.query" xml:space="preserve">
+    <value>ドキュメント内を検索</value>
+  </data>
+  <data name="sidebar.search.unavailable" xml:space="preserve">
+    <value>このビューには検索機能がありません。</value>
+  </data>
+  <data name="sidebar.tab.annotations" xml:space="preserve">
+    <value>注釈</value>
+  </data>
+  <data name="sidebar.tab.annotations.name" xml:space="preserve">
+    <value>注釈パネルを表示</value>
+  </data>
+  <data name="sidebar.tab.attachments" xml:space="preserve">
+    <value>添付ファイル</value>
+  </data>
+  <data name="sidebar.tab.attachments.name" xml:space="preserve">
+    <value>添付ファイルパネルを表示</value>
+  </data>
+  <data name="sidebar.tab.layers" xml:space="preserve">
+    <value>レイヤー</value>
+  </data>
+  <data name="sidebar.tab.layers.name" xml:space="preserve">
+    <value>レイヤーパネルを表示</value>
+  </data>
+  <data name="sidebar.tab.outline" xml:space="preserve">
+    <value>しおり</value>
+  </data>
+  <data name="sidebar.tab.outline.name" xml:space="preserve">
+    <value>しおりパネルを表示</value>
+  </data>
+  <data name="sidebar.tab.search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="sidebar.tab.search.name" xml:space="preserve">
+    <value>検索パネルを表示</value>
+  </data>
+  <data name="sidebar.tab.thumbnails" xml:space="preserve">
+    <value>ページ</value>
+  </data>
+  <data name="sidebar.tab.thumbnails.name" xml:space="preserve">
+    <value>ページパネルを表示</value>
+  </data>
+  <data name="sidebar.thumbnails.error" xml:space="preserve">
+    <value>ページを読み取れませんでした: {0}</value>
+  </data>
+  <data name="signatures.chain" xml:space="preserve">
+    <value>証明書チェーン</value>
+  </data>
+  <data name="signatures.chain.count" xml:space="preserve">
+    <value>{0} 個の証明書</value>
+  </data>
+  <data name="signatures.count" xml:space="preserve">
+    <value>{0} 個の署名済みフィールド</value>
+  </data>
+  <data name="signatures.covers" xml:space="preserve">
+    <value>対象範囲</value>
+  </data>
+  <data name="signatures.covers.earlier" xml:space="preserve">
+    <value>以前のリビジョン (署名後にファイルが変更されました)</value>
+  </data>
+  <data name="signatures.covers.whole" xml:space="preserve">
+    <value>ファイル全体</value>
+  </data>
+  <data name="signatures.empty" xml:space="preserve">
+    <value>このドキュメントには署名済みの署名フィールドがありません。</value>
+  </data>
+  <data name="signatures.error" xml:space="preserve">
+    <value>署名を検証できませんでした: {0}</value>
+  </data>
+  <data name="signatures.format" xml:space="preserve">
+    <value>形式</value>
+  </data>
+  <data name="signatures.hint" xml:space="preserve">
+    <value>整合性 (署名されたバイト範囲と CMS ダイジェストの照合) と証明書チェーンです。信頼アンカーが設定されていないため、プラットフォームが認識しないルートで終わるチェーンは「有効」ではなく「不明」となります。</value>
+  </data>
+  <data name="signatures.issuer" xml:space="preserve">
+    <value>発行者</value>
+  </data>
+  <data name="signatures.needsWholeFile" xml:space="preserve">
+    <value>署名を検証するにはファイル全体が必要です。</value>
+  </data>
+  <data name="signatures.signer" xml:space="preserve">
+    <value>署名者</value>
+  </data>
+  <data name="signatures.status.Indeterminate" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="signatures.status.Invalid" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="signatures.status.Valid" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="signatures.validating" xml:space="preserve">
+    <value>検証中…</value>
+  </data>
+  <data name="signing.chooseImage" xml:space="preserve">
+    <value>画像を選択...</value>
+  </data>
+  <data name="signing.chooseImage.title" xml:space="preserve">
+    <value>署名画像を選択</value>
+  </data>
+  <data name="signing.digital" xml:space="preserve">
+    <value>証明書で署名</value>
+  </data>
+  <data name="signing.electronic" xml:space="preserve">
+    <value>署名画像を追加</value>
+  </data>
+  <data name="signing.field" xml:space="preserve">
+    <value>署名フィールド: {0}</value>
+  </data>
+  <data name="signing.imageChosen" xml:space="preserve">
+    <value>画像を選択済み</value>
+  </data>
+  <data name="signing.imageFilter" xml:space="preserve">
+    <value>PNG 画像 (*.png)|*.png</value>
+  </data>
+  <data name="signing.location" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="signing.name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="signing.noImage" xml:space="preserve">
+    <value>画像が選択されていません</value>
+  </data>
+  <data name="signing.pad.name" xml:space="preserve">
+    <value>署名パッド</value>
+  </data>
+  <data name="signing.pngImages" xml:space="preserve">
+    <value>PNG 画像</value>
+  </data>
+  <data name="signing.reason" xml:space="preserve">
+    <value>理由</value>
+  </data>
+  <data name="signing.tab.draw" xml:space="preserve">
+    <value>描画</value>
+  </data>
+  <data name="signing.tab.image" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="signing.tab.type" xml:space="preserve">
+    <value>入力</value>
+  </data>
+  <data name="signing.title" xml:space="preserve">
+    <value>署名を追加</value>
+  </data>
+  <data name="signing.typedName.name" xml:space="preserve">
+    <value>入力した名前</value>
+  </data>
+  <data name="signing.yourName" xml:space="preserve">
+    <value>お名前</value>
+  </data>
+  <data name="thumbnails.firstPages" xml:space="preserve">
+    <value>{1} ページ中、最初の {0} ページ。</value>
+  </data>
+  <data name="thumbnails.pageCount" xml:space="preserve">
+    <value>{0} ページ</value>
+  </data>
+  <data name="toolbar.darkMode" xml:space="preserve">
+    <value>ダークモード</value>
+  </data>
+  <data name="toolbar.darkMode.toolTip" xml:space="preserve">
+    <value>スマートダークモード</value>
+  </data>
+  <data name="toolbar.dataExport" xml:space="preserve">
+    <value>Export data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.annotationsFdf" xml:space="preserve">
+    <value>Annotations as FDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.annotationsXfdf" xml:space="preserve">
+    <value>Annotations as XFDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.formFdf" xml:space="preserve">
+    <value>Form data as FDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.formXfdf" xml:space="preserve">
+    <value>Form data as XFDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.toolTip" xml:space="preserve">
+    <value>Export annotations or form data (XFDF or FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataImport" xml:space="preserve">
+    <value>Import data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataImport.toolTip" xml:space="preserve">
+    <value>Import annotations and form data (XFDF or FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.download" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="toolbar.download.toolTip" xml:space="preserve">
+    <value>ドキュメントをダウンロード</value>
+  </data>
+  <data name="toolbar.formDesign" xml:space="preserve">
+    <value>Design form</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.formDesign.toolTip" xml:space="preserve">
+    <value>Fill the form, or place, move and edit its fields</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.layout" xml:space="preserve">
+    <value>ページレイアウト</value>
+  </data>
+  <data name="toolbar.layout.toolTip" xml:space="preserve">
+    <value>ページレイアウト</value>
+  </data>
+  <data name="toolbar.more" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="toolbar.name" xml:space="preserve">
+    <value>ドキュメントツールバー</value>
+  </data>
+  <data name="toolbar.nextMatch" xml:space="preserve">
+    <value>次の一致</value>
+  </data>
+  <data name="toolbar.open" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="toolbar.open.toolTip" xml:space="preserve">
+    <value>ファイルを開く</value>
+  </data>
+  <data name="toolbar.pageCount" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="toolbar.pageNext" xml:space="preserve">
+    <value>次のページ</value>
+  </data>
+  <data name="toolbar.pageNext.toolTip" xml:space="preserve">
+    <value>次のページ</value>
+  </data>
+  <data name="toolbar.pageNumber" xml:space="preserve">
+    <value>ページ番号</value>
+  </data>
+  <data name="toolbar.pageNumber.toolTip" xml:space="preserve">
+    <value>番号またはラベルでページに移動</value>
+  </data>
+  <data name="toolbar.pagePrevious" xml:space="preserve">
+    <value>前のページ</value>
+  </data>
+  <data name="toolbar.pagePrevious.toolTip" xml:space="preserve">
+    <value>前のページ</value>
+  </data>
+  <data name="toolbar.previousMatch" xml:space="preserve">
+    <value>前の一致</value>
+  </data>
+  <data name="toolbar.redo" xml:space="preserve">
+    <value>やり直し</value>
+  </data>
+  <data name="toolbar.redo.toolTip" xml:space="preserve">
+    <value>やり直し</value>
+  </data>
+  <data name="toolbar.rotate" xml:space="preserve">
+    <value>時計回りに回転</value>
+  </data>
+  <data name="toolbar.rotate.toolTip" xml:space="preserve">
+    <value>表示を時計回りに回転 (ファイルは変更されません)</value>
+  </data>
+  <data name="toolbar.save" xml:space="preserve">
+    <value>名前を付けて保存</value>
+  </data>
+  <data name="toolbar.save.toolTip" xml:space="preserve">
+    <value>ドキュメントのコピーを保存</value>
+  </data>
+  <data name="toolbar.search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="toolbar.search.nextMatch" xml:space="preserve">
+    <value>次の一致</value>
+  </data>
+  <data name="toolbar.search.previousMatch" xml:space="preserve">
+    <value>前の一致</value>
+  </data>
+  <data name="toolbar.search.toolTip" xml:space="preserve">
+    <value>ドキュメント内を検索</value>
+  </data>
+  <data name="toolbar.toolTipWithShortcut" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="toolbar.undo" xml:space="preserve">
+    <value>取り消し</value>
+  </data>
+  <data name="toolbar.undo.toolTip" xml:space="preserve">
+    <value>取り消し</value>
+  </data>
+  <data name="toolbar.zoom" xml:space="preserve">
+    <value>ズーム</value>
+  </data>
+  <data name="toolbar.zoom.toolTip" xml:space="preserve">
+    <value>ズーム</value>
+  </data>
+  <data name="toolbar.zoomIn" xml:space="preserve">
+    <value>拡大</value>
+  </data>
+  <data name="toolbar.zoomIn.toolTip" xml:space="preserve">
+    <value>拡大</value>
+  </data>
+  <data name="toolbar.zoomOut" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="toolbar.zoomOut.toolTip" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="viewer.loading" xml:space="preserve">
+    <value>読み込み中…</value>
+  </data>
+  <data name="viewer.name" xml:space="preserve">
+    <value>PDF ビューアー</value>
+  </data>
+  <data name="xfa.dynamic" xml:space="preserve">
+    <value>このドキュメントは動的 XFA フォームです。ページは XFA によって生成されますが、このビューアーは XFA を実行しないため、表示内容はプレースホルダーページの可能性があります。ここではフォームに入力できません。</value>
+  </data>
+  <data name="xfa.static" xml:space="preserve">
+    <value>このドキュメントには XFA フォームが含まれていますが、このビューアーは XFA を実行しません。ページとその AcroForm フィールドは表示され、入力できます。値は AcroForm フィールドにのみ保存され、XFA データには保存されません。</value>
+  </data>
+  <data name="zoom.actualSize" xml:space="preserve">
+    <value>実際のサイズ</value>
+  </data>
+  <data name="zoom.fitPage" xml:space="preserve">
+    <value>ページに合わせる</value>
+  </data>
+  <data name="zoom.fitWidth" xml:space="preserve">
+    <value>幅に合わせる</value>
+  </data>
+  <data name="zoom.percent" xml:space="preserve">
+    <value>{0:0.#}%</value>
+  </data>
+</root>

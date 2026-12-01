@@ -31,6 +31,25 @@ public sealed class PdfPushButtonField : PdfButtonField
         : base(info, PdfFieldKind.PushButton, widgets)
     {
     }
+
+    /// <summary>
+    /// Regenerates the normal appearance of every widget: its background and border, and its caption (<c>MK</c> <c>CA</c> of the first
+    /// widget that has one) centered in the default appearance's font, size and color, as <see cref="PdfAcroForm.AddPushButton"/> draws it.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A character of the caption has no glyph in the default appearance font and no font program found by the engine's font
+    /// resolvers has one either; nothing is changed.
+    /// </exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.7.5.2.2, §12.5.6.19 (Table 192: <c>CA</c>, <c>BG</c>, <c>BC</c>, <c>R</c>) and §12.7.4.3. Each widget gets a new
+    /// form XObject as its normal appearance (<c>AP</c> <c>N</c>; down and rollover appearances are dropped). Call it after changing the
+    /// widget's rectangle, colors or caption, or the field's default appearance.
+    /// </remarks>
+    public void WriteAppearances()
+    {
+        string caption = Widgets.Select(static widget => widget.AppearanceCharacteristics?.NormalCaption).FirstOrDefault(static text => text is not null) ?? string.Empty;
+        TextFieldAppearance.BuildCaption(this, caption).Apply();
+    }
 }
 
 /// <summary>A check box or a set of radio buttons: buttons with an on and an off state, whose value names the appearance state that is on.</summary>

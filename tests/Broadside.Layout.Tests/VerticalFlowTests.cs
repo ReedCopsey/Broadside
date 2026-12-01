@@ -108,6 +108,23 @@ public sealed class VerticalFlowTests
     }
 
     [Fact]
+    public void Floats_and_footnotes_in_a_vertical_section_are_refused_at_validation()
+    {
+        using PdfDocument document = PdfDocument.Create();
+        PdfCanvasFont font = document.EmbedFont(VerticalTestFont.Program);
+        int pages = document.Pages.Count;
+
+        var floated = new FlowDocument(new PageTemplate(Small) { WritingMode = FlowWritingMode.VerticalRightToLeft });
+        floated.Add(new FloatBlock(FloatSide.Right, 60, new Paragraph("猫", Style(font))));
+        Assert.Contains("float", Assert.Throws<ArgumentException>(() => floated.Render(document)).Message, StringComparison.Ordinal);
+
+        var noted = new FlowDocument(new PageTemplate(Small) { WritingMode = FlowWritingMode.VerticalRightToLeft });
+        noted.Add(new Paragraph([new TextRun("吾輩は猫である。"), new Footnote("名前はまだ無い。", Style(font))], Style(font)));
+        Assert.Contains("footnote", Assert.Throws<ArgumentException>(() => noted.Render(document)).Message, StringComparison.Ordinal);
+        Assert.Equal(pages, document.Pages.Count);
+    }
+
+    [Fact]
     public void An_upright_run_holds_at_most_four_characters()
     {
         Assert.Throws<ArgumentException>(() => new TextRun("12345") { Upright = true });

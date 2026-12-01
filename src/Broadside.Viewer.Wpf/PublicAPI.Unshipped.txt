@@ -1,4 +1,28 @@
 #nullable enable
+Broadside.Viewer.Wpf.PdfCompareView
+Broadside.Viewer.Wpf.PdfCompareView.CompareAsync(Broadside.Viewer.DocumentSession! original, Broadside.Viewer.DocumentSession! revised, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Wpf.PdfCompareView.CompareFilesAsync(string! originalPath, string! revisedPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Wpf.PdfCompareView.CompareOptions.get -> Broadside.Viewer.CompareOptions?
+Broadside.Viewer.Wpf.PdfCompareView.CompareOptions.set -> void
+Broadside.Viewer.Wpf.PdfCompareView.Comparison.get -> Broadside.Viewer.DocumentComparison?
+Broadside.Viewer.Wpf.PdfCompareView.ComparisonChanged -> System.EventHandler?
+Broadside.Viewer.Wpf.PdfCompareView.CurrentChange.get -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Wpf.PdfCompareView.Dispose() -> void
+Broadside.Viewer.Wpf.PdfCompareView.GoTo(Broadside.Viewer.CompareChange? change) -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Wpf.PdfCompareView.Mode.get -> Broadside.Viewer.CompareMode
+Broadside.Viewer.Wpf.PdfCompareView.Mode.set -> void
+const Broadside.Viewer.Wpf.PdfCompareView.NarrowWidth = 640 -> double
+Broadside.Viewer.Wpf.PdfCompareView.NextChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Wpf.PdfCompareView.Options.get -> Broadside.Viewer.ViewerOptions?
+Broadside.Viewer.Wpf.PdfCompareView.Options.set -> void
+Broadside.Viewer.Wpf.PdfCompareView.OriginalView.get -> Broadside.Viewer.Wpf.PdfView!
+Broadside.Viewer.Wpf.PdfCompareView.OverlayImage.get -> System.Windows.Media.Imaging.WriteableBitmap?
+Broadside.Viewer.Wpf.PdfCompareView.OverlayOpacity.get -> double
+Broadside.Viewer.Wpf.PdfCompareView.OverlayOpacity.set -> void
+Broadside.Viewer.Wpf.PdfCompareView.PdfCompareView() -> void
+Broadside.Viewer.Wpf.PdfCompareView.PreviousChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Wpf.PdfCompareView.RevisedView.get -> Broadside.Viewer.Wpf.PdfView!
+Broadside.Viewer.Wpf.PdfCompareView.Sync.get -> Broadside.Viewer.CompareViewSync?
 Broadside.Viewer.Wpf.PdfToolbar
 Broadside.Viewer.Wpf.PdfToolbar.Dispose() -> void
 Broadside.Viewer.Wpf.PdfToolbar.ItemTemplateSelector.get -> System.Windows.Controls.DataTemplateSelector?
@@ -103,6 +127,14 @@ Broadside.Viewer.Wpf.PdfView.Redaction.get -> Broadside.Viewer.RedactionSession?
 Broadside.Viewer.Wpf.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
 Broadside.Viewer.Wpf.PdfView.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Wpf.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Wpf.PdfFormDesignerPane
+Broadside.Viewer.Wpf.PdfFormDesignerPane.Apply() -> bool
+Broadside.Viewer.Wpf.PdfFormDesignerPane.PdfFormDesignerPane() -> void
+Broadside.Viewer.Wpf.PdfFormDesignerPane.Shown.get -> Broadside.Viewer.FormFieldProperties?
+Broadside.Viewer.Wpf.PdfFormDesignerPane.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Wpf.PdfFormDesignerPane.Viewer.set -> void
+Broadside.Viewer.Wpf.PdfView.FormDesigner.get -> Broadside.Viewer.FormDesigner?
+static readonly Broadside.Viewer.Wpf.PdfFormDesignerPane.ViewerProperty -> System.Windows.DependencyProperty!
 Broadside.Viewer.Wpf.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.Wpf.PdfView.ShowSignatureDialog(Broadside.Viewer.SignaturePlacement? placement = null) -> void
 Broadside.Viewer.Wpf.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!

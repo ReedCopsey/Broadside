@@ -124,5 +124,10 @@ internal static class FileAndLayerNames
     public static readonly CosName Next = new("Next");
     public static readonly CosName Free = new("Free");
     public static readonly CosName CollectionSubitem = new("CollectionSubitem");
+    public static readonly CosName CollectionItem = new("CollectionItem");
+    public static readonly CosName CollectionSchema = new("CollectionSchema");
+    public static readonly CosName CollectionField = new("CollectionField");
+    public static readonly CosName CollectionSort = new("CollectionSort");
+    public static readonly CosName Folder = new("Folder");
     public static readonly CosName Type = KnownNames.Type;
 }

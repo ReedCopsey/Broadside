@@ -38,6 +38,39 @@ document.Sign(output, signer, options); // writes the document and the signature
 
 `WithCertification` makes a certification signature, which says what later changes are allowed, and `WithFieldLock` locks form fields when the signature is applied.
 
+### Creating a test digital ID
+
+Signing needs a certificate with its private key. To try signing, for tests, or for documents signed and checked within your own organization, `PdfDigitalId.CreateSelfSigned` makes one: a certificate for document signing (key usage `digitalSignature` and `nonRepudiation`, Adobe's document-signing extended key usage) with a new RSA or ECDSA key. `SavePfx` saves it as a PKCS #12 file encrypted with AES-256 under the password you give; Broadside never keeps or logs the password, and a `null` password leaves the key readable by anyone who gets the file.
+
+<!-- snippet: samples/guides/Signatures/Program.cs#digital-id -->
+```csharp
+// A self-signed ID for trying out signing and for documents checked within your own organization: no one else trusts it.
+using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(new PdfDigitalIdOptions()
+    .WithCommonName("Ada Lovelace")
+    .WithOrganization("Analytical Engines Ltd")
+    .WithEmail("ada@example.com")
+    .WithCountryCode("GB")); // an RSA 3072 key, valid for five years; WithKeyType and WithValidity change both
+
+string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)); // in an application: a password the user chose
+using (FileStream pfx = File.Create("ada-lovelace.pfx"))
+{
+    PdfDigitalId.SavePfx(id, pfx, password); // PKCS #12, AES-256
+}
+
+using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
+using (FileStream output = File.Create("signed-digital-id.pdf"))
+{
+    document.Sign(output, new PdfCertificateSigner(id));
+}
+
+// Valid only for a validator that trusts the ID; without it the path is untrusted (ChainUntrusted).
+using PdfDocument signed = PdfDocument.Open("signed-digital-id.pdf");
+PdfSignatureValidation validation = signed.ValidateSignatures(new PdfSignatureValidationOptions().WithTrustAnchors(id))[0];
+```
+<!-- endsnippet -->
+
+A self-signed ID is trusted by no one but you. `ValidateSignatures` reports its signatures with a `ChainUntrusted` problem unless the certificate is one of your `WithTrustAnchors`, and other readers show the signer as unknown until their user trusts the certificate. Sign documents that others must trust with a certificate a certificate authority issued. The browser cannot create or export IDs: .NET on WebAssembly has no X.509 support. In a viewer, an app can create an ID in its `CertificateRequested` handler and pass a `PdfCertificateSigner` for it.
+
 ## Timestamps (PAdES B-T)
 
 A time-stamp from a trusted authority proves the signature existed at that time, which a validator uses instead of the signer's own clock. `PdfTimestampClient` speaks RFC 3161 through the `HttpClient` you give it:
@@ -186,6 +219,40 @@ foreach (PdfSignatureValidation signature in document.ValidateSignatures(options
 <!-- endsnippet -->
 
 `Status` is `Valid`, `Invalid` (the file was changed or the signature is wrong) or `Indeterminate` (it could not be decided, for example without a trusted path or revocation status), and `Problems` says why. `ValidateSignaturesAsync` does the same without blocking while it fetches revocation data through `UseOnlineRevocation`.
+
+### EU trusted lists
+
+Whether an EU signature is qualified depends on its certification authority being listed, with the status granted, in its member state's trusted list (ETSI TS 119 612), which the European Commission's list of trusted lists points to. The `Broadside.Signatures.TrustedLists` package reads them; it is separate from the core because XML signatures need `System.Security.Cryptography.Xml`. `PdfTrustedLists.OpenEuAsync` fetches the list of trusted lists through the `HttpClient` you pass, verifies its XML signature with the certificates the Official Journal publishes (you supply them: none are built in, because the Commission replaces them), then fetches and verifies each territory's list with the certificates the list of trusted lists gives for it. Certificates a list's `KeyInfo` offers are never trusted, and a list with more than one signature, a signature outside its root or a reference to anything but the list is refused. `PdfTrustedLists.OpenSigned` reads one list offline. Lists signed with RSA verify; a list signed with ECDSA is refused (and, through the list of trusted lists, reported) for now, because .NET's `SignedXml` has no ECDSA method. Nothing is fetched unless you call `OpenEuAsync`.
+
+<!-- snippet: samples/guides/Signatures/Program.cs#trusted-lists -->
+```csharp
+// The certificates the European Commission publishes in the Official Journal for the list of trusted lists.
+X509Certificate2Collection lotlSigners = [];
+lotlSigners.ImportFromPemFile(lotlCertificatesPem);
+
+// Fetched once, verified, and saved: the snapshot is not verified again, so keep it where only your app can write.
+using var http = new HttpClient();
+PdfTrustedList trustedList = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+    .WithLotlSigningCertificates(lotlSigners)
+    .WithTerritories("BE", "DE", "FR"));
+using (FileStream cache = File.Create("eu-trusted-lists.bin"))
+{
+    trustedList.Save(cache);
+}
+
+using PdfDocument document = await PdfDocument.OpenAsync("signed-b-lta.pdf");
+foreach (PdfSignatureValidation signature in await document.ValidateSignaturesAsync(new PdfSignatureValidationOptions().WithTrustedList(trustedList)))
+{
+    Console.WriteLine($"{signature.FieldName}: {signature.Status}, qualified: {signature.IsQualified}, by {signature.TrustService?.ProviderName}");
+}
+```
+<!-- endsnippet -->
+
+With `WithTrustedList`, the certificates of the list's qualified certification authorities (`CA/QC`) are trust anchors beside `TrustAnchors`, but only at times their status was granted: the time of a valid signature time-stamp, or the validation time when there is none. A signature made after the authority's status was withdrawn is not trusted unless a time-stamp shows it existed before. `TrustService` names the service the path reached, and `IsQualified` is true when the signature is valid, the service is granted, and the signer's certificate is qualified for electronic signatures with its key in a qualified device, by its QC statements (ETSI EN 319 412-5) or the service's qualifiers (`QCStatement`, `QCForESig`, `QCWithQSCD`); a `NotQualified` or `QCForESeal` qualifier rules it out, and the qualifications' criteria lists are not evaluated.
+
+A territory whose list cannot be fetched or does not verify is skipped and listed in `PdfTrustedList.Problems`, as are malformed entries; the other territories still load. If the list of trusted lists itself does not verify, `OpenEuAsync` throws. A list used after its next update was due still counts, and each signature it anchors gets a `TrustedListExpired` problem that is only a warning (`IsWarning`): the status stays `Valid`.
+
+`Save` writes the verified list to a stream and `PdfTrustedList.OpenSnapshot` reads it back without the package and without verifying anything again, so store the snapshot where only your application can write it.
 
 ## Removing signatures
 

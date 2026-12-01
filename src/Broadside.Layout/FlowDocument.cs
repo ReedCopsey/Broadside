@@ -101,6 +101,15 @@ public sealed class FlowDocument
         set => field = value >= 1 ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "At least one layout pass is needed.");
     } = 3;
 
+    /// <summary>Gets or sets how the flow's footnotes (<see cref="Footnote"/>) are numbered and separated; <see cref="FootnoteStyle.Default"/> by default.</summary>
+    /// <exception cref="ArgumentNullException">The value is null.</exception>
+    /// <remarks>ISO 32000-2 §14.8.4.5.</remarks>
+    public FootnoteStyle Footnotes
+    {
+        get;
+        set => field = value ?? throw new ArgumentNullException(nameof(value));
+    } = FootnoteStyle.Default;
+
     /// <summary>
     /// The existing structure element the tagged blocks go under instead of a new <c>Document</c> element, when pages are appended to a
     /// tagged document; null for a new root.
@@ -168,7 +177,7 @@ public sealed class FlowDocument
         }
 
         var diagnostics = new List<Diagnostic>();
-        FlowReferences? references = FlowReferences.Scan(_blocks, document, OutlineDepth, diagnostics);
+        FlowReferences? references = FlowReferences.Scan(_blocks, document, OutlineDepth, diagnostics, Footnotes);
         if (references is { NeedsPageNumbers: true })
         {
             Settle(document, references, diagnostics);
@@ -246,6 +255,8 @@ public sealed class FlowDocument
 
             _blocks[index].LayOut(context);
         }
+
+        context.FlushPendingFloats();
     }
 
     /// <summary>Gets or creates the structure tree and writes the document-level tagging entries: <c>Lang</c>, the title and <c>MarkInfo</c>.</summary>

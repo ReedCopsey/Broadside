@@ -173,6 +173,7 @@ The built-in renderer draws the same pixels on every platform, so a page looks i
 | `Broadside.Fonts.Cmaps` | Character maps for Chinese, Japanese and Korean text |
 | `Broadside.Layout` | The document builder |
 | `Broadside.Layout.Hyphenation` | Hyphenation patterns for 59 languages, for the document builder |
+| `Broadside.Signatures.TrustedLists` | EU trusted lists (ETSI TS 119 612) for signature validation |
 | `Broadside.Viewer` | The shared engine behind every viewer control |
 | `Broadside.Viewer.*` | The viewer controls listed above |
 

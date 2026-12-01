@@ -21,7 +21,7 @@ public sealed partial class PdfDocument
     /// ISO 32000-2 §12.7.5.5, §12.8.1, §12.8.2.2, §12.8.4.3 and §12.8.5. Each signed signature field (and each document timestamp,
     /// unless <see cref="PdfSignatureRemovalOptions.IncludeDocumentTimestamps"/> is off) is cleared as
     /// <see cref="PdfSignatureField.ClearSignature"/> describes, which removes the certification from the catalog's <c>Perms</c>,
-    /// and with <see cref="PdfSignatureRemovalOptions.RemoveFields"/> removed as <see cref="PdfAcroForm.RemoveField"/> describes.
+    /// and with <see cref="PdfSignatureRemovalOptions.RemoveFields"/> removed as <see cref="PdfAcroForm.RemoveField(PdfSignatureField)"/> describes.
     /// Once no signature or document timestamp is left, the catalog's document security store (<c>DSS</c>) is removed, unless
     /// <see cref="PdfSignatureRemovalOptions.RemoveSecurityStore"/> is off; while one is left the store is kept whole. The form's
     /// <c>SigFlags</c> is recomputed.

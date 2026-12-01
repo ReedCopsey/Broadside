@@ -344,6 +344,9 @@ Font	FontTableInvalid	Warning	ISO 32000-2 §9.9
 Font	FontGlyphInvalid	Warning	ISO 32000-2 §9.9
 Font	FontCmapInvalid	Warning	ISO 32000-2 §9.9
 Font	FontGlyphMappingFallback	Information	ISO 32000-2 §9.6.5.4
+Font	ColorGlyphTableInvalid	Warning	ISO 32000-2 §9.6.4
+Font	ColorGlyphTableUnsupported	Information	ISO 32000-2 §9.6.4
+Font	ColorGlyphApproximated	Information	ISO 32000-2 §9.6.4, §8.7.4.5, §11.3.5
 CharString	FontCharstringStackOverflow	Error	Adobe Technical Note #5177; Type 1 Font Format chapters 6 and 8
 CharString	FontCharstringArgumentCount	Warning	Adobe Technical Note #5177; Type 1 Font Format chapters 6 and 8
 CharString	FontCharstringSubrOutOfRange	Warning	Adobe Technical Note #5177; Type 1 Font Format chapters 6 and 8
@@ -564,6 +567,7 @@ Form	FieldTypeMissing	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
 Form	ButtonFlagsConflict	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
 Form	SignatureFieldMultipleWidgets	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
 Form	WidgetNotInFieldTree	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
+Form	FieldRemovalInconsistent	Warning	ISO 32000-2 §12.7.3, §12.7.4.1, §12.5.6.19
 Form	FieldEntryInvalid	Warning	ISO 32000-2 §12.7.4, §12.7.5
 Form	FieldFlagsInvalid	Warning	ISO 32000-2 §12.7.4, §12.7.5
 Form	FieldValueTypeInvalid	Warning	ISO 32000-2 §12.7.4, §12.7.5
@@ -625,6 +629,8 @@ Layout	AnchorDuplicate	Warning	ISO 32000-2 §12.3.2.4
 Layout	ForwardReferencesNotConverged	Warning	ISO 32000-2 §7.7.3.3
 Layout	MarkdownHtmlIgnored	Information	CommonMark 0.31 §4.6, §6.6
 Layout	MarkdownImageNotFound	Warning	ISO 32000-2 §14.9.3
+Layout	FloatMovedToNextPage	Information	ISO 32000-2 §7.7.3.3
+Layout	FootnoteSplit	Information	ISO 32000-2 §7.7.3.3
 Layout	VerticalBlockRotated	Information	ISO 32000-2 §14.8.5.4.2
 Redaction	RedactionImageRemovedWhole	Warning	ISO 32000-2 §8.9.5
 Redaction	RedactionTextRemovedWhole	Warning	ISO 32000-2 §9.4.3

@@ -115,6 +115,16 @@ public sealed class PackageVerifierTests : IDisposable
     }
 
     [Fact]
+    public void Satellite_resource_assemblies_need_no_pdb()
+    {
+        TestPackage package = Managed("Broadside.Viewer");
+        package.Contents["lib/net10.0/de/Broadside.Viewer.resources.dll"] = "resources only";
+        package.Contents["lib/net10.0/zh-Hant/Broadside.Viewer.resources.dll"] = "resources only";
+
+        Assert.Empty(Verify(package));
+    }
+
+    [Fact]
     public void Windows_pdb_fails()
     {
         TestPackage package = Managed("Broadside.Rendering");

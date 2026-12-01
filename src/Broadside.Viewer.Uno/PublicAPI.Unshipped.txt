@@ -1,4 +1,28 @@
 #nullable enable
+Broadside.Viewer.Uno.PdfCompareView
+Broadside.Viewer.Uno.PdfCompareView.Close() -> void
+Broadside.Viewer.Uno.PdfCompareView.CompareAsync(Broadside.Viewer.DocumentSession! original, Broadside.Viewer.DocumentSession! revised, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Uno.PdfCompareView.CompareFilesAsync(string! originalPath, string! revisedPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Uno.PdfCompareView.CompareOptions.get -> Broadside.Viewer.CompareOptions?
+Broadside.Viewer.Uno.PdfCompareView.CompareOptions.set -> void
+Broadside.Viewer.Uno.PdfCompareView.Comparison.get -> Broadside.Viewer.DocumentComparison?
+Broadside.Viewer.Uno.PdfCompareView.ComparisonChanged -> System.EventHandler?
+Broadside.Viewer.Uno.PdfCompareView.CurrentChange.get -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Uno.PdfCompareView.GoTo(Broadside.Viewer.CompareChange? change) -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Uno.PdfCompareView.Mode.get -> Broadside.Viewer.CompareMode
+Broadside.Viewer.Uno.PdfCompareView.Mode.set -> void
+const Broadside.Viewer.Uno.PdfCompareView.NarrowWidth = 640 -> double
+Broadside.Viewer.Uno.PdfCompareView.NextChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Uno.PdfCompareView.Options.get -> Broadside.Viewer.ViewerOptions?
+Broadside.Viewer.Uno.PdfCompareView.Options.set -> void
+Broadside.Viewer.Uno.PdfCompareView.OriginalView.get -> Broadside.Viewer.Uno.PdfView!
+Broadside.Viewer.Uno.PdfCompareView.OverlayImage.get -> Microsoft.UI.Xaml.Media.Imaging.WriteableBitmap?
+Broadside.Viewer.Uno.PdfCompareView.OverlayOpacity.get -> double
+Broadside.Viewer.Uno.PdfCompareView.OverlayOpacity.set -> void
+Broadside.Viewer.Uno.PdfCompareView.PdfCompareView() -> void
+Broadside.Viewer.Uno.PdfCompareView.PreviousChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Uno.PdfCompareView.RevisedView.get -> Broadside.Viewer.Uno.PdfView!
+Broadside.Viewer.Uno.PdfCompareView.Sync.get -> Broadside.Viewer.CompareViewSync?
 Broadside.Viewer.Uno.PdfToolbar
 Broadside.Viewer.Uno.PdfToolbar.ItemTemplateSelector.get -> Microsoft.UI.Xaml.Controls.DataTemplateSelector?
 Broadside.Viewer.Uno.PdfToolbar.ItemTemplateSelector.set -> void
@@ -95,6 +119,14 @@ Broadside.Viewer.Uno.PdfView.Redaction.get -> Broadside.Viewer.RedactionSession?
 Broadside.Viewer.Uno.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
 Broadside.Viewer.Uno.PdfView.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Uno.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Uno.PdfFormDesignerPane
+Broadside.Viewer.Uno.PdfFormDesignerPane.Apply() -> bool
+Broadside.Viewer.Uno.PdfFormDesignerPane.PdfFormDesignerPane() -> void
+Broadside.Viewer.Uno.PdfFormDesignerPane.Shown.get -> Broadside.Viewer.FormFieldProperties?
+Broadside.Viewer.Uno.PdfFormDesignerPane.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Uno.PdfFormDesignerPane.Viewer.set -> void
+Broadside.Viewer.Uno.PdfView.FormDesigner.get -> Broadside.Viewer.FormDesigner?
+static readonly Broadside.Viewer.Uno.PdfFormDesignerPane.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
 Broadside.Viewer.Uno.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.Uno.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.Uno.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!

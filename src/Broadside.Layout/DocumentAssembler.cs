@@ -93,6 +93,7 @@ internal sealed partial class DocumentAssembler
         }
 
         flow!.OutlineDepth = _context.OutlineDepth;
+        flow.Footnotes = _context.Footnotes;
         return flow;
     }
 
@@ -217,6 +218,16 @@ internal sealed partial class DocumentAssembler
                 case ColumnsNode columns:
                     add(Kept(columns, BuildColumns(columns, scope, language)));
                     break;
+                case FloatNode floating:
+                    add(new FloatBlock(floating.Side, floating.Width.ToPoints(), Blocks(floating.Content, scope, language))
+                    {
+                        Gap = floating.Gap?.ToPoints() ?? 12,
+                        KeepWithNext = floating.KeepWithNext,
+                    });
+                    break;
+                case GridNode grid:
+                    add(Kept(grid, BuildGrid(grid, scope, language)));
+                    break;
                 case TocNode toc:
                     AddTableOfContents(add, toc, scope, language);
                     break;
@@ -294,7 +305,7 @@ internal sealed partial class DocumentAssembler
         }
 
         Style full = Resolve(type, scope, node.Local);
-        return Paragraph(node.Text, node.Spans, full, node.Level > 0 ? Headings[node.Level - 1] : "P", language, node.Id);
+        return Paragraph(node.Text, node.Spans, full, node.Level > 0 ? Headings[node.Level - 1] : "P", language, node.Id, scope);
     }
 
     private Paragraph Caption(string text, Style scope, string? language) => Paragraph(text, null, Resolve(_caption, scope, null), "Caption", language);
@@ -303,7 +314,7 @@ internal sealed partial class DocumentAssembler
     /// A paragraph of <paramref name="text"/> or <paramref name="spans"/> in the resolved style <paramref name="full"/>, tagged
     /// <paramref name="structureType"/>, with its language written only where it differs from <paramref name="parentLanguage"/>.
     /// </summary>
-    private Paragraph Paragraph(string? text, List<SpanNode>? spans, Style full, string structureType, string? parentLanguage, string? id = null)
+    private Paragraph Paragraph(string? text, List<SpanNode>? spans, Style full, string structureType, string? parentLanguage, string? id = null, Style? scope = null)
     {
         ParagraphStyle style = ParagraphStyleOf(full);
         string? language = string.Equals(full.Language, parentLanguage, StringComparison.OrdinalIgnoreCase) ? null : full.Language;
@@ -340,6 +351,14 @@ internal sealed partial class DocumentAssembler
                 PdfCanvasFont font = Encodes(runStyle.Font, span.Text) ? runStyle.Font : FontFor(spanFull.FontFamily!, FaceOf(spanFull), runStyle.Font, span.Text, span.Text.EnumerateRunes().First());
                 TextStyle upright = ReferenceEquals(font, runStyle.Font) ? runStyle : runStyle.WithFont(font);
                 content.Add(new TextRun(span.Text, upright) { Link = span.Link, Destination = span.Destination, Language = spanLanguage, StructureType = span.Link is not null || span.Destination is not null ? "Link" : span.StructureType ?? "Span", Upright = true });
+                continue;
+            }
+
+            if (span.Note is { } note)
+            {
+                // The note: the scope's style at 80% of the body size, unless the note's content says otherwise.
+                Style noteScope = Merge(scope ?? Style.Empty, new Style { FontSize = (_root.FontSize ?? _theme.BaseSize) * 0.8 });
+                content.Add(new Footnote(Blocks(note, noteScope, parentLanguage)) { Style = spanStyle, Language = spanLanguage });
                 continue;
             }
 
@@ -716,6 +735,25 @@ internal sealed partial class DocumentAssembler
             SpaceBefore = box.SpaceBefore?.ToPoints() ?? 0,
             SpaceAfter = box.SpaceAfter?.ToPoints() ?? _root.SpaceAfter?.ToPoints() ?? 0,
             Language = node.AlternateText is null || string.Equals(full.Language, language, StringComparison.OrdinalIgnoreCase) ? null : full.Language,
+        };
+    }
+
+    private GridBlock BuildGrid(GridNode node, Style scope, string? language)
+    {
+        var cells = new GridCell[node.Cells.Count];
+        for (int index = 0; index < cells.Length; index++)
+        {
+            GridCellNode cell = node.Cells[index];
+            cells[index] = new GridCell(cell.Row, cell.Column, Blocks(cell.Content, scope, language)) { RowSpan = cell.RowSpan, ColumnSpan = cell.ColumnSpan };
+        }
+
+        Style box = node.Local ?? Style.Empty;
+        return new GridBlock(node.Columns, cells)
+        {
+            RowGap = node.RowGap.ToPoints(),
+            ColumnGap = node.ColumnGap.ToPoints(),
+            SpaceBefore = box.SpaceBefore?.ToPoints() ?? 0,
+            SpaceAfter = box.SpaceAfter?.ToPoints() ?? _root.SpaceAfter?.ToPoints() ?? 0,
         };
     }
 

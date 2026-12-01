@@ -282,7 +282,7 @@ public sealed partial class PdfDocument
     }
 
     /// <summary>Formats a date as a PDF date string, to the second (ISO 32000-2 §7.9.4).</summary>
-    private static CosString DateString(DateTimeOffset date) =>
+    internal static CosString DateString(DateTimeOffset date) =>
         new(Encoding.ASCII.GetBytes(MetadataDate.FromInstant(date).ToPdfDate(terminatingApostrophe: false)));
 
     /// <summary>The name in PDFDocEncoding, each character without a code replaced by <c>_</c> (for <c>F</c>, a byte string).</summary>

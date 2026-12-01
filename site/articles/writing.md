@@ -23,6 +23,7 @@ Every feature you write declares the PDF version it needs, and a save raises the
 | Shadings (gradients) | 1.3 |
 | Transparency: alpha, blend modes, soft masks, an image's alpha channel | 1.4 |
 | Tagged content from flow layout | 1.4 (1.7 namespace) or 2.0 (2.0 namespace) |
+| A portfolio (collection); its folders | 1.7; 2.0 |
 
 ## Paths
 
@@ -111,6 +112,34 @@ document.Save("fonts.pdf");
 A font whose license forbids embedding (its `OS/2` `fsType`) is refused with an `ArgumentException`. `EmbedFont(FontQuery)` embeds a font found by the document's font resolver instead of one you load.
 
 Conformance: [ISO 32000-2 §9.7 (Type 0 fonts), §9.8 (font descriptors), §9.9 (embedded font programs), §9.10 (ToUnicode)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
+
+## Emoji and color fonts
+
+Emoji fonts keep their colors in tables a PDF font cannot carry: `COLR` and `CPAL` (vector layers and gradients, Noto Color Emoji, Segoe UI Emoji), `sbix` (PNG images, Apple Color Emoji) and `CBDT`/`CBLC` (PNG images, the bitmap build of Noto Color Emoji). `EmbedFont` translates them: each glyph that has color data is written once to a companion Type 3 font whose glyph procedure draws it, and the other glyphs stay in the subset Type 0 font. Showing text switches between the two inside a run without moving anything, and each glyph extracts as the characters it was shown for, a whole ZWJ sequence included:
+
+<!-- snippet: samples/guides/Writing/Program.cs#color-fonts -->
+```csharp
+using PdfDocument document = PdfDocument.Create();
+byte[] program = File.ReadAllBytes("NotoColorEmoji.ttf"); // COLR/CPAL, sbix or CBDT/CBLC color glyphs
+PdfCanvasFont emoji = document.EmbedFont(program); // ColorGlyphs.Auto: glyphs with color data go to Type 3 fonts
+using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
+{
+    canvas.BeginText();
+    canvas.SetFont(emoji, 32);
+    canvas.MoveText(72, 700);
+    canvas.ShowText(emoji.Shape("😀 👨‍👩‍👧", TextShaping.Default)); // shaping joins the ZWJ sequence into one glyph
+    canvas.EndText();
+}
+
+document.Save("emoji.pdf");
+```
+<!-- endsnippet -->
+
+`PdfCanvasFont.HasColorGlyphs` says whether a font draws color glyphs; `EmbedFont(program, ColorGlyphs.Monochrome)` embeds the outlines only. In flow layout, give the emoji font as a fallback (`FontFamily.FromPrograms(...).WithFallback(FontFamily.FromPrograms(emoji))`) and runs of emoji pick it up.
+
+`COLR` version 0 layers are filled in palette 0's colors. Version 1 gradients become axial and radial shadings (stops with varying alpha through a soft mask) and composite modes become blend modes; a sweep gradient or a Porter-Duff mode is drawn as close as PDF allows and recorded as `ColorGlyphApproximated`. A bitmap glyph is its image from the strike for the font size (the largest at most four times the size). A malformed color table falls back to the outlines with a `ColorGlyphTableInvalid` warning, which strict mode throws; `SVG ` glyphs are not translated (`ColorGlyphTableUnsupported`). Type 3 fonts are allowed in PDF/A.
+
+Conformance: [ISO 32000-2 §9.6.4 (Type 3 fonts), §9.10.3 (ToUnicode)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
 ## Embedding missing fonts
 
@@ -326,3 +355,41 @@ Console.WriteLine($"Laid out {result.Pages.Count} page(s) with {result.Diagnosti
 Paragraphs also take a list of `TextRun`s for mixed styles and links, and `ParagraphStyle.WithDirection(TextDirection.RightToLeft)` sets the base direction of right-to-left text (`TextDirection.Auto` takes it from the first strong character); the Unicode bidirectional algorithm orders the runs of each line. `FlowLayoutResult.Diagnostics` lists anything layout could not do as asked, such as a character no font has.
 
 Conformance: [ISO 32000-2 §14.7 (logical structure), §14.8 (tagged PDF)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md); for accessible output see [Accessibility and conformance](accessibility-and-conformance.md).
+
+## Portfolios
+
+A portfolio (a portable collection) packages related files, such as a claim form with its photos, and readers that support it show them as a list with columns, sorting and folders. `CreateCollection` makes the document a portfolio. `AddField` adds the columns: text, number and date fields hold values you set on each file with `SetCollectionValue`, and the file-property fields (`FileName`, `Description`, `ModificationDate`, `CreationDate`, `Size`, `CompressedSize`) show what the file specification already says. `SetSort` orders the list, and `SetInitialDocument` picks the file shown first. A reader without portfolio support shows the document's own pages, so draw a cover page that says what the portfolio holds:
+
+<!-- snippet: samples/guides/Writing/Program.cs#portfolio -->
+```csharp
+using PdfDocument document = PdfDocument.Create();
+using (PdfCanvas canvas = document.Pages[0].CreateCanvas()) // the cover page, for readers without portfolio support
+{
+    canvas.BeginText();
+    canvas.SetFont(document.GetStandard14Font(Standard14Font.Helvetica), 14);
+    canvas.MoveText(72, 720);
+    canvas.ShowText("Claim 1042: open the attachments to see the files.");
+    canvas.EndText();
+}
+
+PdfCollection portfolio = document.CreateCollection(PdfCollectionView.Details);
+portfolio.AddField("from", "From", PdfCollectionFieldType.Text);
+portfolio.AddField("received", "Received", PdfCollectionFieldType.Date);
+portfolio.AddField("size", "Size", PdfCollectionFieldType.Size);
+portfolio.SetSort(["received"], ascending: false);
+
+PdfEmbeddedFileEntry photo = document.AddEmbeddedFile("roof.png", File.ReadAllBytes("logo.png"));
+photo.SetCollectionValue("from", "Adjuster");
+photo.SetCollectionValue("received", new DateTimeOffset(2024, 3, 1, 9, 30, 0, TimeSpan.Zero));
+
+PdfCollectionFolder root = portfolio.CreateRootFolder("Claim 1042"); // folders make the file PDF 2.0
+root.AddFolder("Photos").Add(photo);                                 // the key becomes "<1>roof.png"
+document.Save("portfolio.pdf");
+```
+<!-- endsnippet -->
+
+A value must match its field's type (a text value for a text field, and so on), or `SetCollectionValue` throws. `CreateRootFolder` and `AddFolder` build a folder tree, and `PdfCollectionFolder.Add` moves a file into a folder by giving its `EmbeddedFiles` key the folder's `<id>` prefix. Folder and file names follow the file-name rules: 1 to 255 characters, none of `/ \ : * " < > |`, no trailing full stop, and unique within a folder ignoring case.
+
+Collections need PDF 1.7. Folders need PDF 2.0, so a portfolio with folders saves as a PDF 2.0 file; many readers other than Acrobat ignore folders and list every file flat. The navigator view is not written, because it needs a navigator (ISO 32000-2 §12.3.6), which Broadside only preserves.
+
+Conformance: [ISO 32000-2 §12.3.5 (collections), §7.11.6 (collection items)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).

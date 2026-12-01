@@ -158,7 +158,7 @@ public sealed class ListStyle
         _ => Prefix + Roman(number) + Suffix,
     };
 
-    private static string Alphabetic(int number, char first)
+    internal static string Alphabetic(int number, char first)
     {
         if (number < 1)
         {
@@ -174,7 +174,7 @@ public sealed class ListStyle
         return builder.ToString();
     }
 
-    private static string Roman(int number)
+    internal static string Roman(int number)
     {
         if (number is < 1 or > 3999)
         {

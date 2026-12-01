@@ -145,17 +145,101 @@ public sealed partial class PdfDocument
     /// accented characters composed), without hints. Its glyphs map to characters through their names (Adobe Glyph List, and the
     /// ITC Zapf Dingbats list for names such as <c>a1</c>).
     /// </para>
+    /// <para>
+    /// A program with color data (<c>COLR</c>/<c>CPAL</c>, <c>sbix</c>, <c>CBDT</c>/<c>CBLC</c>: an emoji font) draws the glyphs that have
+    /// it in color through companion Type 3 fonts, as <see cref="EmbedFont(ReadOnlyMemory{byte}, ColorGlyphs)"/> with
+    /// <see cref="ColorGlyphs.Auto"/> describes (ISO 32000-2 §9.6.4); a program with only bitmaps embeds that way too.
+    /// </para>
     /// </remarks>
-    public PdfCanvasFont EmbedFont(ReadOnlyMemory<byte> program, int faceIndex)
+    public PdfCanvasFont EmbedFont(ReadOnlyMemory<byte> program, int faceIndex) => EmbedFont(program, faceIndex, ColorGlyphs.Auto);
+
+    /// <summary>
+    /// Embeds a TrueType, OpenType, CFF or Type 1 program as <see cref="EmbedFont(ReadOnlyMemory{byte}, int)"/> does, choosing whether
+    /// the glyphs that have color data in the program are drawn from it.
+    /// </summary>
+    /// <param name="program">The program, as for <see cref="EmbedFont(ReadOnlyMemory{byte})"/>; face 0 of a collection.</param>
+    /// <param name="colorGlyphs">
+    /// <see cref="ColorGlyphs.Auto"/> to draw glyphs that have <c>COLR</c>/<c>CPAL</c>, <c>sbix</c> or <c>CBDT</c>/<c>CBLC</c> data
+    /// from it; <see cref="ColorGlyphs.Monochrome"/> to draw every glyph from its outline.
+    /// </param>
+    /// <returns>The font; <see cref="PdfCanvasFont.HasColorGlyphs"/> says whether it draws color glyphs.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="colorGlyphs"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException">The program cannot be embedded, as for <see cref="EmbedFont(ReadOnlyMemory{byte}, int)"/>.</exception>
+    /// <remarks>
+    /// <para>
+    /// ISO 32000-2 §9.6.4 (Type 3 fonts), §9.6.5.3 (their encodings), §9.10.3 (<c>ToUnicode</c>), §8.7.4.5.3 and §8.7.4.5.4 (axial and
+    /// radial shadings) and §8.9.5 (image XObjects). PDF fonts carry no color tables, so a glyph with color data is written to a
+    /// companion Type 3 font whose glyph procedure (<c>d0</c>, which lets it set colors) draws it; the other glyphs stay in the
+    /// program's subset Type 0 font. Showing text switches between the two (<c>Tf</c>) inside a run without changing its advances,
+    /// and each Type 3 font's <c>ToUnicode</c> maps a glyph to the text it was shown for, a whole ZWJ sequence for a ligature. A
+    /// glyph procedure is written once per glyph per document; a Type 3 font holds 254 glyphs (one-byte codes, 32 left out so word
+    /// spacing never applies), and another is added when it is full.
+    /// </para>
+    /// <para>
+    /// <c>COLR</c> version 0 layers are filled in their <c>CPAL</c> palette 0 colors (palette index 0xFFFF in the text's fill color);
+    /// version 1 paints become paths, clips, axial and radial shadings (stops with varying alpha through a soft mask), transforms and
+    /// blend modes in an isolated group, at the default instance of a variable font; a sweep gradient or a Porter-Duff composite mode
+    /// is approximated and recorded as <c>ColorGlyphApproximated</c>. An <c>sbix</c> or <c>CBDT</c> glyph is its PNG (or JPEG) image
+    /// from the strike chosen for the font size (the largest at most four times the size, else the smallest), placed by the strike's
+    /// metrics. A program with only bitmaps and no outlines has no Type 0 font: every glyph goes to a Type 3 font.
+    /// </para>
+    /// <para>
+    /// A malformed color table falls back to outline glyphs with a <c>ColorGlyphTableInvalid</c> warning (strict mode throws); a
+    /// program whose only color table is <c>SVG </c> embeds monochrome with <c>ColorGlyphTableUnsupported</c>. Type 3 fonts are PDF
+    /// 1.0, shadings in glyphs 1.3, images with soft masks 1.4; each is recorded. A mutation.
+    /// </para>
+    /// </remarks>
+    public PdfCanvasFont EmbedFont(ReadOnlyMemory<byte> program, ColorGlyphs colorGlyphs) => EmbedFont(program, 0, colorGlyphs);
+
+    private PdfCanvasFont EmbedFont(ReadOnlyMemory<byte> program, int faceIndex, ColorGlyphs colorGlyphs)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(faceIndex);
-        var resolution = new FontResolution(program, "embedded", FontMatchKind.Exact) { FaceIndex = faceIndex };
-        if (EmbeddedCanvasFont.Get(this, resolution, [], out _, out string? problem, cff: true) is not { } font)
+        if (!Enum.IsDefined(colorGlyphs))
         {
-            throw new ArgumentException($"The font program cannot be embedded: {problem} (ISO 32000-2 §9.9, Table 124).", nameof(program));
+            throw new ArgumentOutOfRangeException(nameof(colorGlyphs), colorGlyphs, "Not a defined ColorGlyphs value.");
+        }
+
+        var resolution = new FontResolution(program, "embedded", FontMatchKind.Exact) { FaceIndex = faceIndex };
+        return Embed(resolution, colorGlyphs, out string? problem)
+            ?? throw new ArgumentException($"The font program cannot be embedded: {problem} (ISO 32000-2 §9.9, Table 124).", nameof(program));
+    }
+
+    /// <summary>The canvas font for a resolved program: its color font when it has usable color data and color is wanted, else its subset font.</summary>
+    private PdfCanvasFont? Embed(FontResolution resolution, ColorGlyphs colorGlyphs, out string? problem)
+    {
+        bool unsupported = false;
+        if (colorGlyphs == ColorGlyphs.Auto)
+        {
+            if (ColorCanvasFont.Get(this, resolution, out problem, out unsupported) is { } colored)
+            {
+                if (colored.Feature is { } feature)
+                {
+                    RequireFeature(feature);
+                }
+
+                return colored;
+            }
+
+            if (problem is not null)
+            {
+                return null;
+            }
+        }
+
+        if (EmbeddedCanvasFont.Get(this, resolution, [], out _, out problem, cff: true) is not { } font)
+        {
+            return null;
         }
 
         RequireFeature(font.Feature);
+        if (unsupported)
+        {
+            CreateFontProgramContext(font.Reference).Report(
+                Broadside.Diagnostics.FontDiagnostics.ColorGlyphTableUnsupported,
+                Broadside.Diagnostics.DiagnosticSeverity.Information,
+                "The font program's only color table is an SVG table, which is not translated; its glyphs are written from their outlines (ISO 32000-2 §9.6.4).");
+        }
+
         return font;
     }
 
@@ -193,12 +277,6 @@ public sealed partial class PdfDocument
     public PdfCanvasFont? EmbedFont(FontQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        if (FontResolvers.ResolveFont(query) is not { } resolution || EmbeddedCanvasFont.Get(this, resolution, [], out _, out _, cff: true) is not { } font)
-        {
-            return null;
-        }
-
-        RequireFeature(font.Feature);
-        return font;
+        return FontResolvers.ResolveFont(query) is { } resolution ? Embed(resolution, ColorGlyphs.Auto, out _) : null;
     }
 }

@@ -219,6 +219,60 @@ public sealed class ViewerStrings : IViewerStrings
 
         public static string? Lookup(string key, CultureInfo culture)
         {
+            string? text = Find(key, culture);
+            if (text is not null || !ReferenceEquals(culture.Parent, CultureInfo.InvariantCulture))
+            {
+                return text;
+            }
+
+            // Without culture data (invariant globalization) every culture's parent is the invariant one, so de-AT would never reach
+            // the de translation: walk the name's subtags instead (zh-Hant-TW, zh-Hant), and map the regional Chinese names.
+            for (string? name = Shorter(culture.Name); name is not null; name = Shorter(name))
+            {
+                text = Find(key, name);
+                if (text is not null)
+                {
+                    return text;
+                }
+            }
+
+            return null;
+        }
+
+        private static string? Shorter(string name)
+        {
+            string? script = name.ToUpperInvariant() switch
+            {
+                "ZH-TW" or "ZH-HK" or "ZH-MO" => "zh-Hant",
+                "ZH-CN" or "ZH-SG" => "zh-Hans",
+                _ => null,
+            };
+            if (script is not null)
+            {
+                return script;
+            }
+
+            int dash = name.LastIndexOf('-');
+            return dash > 0 ? name[..dash] : null;
+        }
+
+        private static string? Find(string key, string name)
+        {
+            CultureInfo culture;
+            try
+            {
+                culture = CultureInfo.GetCultureInfo(name);
+            }
+            catch (CultureNotFoundException)
+            {
+                return null;
+            }
+
+            return Find(key, culture);
+        }
+
+        private static string? Find(string key, CultureInfo culture)
+        {
             try
             {
                 return Resources.GetString(key, culture);

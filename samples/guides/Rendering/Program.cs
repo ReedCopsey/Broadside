@@ -382,6 +382,21 @@ using (PdfDocument document = PdfDocument.Open("paths-fill-rules.pdf"))
     Sample.Expect(new FileInfo("text-standard14.tif").Length > 8 && new FileInfo("pages.tif").Length > 8, "the TIFF files");
 }
 
+{
+    #region embed-thumbnails
+    using PdfDocument document = PdfDocument.Open("page-rotation.pdf");
+
+    // Every page rendered at 128 pixels on its longest side and written as its Thumb, DCT at quality 75.
+    int written = document.CreateThumbnails(new ThumbnailWritingOptions()
+        .WithMaxSize(128)                                     // 8 to 1024 pixels
+        .WithGrayscale(false)                                 // DeviceRGB; true for DeviceGray
+        .WithQuality(75));                                    // or .WithCompression(PdfImageCompression.Flate)
+    document.Save("page-rotation-thumbnails.pdf");
+    #endregion
+
+    Sample.Expect(written == document.Pages.Count, "a thumbnail for every page");
+}
+
 #region svg-output
 using (PdfDocument document = PdfDocument.Open("text-standard14.pdf"))
 {

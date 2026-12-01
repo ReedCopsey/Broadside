@@ -43,6 +43,18 @@
     <RuntimeHostConfigurationOption Include="Broadside.Viewer.ViewerStrings.UseTranslations" Value="false" Trim="true" />
   </ItemGroup>
 
+  <!--
+    Nor their satellite assemblies (nine languages, about 315 KB on disk, which would take the site past its 42 MiB budget). An app that
+    references the Broadside.Viewer package keeps the languages it wants with SatelliteResourceLanguages (see site/articles/viewers.md);
+    the sample references the project, whose satellites that property does not filter, so they are dropped here.
+  -->
+  <Target Name="BroadsideDropViewerTranslations" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceSatellitePaths Remove="@(ReferenceSatellitePaths)" Condition="'%(Filename)%(Extension)' == 'Broadside.Viewer.resources.dll'" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)%(Extension)' == 'Broadside.Viewer.resources.dll'" />
+    </ItemGroup>
+  </Target>
+
   <!-- The WebAssembly SDK publishes in a nested build that clears _IsPublishing and sets _WasmIsPublishing instead. -->
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true' Or '$(_WasmIsPublishing)' == 'true'">
     <RunAOTCompilation Condition="'$(BroadsideAot)' == 'true' Or '$(BroadsideAot)' == 'hot'">true</RunAOTCompilation>
@@ -109,7 +121,7 @@
   -->
   <ItemGroup>
     <Content Include="../documents/pdf/*.pdf" Link="wwwroot/documents/%(Filename)%(Extension)" CopyToOutputDirectory="Never" />
-    <Content Include="../../tests/Corpus/layout-two-column-tagged.pdf;../../tests/Corpus/layout-tables.pdf;../../tests/Corpus/tagged-structure.pdf;../../tests/Corpus/outline-full.pdf;../../tests/Corpus/annotations-link.pdf;../../tests/Corpus/acroform-fields.pdf;../../tests/Corpus/info-dictionary.pdf;../../tests/Corpus/shading-radial-cases.pdf;../../tests/Corpus/transparency-blend-modes.pdf;../../tests/Corpus/page-rotation.pdf;../../tests/Corpus/linearized.pdf"
+    <Content Include="../../tests/Corpus/layout-two-column-tagged.pdf;../../tests/Corpus/layout-tables.pdf;../../tests/Corpus/tagged-structure.pdf;../../tests/Corpus/outline-full.pdf;../../tests/Corpus/annotations-link.pdf;../../tests/Corpus/acroform-fields.pdf;../../tests/Corpus/info-dictionary.pdf;../../tests/Corpus/shading-radial-cases.pdf;../../tests/Corpus/transparency-blend-modes.pdf;../../tests/Corpus/page-rotation.pdf;../../tests/Corpus/linearized.pdf;../../tests/Corpus/compare-original.pdf;../../tests/Corpus/compare-revised.pdf"
              Link="wwwroot/documents/%(Filename)%(Extension)" CopyToOutputDirectory="Never" />
   </ItemGroup>
 

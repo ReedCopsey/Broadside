@@ -1,4 +1,29 @@
 #nullable enable
+Broadside.Viewer.Avalonia.PdfCompareView
+Broadside.Viewer.Avalonia.PdfCompareView.CompareAsync(Broadside.Viewer.DocumentSession! original, Broadside.Viewer.DocumentSession! revised, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Avalonia.PdfCompareView.CompareFilesAsync(string! originalPath, string! revisedPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.Avalonia.PdfCompareView.CompareOptions.get -> Broadside.Viewer.CompareOptions?
+Broadside.Viewer.Avalonia.PdfCompareView.CompareOptions.set -> void
+Broadside.Viewer.Avalonia.PdfCompareView.Comparison.get -> Broadside.Viewer.DocumentComparison?
+Broadside.Viewer.Avalonia.PdfCompareView.ComparisonChanged -> System.EventHandler?
+Broadside.Viewer.Avalonia.PdfCompareView.CurrentChange.get -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Avalonia.PdfCompareView.Dispose() -> void
+Broadside.Viewer.Avalonia.PdfCompareView.GoTo(Broadside.Viewer.CompareChange? change) -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Avalonia.PdfCompareView.Mode.get -> Broadside.Viewer.CompareMode
+Broadside.Viewer.Avalonia.PdfCompareView.Mode.set -> void
+const Broadside.Viewer.Avalonia.PdfCompareView.NarrowWidth = 640 -> double
+Broadside.Viewer.Avalonia.PdfCompareView.NextChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Avalonia.PdfCompareView.Options.get -> Broadside.Viewer.ViewerOptions?
+Broadside.Viewer.Avalonia.PdfCompareView.Options.set -> void
+Broadside.Viewer.Avalonia.PdfCompareView.OriginalView.get -> Broadside.Viewer.Avalonia.PdfView!
+Broadside.Viewer.Avalonia.PdfCompareView.OverlayImage.get -> Avalonia.Media.Imaging.WriteableBitmap?
+Broadside.Viewer.Avalonia.PdfCompareView.OverlayOpacity.get -> double
+Broadside.Viewer.Avalonia.PdfCompareView.OverlayOpacity.set -> void
+Broadside.Viewer.Avalonia.PdfCompareView.OverlayPair.get -> int
+Broadside.Viewer.Avalonia.PdfCompareView.PdfCompareView() -> void
+Broadside.Viewer.Avalonia.PdfCompareView.PreviousChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Avalonia.PdfCompareView.RevisedView.get -> Broadside.Viewer.Avalonia.PdfView!
+Broadside.Viewer.Avalonia.PdfCompareView.Sync.get -> Broadside.Viewer.CompareViewSync?
 Broadside.Viewer.Avalonia.PdfToolbar
 Broadside.Viewer.Avalonia.PdfToolbar.Dispose() -> void
 Broadside.Viewer.Avalonia.PdfToolbar.ItemTemplate.get -> Avalonia.Controls.Templates.IDataTemplate?
@@ -103,6 +128,14 @@ Broadside.Viewer.Avalonia.PdfView.Redaction.get -> Broadside.Viewer.RedactionSes
 Broadside.Viewer.Avalonia.PdfView.RedactionConfirmationRequested -> System.EventHandler<Broadside.Viewer.RedactionConfirmationEventArgs!>?
 Broadside.Viewer.Avalonia.PdfView.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Avalonia.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Avalonia.PdfFormDesignerPane
+Broadside.Viewer.Avalonia.PdfFormDesignerPane.Apply() -> bool
+Broadside.Viewer.Avalonia.PdfFormDesignerPane.PdfFormDesignerPane() -> void
+Broadside.Viewer.Avalonia.PdfFormDesignerPane.Shown.get -> Broadside.Viewer.FormFieldProperties?
+Broadside.Viewer.Avalonia.PdfFormDesignerPane.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Avalonia.PdfFormDesignerPane.Viewer.set -> void
+Broadside.Viewer.Avalonia.PdfView.FormDesigner.get -> Broadside.Viewer.FormDesigner?
+static readonly Broadside.Viewer.Avalonia.PdfFormDesignerPane.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.IDocumentViewer?>!
 Broadside.Viewer.Avalonia.PdfView.CertificateRequested -> System.EventHandler<Broadside.Viewer.CertificateRequestedEventArgs!>?
 Broadside.Viewer.Avalonia.PdfView.ShowSignatureDialogAsync(Broadside.Viewer.SignaturePlacement? placement = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.Avalonia.PdfView.SignAsync(Broadside.Signatures.IPdfSigner! signer, Broadside.Viewer.SigningRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!

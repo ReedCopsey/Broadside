@@ -81,6 +81,16 @@ public abstract class PdfCanvasFont
     /// </remarks>
     public virtual PdfCanvasFont? GetVerticalFont() => null;
 
+    /// <summary>
+    /// Gets a value indicating whether the font draws the glyphs that have color data in its program (<c>COLR</c>/<c>CPAL</c>,
+    /// <c>sbix</c>, <c>CBDT</c>/<c>CBLC</c>) from that data, through companion Type 3 fonts the canvas switches to inside a run.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §9.6.4. True for a font from <see cref="PdfDocument.EmbedFont(ReadOnlyMemory{byte}, ColorGlyphs)"/> with <see cref="ColorGlyphs.Auto"/> over a program with usable color data.</remarks>
+    public bool HasColorGlyphs => HasCompanionFonts;
+
+    /// <summary>Gets a value indicating whether some glyphs are written in companion fonts (<see cref="GetCompanion"/>) rather than this one.</summary>
+    internal virtual bool HasCompanionFonts => false;
+
     /// <summary>Gets the document the font belongs to.</summary>
     internal PdfDocument Document { get; }
 
@@ -207,6 +217,19 @@ public abstract class PdfCanvasFont
     /// </summary>
     /// <returns>Whether the font's <c>ToUnicode</c> maps the glyph to exactly <paramref name="text"/>; when not, the canvas adds <c>ActualText</c>.</returns>
     internal virtual bool OnShown(in CanvasGlyph glyph, ReadOnlySpan<char> text) => true;
+
+    /// <summary>As <see cref="OnShown(in CanvasGlyph, ReadOnlySpan{char})"/>, for a glyph shown at <paramref name="fontSize"/> (a color font picks a bitmap strike by it).</summary>
+    internal virtual bool OnShown(in CanvasGlyph glyph, ReadOnlySpan<char> text, double fontSize) => OnShown(glyph, text);
+
+    /// <summary>
+    /// The companion font a shown glyph is written in, with its one-byte code, or <see langword="null"/> when it is written in this
+    /// font with <see cref="CanvasGlyph.Code"/> (issue #685: a color glyph's Type 3 font).
+    /// </summary>
+    internal virtual CosReference? GetCompanion(in CanvasGlyph glyph, double fontSize, out byte code)
+    {
+        code = 0;
+        return null;
+    }
 
     /// <summary>The message of the exception for a character the font cannot show, naming it and the alternative.</summary>
     internal abstract string DescribeUnencodable(Rune character, int index);

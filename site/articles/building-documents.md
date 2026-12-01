@@ -262,9 +262,9 @@ using PdfDocument pdf = PdfDocument.Create(doc => doc
 - `Upright()` on a span of up to four characters sets it across the column in one em (tate-chu-yoko), squeezed when it is wider.
   Outside the builder it is `new TextRun("20") { Upright = true }`.
 - Headers, footers, watermarks and decorations stay horizontal: they belong to the page, not the flow.
-- Tables, columns, images and drawings are laid out horizontally and turned with the page as a block; the layout records
-  `VerticalBlockRotated` (Information) so you know. Form fields, and paragraphs in a Standard 14 font (which has no vertical
-  metrics), are refused with an `ArgumentException` before anything is drawn.
+- Tables, grids, columns, images and drawings are laid out horizontally and turned with the page as a block; the layout records
+  `VerticalBlockRotated` (Information) so you know. Form fields, floats, footnotes, and paragraphs in a Standard 14 font (which has
+  no vertical metrics) are refused with an `ArgumentException` before anything is drawn.
 - Tagged output gives the section's `Sect` and its blocks `WritingMode /TbRl`, and text extraction reads the columns in order.
   Outside the builder, set `PageTemplate.WritingMode` on the template of a `FlowDocument` section.
 
@@ -337,6 +337,74 @@ A `Style` is a partial style: every property is optional, and an unset one inher
 4. **Span.** `t.Text("x").Italic()` applies to that span only.
 
 Text properties (font, size, weight, color, language) inherit; box properties (space before and after) do not, so a group's `SpaceAfter` never adds space after each child. A language is written only where it differs from its parent's.
+
+## Grids, floats and footnotes
+
+**Grids** place blocks at rows and columns, like the tiles of a dashboard, without the semantics of a table. Columns size like a
+table's (`ColumnWidth`), each row is as tall as its tallest cell, cells span rows and columns, and the grid breaks between rows across
+pages. Each cell is tagged as one `Div`, row by row, so a screen reader never announces a table.
+
+```csharp
+c.Grid(g =>
+{
+    g.Columns(ColumnWidth.Proportional(), ColumnWidth.Proportional(), 40.Mm);
+    g.Gap(4.Mm, 4.Mm);
+    g.Cell(0, 0, cell => cell.Heading(3, "Revenue"));
+    g.Cell(0, 1, cell => cell.Heading(3, "Costs"));
+    g.Cell(0, 2, cell => cell.Paragraph("+12%").Bold(), rowSpan: 2);
+    g.Cell(1, 0, cell => cell.Paragraph("Every region grew this quarter."), columnSpan: 2);
+});
+```
+
+A cell that spans past the declared columns, or overlaps another, is refused when the document is built.
+
+**Floats** set content at one side, such as an image or a call-out, and the paragraphs after it flow beside it until they pass its
+bottom, then return to the full width.
+
+```csharp
+c.Float(FloatSide.Right, 60.Mm, f => f.Image(photo, "The new warehouse")).Gap(5.Mm);
+c.Paragraph("The new warehouse opened in March ...");
+```
+
+- A float that does not fit below the cursor moves to the top of the next page, and the text after it fills the rest of the page
+  (`FloatMovedToNextPage`, information). In a table cell or a column it starts the next page of that region instead.
+- A float wider than the space it is in is narrowed to it; one that leaves no room beside it, or is taller than a page, is laid out in
+  the flow. A second float on the same side starts below the first.
+- It is tagged as one `Div` where you declared it, even when it is drawn on the next page. Floats inside floats are refused.
+
+**Footnotes** put a raised number in the text and the note at the foot of the page that cites it, above the footer, below a short rule.
+
+```csharp
+using PdfDocument pdf = PdfDocument.Create(doc => doc
+    .WithFootnotes(FootnoteStyle.Default.WithRestartEachPage(true))
+    .Content(c => c.Paragraph(t =>
+    {
+        t.Text("Revenue grew 12%");
+        t.Footnote("Unaudited figures, as of 30 September.");
+        t.Text(" across every region.");
+        t.Footnote(note =>
+        {
+            note.Paragraph("Regions as defined in the annual report:");
+            note.List(l => { l.Item("North"); l.Item("South"); });
+        });
+    })));
+```
+
+- The marker is the number at 70% of the text size, raised a third of it, and links to the note. The note is in the body style at
+  80% of its size unless its content says otherwise.
+- Room for a line's notes is reserved before the line is placed, so a line whose note does not fit moves to the next page with it.
+  The notes of a page take at most half of it: a longer note continues at the foot of the next page (`FootnoteSplit`, information).
+- `FootnoteStyle` sets the numbering (`WithNumbering`: decimal, letters or Roman numerals), whether it starts again on each page
+  (`WithRestartEachPage`, which lays the document out again until the numbers settle) and the width of the rule (`WithSeparator`, 0
+  for none).
+- A footnote in a table cell, a column or a float still goes to the foot of the page. Footnotes inside notes are refused.
+- Tagged output makes the note an `FENote` right after the citing paragraph, holding its number as `Lbl`, and the marker a `Link` to
+  it with a structure destination; each names the other with `Ref`, as PDF/UA-2 requires. In the PDF 1.7 namespace (PDF/UA-1) the note
+  is role-mapped to `Note` with an `ID`. The note is anchor `footnote-1` (or the footnote's `Id`) and the marker `footnote-1-ref` in
+  `FlowLayoutResult.Anchors`.
+
+Outside the builder, `GridBlock`, `FloatBlock` and the `Footnote` inline element do the same for a `FlowDocument`, whose `Footnotes`
+property holds the style.
 
 ## An invoice with an attached file
 

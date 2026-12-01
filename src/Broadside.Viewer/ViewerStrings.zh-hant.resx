@@ -1,0 +1,1609 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- The viewer's Chinese (Traditional) text (zh-Hant, #665). Machine-drafted; needs native-speaker review before 1.1.0 ships.
+       Keys and format items match ViewerStrings.resx (ViewerStringsTests checks both). -->
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="a11y.cell" xml:space="preserve">
+    <value>第 {0} 列，第 {1} 欄</value>
+  </data>
+  <data name="a11y.document" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="a11y.figure" xml:space="preserve">
+    <value>圖形</value>
+  </data>
+  <data name="a11y.formField" xml:space="preserve">
+    <value>表單欄位</value>
+  </data>
+  <data name="a11y.list" xml:space="preserve">
+    <value>{0}、{1}</value>
+  </data>
+  <data name="a11y.named.checked" xml:space="preserve">
+    <value>{0}，已勾選</value>
+  </data>
+  <data name="a11y.named.notChecked" xml:space="preserve">
+    <value>{0}，未勾選</value>
+  </data>
+  <data name="a11y.named.notSelected" xml:space="preserve">
+    <value>{0}，未選取</value>
+  </data>
+  <data name="a11y.page" xml:space="preserve">
+    <value>第 {0} 頁</value>
+  </data>
+  <data name="a11y.role.button" xml:space="preserve">
+    <value>按鈕</value>
+  </data>
+  <data name="a11y.role.cell" xml:space="preserve">
+    <value>儲存格</value>
+  </data>
+  <data name="a11y.role.checkBox" xml:space="preserve">
+    <value>核取方塊</value>
+  </data>
+  <data name="a11y.role.comment" xml:space="preserve">
+    <value>註解</value>
+  </data>
+  <data name="a11y.role.figure" xml:space="preserve">
+    <value>圖形</value>
+  </data>
+  <data name="a11y.role.heading" xml:space="preserve">
+    <value>標題</value>
+  </data>
+  <data name="a11y.role.headingLevel" xml:space="preserve">
+    <value>{0} 級標題</value>
+  </data>
+  <data name="a11y.role.link" xml:space="preserve">
+    <value>連結</value>
+  </data>
+  <data name="a11y.role.note" xml:space="preserve">
+    <value>附註</value>
+  </data>
+  <data name="a11y.role.page" xml:space="preserve">
+    <value>頁面</value>
+  </data>
+  <data name="a11y.role.paragraph" xml:space="preserve">
+    <value>段落</value>
+  </data>
+  <data name="a11y.role.popUpButton" xml:space="preserve">
+    <value>快顯按鈕</value>
+  </data>
+  <data name="a11y.role.radioButton" xml:space="preserve">
+    <value>選項按鈕</value>
+  </data>
+  <data name="a11y.role.row" xml:space="preserve">
+    <value>列</value>
+  </data>
+  <data name="a11y.role.section" xml:space="preserve">
+    <value>區段</value>
+  </data>
+  <data name="a11y.role.textField" xml:space="preserve">
+    <value>文字欄位</value>
+  </data>
+  <data name="a11y.separator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="a11y.state.checked" xml:space="preserve">
+    <value>已勾選</value>
+  </data>
+  <data name="a11y.state.notChecked" xml:space="preserve">
+    <value>未勾選</value>
+  </data>
+  <data name="a11y.state.notSelected" xml:space="preserve">
+    <value>未選取</value>
+  </data>
+  <data name="a11y.state.readOnly" xml:space="preserve">
+    <value>唯讀</value>
+  </data>
+  <data name="a11y.state.required" xml:space="preserve">
+    <value>必填</value>
+  </data>
+  <data name="a11y.state.unavailable" xml:space="preserve">
+    <value>無法使用</value>
+  </data>
+  <data name="annotations.error.forbidden" xml:space="preserve">
+    <value>此文件不允許新增或變更註解（ISO 32000-2 §12.8.2.2）。</value>
+  </data>
+  <data name="annotations.error.pageCannotShow" xml:space="preserve">
+    <value>此頁面無法顯示該註解。</value>
+  </data>
+  <data name="annotations.error.pageNotLoaded" xml:space="preserve">
+    <value>此頁面尚未載入，暫時無法加上註解。</value>
+  </data>
+  <data name="annotations.kind.Caret" xml:space="preserve">
+    <value>插入記號</value>
+  </data>
+  <data name="annotations.kind.Circle" xml:space="preserve">
+    <value>橢圓形</value>
+  </data>
+  <data name="annotations.kind.field" xml:space="preserve">
+    <value>表單欄位</value>
+  </data>
+  <data name="annotations.kind.FileAttachment" xml:space="preserve">
+    <value>檔案附件</value>
+  </data>
+  <data name="annotations.kind.FreeText" xml:space="preserve">
+    <value>文字方塊</value>
+  </data>
+  <data name="annotations.kind.Highlight" xml:space="preserve">
+    <value>醒目提示</value>
+  </data>
+  <data name="annotations.kind.Ink" xml:space="preserve">
+    <value>手繪</value>
+  </data>
+  <data name="annotations.kind.Line" xml:space="preserve">
+    <value>線條</value>
+  </data>
+  <data name="annotations.kind.Link" xml:space="preserve">
+    <value>連結</value>
+  </data>
+  <data name="annotations.kind.Movie" xml:space="preserve">
+    <value>影片</value>
+  </data>
+  <data name="annotations.kind.Polygon" xml:space="preserve">
+    <value>多邊形</value>
+  </data>
+  <data name="annotations.kind.PolyLine" xml:space="preserve">
+    <value>折線</value>
+  </data>
+  <data name="annotations.kind.Popup" xml:space="preserve">
+    <value>快顯註解</value>
+  </data>
+  <data name="annotations.kind.PrinterMark" xml:space="preserve">
+    <value>印表機標記</value>
+  </data>
+  <data name="annotations.kind.Projection" xml:space="preserve">
+    <value>投影</value>
+  </data>
+  <data name="annotations.kind.Redact" xml:space="preserve">
+    <value>塗黑</value>
+  </data>
+  <data name="annotations.kind.RichMedia" xml:space="preserve">
+    <value>多媒體</value>
+  </data>
+  <data name="annotations.kind.Screen" xml:space="preserve">
+    <value>螢幕</value>
+  </data>
+  <data name="annotations.kind.Sound" xml:space="preserve">
+    <value>聲音</value>
+  </data>
+  <data name="annotations.kind.Square" xml:space="preserve">
+    <value>矩形</value>
+  </data>
+  <data name="annotations.kind.Squiggly" xml:space="preserve">
+    <value>波浪線</value>
+  </data>
+  <data name="annotations.kind.Stamp" xml:space="preserve">
+    <value>圖章</value>
+  </data>
+  <data name="annotations.kind.StrikeOut" xml:space="preserve">
+    <value>刪除線</value>
+  </data>
+  <data name="annotations.kind.Text" xml:space="preserve">
+    <value>附註</value>
+  </data>
+  <data name="annotations.kind.TrapNet" xml:space="preserve">
+    <value>補漏白網路</value>
+  </data>
+  <data name="annotations.kind.Underline" xml:space="preserve">
+    <value>底線</value>
+  </data>
+  <data name="annotations.kind.Watermark" xml:space="preserve">
+    <value>浮水印</value>
+  </data>
+  <data name="annotations.kind.Widget" xml:space="preserve">
+    <value>表單控制項</value>
+  </data>
+  <data name="annotationsPanel.addHeading" xml:space="preserve">
+    <value>新增至目前檢視的頁面</value>
+  </data>
+  <data name="annotationsPanel.addToPage" xml:space="preserve">
+    <value>新增至第 {0} 頁</value>
+  </data>
+  <data name="annotationsPanel.box" xml:space="preserve">
+    <value>方框</value>
+  </data>
+  <data name="annotationsPanel.count" xml:space="preserve">
+    <value>文件中共 {0} 個</value>
+  </data>
+  <data name="annotationsPanel.countPartial" xml:space="preserve">
+    <value>文件中目前已找到 {0} 個</value>
+  </data>
+  <data name="annotationsPanel.highlight" xml:space="preserve">
+    <value>醒目提示選取範圍</value>
+  </data>
+  <data name="annotationsPanel.hint" xml:space="preserve">
+    <value>透過檢視器的註解圖層新增：外觀會自動產生，且只會重繪受影響的圖塊。</value>
+  </data>
+  <data name="annotationsPanel.inDocument" xml:space="preserve">
+    <value>文件中的註解</value>
+  </data>
+  <data name="annotationsPanel.move" xml:space="preserve">
+    <value>拖曳以移動註解</value>
+  </data>
+  <data name="annotationsPanel.note" xml:space="preserve">
+    <value>附註</value>
+  </data>
+  <data name="annotationsPanel.remove.name" xml:space="preserve">
+    <value>移除 {0}</value>
+  </data>
+  <data name="annotationsPanel.show" xml:space="preserve">
+    <value>顯示註解和表單欄位</value>
+  </data>
+  <data name="annotationsPanel.stamp" xml:space="preserve">
+    <value>圖章</value>
+  </data>
+  <data name="annotationsPanel.text" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="comments.reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.delete.name" xml:space="preserve">
+    <value>Delete reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.delete.withText.name" xml:space="preserve">
+    <value>Delete reply: {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.placeholder" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.withAuthor" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.review" xml:space="preserve">
+    <value>Review status</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.accepted" xml:space="preserve">
+    <value>Accepted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.cancelled" xml:space="preserve">
+    <value>Canceled</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.completed" xml:space="preserve">
+    <value>Completed</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.none" xml:space="preserve">
+    <value>None</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.rejected" xml:space="preserve">
+    <value>Rejected</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.set.name" xml:space="preserve">
+    <value>Set review status to {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.thread.name" xml:space="preserve">
+    <value>Thread</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.thread.state" xml:space="preserve">
+    <value>[{0}]</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="common.apply" xml:space="preserve">
+    <value>套用</value>
+  </data>
+  <data name="common.cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="common.clear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="common.delete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="common.ok" xml:space="preserve">
+    <value>確定</value>
+  </data>
+  <data name="common.open" xml:space="preserve">
+    <value>開啟</value>
+  </data>
+  <data name="common.reset" xml:space="preserve">
+    <value>重設</value>
+  </data>
+  <data name="common.save" xml:space="preserve">
+    <value>儲存</value>
+  </data>
+  <data name="common.show" xml:space="preserve">
+    <value>顯示</value>
+  </data>
+  <data name="compare.change.deleted" xml:space="preserve">
+    <value>Page {0}: deleted "{1}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.failed" xml:space="preserve">
+    <value>Could not compare page {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.inserted" xml:space="preserve">
+    <value>Page {0}: inserted "{1}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.pageDeleted" xml:space="preserve">
+    <value>Page {0} deleted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.pageInserted" xml:space="preserve">
+    <value>Page {0} inserted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.replaced" xml:space="preserve">
+    <value>Page {0}: "{1}" replaced by "{2}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.visual" xml:space="preserve">
+    <value>Page {0}: changed area</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.changes" xml:space="preserve">
+    <value>Changes</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.changes.empty" xml:space="preserve">
+    <value>No changes found</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.mode" xml:space="preserve">
+    <value>View</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.next" xml:space="preserve">
+    <value>Next change</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.noPage" xml:space="preserve">
+    <value>No matching page</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.opacity" xml:space="preserve">
+    <value>Revision opacity</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.original" xml:space="preserve">
+    <value>Original</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.overlay" xml:space="preserve">
+    <value>Overlay</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.previous" xml:space="preserve">
+    <value>Previous change</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.revised" xml:space="preserve">
+    <value>Revised</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.sideBySide" xml:space="preserve">
+    <value>Side by side</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.status.comparing" xml:space="preserve">
+    <value>Comparing… {0} changes so far</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.status.done" xml:space="preserve">
+    <value>{0} changes</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment" xml:space="preserve">
+    <value>Alignment</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.center" xml:space="preserve">
+    <value>Center</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.left" xml:space="preserve">
+    <value>Left</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.right" xml:space="preserve">
+    <value>Right</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.borderWidth" xml:space="preserve">
+    <value>Border width</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.choices" xml:space="preserve">
+    <value>Choices (one per line)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.defaultCaption" xml:space="preserve">
+    <value>Button</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.defaultValue" xml:space="preserve">
+    <value>Default value</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.exportValue" xml:space="preserve">
+    <value>An export value cannot be empty.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.failed" xml:space="preserve">
+    <value>The change could not be made: {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.hierarchy" xml:space="preserve">
+    <value>A field keeps its parent: change only the last part of its name.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.name" xml:space="preserve">
+    <value>Another field already has that name.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.readOnly" xml:space="preserve">
+    <value>The document's permissions do not allow changing its form.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.signed" xml:space="preserve">
+    <value>A signed signature field cannot be moved, resized, deleted or edited.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.xfa" xml:space="preserve">
+    <value>This form is an XFA form: its fields cannot be designed without breaking it.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.exportValue" xml:space="preserve">
+    <value>Export value</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.fontSize" xml:space="preserve">
+    <value>Font size (0 = auto)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.hidden" xml:space="preserve">
+    <value>Hidden</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.checkBox" xml:space="preserve">
+    <value>Check box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.comboBox" xml:space="preserve">
+    <value>Combo box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.listBox" xml:space="preserve">
+    <value>List box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.multilineText" xml:space="preserve">
+    <value>Multi-line text field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.pushButton" xml:space="preserve">
+    <value>Button</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.radioGroup" xml:space="preserve">
+    <value>Radio buttons</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.signature" xml:space="preserve">
+    <value>Signature field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.text" xml:space="preserve">
+    <value>Text field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.maxLength" xml:space="preserve">
+    <value>Maximum length</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.name" xml:space="preserve">
+    <value>Name</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.off" xml:space="preserve">
+    <value>Fill form</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.pane.empty" xml:space="preserve">
+    <value>Select a field to edit its properties.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.pane.title" xml:space="preserve">
+    <value>Field properties</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.readOnly" xml:space="preserve">
+    <value>Read-only</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.required" xml:space="preserve">
+    <value>Required</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.select" xml:space="preserve">
+    <value>Select fields</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.tooltip" xml:space="preserve">
+    <value>Tooltip</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.warning.locked" xml:space="preserve">
+    <value>A signature locks this field: changing it invalidates that signature.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.dataFilter" xml:space="preserve">
+    <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.exportDataTitle" xml:space="preserve">
+    <value>Export data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.fdfFilter" xml:space="preserve">
+    <value>FDF (*.fdf)|*.fdf</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.formData" xml:space="preserve">
+    <value>Form data (XFDF, FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.importDataTitle" xml:space="preserve">
+    <value>Import annotations and form data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.openError" xml:space="preserve">
+    <value>無法開啟文件：{0}</value>
+  </data>
+  <data name="files.openTitle" xml:space="preserve">
+    <value>開啟 PDF 文件</value>
+  </data>
+  <data name="files.pdfDocument" xml:space="preserve">
+    <value>PDF 文件</value>
+  </data>
+  <data name="files.pdfDocuments" xml:space="preserve">
+    <value>PDF 文件</value>
+  </data>
+  <data name="files.pdfFilter" xml:space="preserve">
+    <value>PDF 文件 (*.pdf)|*.pdf|所有檔案 (*.*)|*.*</value>
+  </data>
+  <data name="files.saveTitle" xml:space="preserve">
+    <value>儲存 PDF 文件</value>
+  </data>
+  <data name="files.xfdfFilter" xml:space="preserve">
+    <value>XFDF (*.xfdf)|*.xfdf</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="forms.checkRequired" xml:space="preserve">
+    <value>檢查必填欄位</value>
+  </data>
+  <data name="forms.chooseOption" xml:space="preserve">
+    <value>選擇此選項</value>
+  </data>
+  <data name="forms.count" xml:space="preserve">
+    <value>{0} 個欄位</value>
+  </data>
+  <data name="forms.countFirstPages" xml:space="preserve">
+    <value>前 {1} 頁中有 {0} 個欄位</value>
+  </data>
+  <data name="forms.empty" xml:space="preserve">
+    <value>此文件沒有表單欄位。</value>
+  </data>
+  <data name="forms.error" xml:space="preserve">
+    <value>無法讀取表單：{0}</value>
+  </data>
+  <data name="forms.field.onPage" xml:space="preserve">
+    <value>{0}  · 第 {1} 頁</value>
+  </data>
+  <data name="forms.field.readOnly" xml:space="preserve">
+    <value>{0}（唯讀）</value>
+  </data>
+  <data name="forms.hint" xml:space="preserve">
+    <value>可在此處填寫欄位，也可在頁面中點選欄位。值會透過檢視器的註解圖層寫入：欄位外觀會重新產生，且只會重繪其所在的圖塊。</value>
+  </data>
+  <data name="forms.listSeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="forms.notEditable" xml:space="preserve">
+    <value>{0}（僅顯示，無法在此編輯）</value>
+  </data>
+  <data name="forms.passwordField" xml:space="preserve">
+    <value>密碼欄位</value>
+  </data>
+  <data name="forms.reading" xml:space="preserve">
+    <value>正在讀取表單…</value>
+  </data>
+  <data name="forms.required.missing" xml:space="preserve">
+    <value>下列必填欄位尚未填寫：{0}</value>
+  </data>
+  <data name="forms.required.none" xml:space="preserve">
+    <value>所有必填欄位皆已填寫。</value>
+  </data>
+  <data name="forms.textField" xml:space="preserve">
+    <value>文字欄位</value>
+  </data>
+  <data name="history.addAnnotation" xml:space="preserve">
+    <value>新增註解</value>
+  </data>
+  <data name="history.deleteAnnotation" xml:space="preserve">
+    <value>刪除註解</value>
+  </data>
+  <data name="history.deleteField" xml:space="preserve">
+    <value>Delete field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.deletePage" xml:space="preserve">
+    <value>刪除頁面</value>
+  </data>
+  <data name="history.deletePages" xml:space="preserve">
+    <value>刪除頁面</value>
+  </data>
+  <data name="history.deleteReply" xml:space="preserve">
+    <value>Delete reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.drawInk" xml:space="preserve">
+    <value>手繪</value>
+  </data>
+  <data name="history.duplicateField" xml:space="preserve">
+    <value>Duplicate field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.editAnnotation" xml:space="preserve">
+    <value>編輯註解</value>
+  </data>
+  <data name="history.editComment" xml:space="preserve">
+    <value>Edit comment</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.editField" xml:space="preserve">
+    <value>編輯欄位</value>
+  </data>
+  <data name="history.editFieldProperties" xml:space="preserve">
+    <value>Edit field properties</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.erase" xml:space="preserve">
+    <value>擦除</value>
+  </data>
+  <data name="history.highlight" xml:space="preserve">
+    <value>醒目提示</value>
+  </data>
+  <data name="history.importData" xml:space="preserve">
+    <value>Import data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.insertPage" xml:space="preserve">
+    <value>插入頁面</value>
+  </data>
+  <data name="history.insertPages" xml:space="preserve">
+    <value>插入頁面</value>
+  </data>
+  <data name="history.markRedaction" xml:space="preserve">
+    <value>標記為塗黑</value>
+  </data>
+  <data name="history.moveAnnotation" xml:space="preserve">
+    <value>移動註解</value>
+  </data>
+  <data name="history.moveField" xml:space="preserve">
+    <value>Move field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.movePage" xml:space="preserve">
+    <value>移動頁面</value>
+  </data>
+  <data name="history.movePages" xml:space="preserve">
+    <value>移動頁面</value>
+  </data>
+  <data name="history.placeField" xml:space="preserve">
+    <value>Add field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.resetForm" xml:space="preserve">
+    <value>重設表單</value>
+  </data>
+  <data name="history.resizeField" xml:space="preserve">
+    <value>Resize field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.rotatePage" xml:space="preserve">
+    <value>旋轉頁面</value>
+  </data>
+  <data name="history.rotatePages" xml:space="preserve">
+    <value>旋轉頁面</value>
+  </data>
+  <data name="history.setReviewState" xml:space="preserve">
+    <value>Set review state</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.squiggly" xml:space="preserve">
+    <value>波浪底線</value>
+  </data>
+  <data name="history.strikeOut" xml:space="preserve">
+    <value>刪除線</value>
+  </data>
+  <data name="history.toggleField" xml:space="preserve">
+    <value>切換欄位</value>
+  </data>
+  <data name="history.underline" xml:space="preserve">
+    <value>底線</value>
+  </data>
+  <data name="info.author" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="info.created" xml:space="preserve">
+    <value>建立日期</value>
+  </data>
+  <data name="info.creator" xml:space="preserve">
+    <value>建立工具</value>
+  </data>
+  <data name="info.date" xml:space="preserve">
+    <value>{0:u}</value>
+  </data>
+  <data name="info.diagnostic.atByte" xml:space="preserve">
+    <value>{0}（位於位元組 {1}）</value>
+  </data>
+  <data name="info.diagnostics.count" xml:space="preserve">
+    <value>{0} 項診斷：讀取器在開啟及讀取此檔案時修復或發現的問題。</value>
+  </data>
+  <data name="info.diagnostics.none" xml:space="preserve">
+    <value>沒有診斷：到目前為止檔案讀取正常。</value>
+  </data>
+  <data name="info.encrypted" xml:space="preserve">
+    <value>已加密</value>
+  </data>
+  <data name="info.file" xml:space="preserve">
+    <value>檔案</value>
+  </data>
+  <data name="info.incomplete" xml:space="preserve">
+    <value>部分資訊需要檔案中尚未載入的部分。</value>
+  </data>
+  <data name="info.keywords" xml:space="preserve">
+    <value>關鍵字</value>
+  </data>
+  <data name="info.language" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="info.linearized" xml:space="preserve">
+    <value>已最佳化網頁檢視</value>
+  </data>
+  <data name="info.modified" xml:space="preserve">
+    <value>修改日期</value>
+  </data>
+  <data name="info.no" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="info.number" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="info.pages" xml:space="preserve">
+    <value>頁數</value>
+  </data>
+  <data name="info.pdfA" xml:space="preserve">
+    <value>PDF/A</value>
+  </data>
+  <data name="info.pdfAPart" xml:space="preserve">
+    <value>{0}{1}</value>
+  </data>
+  <data name="info.pdfUA" xml:space="preserve">
+    <value>PDF/UA</value>
+  </data>
+  <data name="info.producer" xml:space="preserve">
+    <value>PDF 製作程式</value>
+  </data>
+  <data name="info.subject" xml:space="preserve">
+    <value>主旨</value>
+  </data>
+  <data name="info.tab.diagnostics" xml:space="preserve">
+    <value>診斷</value>
+  </data>
+  <data name="info.tab.document" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="info.tab.tags" xml:space="preserve">
+    <value>標籤</value>
+  </data>
+  <data name="info.tagged" xml:space="preserve">
+    <value>已加標籤</value>
+  </data>
+  <data name="info.tags.hint" xml:space="preserve">
+    <value>輔助技術所讀取的邏輯結構。點選元素即可展開。</value>
+  </data>
+  <data name="info.tags.none" xml:space="preserve">
+    <value>此文件未加標籤（沒有結構樹）。</value>
+  </data>
+  <data name="info.title" xml:space="preserve">
+    <value>標題</value>
+  </data>
+  <data name="info.version" xml:space="preserve">
+    <value>PDF 版本</value>
+  </data>
+  <data name="info.xmpProducer" xml:space="preserve">
+    <value>XMP 製作程式</value>
+  </data>
+  <data name="info.xmpTitle" xml:space="preserve">
+    <value>XMP 標題</value>
+  </data>
+  <data name="info.yes" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="layout.continuous" xml:space="preserve">
+    <value>連續</value>
+  </data>
+  <data name="layout.horizontal" xml:space="preserve">
+    <value>水平</value>
+  </data>
+  <data name="layout.singlePage" xml:space="preserve">
+    <value>單頁</value>
+  </data>
+  <data name="layout.twoUp" xml:space="preserve">
+    <value>雙頁</value>
+  </data>
+  <data name="layout.twoUpContinuous" xml:space="preserve">
+    <value>雙頁連續</value>
+  </data>
+  <data name="organizer.commands.name" xml:space="preserve">
+    <value>頁面命令</value>
+  </data>
+  <data name="organizer.countReadOnly" xml:space="preserve">
+    <value>{0} 頁；無法編輯遠端文件的頁面。</value>
+  </data>
+  <data name="organizer.delete.name" xml:space="preserve">
+    <value>刪除頁面</value>
+  </data>
+  <data name="organizer.delete.toolTip" xml:space="preserve">
+    <value>刪除選取的頁面</value>
+  </data>
+  <data name="organizer.dismissWarning.name" xml:space="preserve">
+    <value>Dismiss the warning</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="organizer.gap.after" xml:space="preserve">
+    <value>在第 {0} 頁之後插入空白頁</value>
+  </data>
+  <data name="organizer.gap.before" xml:space="preserve">
+    <value>在第 {0} 頁之前插入空白頁</value>
+  </data>
+  <data name="organizer.gap.end" xml:space="preserve">
+    <value>在結尾插入空白頁</value>
+  </data>
+  <data name="organizer.insertBefore.name" xml:space="preserve">
+    <value>在第 {0} 頁之前插入空白頁</value>
+  </data>
+  <data name="organizer.insertBlank" xml:space="preserve">
+    <value>空白頁</value>
+  </data>
+  <data name="organizer.insertBlank.name" xml:space="preserve">
+    <value>插入空白頁</value>
+  </data>
+  <data name="organizer.insertBlank.plus" xml:space="preserve">
+    <value>+ 空白頁</value>
+  </data>
+  <data name="organizer.insertBlank.short" xml:space="preserve">
+    <value>+ 空白</value>
+  </data>
+  <data name="organizer.insertBlank.toolTip" xml:space="preserve">
+    <value>在選取範圍之後插入空白頁</value>
+  </data>
+  <data name="organizer.insertEnd" xml:space="preserve">
+    <value>在結尾插入空白頁</value>
+  </data>
+  <data name="organizer.insertFile" xml:space="preserve">
+    <value>從檔案…</value>
+  </data>
+  <data name="organizer.insertFile.name" xml:space="preserve">
+    <value>從檔案插入頁面</value>
+  </data>
+  <data name="organizer.insertFile.plus" xml:space="preserve">
+    <value>+ 從檔案…</value>
+  </data>
+  <data name="organizer.insertFile.short" xml:space="preserve">
+    <value>+ 檔案</value>
+  </data>
+  <data name="organizer.insertFile.toolTip" xml:space="preserve">
+    <value>在選取範圍之後插入另一個檔案的頁面</value>
+  </data>
+  <data name="organizer.insertHere" xml:space="preserve">
+    <value>在此插入空白頁</value>
+  </data>
+  <data name="organizer.name" xml:space="preserve">
+    <value>頁面管理工具</value>
+  </data>
+  <data name="organizer.page.name" xml:space="preserve">
+    <value>第 {0} 頁</value>
+  </data>
+  <data name="organizer.pages.name" xml:space="preserve">
+    <value>頁面</value>
+  </data>
+  <data name="organizer.pageSelected.name" xml:space="preserve">
+    <value>第 {0} 頁，已選取</value>
+  </data>
+  <data name="organizer.rotate.toolTip" xml:space="preserve">
+    <value>順時針旋轉</value>
+  </data>
+  <data name="organizer.rotateLeft" xml:space="preserve">
+    <value>向左旋轉</value>
+  </data>
+  <data name="organizer.rotateLeft.toolTip" xml:space="preserve">
+    <value>逆時針旋轉選取的頁面</value>
+  </data>
+  <data name="organizer.rotatePage.name" xml:space="preserve">
+    <value>順時針旋轉第 {0} 頁</value>
+  </data>
+  <data name="organizer.rotatePage.toolTip" xml:space="preserve">
+    <value>順時針旋轉</value>
+  </data>
+  <data name="organizer.rotateRight" xml:space="preserve">
+    <value>向右旋轉</value>
+  </data>
+  <data name="organizer.rotateRight.toolTip" xml:space="preserve">
+    <value>順時針旋轉選取的頁面</value>
+  </data>
+  <data name="organizer.selected" xml:space="preserve">
+    <value>已選取</value>
+  </data>
+  <data name="organizer.selectSeveral" xml:space="preserve">
+    <value>多重選取</value>
+  </data>
+  <data name="organizer.selectSeveral.name" xml:space="preserve">
+    <value>選取多個頁面：每次點選會加入或移除一個頁面</value>
+  </data>
+  <data name="organizer.warning.invalidatesSignatures" xml:space="preserve">
+    <value>This document is signed: changing its pages invalidates its signatures.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="organizer.warning.orphansStructure" xml:space="preserve">
+    <value>This document is tagged: deleting pages leaves parts of its structure, which assistive technology reads, without their page.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="outline.empty" xml:space="preserve">
+    <value>此文件沒有書籤。</value>
+  </data>
+  <data name="outline.hint" xml:space="preserve">
+    <value>點選項目即可前往；點選 ▸ 可將其展開。</value>
+  </data>
+  <data name="outline.reading" xml:space="preserve">
+    <value>正在讀取書籤…</value>
+  </data>
+  <data name="page.error.empty" xml:space="preserve">
+    <value>請輸入頁碼或頁面標籤。</value>
+  </data>
+  <data name="page.error.noDocument" xml:space="preserve">
+    <value>未開啟任何文件。</value>
+  </data>
+  <data name="page.error.notFound" xml:space="preserve">
+    <value>沒有頁面「{0}」。</value>
+  </data>
+  <data name="password.box.name" xml:space="preserve">
+    <value>密碼</value>
+  </data>
+  <data name="password.prompt" xml:space="preserve">
+    <value>{0}受密碼保護。請輸入密碼以開啟文件。</value>
+  </data>
+  <data name="password.quotedName" xml:space="preserve">
+    <value>「{0}」</value>
+  </data>
+  <data name="password.retry" xml:space="preserve">
+    <value>密碼不正確。請重新輸入{0}的密碼。</value>
+  </data>
+  <data name="password.thisDocument" xml:space="preserve">
+    <value>此文件</value>
+  </data>
+  <data name="password.title" xml:space="preserve">
+    <value>需要密碼</value>
+  </data>
+  <data name="redaction.confirm.fields" xml:space="preserve">
+    <value>標記涵蓋了表單欄位：這些欄位的值將被清除。</value>
+  </data>
+  <data name="redaction.confirm.message" xml:space="preserve">
+    <value>在 {1} 上套用 {0} 將永久移除其下方的內容。此動作無法復原。</value>
+  </data>
+  <data name="redaction.confirm.none" xml:space="preserve">
+    <value>沒有可套用的塗黑標記。</value>
+  </data>
+  <data name="redaction.confirm.signed" xml:space="preserve">
+    <value>此文件已簽署：套用塗黑會使其簽名失效。</value>
+  </data>
+  <data name="redaction.confirm.title" xml:space="preserve">
+    <value>套用塗黑</value>
+  </data>
+  <data name="redaction.error.area" xml:space="preserve">
+    <value>無法將此區域標記為塗黑。</value>
+  </data>
+  <data name="redaction.error.pageCannotShow" xml:space="preserve">
+    <value>此頁面無法顯示塗黑標記。</value>
+  </data>
+  <data name="redaction.error.pageNotLoaded" xml:space="preserve">
+    <value>此頁面尚未載入，暫時無法加上塗黑標記。</value>
+  </data>
+  <data name="redaction.error.selection" xml:space="preserve">
+    <value>無法將選取範圍標記為塗黑。</value>
+  </data>
+  <data name="redaction.marks.one" xml:space="preserve">
+    <value>1 個標記</value>
+  </data>
+  <data name="redaction.marks.other" xml:space="preserve">
+    <value>{0} 個標記</value>
+  </data>
+  <data name="redaction.pages.one" xml:space="preserve">
+    <value>1 頁</value>
+  </data>
+  <data name="redaction.pages.other" xml:space="preserve">
+    <value>{0} 頁</value>
+  </data>
+  <data name="redaction.summary.one" xml:space="preserve">
+    <value>已塗黑 1 頁</value>
+  </data>
+  <data name="redaction.summary.other" xml:space="preserve">
+    <value>已塗黑 {0} 頁</value>
+  </data>
+  <data name="search.diacritics" xml:space="preserve">
+    <value>區分變音符號</value>
+  </data>
+  <data name="search.hint" xml:space="preserve">
+    <value>相符項目會在頁面上醒目提示，同時文件的其餘部分會在背景建立索引。</value>
+  </data>
+  <data name="search.matchCase" xml:space="preserve">
+    <value>大小寫須相符</value>
+  </data>
+  <data name="search.nextMatch" xml:space="preserve">
+    <value>下一個相符項目</value>
+  </data>
+  <data name="search.openDocument" xml:space="preserve">
+    <value>請開啟文件以進行搜尋。</value>
+  </data>
+  <data name="search.previousMatch" xml:space="preserve">
+    <value>上一個相符項目</value>
+  </data>
+  <data name="search.status.current" xml:space="preserve">
+    <value>第 {0} 個，共 {1} 個</value>
+  </data>
+  <data name="search.status.found" xml:space="preserve">
+    <value>找到 {0} 個</value>
+  </data>
+  <data name="search.status.noMatches" xml:space="preserve">
+    <value>沒有相符項目</value>
+  </data>
+  <data name="search.status.noText" xml:space="preserve">
+    <value>此文件中沒有文字</value>
+  </data>
+  <data name="search.status.searching" xml:space="preserve">
+    <value>正在搜尋…</value>
+  </data>
+  <data name="search.wholeWord" xml:space="preserve">
+    <value>全字拼寫須相符</value>
+  </data>
+  <data name="settings.appearance" xml:space="preserve">
+    <value>外觀</value>
+  </data>
+  <data name="settings.cover" xml:space="preserve">
+    <value>封面單獨顯示（雙頁）</value>
+  </data>
+  <data name="settings.darkMode.hint" xml:space="preserve">
+    <value>智慧深色模式會反轉文字和圖形的亮度並保留其色相；影像則維持原本的色彩。圖塊會根據快取的顯示清單重新繪製。</value>
+  </data>
+  <data name="settings.gpu" xml:space="preserve">
+    <value>在 GPU 上合成</value>
+  </data>
+  <data name="settings.renderer" xml:space="preserve">
+    <value>轉譯器</value>
+  </data>
+  <data name="settings.renderer.hint" xml:space="preserve">
+    <value>圖塊在 UI 執行緒之外以 SkiaSharp 轉譯，並在 GPU（Metal、OpenGL ES 或 Direct3D）或 CPU 上合成。</value>
+  </data>
+  <data name="settings.rotateLeft" xml:space="preserve">
+    <value>⟲ 向左</value>
+  </data>
+  <data name="settings.rotateLeft.name" xml:space="preserve">
+    <value>向左旋轉</value>
+  </data>
+  <data name="settings.rotateRight" xml:space="preserve">
+    <value>向右 ⟳</value>
+  </data>
+  <data name="settings.rotateRight.name" xml:space="preserve">
+    <value>向右旋轉</value>
+  </data>
+  <data name="settings.rotation" xml:space="preserve">
+    <value>旋轉</value>
+  </data>
+  <data name="settings.rotation.hint" xml:space="preserve">
+    <value>在每個頁面本身的旋轉之外再加上的檢視旋轉；不會變更檔案。</value>
+  </data>
+  <data name="settings.rotationValue" xml:space="preserve">
+    <value>{0}°</value>
+  </data>
+  <data name="settings.zoom.hint" xml:space="preserve">
+    <value>也可以使用雙指縮放、點兩下、按住 Ctrl 或 ⌘ 並捲動滾輪或觸控式軌跡板，以及鍵盤上的 + / − 來縮放。</value>
+  </data>
+  <data name="settings.zoomValue" xml:space="preserve">
+    <value>縮放 {0:0}%</value>
+  </data>
+  <data name="sidebar.annotation.replies.one" xml:space="preserve">
+    <value>（{0} 則回覆）</value>
+  </data>
+  <data name="sidebar.annotation.replies.other" xml:space="preserve">
+    <value>（{0} 則回覆）</value>
+  </data>
+  <data name="sidebar.annotation.withAuthor" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="sidebar.annotation.withText" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="sidebar.annotations.empty" xml:space="preserve">
+    <value>沒有註解。</value>
+  </data>
+  <data name="sidebar.annotations.error" xml:space="preserve">
+    <value>無法讀取註解：{0}</value>
+  </data>
+  <data name="sidebar.annotations.unavailable" xml:space="preserve">
+    <value>此檢視沒有註解圖層。</value>
+  </data>
+  <data name="sidebar.attachment.bytes" xml:space="preserve">
+    <value>{0} 位元組</value>
+  </data>
+  <data name="sidebar.attachment.checksumMismatch" xml:space="preserve">
+    <value>總和檢查碼不符</value>
+  </data>
+  <data name="sidebar.attachment.checksumVerified" xml:space="preserve">
+    <value>總和檢查碼已驗證</value>
+  </data>
+  <data name="sidebar.attachment.kilobytes" xml:space="preserve">
+    <value>{0:0.#} KB</value>
+  </data>
+  <data name="sidebar.attachment.noChecksum" xml:space="preserve">
+    <value>沒有總和檢查碼</value>
+  </data>
+  <data name="sidebar.attachment.notEmbedded" xml:space="preserve">
+    <value>未內嵌</value>
+  </data>
+  <data name="sidebar.attachment.onPage" xml:space="preserve">
+    <value>位於第 {0} 頁</value>
+  </data>
+  <data name="sidebar.attachments.count" xml:space="preserve">
+    <value>{0} 個附件</value>
+  </data>
+  <data name="sidebar.attachments.countPartial" xml:space="preserve">
+    <value>{0} 個附件，可能還有更多</value>
+  </data>
+  <data name="sidebar.attachments.empty" xml:space="preserve">
+    <value>沒有附件。</value>
+  </data>
+  <data name="sidebar.attachments.error" xml:space="preserve">
+    <value>無法讀取附件：{0}</value>
+  </data>
+  <data name="sidebar.attachments.open.name" xml:space="preserve">
+    <value>開啟 {0}</value>
+  </data>
+  <data name="sidebar.attachments.partial" xml:space="preserve">
+    <value>文件的某些部分暫時無法讀取。</value>
+  </data>
+  <data name="sidebar.attachments.save.name" xml:space="preserve">
+    <value>儲存 {0}</value>
+  </data>
+  <data name="sidebar.attachments.show.name" xml:space="preserve">
+    <value>在頁面上顯示 {0}</value>
+  </data>
+  <data name="sidebar.layers.empty" xml:space="preserve">
+    <value>沒有圖層。</value>
+  </data>
+  <data name="sidebar.layers.error" xml:space="preserve">
+    <value>無法讀取圖層：{0}</value>
+  </data>
+  <data name="sidebar.layers.hint" xml:space="preserve">
+    <value>切換圖層即可顯示或隱藏。</value>
+  </data>
+  <data name="sidebar.layers.locked" xml:space="preserve">
+    <value>{0}（已鎖定）</value>
+  </data>
+  <data name="sidebar.layers.reset.name" xml:space="preserve">
+    <value>將圖層重設為文件本身的狀態</value>
+  </data>
+  <data name="sidebar.noDocument" xml:space="preserve">
+    <value>沒有文件。</value>
+  </data>
+  <data name="sidebar.outline.collapse" xml:space="preserve">
+    <value>摺疊 {0}</value>
+  </data>
+  <data name="sidebar.outline.empty" xml:space="preserve">
+    <value>沒有書籤。</value>
+  </data>
+  <data name="sidebar.outline.error" xml:space="preserve">
+    <value>無法讀取書籤：{0}</value>
+  </data>
+  <data name="sidebar.outline.expand" xml:space="preserve">
+    <value>展開 {0}</value>
+  </data>
+  <data name="sidebar.outline.page" xml:space="preserve">
+    <value>第 {0} 頁</value>
+  </data>
+  <data name="sidebar.pageHeading" xml:space="preserve">
+    <value>第 {0} 頁</value>
+  </data>
+  <data name="sidebar.reading" xml:space="preserve">
+    <value>正在讀取…</value>
+  </data>
+  <data name="sidebar.search.find" xml:space="preserve">
+    <value>尋找</value>
+  </data>
+  <data name="sidebar.search.markRedaction" xml:space="preserve">
+    <value>將所有結果標記為塗黑</value>
+  </data>
+  <data name="sidebar.search.noMatches" xml:space="preserve">
+    <value>沒有相符項目。</value>
+  </data>
+  <data name="sidebar.search.position" xml:space="preserve">
+    <value>第 {0} 個，共 {1} 個</value>
+  </data>
+  <data name="sidebar.search.positionPartial" xml:space="preserve">
+    <value>第 {0} 個，共 {1}+ 個</value>
+  </data>
+  <data name="sidebar.search.progress" xml:space="preserve">
+    <value>正在搜尋… 第 {0} 頁，共 {1} 頁</value>
+  </data>
+  <data name="sidebar.search.query" xml:space="preserve">
+    <value>在文件中尋找</value>
+  </data>
+  <data name="sidebar.search.unavailable" xml:space="preserve">
+    <value>此檢視不支援搜尋。</value>
+  </data>
+  <data name="sidebar.tab.annotations" xml:space="preserve">
+    <value>註解</value>
+  </data>
+  <data name="sidebar.tab.annotations.name" xml:space="preserve">
+    <value>顯示註解面板</value>
+  </data>
+  <data name="sidebar.tab.attachments" xml:space="preserve">
+    <value>附件</value>
+  </data>
+  <data name="sidebar.tab.attachments.name" xml:space="preserve">
+    <value>顯示附件面板</value>
+  </data>
+  <data name="sidebar.tab.layers" xml:space="preserve">
+    <value>圖層</value>
+  </data>
+  <data name="sidebar.tab.layers.name" xml:space="preserve">
+    <value>顯示圖層面板</value>
+  </data>
+  <data name="sidebar.tab.outline" xml:space="preserve">
+    <value>書籤</value>
+  </data>
+  <data name="sidebar.tab.outline.name" xml:space="preserve">
+    <value>顯示書籤面板</value>
+  </data>
+  <data name="sidebar.tab.search" xml:space="preserve">
+    <value>搜尋</value>
+  </data>
+  <data name="sidebar.tab.search.name" xml:space="preserve">
+    <value>顯示搜尋面板</value>
+  </data>
+  <data name="sidebar.tab.thumbnails" xml:space="preserve">
+    <value>頁面</value>
+  </data>
+  <data name="sidebar.tab.thumbnails.name" xml:space="preserve">
+    <value>顯示頁面面板</value>
+  </data>
+  <data name="sidebar.thumbnails.error" xml:space="preserve">
+    <value>無法讀取頁面：{0}</value>
+  </data>
+  <data name="signatures.chain" xml:space="preserve">
+    <value>憑證鏈</value>
+  </data>
+  <data name="signatures.chain.count" xml:space="preserve">
+    <value>{0} 個憑證</value>
+  </data>
+  <data name="signatures.count" xml:space="preserve">
+    <value>{0} 個已簽署欄位</value>
+  </data>
+  <data name="signatures.covers" xml:space="preserve">
+    <value>涵蓋範圍</value>
+  </data>
+  <data name="signatures.covers.earlier" xml:space="preserve">
+    <value>較早的修訂版本（簽署後檔案已變更）</value>
+  </data>
+  <data name="signatures.covers.whole" xml:space="preserve">
+    <value>整個檔案</value>
+  </data>
+  <data name="signatures.empty" xml:space="preserve">
+    <value>此文件沒有已簽署的簽名欄位。</value>
+  </data>
+  <data name="signatures.error" xml:space="preserve">
+    <value>無法驗證簽名：{0}</value>
+  </data>
+  <data name="signatures.format" xml:space="preserve">
+    <value>格式</value>
+  </data>
+  <data name="signatures.hint" xml:space="preserve">
+    <value>完整性（已簽署的位元組範圍與 CMS 摘要的比對）以及憑證鏈。由於未設定信任錨點，以平台無法識別的根憑證結尾的憑證鏈會顯示為「無法判定」，而非「有效」。</value>
+  </data>
+  <data name="signatures.issuer" xml:space="preserve">
+    <value>簽發者</value>
+  </data>
+  <data name="signatures.needsWholeFile" xml:space="preserve">
+    <value>驗證簽名需要完整的檔案。</value>
+  </data>
+  <data name="signatures.signer" xml:space="preserve">
+    <value>簽署者</value>
+  </data>
+  <data name="signatures.status.Indeterminate" xml:space="preserve">
+    <value>無法判定</value>
+  </data>
+  <data name="signatures.status.Invalid" xml:space="preserve">
+    <value>無效</value>
+  </data>
+  <data name="signatures.status.Valid" xml:space="preserve">
+    <value>有效</value>
+  </data>
+  <data name="signatures.validating" xml:space="preserve">
+    <value>正在驗證…</value>
+  </data>
+  <data name="signing.chooseImage" xml:space="preserve">
+    <value>選擇影像…</value>
+  </data>
+  <data name="signing.chooseImage.title" xml:space="preserve">
+    <value>選擇簽名影像</value>
+  </data>
+  <data name="signing.digital" xml:space="preserve">
+    <value>使用憑證簽署</value>
+  </data>
+  <data name="signing.electronic" xml:space="preserve">
+    <value>新增簽名影像</value>
+  </data>
+  <data name="signing.field" xml:space="preserve">
+    <value>簽名欄位：{0}</value>
+  </data>
+  <data name="signing.imageChosen" xml:space="preserve">
+    <value>已選擇影像</value>
+  </data>
+  <data name="signing.imageFilter" xml:space="preserve">
+    <value>PNG 影像 (*.png)|*.png</value>
+  </data>
+  <data name="signing.location" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="signing.name" xml:space="preserve">
+    <value>姓名</value>
+  </data>
+  <data name="signing.noImage" xml:space="preserve">
+    <value>未選擇影像</value>
+  </data>
+  <data name="signing.pad.name" xml:space="preserve">
+    <value>簽名板</value>
+  </data>
+  <data name="signing.pngImages" xml:space="preserve">
+    <value>PNG 影像</value>
+  </data>
+  <data name="signing.reason" xml:space="preserve">
+    <value>原因</value>
+  </data>
+  <data name="signing.tab.draw" xml:space="preserve">
+    <value>手寫</value>
+  </data>
+  <data name="signing.tab.image" xml:space="preserve">
+    <value>影像</value>
+  </data>
+  <data name="signing.tab.type" xml:space="preserve">
+    <value>輸入</value>
+  </data>
+  <data name="signing.title" xml:space="preserve">
+    <value>新增簽名</value>
+  </data>
+  <data name="signing.typedName.name" xml:space="preserve">
+    <value>輸入的姓名</value>
+  </data>
+  <data name="signing.yourName" xml:space="preserve">
+    <value>您的姓名</value>
+  </data>
+  <data name="thumbnails.firstPages" xml:space="preserve">
+    <value>前 {0} 頁，共 {1} 頁。</value>
+  </data>
+  <data name="thumbnails.pageCount" xml:space="preserve">
+    <value>{0} 頁</value>
+  </data>
+  <data name="toolbar.darkMode" xml:space="preserve">
+    <value>深色模式</value>
+  </data>
+  <data name="toolbar.darkMode.toolTip" xml:space="preserve">
+    <value>智慧深色模式</value>
+  </data>
+  <data name="toolbar.dataExport" xml:space="preserve">
+    <value>Export data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.annotationsFdf" xml:space="preserve">
+    <value>Annotations as FDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.annotationsXfdf" xml:space="preserve">
+    <value>Annotations as XFDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.formFdf" xml:space="preserve">
+    <value>Form data as FDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.formXfdf" xml:space="preserve">
+    <value>Form data as XFDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.toolTip" xml:space="preserve">
+    <value>Export annotations or form data (XFDF or FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataImport" xml:space="preserve">
+    <value>Import data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataImport.toolTip" xml:space="preserve">
+    <value>Import annotations and form data (XFDF or FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.download" xml:space="preserve">
+    <value>下載</value>
+  </data>
+  <data name="toolbar.download.toolTip" xml:space="preserve">
+    <value>下載文件</value>
+  </data>
+  <data name="toolbar.formDesign" xml:space="preserve">
+    <value>Design form</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.formDesign.toolTip" xml:space="preserve">
+    <value>Fill the form, or place, move and edit its fields</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.layout" xml:space="preserve">
+    <value>頁面配置</value>
+  </data>
+  <data name="toolbar.layout.toolTip" xml:space="preserve">
+    <value>頁面配置</value>
+  </data>
+  <data name="toolbar.more" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="toolbar.name" xml:space="preserve">
+    <value>文件工具列</value>
+  </data>
+  <data name="toolbar.nextMatch" xml:space="preserve">
+    <value>下一個相符項目</value>
+  </data>
+  <data name="toolbar.open" xml:space="preserve">
+    <value>開啟</value>
+  </data>
+  <data name="toolbar.open.toolTip" xml:space="preserve">
+    <value>開啟檔案</value>
+  </data>
+  <data name="toolbar.pageCount" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="toolbar.pageNext" xml:space="preserve">
+    <value>下一頁</value>
+  </data>
+  <data name="toolbar.pageNext.toolTip" xml:space="preserve">
+    <value>下一頁</value>
+  </data>
+  <data name="toolbar.pageNumber" xml:space="preserve">
+    <value>頁碼</value>
+  </data>
+  <data name="toolbar.pageNumber.toolTip" xml:space="preserve">
+    <value>依頁碼或頁面標籤前往</value>
+  </data>
+  <data name="toolbar.pagePrevious" xml:space="preserve">
+    <value>上一頁</value>
+  </data>
+  <data name="toolbar.pagePrevious.toolTip" xml:space="preserve">
+    <value>上一頁</value>
+  </data>
+  <data name="toolbar.previousMatch" xml:space="preserve">
+    <value>上一個相符項目</value>
+  </data>
+  <data name="toolbar.redo" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="toolbar.redo.toolTip" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="toolbar.rotate" xml:space="preserve">
+    <value>順時針旋轉</value>
+  </data>
+  <data name="toolbar.rotate.toolTip" xml:space="preserve">
+    <value>順時針旋轉檢視（不會變更檔案）</value>
+  </data>
+  <data name="toolbar.save" xml:space="preserve">
+    <value>另存新檔</value>
+  </data>
+  <data name="toolbar.save.toolTip" xml:space="preserve">
+    <value>儲存文件的複本</value>
+  </data>
+  <data name="toolbar.search" xml:space="preserve">
+    <value>尋找</value>
+  </data>
+  <data name="toolbar.search.nextMatch" xml:space="preserve">
+    <value>下一個相符項目</value>
+  </data>
+  <data name="toolbar.search.previousMatch" xml:space="preserve">
+    <value>上一個相符項目</value>
+  </data>
+  <data name="toolbar.search.toolTip" xml:space="preserve">
+    <value>在文件中尋找</value>
+  </data>
+  <data name="toolbar.toolTipWithShortcut" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="toolbar.undo" xml:space="preserve">
+    <value>復原</value>
+  </data>
+  <data name="toolbar.undo.toolTip" xml:space="preserve">
+    <value>復原</value>
+  </data>
+  <data name="toolbar.zoom" xml:space="preserve">
+    <value>縮放</value>
+  </data>
+  <data name="toolbar.zoom.toolTip" xml:space="preserve">
+    <value>縮放</value>
+  </data>
+  <data name="toolbar.zoomIn" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="toolbar.zoomIn.toolTip" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="toolbar.zoomOut" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="toolbar.zoomOut.toolTip" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="viewer.loading" xml:space="preserve">
+    <value>正在載入…</value>
+  </data>
+  <data name="viewer.name" xml:space="preserve">
+    <value>PDF 檢視器</value>
+  </data>
+  <data name="xfa.dynamic" xml:space="preserve">
+    <value>此文件是動態 XFA 表單。其頁面由 XFA 產生，而本檢視器不執行 XFA，因此顯示的可能只是預留位置頁面；無法在此填寫此表單。</value>
+  </data>
+  <data name="xfa.static" xml:space="preserve">
+    <value>此文件包含 XFA 表單，本檢視器不執行 XFA。頁面及其 AcroForm 欄位會正常顯示且可填寫；值只會儲存到 AcroForm 欄位，不會儲存到 XFA 資料。</value>
+  </data>
+  <data name="zoom.actualSize" xml:space="preserve">
+    <value>實際大小</value>
+  </data>
+  <data name="zoom.fitPage" xml:space="preserve">
+    <value>符合頁面</value>
+  </data>
+  <data name="zoom.fitWidth" xml:space="preserve">
+    <value>符合寬度</value>
+  </data>
+  <data name="zoom.percent" xml:space="preserve">
+    <value>{0:0.#}%</value>
+  </data>
+</root>

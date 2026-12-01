@@ -74,8 +74,11 @@ public sealed class Paragraph : FlowBlock
     /// <summary>True for a paragraph made from a string: its one run is not an inline structure part.</summary>
     private readonly bool _plain;
 
-    /// <summary>True when the content has a <see cref="PageReference"/>: the paragraph is laid out as a copy with the numbers filled in.</summary>
+    /// <summary>True when the content has a <see cref="PageReference"/> or a <see cref="Footnote"/>: the paragraph is laid out as a copy with the numbers filled in.</summary>
     private readonly bool _references;
+
+    /// <summary>True for a copy whose runs cite footnotes (<see cref="TextRun.Cites"/>): each line reserves room for its notes.</summary>
+    private readonly bool _cites;
 
     /// <summary>What a page reference shows before its page is known, and is measured as for table columns.</summary>
     private const string UnknownPageNumber = "0";
@@ -127,6 +130,8 @@ public sealed class Paragraph : FlowBlock
                     continue;
                 }
 
+                _cites |= run.Cites is not null;
+
                 starts.Add(text.Length);
                 pieces.Add(run);
                 styles.Add(run.Style ?? style.TextStyle);
@@ -137,6 +142,14 @@ public sealed class Paragraph : FlowBlock
                 starts.Add(text.Length);
                 pieces.Add(reference);
                 styles.Add(reference.Style ?? style.TextStyle);
+                text.Append(UnknownPageNumber[0]);
+                _references = true;
+            }
+            else if (element is Footnote footnote)
+            {
+                starts.Add(text.Length);
+                pieces.Add(footnote);
+                styles.Add(Footnote.MarkerStyle(footnote.Style ?? style.TextStyle));
                 text.Append(UnknownPageNumber[0]);
                 _references = true;
             }
@@ -170,18 +183,27 @@ public sealed class Paragraph : FlowBlock
     internal Paragraph? Origin { get; private init; }
 
     /// <summary>
-    /// A copy of this paragraph with each <see cref="PageReference"/> replaced by a run of the text <paramref name="pageNumber"/> gives
-    /// for it.
+    /// A copy of this paragraph with each <see cref="PageReference"/> replaced by a run of the page number <paramref name="references"/>
+    /// found for it, and each <see cref="Footnote"/> by a raised run of its number linking to its note.
     /// </summary>
-    internal Paragraph WithPageNumbers(Func<PageReference, string> pageNumber)
+    internal Paragraph WithPageNumbers(FlowReferences references)
     {
         var content = new InlineElement[Content.Count];
         for (int index = 0; index < content.Length; index++)
         {
             InlineElement element = Content[index];
-            content[index] = element is PageReference reference
-                ? new TextRun(pageNumber(reference), reference.Style ?? Style.TextStyle) { StructureType = reference.StructureType, Language = reference.Language }
-                : element;
+            content[index] = element switch
+            {
+                PageReference reference => new TextRun(references.PageNumberText(reference), reference.Style ?? Style.TextStyle) { StructureType = reference.StructureType, Language = reference.Language },
+                Footnote footnote => new TextRun(references.FootnoteNumber(footnote), Footnote.MarkerStyle(footnote.Style ?? Style.TextStyle))
+                {
+                    StructureType = footnote.StructureType,
+                    Language = footnote.Language,
+                    Target = references.NoteOf(footnote),
+                    Cites = footnote,
+                },
+                _ => element,
+            };
         }
 
         return new Paragraph(content, Style) { StructureType = StructureType, Language = Language, Id = Id, Origin = this };
@@ -203,7 +225,7 @@ public sealed class Paragraph : FlowBlock
                     throw new ArgumentException($"A leader of paragraph {index} has text the font {leader.Style.Font.Name} cannot encode.");
             }
 
-            if (_styles[piece] is not { } style || _pieces[piece] is PageReference)
+            if (_styles[piece] is not { } style || _pieces[piece] is PageReference or Footnote)
             {
                 continue;
             }
@@ -238,6 +260,11 @@ public sealed class Paragraph : FlowBlock
     /// </summary>
     internal override void ValidateVertical(int index)
     {
+        if (_pieces.Any(static piece => piece is Footnote))
+        {
+            throw new ArgumentException($"Paragraph {index} is in a vertical section and cites a footnote; footnotes are not supported in vertical writing. Put it in a horizontal section.");
+        }
+
         foreach (TextStyle? style in _styles.Append(Style.TextStyle))
         {
             if (style is not null)
@@ -312,7 +339,7 @@ public sealed class Paragraph : FlowBlock
     {
         if (_references && context.References is { } references)
         {
-            WithPageNumbers(references.PageNumberText).LayOut(context);
+            WithPageNumbers(references).LayOut(context);
             return;
         }
 
@@ -441,6 +468,13 @@ public sealed class Paragraph : FlowBlock
                 baseline = context.CursorY - above;
             }
 
+            List<Footnote>? notes = _cites ? FootnotesIn(start, end) : null;
+            if (notes is not null && !context.ReserveFootnotes(notes, lineAdvance))
+            {
+                // The notes do not fit below the line: the line moves to the next page with them.
+                continue;
+            }
+
             // §14.9.4: a word broken at an automatic point reads back whole: its first part carries the word, the rest nothing.
             bool automatic = hyphen && breaks[chosen].Hyphen && end == breaks[chosen].Position;
             Replacement[]? replacements = Replacements(start, end, automatic, continuationEnd);
@@ -466,6 +500,11 @@ public sealed class Paragraph : FlowBlock
                 DrawLine(context, CollectionsMarshal.AsSpan(runs), context.Left + indent, available, baseline, isLast, hyphen ? end : -1, logical, replacements);
             }
 
+            if (notes is not null)
+            {
+                context.CiteFootnotes(notes, context.Left + indent);
+            }
+
             context.Advance(lineAdvance);
             hyphenated = hyphen ? hyphenated + 1 : 0;
             continuationEnd = automatic ? WordAround(end).End : -1;
@@ -482,6 +521,21 @@ public sealed class Paragraph : FlowBlock
 
         context.EndBlock();
         context.AddSpace(style.SpaceAfter);
+    }
+
+    /// <summary>The footnotes the runs from <paramref name="start"/> to <paramref name="end"/> cite, in order; null when none.</summary>
+    private List<Footnote>? FootnotesIn(int start, int end)
+    {
+        List<Footnote>? notes = null;
+        for (int piece = PieceAt(start); piece < _pieces.Length && _starts[piece] < end; piece++)
+        {
+            if (_pieces[piece] is TextRun { Cites: { } footnote } && _starts[piece] >= start)
+            {
+                (notes ??= []).Add(footnote);
+            }
+        }
+
+        return notes;
     }
 
     /// <summary>
@@ -561,6 +615,14 @@ public sealed class Paragraph : FlowBlock
         {
             if (_styles[run.Piece] is { } style)
             {
+                if (style.Rise != 0)
+                {
+                    // A raised run (a footnote marker) needs its glyphs' room, not a line of its own: it does not open the line up.
+                    above = Math.Max(above, style.Ascent + style.Rise);
+                    below = Math.Max(below, -style.Descent - style.Rise);
+                    continue;
+                }
+
                 double advance = Style.LineHeight * style.FontSize;
                 double leading = (advance - (style.Ascent - style.Descent)) / 2;
                 above = Math.Max(above, leading + style.Ascent);
@@ -712,6 +774,12 @@ public sealed class Paragraph : FlowBlock
                 context.BeginPart(new FlowPart(PartType(context, element), element, element.Language));
             }
 
+            if (runStyle.Rise != 0)
+            {
+                // §9.3.7: a footnote marker is raised with Ts for its run only.
+                canvas.SetTextRise(runStyle.Rise);
+            }
+
             if (logical is null && replacements is not null)
             {
                 ShowReplaced(context, run, runStyle, runEnd == hyphenAt, extra, replacements);
@@ -719,6 +787,11 @@ public sealed class Paragraph : FlowBlock
             else
             {
                 ShowRun(context, run.Start, runEnd, runEnd == hyphenAt, runStyle, run.RightToLeft, extra);
+            }
+
+            if (runStyle.Rise != 0)
+            {
+                canvas.SetTextRise(0);
             }
 
             if (!_plain)
@@ -1326,7 +1399,7 @@ public sealed class Paragraph : FlowBlock
             }
 
             InlineElement element = _pieces[piece];
-            PdfRectangle bounds = context.ToPage(new PdfRectangle(x, baseline + style.Descent, x + width, baseline + style.Ascent));
+            PdfRectangle bounds = context.ToPage(new PdfRectangle(x, baseline + style.Rise + style.Descent, x + width, baseline + style.Rise + style.Ascent));
             if (element is TextRun { Link: { } link })
             {
                 PdfLinkAnnotation annotation = context.Page.AddLinkAnnotation(bounds, link);

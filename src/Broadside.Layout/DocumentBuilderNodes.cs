@@ -32,6 +32,9 @@ internal sealed class BuildContext(PdfDocument document, bool appending)
 
     public bool Tagging { get; set; } = true;
 
+    /// <summary>How footnotes are numbered and separated (<see cref="DocumentBuilder.WithFootnotes"/>).</summary>
+    public FootnoteStyle Footnotes { get; set; } = FootnoteStyle.Default;
+
     /// <summary>The deepest heading level the outline lists; 0 for no outline.</summary>
     public int OutlineDepth { get; set; } = 3;
 
@@ -197,6 +200,9 @@ internal sealed class SpanNode
 
     /// <summary>The span's structure type instead of <c>Span</c> (<c>Em</c>, <c>Strong</c>, <c>Code</c>), or null; a link stays <c>Link</c>.</summary>
     public string? StructureType { get; init; }
+
+    /// <summary>The note of a footnote span (whose text is empty: the marker is its number), or null.</summary>
+    public ContainerNode? Note { get; init; }
 }
 
 /// <summary>A list and its items.</summary>
@@ -418,6 +424,44 @@ internal sealed class DrawingNode : BlockNode
 
     /// <summary>The height asked for an SVG drawing, or null for the SVG's own (or its width over the SVG's aspect ratio).</summary>
     public Length? SvgHeight { get; init; }
+}
+
+/// <summary>A float: content at one side that the following text flows beside.</summary>
+internal sealed class FloatNode(FloatSide side, Length width) : BlockNode
+{
+    public FloatSide Side { get; } = side;
+
+    public Length Width { get; } = width;
+
+    public ContainerNode Content { get; } = new();
+
+    public Length? Gap { get; set; }
+}
+
+/// <summary>A grid: its columns, cells at rows and columns, and gaps.</summary>
+internal sealed class GridNode : BlockNode
+{
+    public ColumnWidth[] Columns { get; set; } = [];
+
+    public List<GridCellNode> Cells { get; } = [];
+
+    public Length RowGap { get; set; }
+
+    public Length ColumnGap { get; set; }
+}
+
+/// <summary>One cell of a grid: its place, spans and content.</summary>
+internal sealed class GridCellNode(int row, int column, int rowSpan, int columnSpan)
+{
+    public int Row { get; } = row;
+
+    public int Column { get; } = column;
+
+    public int RowSpan { get; } = rowSpan;
+
+    public int ColumnSpan { get; } = columnSpan;
+
+    public ContainerNode Content { get; } = new();
 }
 
 /// <summary>Columns side by side, each its own scope of content.</summary>

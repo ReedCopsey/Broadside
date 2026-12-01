@@ -32,6 +32,16 @@ public sealed partial class Table
     private TableHeaderScope ScopeOf(Placement placement) =>
         placement.Cell.Scope == TableHeaderScope.None && placement.Row < HeaderRows ? TableHeaderScope.Column : placement.Cell.Scope;
 
+    /// <summary>
+    /// The structure type of every cell when this table lays out a <see cref="GridBlock"/>: no <c>Table</c>, <c>THead</c>, <c>TBody</c> or
+    /// <c>TR</c> element is written, and each cell is a grouping element of this type; null for a table.
+    /// </summary>
+    internal string? GridCellType { get; init; }
+
+    /// <summary>The structure type of a placed cell: <c>TH</c> or <c>TD</c>, or the grid's cell type.</summary>
+    private string CellType(Placement placement) =>
+        GridCellType ?? (ScopeOf(placement) == TableHeaderScope.None ? "TD" : "TH");
+
     internal override void Validate(int index)
     {
         _depth++;
@@ -97,6 +107,14 @@ public sealed partial class Table
         }
 
         context.PlaceMarkersAtTop();
+        if (GridCellType is not null)
+        {
+            // A grid (GridBlock): no table structure, each cell a grouping element of its own.
+            LayOutBody(context, grid, state);
+            context.AddSpace(SpaceAfter);
+            return;
+        }
+
         context.BeginBlock(this);
         if (headerEnd > 0)
         {
@@ -133,6 +151,7 @@ public sealed partial class Table
         double right = Math.Max(left, x + width - padding.Right);
         using var region = new FlowContext(context, left, right, top - padding.Top, heights, drawPage, horizontal: true);
         region.LayOutBlocks(cell.Blocks);
+        region.ClearFloats();
 
         return new CellResult(region.PageCount, region.Top - region.CursorY, region.OverflowedFirstPage);
     }
@@ -252,7 +271,7 @@ public sealed partial class Table
         int next = 0;
         for (int row = first; row < end; row++)
         {
-            if (tagged)
+            if (tagged && GridCellType is null)
             {
                 context.BeginPart(new FlowPart("TR", _rows[row], null));
             }
@@ -263,7 +282,7 @@ public sealed partial class Table
                 TableCell cell = box.Placement.Cell;
                 if (tagged)
                 {
-                    context.BeginPart(new FlowPart(ScopeOf(box.Placement) == TableHeaderScope.None ? "TD" : "TH", cell, null));
+                    context.BeginPart(new FlowPart(CellType(box.Placement), cell, null));
                 }
 
                 LayOutCell(context, cell, PaddingOf(cell), box.X, box.Width, box.Top, [Unbounded], 0);
@@ -273,7 +292,7 @@ public sealed partial class Table
                 }
             }
 
-            if (tagged)
+            if (tagged && GridCellType is null)
             {
                 context.EndPart();
             }
@@ -326,17 +345,24 @@ public sealed partial class Table
             }
 
             Paint(context, boxes, borders: false, tagged: true);
-            context.BeginPart(new FlowPart("TR", _rows[row], null));
+            if (GridCellType is null)
+            {
+                context.BeginPart(new FlowPart("TR", _rows[row], null));
+            }
+
             for (int index = 0; index < boxes.Count; index++)
             {
                 Box box = boxes[index];
                 TableCell cell = box.Placement.Cell;
-                context.BeginPart(new FlowPart(ScopeOf(box.Placement) == TableHeaderScope.None ? "TD" : "TH", cell, null));
+                context.BeginPart(new FlowPart(CellType(box.Placement), cell, null));
                 LayOutCell(context, cell, PaddingOf(cell), box.X, box.Width, top, heights[index], fragment);
                 context.EndPart();
             }
 
-            context.EndPart();
+            if (GridCellType is null)
+            {
+                context.EndPart();
+            }
             Paint(context, boxes, borders: true, tagged: true);
             context.Advance(height);
         }

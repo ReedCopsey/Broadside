@@ -26,6 +26,7 @@ StampPages();
 BatesNumber();
 FillAForm();
 ExchangeFormData();
+AddFormScripts();
 Annotate();
 Redact();
 ExchangeAnnotations();
@@ -321,6 +322,35 @@ static void ExchangeFormData()
 
     using PdfDocument imported = PdfDocument.Open("application-imported.pdf");
     Sample.Expect(((PdfTextField)imported.AcroForm!.FindField("name")!).Value == "Ada Lovelace", "the imported value");
+}
+
+static void AddFormScripts()
+{
+    #region form-scripts
+    using PdfDocument document = PdfDocument.Create();
+    PdfPage page = document.Pages[0];
+    PdfAcroForm form = document.CreateAcroForm();
+    PdfTextField price = form.AddTextField("price", page, new PdfRectangle(72, 700, 222, 720));
+    PdfTextField tax = form.AddTextField("tax", page, new PdfRectangle(72, 670, 222, 690));
+    PdfTextField total = form.AddTextField("total", page, new PdfRectangle(72, 640, 222, 660));
+
+    (string keystroke, string format) = PdfFieldScripts.Number(2, currency: "$"); // shows 1234.5 as $1,234.50
+    foreach (PdfTextField field in (PdfTextField[])[price, tax, total])
+    {
+        field.SetAction(PdfFieldTrigger.Keystroke, document.CreateJavaScriptAction(keystroke));
+        field.SetAction(PdfFieldTrigger.Format, document.CreateJavaScriptAction(format));
+    }
+
+    price.SetAction(PdfFieldTrigger.Validate, document.CreateJavaScriptAction(PdfFieldScripts.RangeValidate(0, 10_000)));
+    total.SetAction(PdfFieldTrigger.Calculate, document.CreateJavaScriptAction(PdfFieldScripts.Sum("price", "tax")));
+    form.SetCalculationOrder([total]); // CO: the order viewers recalculate in
+    document.SetDocumentScript("init", "var currency = \"USD\";"); // the name dictionary's JavaScript tree
+    document.Save("invoice-scripted.pdf");
+    #endregion
+
+    using PdfDocument scripted = PdfDocument.Open("invoice-scripted.pdf");
+    Sample.Expect(scripted.AcroForm!.FindField("total")!.AdditionalActions?.Calculate is PdfJavaScriptAction, "the total's calculate script");
+    Sample.Expect(scripted.AcroForm!.CalculationOrder.Count == 1, "the calculation order");
 }
 
 static void Annotate()

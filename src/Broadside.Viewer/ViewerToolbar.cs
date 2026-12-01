@@ -32,6 +32,13 @@ public sealed class ViewerToolbar : IDisposable
     // The choices of the data export (#663), in the order of (content, format) pairs ExportData reads them.
     private static readonly string[] DataExportKeys = ["toolbar.dataExport.annotationsXfdf", "toolbar.dataExport.annotationsFdf", "toolbar.dataExport.formXfdf", "toolbar.dataExport.formFdf"];
 
+    // The form design choices (#678), in the order SelectDesign reads them.
+    private static readonly string[] DesignKeys =
+    [
+        "design.off", "design.select", "design.kind.text", "design.kind.multilineText", "design.kind.checkBox", "design.kind.radioGroup",
+        "design.kind.comboBox", "design.kind.listBox", "design.kind.pushButton", "design.kind.signature",
+    ];
+
     private readonly List<ViewerCommand> _items = [];
     private readonly Lock _gate = new();
     private readonly SynchronizationContext? _context;
@@ -40,6 +47,7 @@ public sealed class ViewerToolbar : IDisposable
     private DocumentSession? _session;
     private DocumentSearch? _search;
     private EditHistory? _history;
+    private FormDesigner? _designer;
     private PageLabelTable? _labels;
     private bool _hiddenByDocument;
     private bool _visible = true;
@@ -286,6 +294,14 @@ public sealed class ViewerToolbar : IDisposable
             ToolTipKey = "toolbar.dataExport.toolTip",
             ChoiceSource = DataExportChoices,
         },
+        ViewerCommandIds.FormDesign => new ViewerChoiceCommand(
+            id, Text("toolbar.formDesign"), DesignChoices(Viewer), SelectedDesign, SelectDesign, () => Viewer.FormDesigner is not null && Viewer.Session is not null, text: null)
+        {
+            ToolTip = Text("toolbar.formDesign.toolTip"),
+            LabelKey = "toolbar.formDesign",
+            ToolTipKey = "toolbar.formDesign.toolTip",
+            ChoiceSource = DesignChoices,
+        },
         _ => throw new ArgumentException($"\"{id}\" is not a built-in toolbar command.", nameof(id)),
     };
 
@@ -349,6 +365,7 @@ public sealed class ViewerToolbar : IDisposable
         _search?.Changed -= OnSearchChanged;
         _search = null;
         _history?.Changed -= OnHistoryChanged;
+        _designer?.Changed -= OnHistoryChanged;
         _history = null;
         foreach (ViewerCommand command in _items)
         {
@@ -445,6 +462,15 @@ public sealed class ViewerToolbar : IDisposable
             _history?.Changed -= OnHistoryChanged;
             _history = history;
             _history?.Changed += OnHistoryChanged;
+        }
+
+        // The form designer the design command follows (#678).
+        FormDesigner? designer = Viewer.FormDesigner;
+        if (!ReferenceEquals(designer, _designer))
+        {
+            _designer?.Changed -= OnHistoryChanged;
+            _designer = designer;
+            _designer?.Changed += OnHistoryChanged;
         }
 
         Refresh();
@@ -581,6 +607,38 @@ public sealed class ViewerToolbar : IDisposable
     }
 
     private static string[] LayoutChoices(IDocumentViewer viewer) => Array.ConvertAll(LayoutKeys, key => viewer.GetText(key));
+
+    // The form design choices (#678): fill the form, select fields, then one per FormFieldKind in its order.
+    private static string[] DesignChoices(IDocumentViewer viewer) => Array.ConvertAll(DesignKeys, key => viewer.GetText(key));
+
+    private int SelectedDesign() => Viewer.FormDesigner switch
+    {
+        { IsDesigning: true, Placing: { } kind } => 2 + (int)kind,
+        { IsDesigning: true } => 1,
+        _ => 0,
+    };
+
+    private void SelectDesign(int choice)
+    {
+        if (Viewer.FormDesigner is not { } designer)
+        {
+            return;
+        }
+
+        if (choice <= 0)
+        {
+            designer.IsDesigning = false;
+        }
+        else if (choice == 1)
+        {
+            designer.IsDesigning = true;
+            designer.Placing = null;
+        }
+        else
+        {
+            designer.Placing = (FormFieldKind)(choice - 2);
+        }
+    }
 
     private static string[] DataExportChoices(IDocumentViewer viewer) => Array.ConvertAll(DataExportKeys, key => viewer.GetText(key));
 

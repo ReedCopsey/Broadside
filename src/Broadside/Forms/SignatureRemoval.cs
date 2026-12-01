@@ -137,7 +137,7 @@ internal static class SignatureRemoval
     }
 
     /// <summary>Gives every widget of <paramref name="field"/> the empty appearance a field <see cref="PdfAcroForm.AddSignatureField"/> creates has.</summary>
-    private static void ResetAppearances(PdfSignatureField field)
+    internal static void ResetAppearances(PdfSignatureField field)
     {
         PdfDocument document = field.Document;
         foreach (PdfWidgetAnnotation widget in field.Widgets)
@@ -169,7 +169,7 @@ internal static class SignatureRemoval
         return true;
     }
 
-    private static void RemoveFrom(PdfDocument document, CosDictionary owner, CosName key, CosDictionary field)
+    internal static void RemoveFrom(PdfDocument document, CosDictionary owner, CosName key, CosDictionary field)
     {
         if (!owner.TryGetValue(key, out CosObject? value) || document.Resolve(value) is not CosArray array)
         {

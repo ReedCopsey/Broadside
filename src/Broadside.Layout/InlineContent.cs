@@ -102,6 +102,9 @@ public sealed class TextRun : InlineElement
     /// <summary>The block a run made by the layout links to (a table of contents entry to its heading), or null.</summary>
     internal FlowBlock? Target { get; init; }
 
+    /// <summary>The footnote a run made by the layout is the marker of, or null: the line it lands on reserves room for the note.</summary>
+    internal Footnote? Cites { get; init; }
+
     /// <summary>Gets whether the run links somewhere: a URI, a destination or a block.</summary>
     internal bool IsLink => Link is not null || Destination is not null || Target is not null;
 

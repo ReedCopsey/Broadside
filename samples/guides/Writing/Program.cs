@@ -11,6 +11,7 @@ Sample.Start("Writing");
 DrawPaths();
 DrawText();
 EmbedAFont();
+EmbedColorFonts();
 EmbedMissingFonts();
 DrawImages();
 MakeAScanSearchable();
@@ -18,6 +19,7 @@ ScanToPdf();
 DrawTransparency();
 ImportSvg();
 FlowAReport();
+BuildAPortfolio();
 Sample.Finish();
 
 static void DrawPaths()
@@ -99,6 +101,29 @@ static void EmbedAFont()
     Sample.Expect(saved < whole / 4, "the font is subset");
     using PdfDocument reopened = PdfDocument.Open("fonts.pdf");
     Sample.Expect(reopened.Pages[0].ExtractText().Text.Contains("Ωμέγα", StringComparison.Ordinal), "the embedded text reads back");
+}
+
+static void EmbedColorFonts()
+{
+    #region color-fonts
+    using PdfDocument document = PdfDocument.Create();
+    byte[] program = File.ReadAllBytes("NotoColorEmoji.ttf"); // COLR/CPAL, sbix or CBDT/CBLC color glyphs
+    PdfCanvasFont emoji = document.EmbedFont(program); // ColorGlyphs.Auto: glyphs with color data go to Type 3 fonts
+    using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
+    {
+        canvas.BeginText();
+        canvas.SetFont(emoji, 32);
+        canvas.MoveText(72, 700);
+        canvas.ShowText(emoji.Shape("😀 👨‍👩‍👧", TextShaping.Default)); // shaping joins the ZWJ sequence into one glyph
+        canvas.EndText();
+    }
+
+    document.Save("emoji.pdf");
+    #endregion
+
+    Sample.Expect(emoji.HasColorGlyphs, "the font draws its color glyphs");
+    using PdfDocument reopened = PdfDocument.Open("emoji.pdf");
+    Sample.Expect(reopened.Pages[0].ExtractText().Text == "😀 👨‍👩‍👧", "the emoji read back as their code points");
 }
 
 static void EmbedMissingFonts()
@@ -331,4 +356,37 @@ static void FlowAReport()
     using PdfDocument saved = PdfDocument.Open("report.pdf");
     Sample.Expect(saved.StructureTree is not null, "the report is tagged");
     Sample.Expect(saved.Pages[0].ExtractText().Text.Contains("Calibrate the sensors", StringComparison.Ordinal), "the list reads back");
+}
+
+static void BuildAPortfolio()
+{
+    #region portfolio
+    using PdfDocument document = PdfDocument.Create();
+    using (PdfCanvas canvas = document.Pages[0].CreateCanvas()) // the cover page, for readers without portfolio support
+    {
+        canvas.BeginText();
+        canvas.SetFont(document.GetStandard14Font(Standard14Font.Helvetica), 14);
+        canvas.MoveText(72, 720);
+        canvas.ShowText("Claim 1042: open the attachments to see the files.");
+        canvas.EndText();
+    }
+
+    PdfCollection portfolio = document.CreateCollection(PdfCollectionView.Details);
+    portfolio.AddField("from", "From", PdfCollectionFieldType.Text);
+    portfolio.AddField("received", "Received", PdfCollectionFieldType.Date);
+    portfolio.AddField("size", "Size", PdfCollectionFieldType.Size);
+    portfolio.SetSort(["received"], ascending: false);
+
+    PdfEmbeddedFileEntry photo = document.AddEmbeddedFile("roof.png", File.ReadAllBytes("logo.png"));
+    photo.SetCollectionValue("from", "Adjuster");
+    photo.SetCollectionValue("received", new DateTimeOffset(2024, 3, 1, 9, 30, 0, TimeSpan.Zero));
+
+    PdfCollectionFolder root = portfolio.CreateRootFolder("Claim 1042"); // folders make the file PDF 2.0
+    root.AddFolder("Photos").Add(photo);                                 // the key becomes "<1>roof.png"
+    document.Save("portfolio.pdf");
+    #endregion
+
+    using PdfDocument saved = PdfDocument.Open("portfolio.pdf");
+    Sample.Expect(saved.Collection?.RootFolder?.Children.Single().Name == "Photos", "the folder reads back");
+    Sample.Expect(saved.EmbeddedFiles.Single().FolderId == 1, "the photo is in the Photos folder");
 }

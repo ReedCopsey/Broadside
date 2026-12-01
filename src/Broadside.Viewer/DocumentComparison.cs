@@ -299,13 +299,13 @@ public sealed class DocumentComparison : IDisposable
 
     private static string Shorten(string? text)
     {
-        const int Max = 60;
+        const int maxLength = 60;
         if (text is null)
         {
             return string.Empty;
         }
 
-        return text.Length <= Max ? text : string.Concat(text.AsSpan(0, Max - 1), "…");
+        return text.Length <= maxLength ? text : string.Concat(text.AsSpan(0, maxLength - 1), "…");
     }
 
     private int CopyQuads(DocumentSide side, int pageIndex, CompareChangeKind? kind, Span<Quad> destination)

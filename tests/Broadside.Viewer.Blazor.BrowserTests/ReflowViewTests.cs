@@ -17,10 +17,10 @@ public sealed class ReflowViewTests(BrowserHost host)
         ILocator reflow = page.Locator(".bs-reflow");
 
         Assert.Equal("Reading mode", await reflow.GetAttributeAsync("aria-label"));
-        Assert.Equal("Headings and Lists", await reflow.Locator("h1").InnerTextAsync());
-        Assert.Equal(["1 Bulleted items", "2 Numbered items"], await reflow.Locator("h2").AllInnerTextsAsync());
-        Assert.Equal(["1.1 Three levels", "2.1 Closing"], await reflow.Locator("h3").AllInnerTextsAsync());
-        Assert.Equal(["i. a roman item at the third level", "ii. and a second roman item"], await reflow.Locator("li[aria-level='3']").AllInnerTextsAsync());
+        Assert.Equal("Headings and Lists", await reflow.Locator("h1").TextContentAsync());
+        Assert.Equal(["1 Bulleted items", "2 Numbered items"], await reflow.Locator("h2").AllTextContentsAsync());
+        Assert.Equal(["1.1 Three levels", "2.1 Closing"], await reflow.Locator("h3").AllTextContentsAsync());
+        Assert.Equal(["i. a roman item at the third level", "ii. and a second roman item"], await reflow.Locator("li[aria-level='3']").AllTextContentsAsync());
         Assert.True(await reflow.Locator("ul > li").CountAsync() >= 18);
 
         // The screen reader sees the same structure.
@@ -30,6 +30,12 @@ public sealed class ReflowViewTests(BrowserHost host)
 
         // The pages are hidden while the reading mode shows.
         Assert.Equal("none", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('.bs-viewer > canvas')).display"));
+
+        // The sample's toolbar switches back to the pages.
+        await page.Locator("[data-panel-button=view]").ClickAsync();
+        await page.Locator("[data-sheet=view] [data-command='view.readingMode']").ClickAsync();
+        await page.WaitForFunctionAsync("() => !document.querySelector('.bs-reflow')", null, new PageWaitForFunctionOptions { Timeout = 120_000 });
+        Assert.Equal("block", await page.EvaluateAsync<string>("() => getComputedStyle(document.querySelector('.bs-viewer > canvas')).display"));
     }
 
     [Fact]
@@ -38,11 +44,11 @@ public sealed class ReflowViewTests(BrowserHost host)
         IPage page = await OpenAsync("layout-tagged.pdf");
         ILocator reflow = page.Locator(".bs-reflow");
 
-        Assert.Equal("Results", await reflow.Locator("h1").InnerTextAsync());
+        Assert.Equal("Results", await reflow.Locator("h1").TextContentAsync());
         Assert.Equal("en-US", await reflow.Locator("h1").GetAttributeAsync("lang"));
         Assert.Equal("https://example.com/report", await reflow.Locator("p a").GetAttributeAsync("href"));
-        Assert.Equal("1 Fetched in 2026.", await reflow.Locator("aside[role=note]").InnerTextAsync());
-        Assert.Equal(["Alpha", "1", "2"], await reflow.Locator("table tr").Nth(2).Locator("td").AllInnerTextsAsync());
+        Assert.Equal("1 Fetched in 2026.", await reflow.Locator("aside[role=note]").TextContentAsync());
+        Assert.Equal(["Alpha", "1", "2"], await reflow.Locator("table tr").Nth(2).Locator("td").AllTextContentsAsync());
 
         // The figure is drawn at the view's width and named by its Alt.
         ILocator figure = reflow.Locator("figure img[alt='A grey square']");

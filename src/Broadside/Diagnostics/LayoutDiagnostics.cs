@@ -100,6 +100,11 @@ public static class LayoutDiagnostics
     public static DiagnosticCode MarkdownImageNotFound { get; } = new(nameof(MarkdownImageNotFound), DiagnosticArea.Layout, DiagnosticSeverity.Warning, "ISO 32000-2 §14.9.3",
         "An image in Markdown converted to the document could not be resolved to a PNG or JPEG. Its alternate text is written in italics instead.");
 
+    /// <summary>Gets the <c>VerticalBlockRotated</c> code: a table, grid, columns, image or drawing in a vertical section of a flow was laid out
+    /// horizontally and rotated as a block, a quarter turn clockwise with the section's columns (issue #688).</summary>
+    /// <remarks>ISO 32000-2 §14.8.5.4.2 (<c>WritingMode</c>)</remarks>
+    public static DiagnosticCode VerticalBlockRotated { get; } = new(nameof(VerticalBlockRotated), DiagnosticArea.Layout, DiagnosticSeverity.Information, "ISO 32000-2 §14.8.5.4.2",
+        "A block in a vertical section was laid out horizontally and rotated as a block. Tables, grids, columns, images and drawings are not set vertically.");
     /// <summary>Gets the <c>FloatMovedToNextPage</c> code: a float (<c>FloatBlock</c>) did not fit below the cursor, so it moved to the
     /// top of the next page and the content after it fills the rest of the page.</summary>
     /// <remarks>ISO 32000-2 §7.7.3.3</remarks>
@@ -133,5 +138,6 @@ public static class LayoutDiagnostics
         MarkdownImageNotFound,
         FloatMovedToNextPage,
         FootnoteSplit,
+        VerticalBlockRotated,
     ];
 }

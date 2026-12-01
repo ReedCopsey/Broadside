@@ -37,6 +37,8 @@ internal sealed class FlowStructure : IStructureSink
     private static readonly CosName ListNumberingKey = new("ListNumbering");
     private static readonly CosName LayoutOwner = new("Layout");
     private static readonly CosName BBoxKey = new("BBox");
+    private static readonly CosName WritingModeKey = new("WritingMode");
+    private static readonly CosName TopToBottomRightToLeft = new("TbRl");
     private static readonly CosName RowSpanKey = new("RowSpan");
     private static readonly CosName ColSpanKey = new("ColSpan");
     private static readonly CosName ScopeKey = new("Scope");
@@ -73,6 +75,12 @@ internal sealed class FlowStructure : IStructureSink
         _stack.Add(new Node("Document", null, null, NodeKind.Container, null) { Element = document });
     }
 
+    /// <summary>
+    /// Gets or sets whether the current section is written in vertical columns: its <c>Sect</c> element and the elements of its blocks get
+    /// the layout attribute <c>WritingMode</c> <c>TbRl</c> (ISO 32000-2 §14.8.5.4.2, Table 378), so the reading order follows the columns.
+    /// </summary>
+    public bool Vertical { get; set; }
+
     /// <summary>Gets the <c>Document</c> element, or <see langword="null"/> when nothing was tagged.</summary>
     public PdfStructureElement? Document => _stack[0].Element;
 
@@ -91,6 +99,7 @@ internal sealed class FlowStructure : IStructureSink
         }
 
         _stack.Add(new Node("Sect", template, null, NodeKind.Container, _stack[0]));
+        Vertical = template.IsVertical;
     }
 
     public void BeginBlock(FlowBlock block, PdfPage page, PdfCanvas canvas)
@@ -126,7 +135,7 @@ internal sealed class FlowStructure : IStructureSink
         if (_stack[^1] is { Element: { } element } node && ReferenceEquals(node.Owner, block))
         {
             // §14.8.5.4.3, Table 379: the figure's area on its page, in default user space.
-            element.AddAttributes(LayoutOwner).SetValue(BBoxKey, new CosArray
+            LayoutAttributes(element).SetValue(BBoxKey, new CosArray
             {
                 new CosReal(Math.Round(box.Left, 4)), new CosReal(Math.Round(box.Bottom, 4)), new CosReal(Math.Round(box.Right, 4)), new CosReal(Math.Round(box.Top, 4)),
             });
@@ -387,6 +396,12 @@ internal sealed class FlowStructure : IStructureSink
             element.Language = language;
         }
 
+        if (Vertical && (node.Owner is PageTemplate || (node.Owner is FlowBlock && (parent is null || ReferenceEquals(parent, _stack[0]) || parent.Owner is PageTemplate))))
+        {
+            // §14.8.5.4.2, Table 378: inline progression top to bottom, block progression right to left.
+            LayoutAttributes(element).SetValue(WritingModeKey, TopToBottomRightToLeft);
+        }
+
         switch (node.Owner)
         {
             case ImageBlock image:
@@ -425,6 +440,9 @@ internal sealed class FlowStructure : IStructureSink
         return element;
     }
 
+    /// <summary>The element's attribute object owned by <c>Layout</c>, added when it has none.</summary>
+    private static PdfAttributeObject LayoutAttributes(PdfStructureElement element) =>
+        element.Attributes.FirstOrDefault(static attributes => LayoutOwner.Equals(attributes.Owner)) ?? element.AddAttributes(LayoutOwner);
     /// <summary>
     /// Gives a footnote's <c>FENote</c> its <c>ID</c> (the note's anchor id unless an element has it; PDF/UA-1 requires one on <c>Note</c>)
     /// and, in the PDF 2.0 namespace, a <c>NoteType</c> of <c>Footnote</c>, then ties it to its marker.

@@ -18,6 +18,7 @@ public sealed class TextStyle
     private TextShaping? _effective;
     private TextShaping? _leftToRight;
     private TextShaping? _rightToLeft;
+    private TextShaping? _vertical;
 
     /// <summary>Creates a style in <paramref name="font"/> at <paramref name="fontSize"/> points, in the default colour.</summary>
     /// <param name="font">The font; it shall belong to the document the flow renders into.</param>
@@ -81,6 +82,17 @@ public sealed class TextStyle
         true => _rightToLeft ??= EffectiveShaping.WithRightToLeft(true),
         false => _leftToRight ??= EffectiveShaping.WithRightToLeft(false),
     };
+
+    /// <summary>
+    /// The shaping of upright text in a vertical column: <see cref="Shaping"/> with the OpenType <c>vert</c> and <c>vrt2</c> features
+    /// on (vertical forms of punctuation and brackets) unless it sets them, and <c>kern</c> off (horizontal kerning does not apply).
+    /// </summary>
+    internal TextShaping VerticalShaping => _vertical ??= Shaping.Features.ContainsKey("vert")
+        ? Shaping.WithFeature("kern", false)
+        : Shaping.WithFeature("vert", true).WithFeature("vrt2", true).WithFeature("kern", false);
+
+    /// <summary>The vertical variant of the font (<see cref="PdfCanvasFont.GetVerticalFont"/>); a paragraph in a vertical section is validated to have one.</summary>
+    internal PdfCanvasFont VerticalFont => Font.GetVerticalFont() ?? throw new InvalidOperationException($"The font {Font.Name} has no vertical variant.");
 
     /// <summary>Returns a copy in another font (such as the bold of the same family).</summary>
     /// <param name="font">The font.</param>

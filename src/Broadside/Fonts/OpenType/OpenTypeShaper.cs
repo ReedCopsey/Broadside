@@ -93,6 +93,12 @@ internal static class OpenTypeShaper
     /// </summary>
     internal static void Position(PdfCanvasFont font, ReadOnlySpan<char> text, ShapePlan plan, GlyphBuffer buffer, bool rightToLeft)
     {
+        if (font.WritingMode == WritingMode.Vertical)
+        {
+            // GPOS and kern adjust horizontal advances; vertical positioning (vkrn, vpal) is not applied: glyphs advance by W2.
+            return;
+        }
+
         OpenTypeLayout? layout = font.OpenTypeLayout;
         if (layout?.Gpos is { } gpos && plan.Positioning.Length > 0)
         {
@@ -139,6 +145,12 @@ internal static class OpenTypeShaper
     /// <summary>Fills <paramref name="buffer"/> with the glyphs of <paramref name="text"/> and applies the plan's substitutions; the glyphs stay in logical order.</summary>
     internal static ShapePlan Run(PdfCanvasFont font, ReadOnlySpan<char> text, TextShaping shaping, GlyphBuffer buffer, out bool rightToLeft)
     {
+        if (font.WritingMode == WritingMode.Vertical && !shaping.Features.ContainsKey("vert"))
+        {
+            // Vertical text takes the vertical forms of punctuation and brackets (OpenType vert and vrt2) unless the caller says otherwise.
+            shaping = shaping.WithFeature("vert", true).WithFeature("vrt2", true);
+        }
+
         OpenTypeLayout? layout = font.OpenTypeLayout;
         GdefTable? gdef = layout?.Gdef;
         uint script = shaping.Script is { } requested ? SfntFile.Tag(requested) : DetectScript(text);

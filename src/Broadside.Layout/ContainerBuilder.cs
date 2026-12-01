@@ -753,6 +753,25 @@ public readonly ref struct SpanElement
         return this;
     }
 
+    /// <summary>
+    /// Sets the span upright across one column of a vertical section (tate-chu-yoko): up to four characters, such as a two-digit number,
+    /// side by side in one em. Horizontal sections ignore it.
+    /// </summary>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentException">The span has more than four characters.</exception>
+    /// <remarks>See <see cref="TextRun.Upright"/>.</remarks>
+    public SpanElement Upright()
+    {
+        _ = BuildContext.Check(_context);
+        if (_span!.Text.EnumerateRunes().Count() > 4)
+        {
+            throw new ArgumentException("An upright span (tate-chu-yoko) holds at most four characters.");
+        }
+
+        _span.Upright = true;
+        return this;
+    }
+
     /// <summary>Applies a partial style to the span; its set properties win over earlier modifiers.</summary>
     /// <param name="style">The style.</param>
     /// <returns>This builder.</returns>

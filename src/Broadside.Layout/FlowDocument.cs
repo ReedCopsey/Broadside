@@ -154,9 +154,20 @@ public sealed class FlowDocument
     public FlowLayoutResult Render(PdfDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        int nextSection = 0;
+        bool vertical = Template.IsVertical;
         for (int index = 0; index < _blocks.Count; index++)
         {
             _blocks[index].Validate(index);
+            while (nextSection < _sections.Count && _sections[nextSection].Block == index)
+            {
+                vertical = _sections[nextSection++].Template.IsVertical;
+            }
+
+            if (vertical)
+            {
+                _blocks[index].ValidateVertical(index);
+            }
         }
 
         Template.Validate();
@@ -219,6 +230,8 @@ public sealed class FlowDocument
     /// <summary>Lays every block out through <paramref name="context"/>, starting each section where it begins.</summary>
     private void LayOutBlocks(FlowContext context, FlowStructure? structure)
     {
+        structure?.Vertical = Template.IsVertical;
+
         int section = 0;
         int kept = 0;
         for (int index = 0; index < _blocks.Count; index++)

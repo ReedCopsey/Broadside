@@ -126,6 +126,7 @@ internal sealed partial class DocumentAssembler
 
         return new PageTemplate(setup)
         {
+            WritingMode = section.WritingMode,
             Decoration = section.Decoration,
             BackgroundColor = section.BackgroundColor,
             BackgroundImage = section.BackgroundImage is { } background ? Embed(background) : null,
@@ -340,6 +341,16 @@ internal sealed partial class DocumentAssembler
             if (span.PageOf is { } target)
             {
                 content.Add(spanStyle is null ? new PageReference(target) : new PageReference(target, spanStyle));
+                continue;
+            }
+
+            if (span.Upright)
+            {
+                // Tate-chu-yoko: one run of its own, in one font (the family's face that encodes it).
+                TextStyle runStyle = spanStyle ?? style.TextStyle;
+                PdfCanvasFont font = Encodes(runStyle.Font, span.Text) ? runStyle.Font : FontFor(spanFull.FontFamily!, FaceOf(spanFull), runStyle.Font, span.Text, span.Text.EnumerateRunes().First());
+                TextStyle upright = ReferenceEquals(font, runStyle.Font) ? runStyle : runStyle.WithFont(font);
+                content.Add(new TextRun(span.Text, upright) { Link = span.Link, Destination = span.Destination, Language = spanLanguage, StructureType = span.Link is not null || span.Destination is not null ? "Link" : span.StructureType ?? "Span", Upright = true });
                 continue;
             }
 

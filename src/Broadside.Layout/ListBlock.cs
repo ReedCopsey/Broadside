@@ -279,6 +279,17 @@ public sealed class ListBlock : FlowBlock
 
     internal override void Validate(int index) => Validate(index, 0);
 
+    internal override void ValidateVertical(int index)
+    {
+        foreach (ListItem item in _items)
+        {
+            foreach (FlowBlock block in item.Blocks)
+            {
+                block.ValidateVertical(index);
+            }
+        }
+    }
+
     internal override ContentWidths MeasureWidths(FlowServices services)
     {
         double min = 0;

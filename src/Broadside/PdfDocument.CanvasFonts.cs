@@ -243,6 +243,32 @@ public sealed partial class PdfDocument
         return font;
     }
 
+    /// <summary>
+    /// Embeds a TrueType, OpenType, CFF or Type 1 program as <see cref="EmbedFont(ReadOnlyMemory{byte})"/> does, and returns the font for
+    /// <paramref name="writingMode"/>: the horizontal font, or its vertical variant (<see cref="PdfCanvasFont.GetVerticalFont"/>), a
+    /// Type 0 font with <c>Identity-V</c> over the same subset.
+    /// </summary>
+    /// <param name="program">The program, as for <see cref="EmbedFont(ReadOnlyMemory{byte}, int)"/>; face 0 of a collection.</param>
+    /// <param name="writingMode">The writing mode the font shows text in.</param>
+    /// <returns>The font. Calls with the same program memory return fonts over one subset of the document, in either writing mode.</returns>
+    /// <exception cref="ArgumentException">The program cannot be embedded, as for <see cref="EmbedFont(ReadOnlyMemory{byte}, int)"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="writingMode"/> is not a defined value.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §9.7.5.2 (<c>Identity-H</c>, <c>Identity-V</c>), §9.7.6 and §9.7.4.3: the vertical font's CIDFont carries <c>W2</c> from
+    /// the program's <c>vhea</c> and <c>vmtx</c> tables (vertical origins from <c>VORG</c>, else each glyph's top side bearing above its
+    /// top), or <c>DW2</c> with the clause's defaults when it has none. The vertical font needs PDF 1.2. A mutation.
+    /// </remarks>
+    public PdfCanvasFont EmbedFont(ReadOnlyMemory<byte> program, WritingMode writingMode)
+    {
+        if (writingMode is not (WritingMode.Horizontal or WritingMode.Vertical))
+        {
+            throw new ArgumentOutOfRangeException(nameof(writingMode), writingMode, "The writing mode shall be Horizontal or Vertical.");
+        }
+
+        PdfCanvasFont font = EmbedFont(program, 0);
+        return writingMode == WritingMode.Vertical ? font.GetVerticalFont()! : font;
+    }
+
     /// <summary>Embeds the program the document's font resolvers find for <paramref name="query"/>, as <see cref="EmbedFont(ReadOnlyMemory{byte}, int)"/> does.</summary>
     /// <param name="query">What to look for: a PostScript or family name, and optionally style, weight and a Standard 14 stand-in.</param>
     /// <returns>The font, or <see langword="null"/> when no resolver finds a program for the query or the program it finds cannot be embedded.</returns>

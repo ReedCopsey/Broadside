@@ -337,6 +337,22 @@ public readonly ref struct SectionBuilder
         return this;
     }
 
+    /// <summary>Sets the direction the section's body is written in: horizontal lines (the default) or vertical columns from right to left.</summary>
+    /// <param name="mode">The writing mode.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="mode"/> is not a defined value.</exception>
+    /// <remarks>ISO 32000-2 §14.8.5.4.2 (<c>WritingMode</c> <c>TbRl</c>); see <see cref="PageTemplate.WritingMode"/>.</remarks>
+    public SectionBuilder WritingMode(FlowWritingMode mode)
+    {
+        if (!Enum.IsDefined(mode))
+        {
+            throw new ArgumentOutOfRangeException(nameof(mode), mode, "The writing mode shall be a defined value.");
+        }
+
+        Section.WritingMode = mode;
+        return this;
+    }
+
     /// <summary>Turns the pages so the long side runs down (the default).</summary>
     /// <returns>This builder.</returns>
     public SectionBuilder Portrait()

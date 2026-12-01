@@ -43,6 +43,14 @@ public sealed class BlockGroup : FlowBlock
     /// <summary>How far the group's blocks are indented from the left, in points (a Markdown block quote); 0 by default.</summary>
     internal double Indent { get; init; }
 
+    internal override void ValidateVertical(int index)
+    {
+        foreach (FlowBlock block in Blocks)
+        {
+            block.ValidateVertical(index);
+        }
+    }
+
     internal override void Validate(int index)
     {
         _depth++;

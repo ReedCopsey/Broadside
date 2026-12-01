@@ -8,6 +8,8 @@
     <!-- The barcode round trips render with the software rasterizer (issue #631). -->
     <ProjectReference Include="../../src/Broadside.Rendering/Broadside.Rendering.csproj" />
     <ProjectReference Include="../Broadside.TestSupport/Broadside.TestSupport.csproj" />
+    <!-- The vertical flow page is compared with its golden image under the perceptual text threshold (issue #688). -->
+    <ProjectReference Include="../Broadside.GoldenImages/Broadside.GoldenImages.csproj" />
     <PackageReference Include="xunit.v3" />
     <!-- An independent decoder for the barcode round trips (issue #734); test-only, never referenced by src/. -->
     <PackageReference Include="ZXing.Net" />

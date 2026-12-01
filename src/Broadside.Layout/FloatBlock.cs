@@ -74,6 +74,9 @@ public sealed class FloatBlock : FlowBlock
         init => field = ImageBlock.NotNegative(value, nameof(value));
     } = 12;
 
+    internal override void ValidateVertical(int index) =>
+        throw new ArgumentException($"Float {index} is in a vertical section; floats are not supported in vertical writing. Put it in a horizontal section.");
+
     internal override void Validate(int index)
     {
         _depth++;

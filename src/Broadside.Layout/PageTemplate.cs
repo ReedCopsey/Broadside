@@ -14,6 +14,21 @@ public enum PageOrientation
     Landscape,
 }
 
+/// <summary>The direction the body of a section's pages is written in: lines and the order they follow one another.</summary>
+/// <remarks>ISO 32000-2 §14.8.5.4.2, Table 378 (<c>WritingMode</c> <c>LrTb</c> and <c>TbRl</c>).</remarks>
+public enum FlowWritingMode
+{
+    /// <summary>Horizontal lines placed from the top of the body down (the default).</summary>
+    HorizontalTopToBottom,
+
+    /// <summary>
+    /// Vertical lines (columns) running from the top of the body down, placed from its right edge leftward; a page breaks when a column
+    /// would cross the left edge. East Asian text stands upright in the font's vertical variant, other text is turned a quarter turn
+    /// clockwise.
+    /// </summary>
+    VerticalRightToLeft,
+}
+
 /// <summary>
 /// How the pages of a section of a <see cref="FlowDocument"/> look: the page size, orientation and margins, a background colour or
 /// image and a watermark under the body, and headers and footers, with their own variants for the first page of the section and
@@ -44,6 +59,37 @@ public sealed class PageTemplate
 
     /// <summary>The size, orientation and margins of the pages.</summary>
     public PageSetup Setup { get; }
+
+    /// <summary>
+    /// Gets the direction the body is written in: horizontal lines by default, or vertical columns from right to left
+    /// (<see cref="FlowWritingMode.VerticalRightToLeft"/>). Headers, footers, watermarks and decorations stay horizontal.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not a defined mode.</exception>
+    /// <remarks>
+    /// <para>ISO 32000-2 §14.8.5.4.2 (Table 378, <c>WritingMode</c>), §9.7.5.2 (<c>Identity-V</c>) and §9.2.4 (vertical metrics).</para>
+    /// <para>
+    /// In a vertical section every paragraph's lines are columns: a column's measure is the body's height, and columns follow one
+    /// another from the right edge of the body to the left. Upright text (CJK ideographs, kana, Hangul, fullwidth forms and CJK
+    /// punctuation; UAX #50 <c>U</c> and <c>Tu</c>) is shown in the vertical variant of its font (<see cref="Fonts.PdfCanvasFont.GetVerticalFont"/>,
+    /// ISO 32000-2 §9.7.5.2 <c>Identity-V</c>) shaped with the OpenType <c>vert</c> and <c>vrt2</c> features; other text (Latin, digits)
+    /// is turned a quarter turn clockwise; a run marked <see cref="TextRun.Upright"/> is set across one em (tate-chu-yoko). Line breaking
+    /// is unchanged (UAX #14). Alignment runs along the column: left is the top, right the bottom.
+    /// </para>
+    /// <para>
+    /// Tables, grids, columns, images and drawings are laid out horizontally and turned with the columns as a block, which is recorded
+    /// as <see cref="Diagnostics.LayoutDiagnostics.VerticalBlockRotated"/>; form fields, floats and footnotes cannot be placed in a
+    /// vertical section, nor can paragraphs in a font with no vertical variant (a Standard 14 font). Tagged output gives the section's elements the layout
+    /// attribute <c>WritingMode</c> <c>TbRl</c> (§14.8.5.4.2).
+    /// </para>
+    /// </remarks>
+    public FlowWritingMode WritingMode
+    {
+        get;
+        init => field = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "The writing mode shall be a defined value.");
+    }
+
+    /// <summary>Gets whether the body is written in vertical columns.</summary>
+    internal bool IsVertical => WritingMode == FlowWritingMode.VerticalRightToLeft;
 
     /// <summary>The header of odd pages, and of every page whose own variant is null; null for none.</summary>
     public HeaderFooter? Header { get; init; }

@@ -120,7 +120,7 @@ public sealed class DrawingBlock : FlowBlock
         {
             if (!IsDecorative)
             {
-                context.Services.Structure?.SetBoundingBox(this, new PdfRectangle(x, y, x + width, y + height));
+                context.Services.Structure?.SetBoundingBox(this, context.ToPage(new PdfRectangle(x, y, x + width, y + height)));
             }
 
             PdfCanvas canvas = context.Canvas;

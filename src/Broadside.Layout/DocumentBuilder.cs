@@ -113,6 +113,18 @@ public readonly ref struct DocumentBuilder
         return this;
     }
 
+    /// <summary>Sets how footnotes (<see cref="TextBuilder.Footnote(Action{ContainerBuilder})"/>) are numbered and separated from the text.</summary>
+    /// <param name="style">The footnote style; <see cref="FootnoteStyle.Default"/> numbers 1, 2, 3 through the document.</param>
+    /// <returns>This builder.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="style"/> is null.</exception>
+    /// <remarks>ISO 32000-2 §14.8.4.5 (<c>FENote</c>).</remarks>
+    public DocumentBuilder WithFootnotes(FootnoteStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        Context.Footnotes = style;
+        return this;
+    }
+
     /// <summary>Sets the theme: fonts, sizes, colors, element styles and the default page setup.</summary>
     /// <param name="theme">The theme.</param>
     /// <returns>This builder.</returns>

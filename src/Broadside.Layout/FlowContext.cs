@@ -1,6 +1,7 @@
 using Broadside.Annotations;
 using Broadside.Diagnostics;
 using Broadside.Graphics;
+using Broadside.Structure;
 
 namespace Broadside.Layout.Flow;
 
@@ -26,12 +27,21 @@ internal sealed class FlowContext : IDisposable
     private readonly List<PdfPage> _pages = [];
     private readonly List<object> _open = [];
     private readonly Stack<double> _indents = new();
+    private Stack<double>? _rightIndents;
     private readonly List<ListMarker> _markers = [];
     private readonly FlowContext? _parent;
     private readonly double[]? _heights;
     private readonly int _drawPage;
     private readonly double _regionLeft;
     private readonly List<DecoratedPage> _templated = [];
+    private List<PlacedFloat>? _floats;
+    private List<FloatBlock>? _pendingFloats;
+    private List<PageNote>? _pageNotes;
+    private List<CarriedNote>? _carriedNotes;
+    private List<double>? _usedHeights;
+    private double _pageLeft;
+    private double _bodyBottom;
+    private double _pageRight;
     private readonly List<Diagnostic> _diagnostics;
     private readonly bool _measuring;
     private readonly FlowReferences? _references;
@@ -46,6 +56,9 @@ internal sealed class FlowContext : IDisposable
     private PdfCanvas? _canvas;
     private int _virtualPage;
     private double _wordSpacing;
+    private double _left;
+    private double _right;
+    private double _rightIndent;
 
     public FlowContext(PdfDocument document, FlowDocument flow)
         : this(document, flow, flow.Services, [])
@@ -226,11 +239,19 @@ internal sealed class FlowContext : IDisposable
     /// <summary>True while a list marker waits for the first line of its item.</summary>
     public bool HasPendingMarkers => _markers.Count > 0;
 
-    /// <summary>The left edge of the content area.</summary>
-    public double Left { get; private set; }
+    /// <summary>The left edge of the content area, moved right past a left float beside the cursor (<see cref="AddFloat"/>).</summary>
+    public double Left
+    {
+        get => _floats is not { Count: > 0 } ? _left : _left + FloatInset(FloatSide.Left);
+        private set => _left = value;
+    }
 
-    /// <summary>The right edge of the content area.</summary>
-    public double Right { get; private set; }
+    /// <summary>The right edge of the content area, moved left past a right float beside the cursor (<see cref="AddFloat"/>).</summary>
+    public double Right
+    {
+        get => _floats is not { Count: > 0 } ? _right : _right - FloatInset(FloatSide.Right);
+        private set => _right = value;
+    }
 
     /// <summary>The bottom edge of the content area.</summary>
     public double Bottom { get; private set; }
@@ -336,15 +357,34 @@ internal sealed class FlowContext : IDisposable
     {
         _indents.Push(amount);
         Indent += amount;
-        Left += amount;
+        _left += amount;
     }
+
+    /// <summary>Narrows the content area by <paramref name="amount"/> on the right, on this page and the next, until <see cref="PopRightIndent"/>.</summary>
+    public void PushRightIndent(double amount)
+    {
+        (_rightIndents ??= new()).Push(amount);
+        _rightIndent += amount;
+        _right -= amount;
+    }
+
+    /// <summary>Undoes the last <see cref="PushRightIndent"/>.</summary>
+    public void PopRightIndent()
+    {
+        double amount = _rightIndents!.Pop();
+        _rightIndent -= amount;
+        _right += amount;
+    }
+
+    /// <summary>Gets whether this is a region of another context (a table cell, a column, a float or a footnote).</summary>
+    public bool IsRegion => _parent is not null;
 
     /// <summary>Undoes the last <see cref="PushIndent"/>.</summary>
     public void PopIndent()
     {
         double amount = _indents.Pop();
         Indent -= amount;
-        Left -= amount;
+        _left -= amount;
     }
 
     /// <summary>Queues a list marker to be drawn on the first line placed from now on (<see cref="PlaceMarkers"/>).</summary>
@@ -470,7 +510,9 @@ internal sealed class FlowContext : IDisposable
                 }
             }
 
+            (_usedHeights ??= []).Add(Top - ContentBottom);
             _virtualPage++;
+            _floats?.Clear();
             Left = _regionLeft + Indent;
             Bottom = Top - HeightOf(_virtualPage);
             CursorY = Top;
@@ -494,7 +536,323 @@ internal sealed class FlowContext : IDisposable
 
         FinishPage();
         StartPage();
+        PlacePendingFloats();
         BeginOpen();
+    }
+
+    /// <summary>
+    /// Records a float placed from <paramref name="top"/> down to <paramref name="bottom"/> on the current page: until the cursor passes its
+    /// bottom, <see cref="Left"/> (a left float) or <see cref="Right"/> (a right float) is moved in by <paramref name="inset"/>, so the
+    /// lines that follow flow beside it.
+    /// </summary>
+    public void AddFloat(FloatSide side, double inset, double top, double bottom)
+    {
+        (_floats ??= []).Add(new PlacedFloat(side, inset, top, bottom));
+        _sectionHasContent = true;
+        ContentBottom = Math.Min(ContentBottom, bottom);
+        if (_parent is not null && _virtualPage == 0 && bottom < Bottom - Tolerance)
+        {
+            OverflowedFirstPage = true;
+        }
+    }
+
+    /// <summary>The lowest bottom of the floats on <paramref name="side"/> (either side when null) still beside the cursor, or the cursor when there are none.</summary>
+    public double FloatBottom(FloatSide? side)
+    {
+        double bottom = CursorY;
+        if (_floats is null)
+        {
+            return bottom;
+        }
+
+        foreach (PlacedFloat placed in _floats)
+        {
+            if ((side is null || placed.Side == side) && placed.Bottom < bottom - Tolerance)
+            {
+                bottom = placed.Bottom;
+            }
+        }
+
+        return bottom;
+    }
+
+    /// <summary>Moves the cursor below the floats on <paramref name="side"/> (either side when null) still beside it.</summary>
+    public void ClearFloats(FloatSide? side = null)
+    {
+        double bottom = FloatBottom(side);
+        if (bottom < CursorY - Tolerance)
+        {
+            Advance(CursorY - bottom);
+        }
+    }
+
+    /// <summary>Gets whether a float waits for the next page (<see cref="DeferFloat"/>).</summary>
+    public bool HasPendingFloats => _pendingFloats is { Count: > 0 };
+
+    /// <summary>
+    /// Moves <paramref name="block"/> to the top of the next page, where it is placed when the page starts: what follows it fills the
+    /// rest of this page. Its structure element is reserved here, so tagged output reads it where it was declared.
+    /// </summary>
+    public void DeferFloat(FloatBlock block)
+    {
+        (_pendingFloats ??= []).Add(block);
+        if (Live)
+        {
+            Services.Structure?.Reserve(block.StructureType, block, block.Language);
+        }
+    }
+
+    /// <summary>The inset of the floats on <paramref name="side"/> beside the cursor: the widest whose top is at or below it and whose bottom is below it.</summary>
+    private double FloatInset(FloatSide side)
+    {
+        double inset = 0;
+        if (_floats is null)
+        {
+            return inset;
+        }
+
+        foreach (PlacedFloat placed in _floats)
+        {
+            if (placed.Side == side && CursorY > placed.Bottom + Tolerance && CursorY <= placed.Top + Tolerance)
+            {
+                inset = Math.Max(inset, placed.Inset);
+            }
+        }
+
+        return inset;
+    }
+
+    /// <summary>
+    /// Reserves room at the foot of the page for the notes <paramref name="notes"/> of a line <paramref name="lineAdvance"/> tall about to be
+    /// placed at the cursor. Returns false when the page broke first because they do not fit below it but fit on the next page (the line
+    /// moves there with them). Notes that fit nowhere start here and continue on the next pages. In a region (a table cell, a column, a
+    /// float) the notes go to the foot of the root's page without moving anything.
+    /// </summary>
+    public bool ReserveFootnotes(List<Footnote> notes, double lineAdvance)
+    {
+        if (_references is null)
+        {
+            return true;
+        }
+
+        if (_parent is not null)
+        {
+            if (Placing)
+            {
+                Root.AddNotes(notes);
+            }
+
+            return true;
+        }
+
+        EnsurePage();
+        double separator = _pageNotes is not { Count: > 0 } ? NoteSeparatorHeight : 0;
+        var heights = new double[notes.Count];
+        double total = separator;
+        for (int index = 0; index < notes.Count; index++)
+        {
+            heights[index] = MeasureNote(_references.NoteOf(notes[index]), [Unbounded]).Parts[0];
+            total += heights[index];
+        }
+
+        // The notes of a page take at most half its body, so a long note leaves room for the text that cites it.
+        double limit = (Top - _bodyBottom) / 2;
+        double area = limit - (Bottom - _bodyBottom);
+        if (CursorY - lineAdvance - total >= Bottom - Tolerance && total <= area + Tolerance && _carriedNotes is not { Count: > 0 })
+        {
+            for (int index = 0; index < notes.Count; index++)
+            {
+                AddPageNote(new PageNote(_references.NoteOf(notes[index]), [Unbounded], 0, heights[index]));
+            }
+
+            return true;
+        }
+
+        if (!AtPageTop && total <= (NextPageHeight / 2) + Tolerance)
+        {
+            BreakPage();
+            return false;
+        }
+
+        // Too long for the foot of any page: as much as fits here, the rest at the foot of the next pages.
+        double room = Math.Min(CursorY - lineAdvance - Bottom, area) - separator;
+        limit = NextPageHeight / 2;
+        for (int index = 0; index < notes.Count; index++)
+        {
+            FootnoteBody body = _references.NoteOf(notes[index]);
+            if (_carriedNotes is not { Count: > 0 } && heights[index] <= room + Tolerance)
+            {
+                AddPageNote(new PageNote(body, [Unbounded], 0, heights[index]));
+                room -= heights[index];
+                continue;
+            }
+
+            NoteMeasure split = _carriedNotes is not { Count: > 0 } && room > Tolerance ? MeasureNote(body, [room, limit]) : default;
+            if (split.Parts is null || split.Overflowed || split.Parts[0] <= Tolerance)
+            {
+                // Not one line of it fits here: all of it goes to the next page.
+                NoteMeasure whole = MeasureNote(body, [limit]);
+                (_carriedNotes ??= []).Add(new CarriedNote(body, [limit], whole.Parts));
+                continue;
+            }
+
+            double[] regions = [room, limit];
+            AddPageNote(new PageNote(body, regions, 0, split.Parts[0]));
+            room = 0;
+            if (split.Parts.Length > 1)
+            {
+                (_carriedNotes ??= []).Add(new CarriedNote(body, regions, split.Parts) { Next = 1 });
+                if (Drawing)
+                {
+                    Diagnostics.Add(new Diagnostic(
+                        LayoutDiagnostics.FootnoteSplit.Name,
+                        LayoutDiagnostics.FootnoteSplit.DefaultSeverity,
+                        $"Footnote {_references.FootnoteNumber(notes[index])} on page {PageNumber} is too long for the foot of the page; it continues at the foot of the next page."));
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// After the line citing <paramref name="notes"/> is placed (its left edge at <paramref name="left"/>): records the markers' anchors, and
+    /// adds the notes' <c>FENote</c> elements to the structure right after the citing paragraph.
+    /// </summary>
+    public void CiteFootnotes(List<Footnote> notes, double left)
+    {
+        if (_references is null || !Placing)
+        {
+            return;
+        }
+
+        foreach (Footnote footnote in notes)
+        {
+            _references.PlaceFootnoteReference(footnote, PageNumber, Drawing ? Page : null, left, CursorY);
+            if (Drawing)
+            {
+                FootnoteBody body = _references.NoteOf(footnote);
+                Services.Structure?.Reserve(body.StructureType, body, body.Language);
+            }
+        }
+    }
+
+    /// <summary>The context at the root of this one: the one with pages.</summary>
+    private FlowContext Root => _parent?.Root ?? this;
+
+    /// <summary>The space above the notes of a page: a gap, the separator rule in its middle.</summary>
+    private const double NoteSeparatorHeight = 12;
+
+    /// <summary>Adds notes cited from a region to the foot of the current page, whether or not they fit.</summary>
+    private void AddNotes(List<Footnote> notes)
+    {
+        EnsurePage();
+        foreach (Footnote footnote in notes)
+        {
+            FootnoteBody body = _references!.NoteOf(footnote);
+            AddPageNote(new PageNote(body, [Unbounded], 0, MeasureNote(body, [Unbounded]).Parts[0]));
+        }
+    }
+
+    /// <summary>Adds a note to the foot of the current page and raises the bottom of the content area above it (and the separator, for the first).</summary>
+    private void AddPageNote(PageNote note)
+    {
+        Bottom += (_pageNotes is not { Count: > 0 } ? NoteSeparatorHeight : 0) + note.Height;
+        (_pageNotes ??= []).Add(note);
+    }
+
+    /// <summary>Places the next part of each note continued from the page before at the foot of the page just started.</summary>
+    private void PlaceCarriedNotes()
+    {
+        if (_carriedNotes is null)
+        {
+            return;
+        }
+
+        for (int index = 0; index < _carriedNotes.Count; index++)
+        {
+            CarriedNote carried = _carriedNotes[index];
+            AddPageNote(new PageNote(carried.Body, carried.Heights, carried.Next, carried.Parts[carried.Next]));
+            if (++carried.Next >= carried.Parts.Length)
+            {
+                _carriedNotes.RemoveAt(index--);
+            }
+        }
+    }
+
+    /// <summary>Lays a note out without drawing, the width of the page's content area, on virtual pages of <paramref name="heights"/>: the height of each part, and whether its first line overflowed.</summary>
+    private NoteMeasure MeasureNote(FootnoteBody body, double[] heights)
+    {
+        using var region = new FlowContext(this, _pageLeft, _pageRight, 0, heights, -1);
+        body.LayOut(region);
+        region.ClearFloats();
+        List<double> parts = region._usedHeights ?? [];
+        parts.Add(region.Top - region.ContentBottom);
+        return new NoteMeasure([.. parts], region.OverflowedFirstPage);
+    }
+
+    /// <summary>Draws (or, measuring, places) the notes at the foot of the current page below the separator rule, and forgets them.</summary>
+    private void LayOutPageNotes()
+    {
+        if (_pageNotes is not { Count: > 0 })
+        {
+            return;
+        }
+
+        // The bottom was raised by the separator and the notes: their area starts there.
+        double y = Bottom;
+        double rule = _references?.FootnoteStyle.Separator.ToPoints() ?? 0;
+        if (Drawing && rule > 0)
+        {
+            BeginPart(new FlowPart("Artifact", PdfArtifactType.Layout, null));
+            PdfCanvas canvas = Canvas;
+            canvas.SaveState();
+            canvas.SetLineWidth(0.5);
+            canvas.SetStrokeColor(PdfColor.FromGray(0));
+            canvas.MoveTo(_pageLeft, y - (NoteSeparatorHeight / 2));
+            canvas.LineTo(Math.Min(_pageRight, _pageLeft + rule), y - (NoteSeparatorHeight / 2));
+            canvas.Stroke();
+            canvas.RestoreState();
+            EndPart();
+        }
+
+        y -= NoteSeparatorHeight;
+        PageNote[] notes = [.. _pageNotes];
+        _pageNotes.Clear();
+        foreach (PageNote note in notes)
+        {
+            using (var region = new FlowContext(this, _pageLeft, _pageRight, y, note.Heights, note.Fragment))
+            {
+                note.Body.LayOut(region);
+            }
+
+            y -= note.Height;
+        }
+    }
+
+    /// <summary>Gives the floats moved past the last line of the flow their page; the flow calls it after its last block.</summary>
+    public void FlushPendingFloats()
+    {
+        while (PageOpen && (_pendingFloats is { Count: > 0 } || _carriedNotes is { Count: > 0 }))
+        {
+            BreakPage();
+        }
+    }
+
+    /// <summary>Places the floats moved to this page at its top, in the order they were declared.</summary>
+    private void PlacePendingFloats()
+    {
+        if (_pendingFloats is not { Count: > 0 })
+        {
+            return;
+        }
+
+        FloatBlock[] pending = [.. _pendingFloats];
+        _pendingFloats.Clear();
+        foreach (FloatBlock block in pending)
+        {
+            block.PlaceAtTop(this);
+        }
     }
 
     /// <summary>Makes <paramref name="template"/> the template of the pages from here on, breaking to a new page when one is open.</summary>
@@ -717,19 +1075,29 @@ internal sealed class FlowContext : IDisposable
         }
 
         (double bottom, double top) = _template.BodyFor(PageCount, first);
+        _floats?.Clear();
         Left = setup.Margins.Left + Indent;
-        Right = setup.Width - setup.Margins.Right;
+        Right = setup.Width - setup.Margins.Right - _rightIndent;
         Bottom = bottom;
         Top = top;
         CursorY = Top;
         ContentBottom = Top;
         AtPageTop = true;
         WordSpacing = 0;
+        _pageLeft = setup.Margins.Left;
+        _bodyBottom = Bottom;
+        _pageRight = setup.Width - setup.Margins.Right;
+        PlaceCarriedNotes();
     }
 
-    /// <summary>Closes the current page's canvas.</summary>
+    /// <summary>Lays out the notes at the foot of the current page, then closes its canvas.</summary>
     private void FinishPage()
     {
+        if (PageOpen)
+        {
+            LayOutPageNotes();
+        }
+
         _canvas?.Dispose();
         _canvas = null;
         _page = null;
@@ -738,10 +1106,16 @@ internal sealed class FlowContext : IDisposable
 }
 
 /// <summary>
-/// A list item's marker waiting for the item's first line: its text and style, the indent of the item's content from the left
-/// margin, and the gap between the marker's right edge and that content edge.
+/// A label waiting for the first line of its owner (a list item, or a footnote at the page foot): its text and style, the indent of the
+/// owner's content from the left margin, and the gap between the label's right edge and that content edge.
 /// </summary>
-internal readonly record struct ListMarker(ListItem Item, string Text, TextStyle Style, double Indent, double Gap);
+internal readonly record struct ListMarker(object Item, string Text, TextStyle Style, double Indent, double Gap);
+
+/// <summary>What laying a note out without drawing found: the height of each part (one per virtual page), and whether its first line overflowed.</summary>
+internal readonly record struct NoteMeasure(double[] Parts, bool Overflowed);
+
+/// <summary>A float on the current page: its side, how far it moves the content edge in (its width and gap), and its top and bottom.</summary>
+internal readonly record struct PlacedFloat(FloatSide Side, double Inset, double Top, double Bottom);
 
 /// <summary>A page a template decorates once the page count is known: the template, whether it is the first page of its section, and the section's index.</summary>
 internal readonly record struct DecoratedPage(PdfPage Page, PageTemplate Template, bool First, int Section);

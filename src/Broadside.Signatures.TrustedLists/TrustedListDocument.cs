@@ -278,7 +278,7 @@ internal sealed class TrustedListDocument
                 continue;
             }
 
-            if (!certificates.Exists(certificate => certificate.Extensions["2.5.29.14"] is X509SubjectKeyIdentifierExtension own && own.SubjectKeyIdentifierBytes.Span.SequenceEqual(identity.SubjectKeyIdentifier.Span)) &&!distinct.Exists(known => known.SubjectKeyIdentifier.Span.SequenceEqual(identity.SubjectKeyIdentifier.Span)))
+            if (!certificates.Exists(certificate => certificate.Extensions["2.5.29.14"] is X509SubjectKeyIdentifierExtension own && own.SubjectKeyIdentifierBytes.Span.SequenceEqual(identity.SubjectKeyIdentifier.Span)) && !distinct.Exists(known => known.SubjectKeyIdentifier.Span.SequenceEqual(identity.SubjectKeyIdentifier.Span)))
             {
                 distinct.Add(identity);
             }

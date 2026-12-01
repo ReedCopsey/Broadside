@@ -17,7 +17,13 @@ Broadside.Viewer.Wpf.PdfView.ImportDataAsync(System.Threading.CancellationToken 
 Broadside.Viewer.Wpf.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Wpf.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Wpf.PdfView.PasswordPrompt.set -> void
+Broadside.Viewer.Wpf.PdfView.ReflowTextScale.get -> double
+Broadside.Viewer.Wpf.PdfView.ReflowTextScale.set -> void
+static readonly Broadside.Viewer.Wpf.PdfView.ReflowTextScaleProperty -> System.Windows.DependencyProperty!
 Broadside.Viewer.Wpf.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Wpf.PdfView.ViewMode.get -> Broadside.Viewer.ViewMode
+Broadside.Viewer.Wpf.PdfView.ViewMode.set -> void
+static readonly Broadside.Viewer.Wpf.PdfView.ViewModeProperty -> System.Windows.DependencyProperty!
 Broadside.Viewer.Wpf.ViewerThemeKeys
 const Broadside.Viewer.Wpf.ViewerThemeKeys.AccentBrush = "BroadsideViewerAccentBrush" -> string!
 const Broadside.Viewer.Wpf.ViewerThemeKeys.BackgroundBrush = "BroadsideViewerBackgroundBrush" -> string!

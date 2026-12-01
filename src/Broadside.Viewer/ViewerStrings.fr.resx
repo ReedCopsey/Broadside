@@ -328,6 +328,86 @@
   <data name="common.show" xml:space="preserve">
     <value>Afficher</value>
   </data>
+  <data name="compare.change.deleted" xml:space="preserve">
+    <value>Page {0}: deleted "{1}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.failed" xml:space="preserve">
+    <value>Could not compare page {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.inserted" xml:space="preserve">
+    <value>Page {0}: inserted "{1}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.pageDeleted" xml:space="preserve">
+    <value>Page {0} deleted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.pageInserted" xml:space="preserve">
+    <value>Page {0} inserted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.replaced" xml:space="preserve">
+    <value>Page {0}: "{1}" replaced by "{2}"</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.change.visual" xml:space="preserve">
+    <value>Page {0}: changed area</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.changes" xml:space="preserve">
+    <value>Changes</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.changes.empty" xml:space="preserve">
+    <value>No changes found</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.mode" xml:space="preserve">
+    <value>View</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.next" xml:space="preserve">
+    <value>Next change</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.noPage" xml:space="preserve">
+    <value>No matching page</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.opacity" xml:space="preserve">
+    <value>Revision opacity</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.original" xml:space="preserve">
+    <value>Original</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.overlay" xml:space="preserve">
+    <value>Overlay</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.previous" xml:space="preserve">
+    <value>Previous change</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.revised" xml:space="preserve">
+    <value>Revised</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.sideBySide" xml:space="preserve">
+    <value>Side by side</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.status.comparing" xml:space="preserve">
+    <value>Comparing… {0} changes so far</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="compare.status.done" xml:space="preserve">
+    <value>{0} changes</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="design.alignment" xml:space="preserve">
     <value>Alignment</value>
     <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>

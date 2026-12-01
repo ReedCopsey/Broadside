@@ -129,6 +129,43 @@ internal static partial class EnglishStrings
         "compare.sideBySide\u001FSide by side\u001E" +
         "compare.status.comparing\u001FComparing… {0} changes so far\u001E" +
         "compare.status.done\u001F{0} changes\u001E" +
+        "design.alignment\u001FAlignment\u001E" +
+        "design.alignment.center\u001FCenter\u001E" +
+        "design.alignment.left\u001FLeft\u001E" +
+        "design.alignment.right\u001FRight\u001E" +
+        "design.borderWidth\u001FBorder width\u001E" +
+        "design.choices\u001FChoices (one per line)\u001E" +
+        "design.defaultCaption\u001FButton\u001E" +
+        "design.defaultValue\u001FDefault value\u001E" +
+        "design.duplicate\u001FDuplicate\u001E" +
+        "design.error.exportValue\u001FAn export value cannot be empty.\u001E" +
+        "design.error.failed\u001FThe change could not be made: {0}\u001E" +
+        "design.error.hierarchy\u001FA field keeps its parent: change only the last part of its name.\u001E" +
+        "design.error.name\u001FAnother field already has that name.\u001E" +
+        "design.error.readOnly\u001FThe document's permissions do not allow changing its form.\u001E" +
+        "design.error.signed\u001FA signed signature field cannot be moved, resized, deleted or edited.\u001E" +
+        "design.error.xfa\u001FThis form is an XFA form: its fields cannot be designed without breaking it.\u001E" +
+        "design.exportValue\u001FExport value\u001E" +
+        "design.fontSize\u001FFont size (0 = auto)\u001E" +
+        "design.hidden\u001FHidden\u001E" +
+        "design.kind.checkBox\u001FCheck box\u001E" +
+        "design.kind.comboBox\u001FCombo box\u001E" +
+        "design.kind.listBox\u001FList box\u001E" +
+        "design.kind.multilineText\u001FMulti-line text field\u001E" +
+        "design.kind.pushButton\u001FButton\u001E" +
+        "design.kind.radioGroup\u001FRadio buttons\u001E" +
+        "design.kind.signature\u001FSignature field\u001E" +
+        "design.kind.text\u001FText field\u001E" +
+        "design.maxLength\u001FMaximum length\u001E" +
+        "design.name\u001FName\u001E" +
+        "design.off\u001FFill form\u001E" +
+        "design.pane.empty\u001FSelect a field to edit its properties.\u001E" +
+        "design.pane.title\u001FField properties\u001E" +
+        "design.readOnly\u001FRead-only\u001E" +
+        "design.required\u001FRequired\u001E" +
+        "design.select\u001FSelect fields\u001E" +
+        "design.tooltip\u001FTooltip\u001E" +
+        "design.warning.locked\u001FA signature locks this field: changing it invalidates that signature.\u001E" +
         "files.dataFilter\u001FForm data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*\u001E" +
         "files.exportDataTitle\u001FExport data\u001E" +
         "files.fdfFilter\u001FFDF (*.fdf)|*.fdf\u001E" +
@@ -159,13 +196,16 @@ internal static partial class EnglishStrings
         "forms.textField\u001FText field\u001E" +
         "history.addAnnotation\u001FAdd annotation\u001E" +
         "history.deleteAnnotation\u001FDelete annotation\u001E" +
+        "history.deleteField\u001FDelete field\u001E" +
         "history.deletePage\u001FDelete page\u001E" +
         "history.deletePages\u001FDelete pages\u001E" +
         "history.deleteReply\u001FDelete reply\u001E" +
         "history.drawInk\u001FDraw ink\u001E" +
+        "history.duplicateField\u001FDuplicate field\u001E" +
         "history.editAnnotation\u001FEdit annotation\u001E" +
         "history.editComment\u001FEdit comment\u001E" +
         "history.editField\u001FEdit field\u001E" +
+        "history.editFieldProperties\u001FEdit field properties\u001E" +
         "history.erase\u001FErase\u001E" +
         "history.highlight\u001FHighlight\u001E" +
         "history.importData\u001FImport data\u001E" +
@@ -173,10 +213,13 @@ internal static partial class EnglishStrings
         "history.insertPages\u001FInsert pages\u001E" +
         "history.markRedaction\u001FMark for redaction\u001E" +
         "history.moveAnnotation\u001FMove annotation\u001E" +
+        "history.moveField\u001FMove field\u001E" +
         "history.movePage\u001FMove page\u001E" +
         "history.movePages\u001FMove pages\u001E" +
+        "history.placeField\u001FAdd field\u001E" +
         "history.reply\u001FReply\u001E" +
         "history.resetForm\u001FReset form\u001E" +
+        "history.resizeField\u001FResize field\u001E" +
         "history.rotatePage\u001FRotate page\u001E" +
         "history.rotatePages\u001FRotate pages\u001E" +
         "history.setReviewState\u001FSet review state\u001E" +
@@ -419,6 +462,8 @@ internal static partial class EnglishStrings
         "toolbar.dataImport.toolTip\u001FImport annotations and form data (XFDF or FDF)\u001E" +
         "toolbar.download\u001FDownload\u001E" +
         "toolbar.download.toolTip\u001FDownload the document\u001E" +
+        "toolbar.formDesign\u001FDesign form\u001E" +
+        "toolbar.formDesign.toolTip\u001FFill the form, or place, move and edit its fields\u001E" +
         "toolbar.layout\u001FPage layout\u001E" +
         "toolbar.layout.toolTip\u001FPage layout\u001E" +
         "toolbar.more\u001FMore\u001E" +

@@ -314,6 +314,9 @@
   <data name="common.show" xml:space="preserve">
     <value>Show</value>
   </data>
+  <data name="compare.change.deleted" xml:space="preserve">
+    <value>Page {0}: deleted "{1}"</value>
+  </data>
   <data name="compare.change.failed" xml:space="preserve">
     <value>Could not compare page {0}</value>
   </data>
@@ -481,8 +484,6 @@
   </data>
   <data name="design.warning.locked" xml:space="preserve">
     <value>A signature locks this field: changing it invalidates that signature.</value>
-  <data name="compare.change.deleted" xml:space="preserve">
-    <value>Page {0}: deleted "{1}"</value>
   </data>
   <data name="files.dataFilter" xml:space="preserve">
     <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>

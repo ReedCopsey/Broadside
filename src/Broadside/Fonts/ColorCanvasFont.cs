@@ -57,6 +57,12 @@ internal sealed class ColorCanvasFont : PdfCanvasFont
     {
         problem = null;
         unsupported = false;
+        if (!MayHaveColor(resolution))
+        {
+            // Most programs: a scan of the table directory, nothing allocated.
+            return null;
+        }
+
         if (document.ColorFonts.Find(document, resolution) is { } known)
         {
             return new ColorCanvasFont(document, known);
@@ -69,6 +75,26 @@ internal sealed class ColorCanvasFont : PdfCanvasFont
 
         document.ColorFonts.Add(resolution, state);
         return new ColorCanvasFont(document, state);
+    }
+
+    /// <summary>Whether the program's table directory has a color table (or an SVG table to report), or names a later face of a collection.</summary>
+    private static bool MayHaveColor(FontResolution resolution)
+    {
+        ReadOnlySpan<byte> data = resolution.Data.Span;
+        if (resolution.FaceIndex > 0)
+        {
+            return true;
+        }
+
+        foreach (string tag in (ReadOnlySpan<string>)["COLR", "sbix", "CBLC", "SVG "])
+        {
+            if (TrueType.SfntFile.HasTable(data, TrueType.SfntFile.Tag(tag)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <inheritdoc/>

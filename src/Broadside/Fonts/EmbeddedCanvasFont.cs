@@ -21,21 +21,27 @@ namespace Broadside.Fonts;
 internal sealed class EmbeddedCanvasFont : PdfCanvasFont
 {
     private readonly SharedFontSubset _subset;
-    private readonly bool _vertical;
+    private readonly Func<int, double>? _verticalAdvance;
 
-    private EmbeddedCanvasFont(PdfDocument document, SharedFontSubset subset, bool vertical = false)
-        : base(document, vertical ? subset.VerticalFont(document) : subset.Font)
+    private EmbeddedCanvasFont(PdfDocument document, SharedFontSubset subset)
+        : base(document, subset.Font) => _subset = subset;
+
+    /// <summary>The vertical font over <paramref name="subset"/>: only <see cref="GetVerticalFont"/> makes one, so the vertical code stays out of apps that never call it.</summary>
+    private EmbeddedCanvasFont(PdfDocument document, SharedFontSubset subset, Objects.CosReference vertical)
+        : base(document, vertical)
     {
         _subset = subset;
-        _vertical = vertical;
+        _verticalAdvance = subset.VerticalAdvanceOf;
     }
+
+    private bool IsVertical => _verticalAdvance is not null;
 
     /// <summary>The font over <paramref name="subset"/>, a shared subset of <paramref name="document"/>; no glyph is added.</summary>
     public static EmbeddedCanvasFont Over(PdfDocument document, SharedFontSubset subset) => new(document, subset);
 
     /// <inheritdoc/>
     /// <remarks>ISO 32000-2 §9.7.5.2: <c>Identity-H</c> or <c>Identity-V</c>.</remarks>
-    public override WritingMode WritingMode => _vertical ? WritingMode.Vertical : WritingMode.Horizontal;
+    public override WritingMode WritingMode => IsVertical ? WritingMode.Vertical : WritingMode.Horizontal;
 
     /// <inheritdoc/>
     /// <remarks>
@@ -45,14 +51,14 @@ internal sealed class EmbeddedCanvasFont : PdfCanvasFont
     /// </remarks>
     public override PdfCanvasFont GetVerticalFont()
     {
-        if (_vertical)
+        if (IsVertical)
         {
             return this;
         }
 
         if (_subset.VerticalCanvasFont is not { } vertical || !vertical.Reference.Equals(_subset.VerticalFont(Document)))
         {
-            _subset.VerticalCanvasFont = vertical = new EmbeddedCanvasFont(Document, _subset, vertical: true);
+            _subset.VerticalCanvasFont = vertical = new EmbeddedCanvasFont(Document, _subset, _subset.VerticalFont(Document));
             Document.RequireFeature(Writing.VersionedFeatures.VerticalCompositeFont);
         }
 
@@ -243,10 +249,10 @@ internal sealed class EmbeddedCanvasFont : PdfCanvasFont
     /// <inheritdoc/>
     /// <remarks>The program's <c>GPOS</c> pair adjustment under the default features, else its <c>kern</c> table (OpenType "GPOS" lookup type 2, "kern" format 0).</remarks>
     internal override int GetKerning(in CanvasGlyph left, in CanvasGlyph right) =>
-        !_vertical && _subset.Layout is { } layout ? (int)Math.Round(layout.PairAdjustment(left.Key, right.Key)) : 0;
+        !IsVertical && _subset.Layout is { } layout ? (int)Math.Round(layout.PairAdjustment(left.Key, right.Key)) : 0;
 
     /// <summary>A glyph's advance along the line: its width, or in the vertical font its vertical advance (§9.2.4, w0 or w1).</summary>
-    private double AdvanceOf(int glyph) => _vertical ? _subset.VerticalAdvanceOf(glyph) : _subset.WidthOf(glyph);
+    private double AdvanceOf(int glyph) => _verticalAdvance is { } vertical ? vertical(glyph) : _subset.WidthOf(glyph);
 
     /// <inheritdoc/>
     internal override bool TryGetGlyphById(int glyphId, out CanvasGlyph glyph)

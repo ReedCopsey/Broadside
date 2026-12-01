@@ -66,6 +66,9 @@ internal sealed class SharedFontSubset
     private bool _verticalRead;
     private CosReference? _verticalFont;
 
+    // Set only once the vertical font exists, so documents that never write vertically do not reach (or, trimmed, keep) its code.
+    private Action<PdfDocument, CosName?>? _rewriteVertical;
+
     private SharedFontSubset(PdfDocument document, EmbeddedProgram source, FontProgram program, FontCharacterMap cmap, bool subsettable, SubsetProgram subset, Dictionary<int, int> glyphs)
     {
         _sfnt = source.Sfnt;
@@ -196,6 +199,7 @@ internal sealed class SharedFontSubset
             [CompositeFontNames.DescendantFonts] = new CosArray([_cidFont]),
             [CompositeFontNames.ToUnicode] = _toUnicode,
         });
+        _rewriteVertical = RewriteVertical;
         WriteVerticalMetrics(document);
         return _verticalFont;
     }
@@ -220,6 +224,17 @@ internal sealed class SharedFontSubset
 
             return _verticalMetrics;
         }
+    }
+
+    /// <summary>Keeps the vertical font in step after the subset grew: its <c>BaseFont</c> (when <paramref name="name"/> is given), <c>W2</c> and <c>DW2</c>.</summary>
+    private void RewriteVertical(PdfDocument document, CosName? name)
+    {
+        if (name is not null && _verticalFont is not null && document.Resolve(_verticalFont) is CosDictionary vertical)
+        {
+            vertical[FontNames.BaseFont] = name;
+        }
+
+        WriteVerticalMetrics(document);
     }
 
     /// <summary>Writes the CIDFont's <c>DW2</c> and, for a program with vertical metrics, a <c>W2</c> entry for every glyph used (§9.7.4.3).</summary>
@@ -459,11 +474,7 @@ internal sealed class SharedFontSubset
         cidFont[CompositeFontNames.W] = WidthArray();
         ((CosDictionary)document.Resolve(_descriptor))[FontNames.FontName] = name;
         SetData((CosStream)document.Resolve(_toUnicode), ToUnicodeCMap());
-        if (_verticalFont is not null && document.Resolve(_verticalFont) is CosDictionary vertical)
-        {
-            vertical[FontNames.BaseFont] = name;
-            WriteVerticalMetrics(document);
-        }
+        _rewriteVertical?.Invoke(document, name);
 
         _wholeProgram ??= Subset(Source, Enumerable.Range(0, _program.GlyphCount));
         if (_wholeProgram is not null)
@@ -488,7 +499,7 @@ internal sealed class SharedFontSubset
         if (IsIntact(document))
         {
             ((CosDictionary)document.Resolve(_cidFont))[CompositeFontNames.W] = WidthArray();
-            WriteVerticalMetrics(document);
+            _rewriteVertical?.Invoke(document, null);
         }
     }
 

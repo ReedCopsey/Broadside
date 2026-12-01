@@ -374,6 +374,9 @@
   <data name="compare.status.done" xml:space="preserve">
     <value>{0} changes</value>
   </data>
+  <data name="contentEditing.fontSubstituted" xml:space="preserve">
+    <value>Some characters are shown in a substitute font: the original font has no glyphs for them.</value>
+  </data>
   <data name="design.alignment" xml:space="preserve">
     <value>Alignment</value>
   </data>
@@ -571,6 +574,24 @@
   </data>
   <data name="history.addAnnotation" xml:space="preserve">
     <value>Add annotation</value>
+  </data>
+  <data name="history.contentDelete" xml:space="preserve">
+    <value>Delete content</value>
+  </data>
+  <data name="history.contentEditText" xml:space="preserve">
+    <value>Edit text</value>
+  </data>
+  <data name="history.contentInsertImage" xml:space="preserve">
+    <value>Add image</value>
+  </data>
+  <data name="history.contentInsertText" xml:space="preserve">
+    <value>Add text</value>
+  </data>
+  <data name="history.contentMove" xml:space="preserve">
+    <value>Move content</value>
+  </data>
+  <data name="history.contentResize" xml:space="preserve">
+    <value>Resize image</value>
   </data>
   <data name="history.deleteAnnotation" xml:space="preserve">
     <value>Delete annotation</value>

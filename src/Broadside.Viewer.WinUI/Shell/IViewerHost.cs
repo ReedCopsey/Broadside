@@ -43,6 +43,9 @@ internal enum FieldEditorKind
 
     /// <summary>The text of a free text annotation, edited in place (#752).</summary>
     FreeText,
+
+    /// <summary>A text block of the page's content, edited in place in the content-editing mode (#679): one line over the block.</summary>
+    ContentText,
 }
 
 /// <summary>A focused form field's editor: what the host shows over the widget.</summary>
@@ -63,4 +66,7 @@ internal sealed record FieldEditor(
 
     /// <summary>Gets the free text edit a <see cref="FieldEditorKind.FreeText"/> editor shows: its font size, color and justification (#752).</summary>
     public FreeTextEdit? FreeText { get; init; }
+
+    /// <summary>Gets the text block a <see cref="FieldEditorKind.ContentText"/> editor edits (#679): its bounds and font size.</summary>
+    public ContentItem? Content { get; init; }
 }

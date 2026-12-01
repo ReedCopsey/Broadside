@@ -61,6 +61,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     private PdfViewAutomationPeer? _peer;
     private Control? _editorView;
     private FreeTextEdit? _editorFreeText;
+    private ContentItem? _editorContent;
     private Rect _editorBounds;
     private bool _frameRequested;
     private int _openGeneration;
@@ -196,6 +197,13 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
     /// resize and edit form fields with the pointer and the arrow keys (#678); a <see cref="PdfFormDesignerPane"/> edits the selected field's properties.
     /// </summary>
     public FormDesigner? FormDesigner => Controller.Designer;
+
+    /// <summary>
+    /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
+    /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
+    /// Edits stay within the item's bounds; the page is never reflowed.
+    /// </summary>
+    public ContentEditing? ContentEditing => Controller.ContentEditing;
 
     /// <summary>
     /// Gets the form filling of the open document, or null: the field the keyboard edits, Tab order (each page's Tabs entry), and one
@@ -581,6 +589,8 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         Key.Tab => "Tab",
         Key.Enter => "Enter",
         Key.Escape => "Escape",
+        Key.Delete => "Delete",
+        Key.Back => "Backspace",
         Key.F3 => "F3",
         Key.OemPlus or Key.Add => "+",
         Key.OemMinus or Key.Subtract => "-",
@@ -714,6 +724,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         }
 
         _editorFreeText = editor?.FreeText;
+        _editorContent = editor?.Content;
         if (editor is not null)
         {
             Control view = editor switch
@@ -742,6 +753,13 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         if (_editorFreeText is { } freeText && view is TextBox box)
         {
             box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
+        if (_editorContent is { FontSize: > 0 } block && view is TextBox contentBox)
+        {
+            double area = block.Bounds.Width * block.Bounds.Height;
+            double scale = area > 0 && width > 0 && height > 0 ? Math.Sqrt(width * height / area) : 1;
+            contentBox.FontSize = Math.Max(1, block.FontSize * scale); // the block's points at the view's zoom (#679)
         }
 
         InvalidateArrange();

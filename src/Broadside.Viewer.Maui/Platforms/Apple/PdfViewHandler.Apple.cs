@@ -115,6 +115,8 @@ internal sealed partial class PdfViewHandler
         UIKeyboardHidUsage.KeyboardTab => "Tab",
         UIKeyboardHidUsage.KeyboardReturnOrEnter or UIKeyboardHidUsage.KeypadEnter => "Enter",
         UIKeyboardHidUsage.KeyboardEscape => "Escape",
+        UIKeyboardHidUsage.KeyboardDeleteForward => "Delete",
+        UIKeyboardHidUsage.KeyboardDeleteOrBackspace => "Backspace",
         UIKeyboardHidUsage.KeyboardSpacebar => " ",
         UIKeyboardHidUsage.KeyboardEqualSign or UIKeyboardHidUsage.KeypadPlus => "+",
         UIKeyboardHidUsage.KeyboardHyphen or UIKeyboardHidUsage.KeypadHyphen => "-",

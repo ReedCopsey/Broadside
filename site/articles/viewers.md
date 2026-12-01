@@ -303,6 +303,33 @@ Each shell has a `PdfFormDesignerPane` bound to the view (`Viewer`): it shows th
 
 Design mode does not start on a form with an XFA resource, since editing the AcroForm under XFA breaks it, or on a document whose permissions withhold annotating. A signed signature field cannot be moved, resized, deleted or edited, and a field a signature locks shows `Warning`. A document whose `NeedAppearances` is true keeps it. Tab order, field scripts (format, validate, calculate) and barcode fields are not part of the designer.
 
+## Content editing
+
+Every view has a content-editing mode, `ContentEditing`, for fixing a typo, changing a date or moving a logo without going back to the source document. Turn it on with `IsEditing` and presses on a page go to it instead of the text selection and links: a click selects the text block, image or path under the pointer (text first, then the topmost image or path) and the view frames it; a drag moves it; Delete removes it; Escape clears the selection. A double click on a text block opens the view's field editor over the block, in the block's font size, and focus leaving it (or Enter) replaces the block's text; Escape abandons the edit.
+
+```csharp
+ContentEditing editing = view.ContentEditing!;
+editing.IsEditing = true;
+editing.SignedDocumentEditing += (_, e) => e.Cancel = !ConfirmBreakingSignatures();
+
+IReadOnlyList<ContentItem> items = await editing.ReadPageAsync(0);
+ContentItem logo = items.First(item => item.Kind == ContentItemKind.Image);
+editing.Resize(logo, new PdfRectangle(72, 700, 172, 750));
+ContentItem date = items.First(item => item.Kind == ContentItemKind.TextBlock && item.Text!.StartsWith("Date", StringComparison.Ordinal));
+ContentEditResult result = editing.ReplaceText(date, "Date: 1 December 2026");
+if (result.FontSubstituted)
+{
+    status.Text = editing.Notice; // the original subset font had no glyph for some of the new characters
+}
+```
+
+An item is part of the page's content as read: text blocks are lines of the page's extracted text that follow one another down a column; images, paths and form XObjects are the content's top-level painting operators. Moving and resizing rewrite the `cm` inside the `q` … `Q` that wraps exactly the item, or wrap it in one; deleting removes its operators; `InsertText` and `InsertImage` (PNG or JPEG) draw after the page's content in a `q` … `Q` group. Text is replaced through `PdfPage.ReplaceText`, which keeps the original font where it has the new characters and falls back to another font where it does not (`ContentEditResult.FontSubstituted`, with a one-line `Notice` for the shell to show). Every change is one step of the view's `EditHistory`, which keeps the page's previous content stream object, so Ctrl+Z puts back exactly what was there.
+
+> [!NOTE]
+> Edits do not reflow the page. A replacement is shown on the block's first line, in its place, and text around it does not move; a block's other lines are removed. Keep replacements about as long as the text they replace.
+
+Text in a Type 3 font or without Unicode values can be moved and deleted but not edited (`CanEditText` is false). Content of a form XObject, which other pages may share, is locked (`IsLocked`): flatten the page to edit it. A text block whose text objects also show other text can be edited but not moved (`CanMove` is false). Changing the content of a signed document invalidates its signatures: `SignedDocumentEditing` is raised before the first change, and canceling it refuses the change. Hit testing allocates nothing; a page's items are read once per edit. The framework-free `ContentEditing` (`PointerDown`, `PointerMove`, `PointerUp`, `DeleteSelected`, `BeginTextEdit`, `SetEditText`, `CommitTextEdit`, `CancelTextEdit`, `GetScreenRectangle`) serves custom shells.
+
 ## Redaction
 
 Every view has a redaction mode: mark content, review the marks, then apply them so the content underneath is really removed. Marks are ordinary Redact annotations, so they undo and redo with Ctrl+Z and Ctrl+Y, move, resize and delete like any other annotation, and survive an ordinary save, so a review can span sessions.

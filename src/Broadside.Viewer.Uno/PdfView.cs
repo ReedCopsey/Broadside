@@ -77,6 +77,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     private ViewerTheme? _shownTheme;
     private FrameworkElement? _editorView;
     private FreeTextEdit? _editorFreeText;
+    private ContentItem? _editorContent;
     private DispatcherTimerLike? _timer;
     private bool _framePending;
     private InputModifiers _modifiers;
@@ -223,6 +224,13 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     /// resize and edit form fields with the pointer and the arrow keys (#678); a <see cref="PdfFormDesignerPane"/> edits the selected field's properties.
     /// </summary>
     public FormDesigner? FormDesigner => _controller.Designer;
+
+    /// <summary>
+    /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
+    /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
+    /// Edits stay within the item's bounds; the page is never reflowed.
+    /// </summary>
+    public ContentEditing? ContentEditing => _controller.ContentEditing;
 
     /// <summary>Gets the accessibility bridge of the open document, or null.</summary>
     public AccessibilityBridge? Accessibility => _controller.Bridge;
@@ -518,6 +526,8 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
         VirtualKey.Tab => "Tab",
         VirtualKey.Enter => "Enter",
         VirtualKey.Escape => "Escape",
+        VirtualKey.Delete => "Delete",
+        VirtualKey.Back => "Backspace",
         VirtualKey.F3 => "F3",
         VirtualKey.Add or (VirtualKey)187 => "+", // 187: the =/+ key
         VirtualKey.Subtract or (VirtualKey)189 => "-", // 189: the -/_ key
@@ -607,6 +617,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
         }
 
         _editorFreeText = editor?.FreeText;
+        _editorContent = editor?.Content;
         if (editor is null)
         {
             return;
@@ -632,6 +643,13 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
         if (_editorFreeText is { } freeText && view is TextBox box)
         {
             box.FontSize = Math.Max(1, freeText.FontSize * freeText.GetScale(width, height)); // the page's points at the view's zoom (#752)
+        }
+
+        if (_editorContent is { FontSize: > 0 } block && view is TextBox contentBox)
+        {
+            double area = block.Bounds.Width * block.Bounds.Height;
+            double scale = area > 0 && width > 0 && height > 0 ? Math.Sqrt(width * height / area) : 1;
+            contentBox.FontSize = Math.Max(1, block.FontSize * scale); // the block's points at the view's zoom (#679)
         }
 
         if (view.Visibility != Visibility.Visible)

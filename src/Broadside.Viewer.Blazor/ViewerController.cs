@@ -75,6 +75,8 @@ internal sealed class ViewerController : IAsyncDisposable
     private AnnotationTools? _tools;
     private FormDesigner? _designer;
     private int _designPointer = -1;
+    private ContentEditing? _content;
+    private ContentItem? _editorContent;
     private int _toolPointer = -1;
     private SigningFlow? _signing;
     private long? _placementPointer;
@@ -113,6 +115,7 @@ internal sealed class ViewerController : IAsyncDisposable
         Annotation,
         Tool,
         Design,
+        Content,
     }
 
     /// <summary>Gets the id the JavaScript side knows this viewer by.</summary>
@@ -237,6 +240,9 @@ internal sealed class ViewerController : IAsyncDisposable
         _tools.PreviewChanged += (_, _) => Wake(); // the preview is an overlay over the frame (ADR 0006)
         _tools.Changed += (_, _) => Wake();
         _tools.EditingChanged += OnToolsEditingChanged; // a free text edit opens the field editor over its box (#752)
+        _content = new ContentEditing(_annotations); // the content-editing mode (#679)
+        _content.Changed += (_, _) => Wake();
+        _content.EditingChanged += OnContentEditingChanged; // a text block edited in place opens the field editor over it
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
         _designer = new FormDesigner(_annotations, _tools);
         _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
@@ -404,6 +410,8 @@ internal sealed class ViewerController : IAsyncDisposable
 
     /// <summary>The form designer of the open document (#678): pointer and key input go to it first while it designs.</summary>
     public FormDesigner? Designer => _designer;
+    /// <summary>Gets the content-editing mode (#679): set <see cref="Viewer.ContentEditing.IsEditing"/> to edit text, images and paths in place.</summary>
+    public ContentEditing? ContentEditing => _content;
 
     /// <summary>Gets the signing flow of the open document (#639), or null.</summary>
     public SigningFlow? Signing => _signing;
@@ -527,6 +535,16 @@ internal sealed class ViewerController : IAsyncDisposable
             }
         }
 
+        if (_mode == PointerMode.None && _content is { IsEditing: true } content && TryGetPagePoint(x, y, out PagePoint contentPoint))
+        {
+            // The content-editing mode takes presses on pages before the annotation tools and the text selection (#679).
+            content.PointerDown(contentPoint, clicks);
+            _toolPointer = pointerId;
+            _mode = PointerMode.Content;
+            Wake();
+            return;
+        }
+
         if (_mode == PointerMode.None && _tools is { } tools && (tools.Active != AnnotationToolKind.None || eraser) && TryGetPagePoint(x, y, out PagePoint toolPoint))
         {
             // The annotation tools take the press before the annotation layer, the text selection and the input model (#637).
@@ -642,6 +660,13 @@ internal sealed class ViewerController : IAsyncDisposable
                 }
 
                 return 3;
+            case PointerMode.Content:
+                if (pointerId == _toolPointer && TryGetPagePoint(x, y, out PagePoint contentMove))
+                {
+                    _content?.PointerMove(contentMove);
+                }
+
+                return 0;
             case PointerMode.Tool:
             case PointerMode.None when _tools?.GesturePage is not null: // a polygon's next edge follows the pointer between taps
                 if (_tools?.GesturePage is int toolPage && (pointerId == _toolPointer || _mode == PointerMode.None))
@@ -693,6 +718,21 @@ internal sealed class ViewerController : IAsyncDisposable
         _mode = mode == PointerMode.Pan && --_panPointers > 0 ? PointerMode.Pan : PointerMode.None;
         switch (mode)
         {
+            case PointerMode.Content when pointerId == _toolPointer:
+                _toolPointer = -1;
+                if (TryGetPagePoint(x, y, out PagePoint contentUp))
+                {
+                    _content?.PointerUp(contentUp);
+                }
+                else
+                {
+                    _content?.PointerCancel();
+                }
+
+                break;
+            case PointerMode.Content:
+                _mode = PointerMode.Content; // another pointer's release: the mode's own press is still down
+                break;
             case PointerMode.Tool when pointerId == _toolPointer:
                 _toolPointer = -1;
                 if (_tools?.GesturePage is int toolPage)
@@ -753,6 +793,20 @@ internal sealed class ViewerController : IAsyncDisposable
         }
 
         if ((_mode == PointerMode.Tool && pointerId != _toolPointer) || (_mode == PointerMode.Design && pointerId != _designPointer))
+        if (_mode == PointerMode.Content)
+        {
+            if (pointerId == _toolPointer)
+            {
+                _content?.PointerCancel();
+                _toolPointer = -1;
+                _mode = PointerMode.None;
+                Wake();
+            }
+
+            return;
+        }
+
+        if (_mode == PointerMode.Tool && pointerId != _toolPointer)
         {
             return;
         }
@@ -883,6 +937,11 @@ internal sealed class ViewerController : IAsyncDisposable
             case "Enter" when _annotations!.Focused is { } focused:
                 _annotations.Activate(focused);
                 return true;
+            case "Delete" or "Backspace" when _content is { IsEditing: true, Selected: not null, Editing: null } content:
+                return content.DeleteSelected(); // the content-editing mode deletes the selected item (#679)
+            case "Escape" when _content is { IsEditing: true, Selected: not null } content:
+                content.Select(null);
+                return true;
             case "Enter" when _tools is { Active: AnnotationToolKind.Polygon or AnnotationToolKind.PolyLine, GesturePage: not null } tools:
                 tools.Finish();
                 return true;
@@ -1010,6 +1069,12 @@ internal sealed class ViewerController : IAsyncDisposable
     public void EditorInput(string value, int caret)
     {
         // The editor already shows the text: the change it raises must not write it back (that would move the caret).
+        if (_editorContent is not null)
+        {
+            _content?.SetEditText(value); // the block's text, replaced when the edit ends (#679)
+            return;
+        }
+
         if (_editorFreeText is not null)
         {
             _tools?.SetEditText(value); // the free text's text, written when the edit ends (#752)
@@ -1055,6 +1120,13 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>The native editor lost focus: its edit is written through the form API.</summary>
     public void EditorCommit()
     {
+        if (_editorContent is not null)
+        {
+            _content?.CommitTextEdit(); // one step of the edit history (#679)
+            Wake();
+            return;
+        }
+
         if (_editorFreeText is not null)
         {
             _tools?.CommitEdit(); // one step of the edit history (#752)
@@ -1069,6 +1141,19 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>A key in the native editor that the viewer handles: Tab, Enter in a single line, Escape.</summary>
     public bool EditorKey(string key, InputModifiers modifiers)
     {
+        if (_editorContent is not null && _content is { } content)
+        {
+            // Escape abandons the block's edit; Enter and Tab end it (#679).
+            bool done = key switch
+            {
+                "Escape" => content.CancelTextEdit(),
+                "Enter" or "Tab" => content.CommitTextEdit() is not null,
+                _ => false,
+            };
+            Wake();
+            return done;
+        }
+
         if (_editorFreeText is not null && _tools is { } tools)
         {
             // Escape abandons the free text's edit, Tab ends it (#752); Enter is a line break in its text area.
@@ -1102,6 +1187,25 @@ internal sealed class ViewerController : IAsyncDisposable
 
         Wake();
         return handled;
+    }
+
+    private void OnContentEditingChanged(object? sender, EventArgs e)
+    {
+        if (_content?.Editing is { } block)
+        {
+            // The field editor's input over the block, at its font size (#679).
+            _editorContent = block;
+            _editorShown = string.Empty;
+            ViewerInterop.OpenEditor(Id, 1, _content.EditText, 0, [], string.Empty, block.Text ?? string.Empty, false);
+            ViewerInterop.StyleEditor(Id, block.FontSize, "#000000", "left", block.Bounds.Width, block.Bounds.Height);
+        }
+        else if (_editorContent is not null)
+        {
+            _editorContent = null;
+            ViewerInterop.CloseEditor(Id);
+        }
+
+        Wake();
     }
 
     private void OnToolsEditingChanged(object? sender, EventArgs e)
@@ -1682,6 +1786,20 @@ internal sealed class ViewerController : IAsyncDisposable
             Add(ref records, 5, r.X, r.Y, r.Width, r.Height, 1);
         }
 
+        // The content-editing mode's selected item, moved by a drag in progress (#679): op 5 frames it over the tiles (ADR 0006).
+        if (_content is { IsEditing: true, Selected: { } selectedItem, Editing: null } content)
+        {
+            LayoutRectangle r = content.GetScreenRectangle(selectedItem, layout, viewport);
+            Add(ref records, 5, r.X, r.Y, r.Width, r.Height, 2);
+        }
+
+        // A text block edited in place has the editor over it (#679).
+        if (_editorContent is { } block && _content is { } blockOwner)
+        {
+            LayoutRectangle r = blockOwner.GetScreenRectangle(block, layout, viewport);
+            Add(ref records, 8, r.X, r.Y, r.Width, r.Height);
+        }
+
         // The native field editor sits over its widget (#218): op 8 (x, y, w, h) in canvas pixels.
         if (_editorTarget is { } editing && annotations.GetCount(editing.PageIndex) > editing.Index)
         {
@@ -1796,6 +1914,9 @@ internal sealed class ViewerController : IAsyncDisposable
         _tools = null;
         _designer?.PointerCancel();
         _designer = null;
+        _content?.PointerCancel();
+        _content = null;
+        _editorContent = null;
         _annotations = null;
         _signing = null;
         _placementPointer = null;

@@ -22,6 +22,16 @@
 </section>
 
 <section class="panel-section">
+  <h3>Edit page content</h3>
+  <label class="check"><input type="checkbox" checked="@(Demo.Viewer?.ContentEditing?.IsEditing == true)" @onchange="e => SetContentEditing((bool)e.Value!)" data-input="edit-content" /> Select, drag and delete text, images and paths; double-click text to edit it</label>
+  <div class="button-grid">
+    <button @onclick="EditFirstTextBlock" data-action="edit-content-text">Edit first text block</button>
+  </div>
+  <p class="hint">Edits rewrite the page's content stream (ISO 32000-2 §7.8.2) and stay within each item's bounds: the page is not
+    reflowed. Ctrl+Z undoes each one.</p>
+</section>
+
+<section class="panel-section">
   <h3>On this page</h3>
   @if (_items.Count == 0)
   {
@@ -117,6 +127,29 @@
       new PdfAnnotationOptions().WithColor(new PdfDeviceColor(0.85, 0.1, 0.1)).WithInteriorColor(new PdfDeviceColor(1, 0.9, 0.9)).WithOpacity(0.6).WithContents("Box")));
 
   // Edits the text box added last in place, in the viewer's field editor (#752); a double click does the same while dragging is on.
+  private void SetContentEditing(bool on)
+  {
+    if (Demo.Viewer?.ContentEditing is { } editing)
+    {
+      editing.IsEditing = on;
+    }
+  }
+
+  private async Task EditFirstTextBlock()
+  {
+    if (Demo.Viewer?.ContentEditing is not { } editing)
+    {
+      return;
+    }
+
+    editing.IsEditing = true;
+    IReadOnlyList<ContentItem> items = await editing.ReadPageAsync(Demo.CurrentPage);
+    if (items.FirstOrDefault(item => item.Kind == ContentItemKind.TextBlock && item.CanEditText) is not { } block || !editing.BeginTextEdit(block))
+    {
+      Demo.Report("This page has no text block that can be edited.");
+    }
+  }
+
   private void EditText()
   {
     if (_lastText is not { } target || Demo.Viewer?.Tools is not { } tools)

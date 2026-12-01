@@ -35,6 +35,7 @@ Broadside.Viewer.Maui.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
 Broadside.Viewer.Maui.PdfToolbar.Viewer.set -> void
 Broadside.Viewer.Maui.PdfView.ActiveTheme.get -> Broadside.Viewer.ViewerTheme!
 Broadside.Viewer.Maui.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.Maui.PdfView.ContentEditing.get -> Broadside.Viewer.ContentEditing?
 Broadside.Viewer.Maui.PdfView.DataExchange.get -> Broadside.Viewer.DocumentDataExchange?
 Broadside.Viewer.Maui.PdfView.DataImportOptions.get -> Broadside.Viewer.DataImportOptions?
 Broadside.Viewer.Maui.PdfView.DataImportOptions.set -> void

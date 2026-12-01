@@ -66,6 +66,85 @@ Broadside.Viewer.CompareViewSync.SyncPages.get -> bool
 Broadside.Viewer.CompareViewSync.SyncPages.set -> void
 Broadside.Viewer.CompareViewSync.SyncZoom.get -> bool
 Broadside.Viewer.CompareViewSync.SyncZoom.set -> void
+Broadside.Viewer.ContentEditResult
+Broadside.Viewer.ContentEditResult.Applied.get -> bool
+Broadside.Viewer.ContentEditResult.Applied.init -> void
+Broadside.Viewer.ContentEditResult.ContentEditResult(bool Applied, bool FontSubstituted, System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>! Diagnostics) -> void
+Broadside.Viewer.ContentEditResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.Viewer.ContentEditResult.Diagnostics.init -> void
+Broadside.Viewer.ContentEditResult.FontSubstituted.get -> bool
+Broadside.Viewer.ContentEditResult.FontSubstituted.init -> void
+Broadside.Viewer.ContentEditing
+Broadside.Viewer.ContentEditing.BeginTextEdit(Broadside.Viewer.ContentItem! block) -> bool
+Broadside.Viewer.ContentEditing.CancelTextEdit() -> bool
+Broadside.Viewer.ContentEditing.Changed -> System.EventHandler?
+Broadside.Viewer.ContentEditing.CommitTextEdit() -> Broadside.Viewer.ContentEditResult?
+Broadside.Viewer.ContentEditing.ContentEditing(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.EditHistory? history = null) -> void
+Broadside.Viewer.ContentEditing.Delete(Broadside.Viewer.ContentItem! item) -> bool
+Broadside.Viewer.ContentEditing.DeleteSelected() -> bool
+Broadside.Viewer.ContentEditing.DragOffset.get -> Broadside.Graphics.PathPoint
+Broadside.Viewer.ContentEditing.EditText.get -> string!
+Broadside.Viewer.ContentEditing.Editing.get -> Broadside.Viewer.ContentItem?
+Broadside.Viewer.ContentEditing.EditingChanged -> System.EventHandler?
+Broadside.Viewer.ContentEditing.GetItems(int pageIndex) -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.ContentItem!>!
+Broadside.Viewer.ContentEditing.GetScreenRectangle(Broadside.Viewer.ContentItem! item, Broadside.Viewer.PageLayout! layout, in Broadside.Viewer.Viewport viewport) -> Broadside.Viewer.LayoutRectangle
+Broadside.Viewer.ContentEditing.History.get -> Broadside.Viewer.EditHistory?
+Broadside.Viewer.ContentEditing.HitTest(in Broadside.Viewer.PagePoint point) -> Broadside.Viewer.ContentItem?
+Broadside.Viewer.ContentEditing.InsertImage(int pageIndex, Broadside.PdfRectangle area, System.ReadOnlyMemory<byte> pngOrJpeg) -> Broadside.Viewer.ContentItem?
+Broadside.Viewer.ContentEditing.InsertText(int pageIndex, Broadside.Graphics.PathPoint origin, string! text, Broadside.Viewer.TextEditStyle! style) -> Broadside.Viewer.ContentItem?
+Broadside.Viewer.ContentEditing.IsDragging.get -> bool
+Broadside.Viewer.ContentEditing.IsEditing.get -> bool
+Broadside.Viewer.ContentEditing.IsEditing.set -> void
+Broadside.Viewer.ContentEditing.IsSigned.get -> bool
+Broadside.Viewer.ContentEditing.Move(Broadside.Viewer.ContentItem! item, double dx, double dy) -> bool
+Broadside.Viewer.ContentEditing.Notice.get -> string?
+Broadside.Viewer.ContentEditing.PointerCancel() -> void
+Broadside.Viewer.ContentEditing.PointerDown(in Broadside.Viewer.PagePoint point, int clicks = 1) -> bool
+Broadside.Viewer.ContentEditing.PointerMove(in Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.ContentEditing.PointerUp(in Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.ContentEditing.ReadPageAsync(int pageIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Broadside.Viewer.ContentItem!>!>
+Broadside.Viewer.ContentEditing.ReplaceText(Broadside.Viewer.ContentItem! block, string! text, Broadside.Viewer.TextEditStyle? style = null) -> Broadside.Viewer.ContentEditResult!
+Broadside.Viewer.ContentEditing.Resize(Broadside.Viewer.ContentItem! image, Broadside.PdfRectangle area) -> bool
+Broadside.Viewer.ContentEditing.Select(Broadside.Viewer.ContentItem? item) -> void
+Broadside.Viewer.ContentEditing.Selected.get -> Broadside.Viewer.ContentItem?
+Broadside.Viewer.ContentEditing.Session.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.ContentEditing.SetEditText(string! text) -> bool
+Broadside.Viewer.ContentEditing.SignedDocumentEditing -> System.EventHandler<System.ComponentModel.CancelEventArgs!>?
+Broadside.Viewer.ContentItem
+Broadside.Viewer.ContentItem.Bounds.get -> Broadside.PdfRectangle
+Broadside.Viewer.ContentItem.Bounds.init -> void
+Broadside.Viewer.ContentItem.CanEditText.get -> bool
+Broadside.Viewer.ContentItem.CanEditText.init -> void
+Broadside.Viewer.ContentItem.CanMove.get -> bool
+Broadside.Viewer.ContentItem.CanMove.init -> void
+Broadside.Viewer.ContentItem.ContentItem(int PageIndex, Broadside.Viewer.ContentItemKind Kind, Broadside.PdfRectangle Bounds, string? Text, int FirstOperator, int OperatorCount) -> void
+Broadside.Viewer.ContentItem.FirstOperator.get -> int
+Broadside.Viewer.ContentItem.FirstOperator.init -> void
+Broadside.Viewer.ContentItem.FontSize.get -> double
+Broadside.Viewer.ContentItem.FontSize.init -> void
+Broadside.Viewer.ContentItem.IsLocked.get -> bool
+Broadside.Viewer.ContentItem.IsLocked.init -> void
+Broadside.Viewer.ContentItem.Kind.get -> Broadside.Viewer.ContentItemKind
+Broadside.Viewer.ContentItem.Kind.init -> void
+Broadside.Viewer.ContentItem.OperatorCount.get -> int
+Broadside.Viewer.ContentItem.OperatorCount.init -> void
+Broadside.Viewer.ContentItem.PageIndex.get -> int
+Broadside.Viewer.ContentItem.PageIndex.init -> void
+Broadside.Viewer.ContentItem.Text.get -> string?
+Broadside.Viewer.ContentItem.Text.init -> void
+Broadside.Viewer.ContentItemKind
+Broadside.Viewer.ContentItemKind.Form = 3 -> Broadside.Viewer.ContentItemKind
+Broadside.Viewer.ContentItemKind.Image = 1 -> Broadside.Viewer.ContentItemKind
+Broadside.Viewer.ContentItemKind.Path = 2 -> Broadside.Viewer.ContentItemKind
+Broadside.Viewer.ContentItemKind.TextBlock = 0 -> Broadside.Viewer.ContentItemKind
+Broadside.Viewer.TextEditStyle
+Broadside.Viewer.TextEditStyle.Color.get -> Broadside.Annotations.PdfDeviceColor?
+Broadside.Viewer.TextEditStyle.Color.init -> void
+Broadside.Viewer.TextEditStyle.Font.get -> Broadside.Fonts.PdfCanvasFont?
+Broadside.Viewer.TextEditStyle.Font.init -> void
+Broadside.Viewer.TextEditStyle.FontSize.get -> double?
+Broadside.Viewer.TextEditStyle.FontSize.init -> void
+Broadside.Viewer.TextEditStyle.TextEditStyle(Broadside.Fonts.PdfCanvasFont? Font, double? FontSize, Broadside.Annotations.PdfDeviceColor? Color) -> void
 Broadside.Viewer.DataImportOptions
 Broadside.Viewer.DataImportOptions.Annotations.get -> bool
 Broadside.Viewer.DataImportOptions.Annotations.set -> void

@@ -322,22 +322,22 @@ internal sealed class ColrTable
             switch (format)
             {
                 case 1:
-                {
-                    int count = reader.U8(p + 1);
-                    long first = reader.U32(p + 2);
-                    if (first + count > table._layerCount)
                     {
-                        throw new InvalidDataException($"PaintColrLayers names layers {first} to {first + count - 1} of a LayerList of {table._layerCount}");
-                    }
+                        int count = reader.U8(p + 1);
+                        long first = reader.U32(p + 2);
+                        if (first + count > table._layerCount)
+                        {
+                            throw new InvalidDataException($"PaintColrLayers names layers {first} to {first + count - 1} of a LayerList of {table._layerCount}");
+                        }
 
-                    var layers = new ColrPaint[count];
-                    for (int index = 0; index < count; index++)
-                    {
-                        layers[index] = Paint(table._layerList + reader.U32(table._layerList + 4 + ((first + index) * 4)), depth);
-                    }
+                        var layers = new ColrPaint[count];
+                        for (int index = 0; index < count; index++)
+                        {
+                            layers[index] = Paint(table._layerList + reader.U32(table._layerList + 4 + ((first + index) * 4)), depth);
+                        }
 
-                    return new ColrLayersPaint(layers);
-                }
+                        return new ColrLayersPaint(layers);
+                    }
 
                 case 2 or 3:
                     return new ColrSolidPaint(reader.U16(p + 1), reader.F2Dot14(p + 3));
@@ -363,19 +363,19 @@ internal sealed class ColrTable
                 case 10:
                     return new ColrGlyphPaint(reader.U16(p + 4), Paint(p + reader.U24(p + 1), depth));
                 case 11:
-                {
-                    int glyph = reader.U16(p + 1);
-                    long record = table.FindBaseGlyph(glyph);
-                    return record < 0 ? new ColrLayersPaint([]) : BaseGlyph(glyph, record, depth);
-                }
+                    {
+                        int glyph = reader.U16(p + 1);
+                        long record = table.FindBaseGlyph(glyph);
+                        return record < 0 ? new ColrLayersPaint([]) : BaseGlyph(glyph, record, depth);
+                    }
 
                 case 12 or 13:
-                {
-                    long affine = p + reader.U24(p + 4);
-                    var matrix = new Matrix(
-                        reader.Fixed(affine), reader.Fixed(affine + 4), reader.Fixed(affine + 8), reader.Fixed(affine + 12), reader.Fixed(affine + 16), reader.Fixed(affine + 20));
-                    return Transformed(p, matrix, depth);
-                }
+                    {
+                        long affine = p + reader.U24(p + 4);
+                        var matrix = new Matrix(
+                            reader.Fixed(affine), reader.Fixed(affine + 4), reader.Fixed(affine + 8), reader.Fixed(affine + 12), reader.Fixed(affine + 16), reader.Fixed(affine + 20));
+                        return Transformed(p, matrix, depth);
+                    }
 
                 case 14 or 15:
                     return Transformed(p, Matrix.CreateTranslation(reader.I16(p + 4), reader.I16(p + 6)), depth);
@@ -386,26 +386,26 @@ internal sealed class ColrTable
                 case 20 or 21:
                     return Transformed(p, Matrix.CreateScale(reader.F2Dot14(p + 4), reader.F2Dot14(p + 4)), depth);
                 case 22 or 23:
-                {
-                    double scale = reader.F2Dot14(p + 4);
-                    return Transformed(p, AroundCenter(scale, 0, 0, scale, reader.I16(p + 6), reader.I16(p + 8)), depth);
-                }
+                    {
+                        double scale = reader.F2Dot14(p + 4);
+                        return Transformed(p, AroundCenter(scale, 0, 0, scale, reader.I16(p + 6), reader.I16(p + 8)), depth);
+                    }
 
                 case 24 or 25 or 26 or 27:
-                {
-                    double radians = reader.F2Dot14(p + 4) * Math.PI;
-                    (double sin, double cos) = Math.SinCos(radians);
-                    (int x, int y) = format >= 26 ? (reader.I16(p + 6), reader.I16(p + 8)) : (0, 0);
-                    return Transformed(p, AroundCenter(cos, sin, -sin, cos, x, y), depth);
-                }
+                    {
+                        double radians = reader.F2Dot14(p + 4) * Math.PI;
+                        (double sin, double cos) = Math.SinCos(radians);
+                        (int x, int y) = format >= 26 ? (reader.I16(p + 6), reader.I16(p + 8)) : (0, 0);
+                        return Transformed(p, AroundCenter(cos, sin, -sin, cos, x, y), depth);
+                    }
 
                 case 28 or 29 or 30 or 31:
-                {
-                    double xSkew = Math.Tan(reader.F2Dot14(p + 4) * Math.PI);
-                    double ySkew = Math.Tan(reader.F2Dot14(p + 6) * Math.PI);
-                    (int x, int y) = format >= 30 ? (reader.I16(p + 8), reader.I16(p + 10)) : (0, 0);
-                    return Transformed(p, AroundCenter(1, ySkew, -xSkew, 1, x, y), depth);
-                }
+                    {
+                        double xSkew = Math.Tan(reader.F2Dot14(p + 4) * Math.PI);
+                        double ySkew = Math.Tan(reader.F2Dot14(p + 6) * Math.PI);
+                        (int x, int y) = format >= 30 ? (reader.I16(p + 8), reader.I16(p + 10)) : (0, 0);
+                        return Transformed(p, AroundCenter(1, ySkew, -xSkew, 1, x, y), depth);
+                    }
 
                 case 32:
                     return new ColrCompositePaint(Paint(p + reader.U24(p + 1), depth), reader.U8(p + 4), Paint(p + reader.U24(p + 5), depth));

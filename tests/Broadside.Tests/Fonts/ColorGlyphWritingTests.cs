@@ -4,8 +4,8 @@ using Broadside.Fonts;
 using Broadside.Fonts.Color;
 using Broadside.Graphics;
 using Broadside.Objects;
-using Broadside.Text;
 using Broadside.TestSupport;
+using Broadside.Text;
 
 namespace Broadside.Tests.Fonts;
 

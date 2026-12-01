@@ -82,16 +82,16 @@ internal sealed class ColrPainter
 
                 break;
             case ColrTransformPaint transform when transform.Matrix.Determinant != 0:
-            {
-                Matrix saved = _ctm;
-                canvas.SaveState();
-                canvas.Transform(transform.Matrix);
-                _ctm = transform.Matrix * _ctm;
-                Paint(canvas, transform.Paint);
-                canvas.RestoreState();
-                _ctm = saved;
-                break;
-            }
+                {
+                    Matrix saved = _ctm;
+                    canvas.SaveState();
+                    canvas.Transform(transform.Matrix);
+                    _ctm = transform.Matrix * _ctm;
+                    Paint(canvas, transform.Paint);
+                    canvas.RestoreState();
+                    _ctm = saved;
+                    break;
+                }
 
             case ColrLinearGradientPaint linear:
                 PaintLinear(canvas, linear);
@@ -155,23 +155,23 @@ internal sealed class ColrPainter
                     canvas.LineTo(current.X, current.Y);
                     break;
                 case PathVerb.QuadTo:
-                {
-                    PathPoint control = points[point++], end = points[point++];
-                    canvas.CurveTo(
-                        current.X + (2.0 / 3 * (control.X - current.X)), current.Y + (2.0 / 3 * (control.Y - current.Y)),
-                        end.X + (2.0 / 3 * (control.X - end.X)), end.Y + (2.0 / 3 * (control.Y - end.Y)),
-                        end.X, end.Y);
-                    current = end;
-                    break;
-                }
+                    {
+                        PathPoint control = points[point++], end = points[point++];
+                        canvas.CurveTo(
+                            current.X + (2.0 / 3 * (control.X - current.X)), current.Y + (2.0 / 3 * (control.Y - current.Y)),
+                            end.X + (2.0 / 3 * (control.X - end.X)), end.Y + (2.0 / 3 * (control.Y - end.Y)),
+                            end.X, end.Y);
+                        current = end;
+                        break;
+                    }
 
                 case PathVerb.CubicTo:
-                {
-                    PathPoint first = points[point++], second = points[point++];
-                    current = points[point++];
-                    canvas.CurveTo(first.X, first.Y, second.X, second.Y, current.X, current.Y);
-                    break;
-                }
+                    {
+                        PathPoint first = points[point++], second = points[point++];
+                        current = points[point++];
+                        canvas.CurveTo(first.X, first.Y, second.X, second.Y, current.X, current.Y);
+                        break;
+                    }
 
                 case PathVerb.Close:
                     canvas.ClosePath();

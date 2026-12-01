@@ -635,10 +635,6 @@ internal readonly record struct EmbeddedProgram(EmbeddedOutlines Outlines, SfntF
 internal sealed class SharedFontSubsets
 {
     private readonly Dictionary<(ReadOnlyMemory<byte> Data, int FaceIndex), SharedFontSubset> _subsets = [];
-    private Color.ColorFontStates? _colorFonts;
-
-    /// <summary>Gets the document's color programs (issue #685), whose outline glyphs live in subsets of this set.</summary>
-    public Color.ColorFontStates ColorFonts => _colorFonts ??= new Color.ColorFontStates();
 
     /// <summary>The intact shared subset of a program, or <see langword="null"/> when the document has none (or it was removed).</summary>
     public SharedFontSubset? Find(PdfDocument document, FontResolution resolution)

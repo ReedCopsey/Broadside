@@ -242,6 +242,7 @@ internal sealed class ColorFontState
 /// <remarks>Used only by mutations, which are single-threaded.</remarks>
 internal sealed class ColorFontStates
 {
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PdfDocument, ColorFontStates> Documents = new();
     private readonly Dictionary<(ReadOnlyMemory<byte> Data, int FaceIndex), ColorFontState> _states = [];
 
     /// <summary>The intact state of a program, or <see langword="null"/> when the document has none (or its fonts were removed).</summary>
@@ -256,6 +257,9 @@ internal sealed class ColorFontStates
 
         return state;
     }
+
+    /// <summary>The color programs of <paramref name="document"/>, created on first use and released with the document.</summary>
+    public static ColorFontStates Of(PdfDocument document) => Documents.GetValue(document, static _ => new ColorFontStates());
 
     /// <summary>Records <paramref name="state"/> as the program's.</summary>
     public void Add(FontResolution resolution, ColorFontState state) => _states[(resolution.Data, resolution.FaceIndex)] = state;

@@ -17,7 +17,13 @@ Broadside.Viewer.Avalonia.PdfView.ImportDataAsync(System.Threading.CancellationT
 Broadside.Viewer.Avalonia.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Avalonia.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Avalonia.PdfView.PasswordPrompt.set -> void
+Broadside.Viewer.Avalonia.PdfView.ReflowTextScale.get -> double
+Broadside.Viewer.Avalonia.PdfView.ReflowTextScale.set -> void
+static readonly Broadside.Viewer.Avalonia.PdfView.ReflowTextScaleProperty -> Avalonia.StyledProperty<double>!
 Broadside.Viewer.Avalonia.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Avalonia.PdfView.ViewMode.get -> Broadside.Viewer.ViewMode
+Broadside.Viewer.Avalonia.PdfView.ViewMode.set -> void
+static readonly Broadside.Viewer.Avalonia.PdfView.ViewModeProperty -> Avalonia.StyledProperty<Broadside.Viewer.ViewMode>!
 Broadside.Viewer.Avalonia.ViewerThemeKeys
 const Broadside.Viewer.Avalonia.ViewerThemeKeys.AccentBrush = "BroadsideViewerAccentBrush" -> string!
 const Broadside.Viewer.Avalonia.ViewerThemeKeys.BackgroundBrush = "BroadsideViewerBackgroundBrush" -> string!

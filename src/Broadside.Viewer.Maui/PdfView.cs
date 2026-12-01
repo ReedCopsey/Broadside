@@ -94,6 +94,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
         Content = _root;
         _controller.AppTheme = () => Options?.Theme;
         DocumentChanged += (_, _) => ApplyTheme();
+        DocumentChanged += (_, _) => OnReflowDocumentChanged(); // issue #693
         ApplyTheme();
     }
 
@@ -243,7 +244,13 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
 
     /// <summary>Shows a page (zero-based).</summary>
     /// <param name="pageIndex">The page.</param>
-    public void GoToPage(int pageIndex) => _controller.GoToPage(pageIndex);
+    public void GoToPage(int pageIndex)
+    {
+        if (!ReflowGoToPage(pageIndex))
+        {
+            _controller.GoToPage(pageIndex);
+        }
+    }
 
     /// <summary>Shows a destination's view, such as an outline entry's <see cref="OutlineEntry.Target"/>: its page, the view it asks for and its zoom.</summary>
     /// <param name="target">The resolved destination.</param>
@@ -251,18 +258,54 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     public void GoTo(ViewTarget target) => _controller.GoTo(target);
 
     /// <summary>Shows the next page or spread.</summary>
-    public void NextPage() => _controller.NextPage();
+    public void NextPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage + 1);
+            return;
+        }
+
+        _controller.NextPage();
+    }
 
     /// <summary>Shows the previous page or spread.</summary>
-    public void PreviousPage() => _controller.PreviousPage();
+    public void PreviousPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage - 1);
+            return;
+        }
+
+        _controller.PreviousPage();
+    }
 
     /// <summary>Zooms to a fit mode or the actual size, animated.</summary>
     /// <param name="mode">The zoom mode.</param>
-    public void ZoomTo(ZoomMode mode) => _controller.ZoomTo(mode);
+    public void ZoomTo(ZoomMode mode)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale = 1; // the reading mode's text is as wide as the view at any size (#693)
+            return;
+        }
+
+        _controller.ZoomTo(mode);
+    }
 
     /// <summary>Zooms by a factor around the view's centre.</summary>
     /// <param name="factor">The factor (above 1 zooms in).</param>
-    public void ZoomBy(double factor) => _controller.ZoomBy(factor);
+    public void ZoomBy(double factor)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale *= factor; // the reading mode zooms its text (#693)
+            return;
+        }
+
+        _controller.ZoomBy(factor);
+    }
 
     /// <summary>Scrolls the least distance that brings an area of a page into view (a found match, an annotation, a field), or centres it.</summary>
     /// <param name="pageIndex">The zero-based page.</param>
@@ -315,7 +358,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     DocumentSession? IDocumentViewer.Session => CurrentSession;
 
     /// <inheritdoc/>
-    int IDocumentViewer.PageIndex => State.PageIndex;
+    int IDocumentViewer.PageIndex => Reflowing ? ReflowPage : State.PageIndex;
 
     /// <inheritdoc/>
     int IDocumentViewer.PageCount => State.PageCount;

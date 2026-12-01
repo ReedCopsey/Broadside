@@ -242,6 +242,11 @@ Broadside.Viewer.IDocumentViewer.ZoomBy(double factor) -> void
 Broadside.Viewer.IDocumentViewer.ZoomTo(Broadside.Viewer.ZoomMode mode) -> void
 Broadside.Viewer.IPasswordPrompt
 Broadside.Viewer.IPasswordPrompt.RequestAsync(string? documentName, Broadside.Security.PdfPasswordFailure failure, int attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
+Broadside.Viewer.IReflowViewer
+Broadside.Viewer.IReflowViewer.ReflowTextScale.get -> double
+Broadside.Viewer.IReflowViewer.ReflowTextScale.set -> void
+Broadside.Viewer.IReflowViewer.ViewMode.get -> Broadside.Viewer.ViewMode
+Broadside.Viewer.IReflowViewer.ViewMode.set -> void
 Broadside.Viewer.IViewerStrings
 Broadside.Viewer.IViewerStrings.Get(string! key, System.Globalization.CultureInfo! culture, params System.ReadOnlySpan<object?> arguments) -> string?
 Broadside.Viewer.PagePair
@@ -253,6 +258,82 @@ Broadside.Viewer.PagePair.RevisedPage.init -> void
 Broadside.Viewer.RedactionConfirmation.MessageFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
 Broadside.Viewer.RedactionConfirmation.TitleFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
 Broadside.Viewer.RedactionResult.SummaryFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
+Broadside.Viewer.ReflowBlock
+Broadside.Viewer.ReflowBlock.AlternateText.get -> string?
+Broadside.Viewer.ReflowBlock.AlternateText.init -> void
+Broadside.Viewer.ReflowBlock.Bounds.get -> Broadside.PdfRectangle?
+Broadside.Viewer.ReflowBlock.Bounds.init -> void
+Broadside.Viewer.ReflowBlock.Diagnostic.get -> string?
+Broadside.Viewer.ReflowBlock.Diagnostic.init -> void
+Broadside.Viewer.ReflowBlock.Index.get -> int
+Broadside.Viewer.ReflowBlock.Index.init -> void
+Broadside.Viewer.ReflowBlock.Kind.get -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlock.Kind.init -> void
+Broadside.Viewer.ReflowBlock.Language.get -> string?
+Broadside.Viewer.ReflowBlock.Language.init -> void
+Broadside.Viewer.ReflowBlock.Level.get -> int
+Broadside.Viewer.ReflowBlock.Level.init -> void
+Broadside.Viewer.ReflowBlock.PageIndex.get -> int
+Broadside.Viewer.ReflowBlock.PageIndex.init -> void
+Broadside.Viewer.ReflowBlock.ReflowBlock(int PageIndex, Broadside.Viewer.ReflowBlockKind Kind, int Level, string! Text, System.Collections.Generic.IReadOnlyList<Broadside.Viewer.ReflowSpan!>! Spans, Broadside.PdfRectangle? Bounds, string? AlternateText, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>? TableCells, string? Language) -> void
+Broadside.Viewer.ReflowBlock.Spans.get -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.ReflowSpan!>!
+Broadside.Viewer.ReflowBlock.Spans.init -> void
+Broadside.Viewer.ReflowBlock.TableCells.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>?
+Broadside.Viewer.ReflowBlock.TableCells.init -> void
+Broadside.Viewer.ReflowBlock.Text.get -> string!
+Broadside.Viewer.ReflowBlock.Text.init -> void
+Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlockKind.Caption = 5 -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlockKind.Figure = 3 -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlockKind.Heading = 0 -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlockKind.ListItem = 2 -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlockKind.Note = 6 -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlockKind.PageImage = 7 -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlockKind.Paragraph = 1 -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowBlockKind.Table = 4 -> Broadside.Viewer.ReflowBlockKind
+Broadside.Viewer.ReflowDocument
+Broadside.Viewer.ReflowDocument.Changed -> System.EventHandler?
+static Broadside.Viewer.ReflowDocument.CreateAsync(Broadside.Viewer.DocumentSession! session, Broadside.Viewer.ReflowOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Broadside.Viewer.ReflowDocument!>
+Broadside.Viewer.ReflowDocument.Dispose() -> void
+Broadside.Viewer.ReflowDocument.FindBlock(int pageIndex, Broadside.PdfRectangle area) -> int
+Broadside.Viewer.ReflowDocument.GetFigureTileAsync(Broadside.Viewer.ReflowBlock! block, double pixelWidth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Broadside.Viewer.Tile>
+Broadside.Viewer.ReflowDocument.PageCount.get -> int
+Broadside.Viewer.ReflowDocument.ReadPageAsync(int pageIndex, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Broadside.Viewer.ReflowBlock!>!>
+Broadside.Viewer.ReflowDocument.RenderFigureAsync(Broadside.Viewer.ReflowBlock! block, double pixelWidth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Rendering.Bitmap!>!
+Broadside.Viewer.ReflowDocument.Session.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.ReflowDocument.TryGetPage(int pageIndex, out System.Collections.Generic.IReadOnlyList<Broadside.Viewer.ReflowBlock!>? blocks) -> bool
+Broadside.Viewer.ReflowOptions
+Broadside.Viewer.ReflowOptions.CachedPages.get -> int
+Broadside.Viewer.ReflowOptions.CachedPages.set -> void
+const Broadside.Viewer.ReflowOptions.DefaultCachedPages = 32 -> int
+Broadside.Viewer.ReflowOptions.IncludeFigures.get -> bool
+Broadside.Viewer.ReflowOptions.IncludeFigures.set -> void
+Broadside.Viewer.ReflowOptions.JoinHyphens.get -> bool
+Broadside.Viewer.ReflowOptions.JoinHyphens.set -> void
+Broadside.Viewer.ReflowOptions.LayoutOptions.get -> Broadside.Layout.LayoutOptions?
+Broadside.Viewer.ReflowOptions.LayoutOptions.set -> void
+Broadside.Viewer.ReflowOptions.ReflowOptions() -> void
+Broadside.Viewer.ReflowOptions.WithCachedPages(int pages) -> Broadside.Viewer.ReflowOptions!
+Broadside.Viewer.ReflowOptions.WithFigures(bool includeImages = true) -> Broadside.Viewer.ReflowOptions!
+Broadside.Viewer.ReflowOptions.WithHyphenJoining(bool join = true) -> Broadside.Viewer.ReflowOptions!
+Broadside.Viewer.ReflowOptions.WithLayoutOptions(Broadside.Layout.LayoutOptions? options) -> Broadside.Viewer.ReflowOptions!
+Broadside.Viewer.ReflowSpan
+Broadside.Viewer.ReflowSpan.IsBold.get -> bool
+Broadside.Viewer.ReflowSpan.IsBold.init -> void
+Broadside.Viewer.ReflowSpan.IsItalic.get -> bool
+Broadside.Viewer.ReflowSpan.IsItalic.init -> void
+Broadside.Viewer.ReflowSpan.Length.get -> int
+Broadside.Viewer.ReflowSpan.Length.init -> void
+Broadside.Viewer.ReflowSpan.Link.get -> System.Uri?
+Broadside.Viewer.ReflowSpan.Link.init -> void
+Broadside.Viewer.ReflowSpan.ReflowSpan(int Start, int Length, bool IsBold, bool IsItalic, System.Uri? Link, Broadside.Viewer.ViewTarget? Target) -> void
+Broadside.Viewer.ReflowSpan.Start.get -> int
+Broadside.Viewer.ReflowSpan.Start.init -> void
+Broadside.Viewer.ReflowSpan.Target.get -> Broadside.Viewer.ViewTarget?
+Broadside.Viewer.ReflowSpan.Target.init -> void
+Broadside.Viewer.ViewMode
+Broadside.Viewer.ViewMode.Pages = 0 -> Broadside.Viewer.ViewMode
+Broadside.Viewer.ViewMode.Reflow = 1 -> Broadside.Viewer.ViewMode
 Broadside.Viewer.ViewerButtonCommand
 Broadside.Viewer.ViewerButtonCommand.CanExecuteChanged -> System.EventHandler?
 Broadside.Viewer.ViewerButtonCommand.Execute() -> void
@@ -279,6 +360,8 @@ Broadside.Viewer.ViewerCommand.Shortcut.init -> void
 Broadside.Viewer.ViewerCommand.ToolTip.get -> string?
 Broadside.Viewer.ViewerCommand.ToolTip.init -> void
 Broadside.Viewer.ViewerCommandIds
+static Broadside.Viewer.ViewerCommandIds.Reading.get -> System.Collections.Generic.IReadOnlyList<string!>!
+const Broadside.Viewer.ViewerCommandIds.ReadingMode = "view.readingMode" -> string!
 Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Hidden = 2 -> Broadside.Viewer.ViewerCommandPlacement
 Broadside.Viewer.ViewerCommandPlacement.Overflow = 1 -> Broadside.Viewer.ViewerCommandPlacement

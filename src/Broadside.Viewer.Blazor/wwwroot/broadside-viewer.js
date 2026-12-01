@@ -24,7 +24,22 @@ const STYLE = `
 .bs-viewer>.bs-password{position:absolute;inset:0;margin:auto;max-width:360px;height:fit-content;box-sizing:border-box;padding:16px;background:var(--broadside-chrome,#f3f3f5);color:var(--broadside-chrome-text,#1f1f23);border:1px solid #888;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:11;font:14px system-ui,sans-serif;user-select:text;-webkit-user-select:text;touch-action:auto}
 .bs-password>p{margin:0 0 8px}
 .bs-password>input{display:block;box-sizing:border-box;width:100%;margin:0 0 12px;padding:4px}
-.bs-password>div{display:flex;justify-content:flex-end;gap:8px}`;
+.bs-password>div{display:flex;justify-content:flex-end;gap:8px}
+.bs-viewer.bs-reflowing>canvas,.bs-viewer.bs-reflowing>.bs-a11y{display:none}
+.bs-viewer>.bs-reflow{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:0 16px;touch-action:auto;user-select:text;-webkit-user-select:text;background:var(--broadside-chrome,#f3f3f5);color:var(--broadside-chrome-text,#1f1f23);font-family:system-ui,sans-serif;line-height:1.5;overflow-wrap:break-word}
+.bs-reflow>section{max-width:40em;margin:0 auto;padding:.5em 0;content-visibility:auto;contain-intrinsic-size:auto 40em}
+.bs-reflow a{color:var(--broadside-accent,#337aff)}
+.bs-reflow ul{list-style:none;padding:0}
+.bs-reflow figure{margin:1em 0}
+.bs-reflow img{display:block;max-width:100%;height:auto}
+.bs-reflow .bs-reflow-figure{min-height:4em;border:1px dashed currentColor;opacity:.4}
+.bs-reflow .bs-reflow-table{overflow-x:auto}
+.bs-reflow table{border-collapse:collapse}
+.bs-reflow td{border:1px solid currentColor;padding:.25em .5em;vertical-align:top}
+.bs-reflow .bs-reflow-page{margin:1em 0 0;font-size:.75em;opacity:.7;border-top:1px solid currentColor}
+.bs-reflow .bs-reflow-caption,.bs-reflow aside{font-size:.875em}
+.bs-reflow .bs-reflow-loading{opacity:.6;min-height:20em}
+.bs-reflow :focus-visible{outline:2px solid var(--broadside-focus,#3584e4)}`;
 
 async function exportsOf() {
   if (interop === null) {
@@ -83,8 +98,10 @@ export async function attach(id, elementId) {
 
   const inEditor = (e) => v.editor && v.editor.contains(e.target);
   const inDialog = (e) => e.target instanceof Element && e.target.closest(".bs-dialog") !== null; // the password box (#664)
+  // The reading mode (#693) is native HTML: the browser scrolls, selects, copies and focuses it.
+  const inReflow = (e) => e.target instanceof Element && e.target.closest(".bs-reflow") !== null;
   host.addEventListener("pointerdown", (e) => {
-    if (inEditor(e) || inDialog(e)) return; // the field editor places its own caret (#218)
+    if (inEditor(e) || inDialog(e) || inReflow(e)) return; // the field editor places its own caret (#218)
     if (e.pointerType === "mouse" && e.button !== 0) return;
     host.setPointerCapture(e.pointerId);
     host.focus({ preventScroll: true });
@@ -108,15 +125,17 @@ export async function attach(id, elementId) {
   }, { signal });
   host.addEventListener("pointercancel", (e) => x.OnPointerCancel(id, e.pointerId), { signal });
   host.addEventListener("wheel", (e) => {
+    if (inReflow(e)) return;
     const [px, py] = point(e);
     x.OnWheel(id, e.deltaX, e.deltaY, e.deltaMode, modifiers(e), px, py);
     e.preventDefault();
   }, { signal, passive: false });
   host.addEventListener("keydown", (e) => {
-    if (inEditor(e) || inDialog(e)) return; // handled by the field editor's (or the dialog's) own listener
+    if (inEditor(e) || inDialog(e) || inReflow(e)) return; // handled by the field editor's (or the dialog's) own listener
     if (x.OnKeyDown(id, e.key, modifiers(e))) e.preventDefault();
   }, { signal });
   host.addEventListener("copy", (e) => {
+    if (inReflow(e)) return;
     const text = x.OnCopy(id);
     if (text !== null && text !== undefined) {
       e.clipboardData.setData("text/plain", text);
@@ -124,8 +143,18 @@ export async function attach(id, elementId) {
     }
   }, { signal });
   host.addEventListener("focusin", (e) => {
-    if (e.target !== host && e.target.id && !inEditor(e)) x.OnNodeFocused(id, e.target.id);
+    if (e.target !== host && e.target.id && !inEditor(e) && !inReflow(e)) x.OnNodeFocused(id, e.target.id);
   }, { signal });
+  // The reading mode reports the first page in view as it scrolls, once a frame, so the pages near it are read (#693).
+  let reflowFrame = 0;
+  host.addEventListener("scroll", (e) => {
+    if (!(e.target instanceof Element) || !e.target.classList.contains("bs-reflow") || reflowFrame) return;
+    reflowFrame = requestAnimationFrame(() => {
+      reflowFrame = 0;
+      const first = firstVisible(e.target, "section[data-page]");
+      if (first) x.OnReflowScroll(id, Number(first.dataset.page));
+    });
+  }, { signal, capture: true, passive: true });
 
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -451,6 +480,31 @@ function paint(v, c) {
 
   if (v.editor && v.editor.style.display !== "none" && !editor) v.editor.style.visibility = "hidden"; // its page is not drawn
   return link;
+}
+
+// The first element matching selector, in document order, whose bottom is below the top of the scrolled container.
+function firstVisible(container, selector) {
+  const items = container.querySelectorAll(selector);
+  const top = container.getBoundingClientRect().top;
+  let low = 0, high = items.length - 1, found = null;
+  while (low <= high) {
+    const middle = (low + high) >> 1;
+    if (items[middle].getBoundingClientRect().bottom > top + 1) { found = items[middle]; high = middle - 1; } else low = middle + 1;
+  }
+  return found;
+}
+
+export function reflowScrollTo(id, elementId) {
+  const v = viewers.get(id);
+  const target = v && document.getElementById(elementId);
+  if (target) target.scrollIntoView({ block: "start" });
+}
+
+export function reflowFirstVisible(id) {
+  const v = viewers.get(id);
+  const container = v && v.host.querySelector(".bs-reflow");
+  const first = container && firstVisible(container, "[data-bs-block]");
+  return first ? first.id : null;
 }
 
 export function focusNode(id, elementId, follow) {

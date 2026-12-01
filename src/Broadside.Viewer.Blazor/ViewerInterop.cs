@@ -80,6 +80,12 @@ internal static partial class ViewerInterop
     [JSImport("draw", Module)]
     public static partial void Draw(int id, [JSMarshalAs<JSType.MemoryView>] Span<double> commands);
 
+    [JSImport("reflowScrollTo", Module)]
+    public static partial void ReflowScrollTo(int id, string elementId);
+
+    [JSImport("reflowFirstVisible", Module)]
+    public static partial string? ReflowFirstVisible(int id);
+
     [JSImport("focusNode", Module)]
     public static partial bool FocusNode(int id, string elementId, bool follow);
 
@@ -154,6 +160,9 @@ internal static partial class ViewerInterop
 
     [JSExport]
     internal static void OnNodeFocused(int id, string elementId) => Get(id)?.NodeFocused(elementId);
+
+    [JSExport]
+    internal static void OnReflowScroll(int id, int pageIndex) => Get(id)?.Owner.OnReflowScroll(pageIndex);
 
     private static ViewerController? Get(int id) => Viewers.GetValueOrDefault(id);
 }

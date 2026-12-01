@@ -408,6 +408,10 @@
     <value>{0} changes</value>
     <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
+  <data name="contentEditing.fontSubstituted" xml:space="preserve">
+    <value>Some characters are shown in a substitute font: the original font has no glyphs for them.</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="design.alignment" xml:space="preserve">
     <value>Alignment</value>
     <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
@@ -648,6 +652,30 @@
   </data>
   <data name="history.addAnnotation" xml:space="preserve">
     <value>Kommentar hinzufügen</value>
+  </data>
+  <data name="history.contentDelete" xml:space="preserve">
+    <value>Delete content</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.contentEditText" xml:space="preserve">
+    <value>Edit text</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.contentInsertImage" xml:space="preserve">
+    <value>Add image</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.contentInsertText" xml:space="preserve">
+    <value>Add text</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.contentMove" xml:space="preserve">
+    <value>Move content</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.contentResize" xml:space="preserve">
+    <value>Resize image</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="history.deleteAnnotation" xml:space="preserve">
     <value>Kommentar löschen</value>
@@ -1064,6 +1092,42 @@
   </data>
   <data name="redaction.summary.other" xml:space="preserve">
     <value>{0} Seiten geschwärzt</value>
+  </data>
+  <data name="reflow.error" xml:space="preserve">
+    <value>This page could not be reflowed, so it is shown as an image: {0}</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.figure" xml:space="preserve">
+    <value>Figure</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.loading" xml:space="preserve">
+    <value>Reading page {0}…</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.name" xml:space="preserve">
+    <value>Reading mode</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.noText" xml:space="preserve">
+    <value>This page has no text to reflow, so it is shown as an image.</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.page" xml:space="preserve">
+    <value>Page {0}</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.textSize" xml:space="preserve">
+    <value>Text size</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.textSize.toolTip" xml:space="preserve">
+    <value>Text size in reading mode</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.vertical" xml:space="preserve">
+    <value>This page has vertical text, so it is shown as an image.</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="search.diacritics" xml:space="preserve">
     <value>Diakritische Zeichen</value>
@@ -1524,6 +1588,14 @@
   </data>
   <data name="toolbar.previousMatch" xml:space="preserve">
     <value>Vorheriger Treffer</value>
+  </data>
+  <data name="toolbar.readingMode" xml:space="preserve">
+    <value>Reading mode (beta)</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.readingMode.toolTip" xml:space="preserve">
+    <value>Show the text in one column that wraps to the window</value>
+    <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="toolbar.redo" xml:space="preserve">
     <value>Wiederholen</value>

@@ -1874,10 +1874,6 @@ internal sealed class ViewerController : IDisposable
     {
         // The form designer's outlines, handles and rubber band (#678), in the selection color, over the tiles.
         if (_designer is not { IsDesigning: true } designer)
-    private void DrawContentSelection(DrawingContext context, PageLayout layout, in Viewport viewport)
-    {
-        // The content-editing mode's selected item, moved by a drag in progress (#679): a frame over the tiles, never in them (ADR 0006).
-        if (_content is not { IsEditing: true, Selected: { } item, Editing: null } content)
         {
             return;
         }
@@ -1917,6 +1913,14 @@ internal sealed class ViewerController : IDisposable
         "Escape" => InputKey.Escape,
         _ => InputKey.None,
     };
+
+    private void DrawContentSelection(DrawingContext context, PageLayout layout, in Viewport viewport)
+    {
+        // The content-editing mode's selected item, moved by a drag in progress (#679): a frame over the tiles, never in them (ADR 0006).
+        if (_content is not { IsEditing: true, Selected: { } item, Editing: null } content)
+        {
+            return;
+        }
 
         LayoutRectangle box = content.GetScreenRectangle(item, layout, viewport);
         context.DrawRectangle(null, new ImmutablePen(_brushes.Frame, 2 * _ratio), ToRect(box).Inflate(_ratio));

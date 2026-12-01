@@ -453,6 +453,31 @@ await overlay.RenderPageAsync(pairIndex: 0, scale: 2, surface);
 
 Scanned pages have no words, so only the visual comparison finds their changes. A page that cannot be read (its text cannot be extracted, or it cannot be rendered) is listed as "Could not compare page N", with the library's `Diagnostics` on the change, and the comparison goes on. Closing either session, disposing the comparison or canceling its token stops it. Both documents are only read, through their sessions' reads, so an edit in either view pauses the comparison until the edit ends. Two documents open at once double the tile and display-list memory, so `CompareFilesAsync` opens each session with half its usual `MaxConcurrency`. The highlight colors are `ViewerTheme.CompareInserted`, `CompareDeleted`, `CompareReplaced` and `CompareVisual`, and the text is under the `compare.*` keys.
 
+## Reading mode (beta)
+
+A letter-size page on a phone is too small to read without panning. The reading mode shows the document's text as one column that wraps to the view instead, with headings, lists, tables, figures and notes in reading order, in the platform's own text controls: the browser or the OS wraps it, scales it with the system's text size, lets the reader select and find it, and reads it aloud. It is also an aid for readers who need large text. Every view has a `ViewMode` (`Pages`, the default, or `Reflow`) and a `ReflowTextScale` (1 by default, 0.5 to 4); in the reading mode the zoom commands change the text size, and the page commands scroll to a page.
+
+```csharp
+view.ViewMode = ViewMode.Reflow;  // keeps the reader's place: the block at the top of the view comes first
+view.ReflowTextScale = 1.5;
+
+toolbar.Options = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.All, .. ViewerCommandIds.Reading]);  // "Reading mode (beta)" toggle
+```
+
+The model behind it is framework-free. `ReflowDocument` reads each page's layout tree (`PdfPage.ExtractLayout`) off the UI thread, the structure tree on a tagged page and the detected columns, headings, lists and tables on an untagged one, and turns it into `ReflowBlock`s: a `Kind` (heading, paragraph, list item, figure, table, caption, note, or a page image), a heading's level or a list item's depth, the text with `ReflowSpan`s for bold, italic and links, the block's bounds on its page, a figure's alternate text, a table's cells and the text's language (ISO 32000-2 §14.8.1, §14.8.2.5, §14.9.2, §14.9.3). Pages are read as the list scrolls to them and kept for `CachedPages` pages.
+
+```csharp
+using ReflowDocument reflow = await ReflowDocument.CreateAsync(session,
+    new ReflowOptions().WithLayoutOptions(new LayoutOptions().WithDetection(LayoutDetection.None)));  // tags only
+IReadOnlyList<ReflowBlock> blocks = await reflow.ReadPageAsync(0);
+int first = reflow.FindBlock(0, visibleArea);                     // a page position, mapped into the reading mode
+using Bitmap figure = await reflow.RenderFigureAsync(blocks[3], 720);  // a figure, drawn at the view's width
+```
+
+Blazor writes the blocks as HTML with their semantics (`h1` to `h6`, `p`, `ul` and `li` with `aria-level`, `table` in a sideways-scrolling region, `figure` with `alt`, `aside role="note"`, `lang` on each block). MAUI shows labels in a `CollectionView`, WPF text blocks in a virtualized list box, Avalonia selectable text blocks in a list box, and Uno and WinUI selectable text blocks in an `ItemsRepeater`; headings carry their heading level for screen readers. The reading mode draws with the theme's chrome, chrome text and accent colors, never with a color filter.
+
+Artifacts (running headers, footers, page numbers) are not part of the layout tree, so they are not part of the reading mode. A page with no text, such as a scan, is shown as its image with a note that it has no text; a page whose text is mostly vertical is shown as its image too; and a page whose layout cannot be read is shown as its image with the reason, so the reading mode never stops at one bad page. On an untagged page with several columns the detected order can be wrong; `LayoutDetection.None` reads tags only. Links inside the document go to their page; links to addresses are shown as links (Blazor opens them in a new tab; the native views leave following them to the app). Editing, form fields and EPUB output are not part of the reading mode.
+
 ## Localization and theming
 
 Every piece of text a viewer shows (toolbar labels and tooltips, "3 of 12", "No matches", panel headings, dialog buttons, accessible names) comes from one table, looked up by a stable key such as `toolbar.zoomIn` or `search.status.current`. The English table is embedded in `Broadside.Viewer` (`ViewerStrings.resx`). Text from the document itself (outline titles, field names, the document's language) is shown as it is.

@@ -43,7 +43,13 @@ Broadside.Viewer.Maui.PdfView.ImportDataAsync(System.Threading.CancellationToken
 Broadside.Viewer.Maui.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Maui.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
 Broadside.Viewer.Maui.PdfView.PasswordPrompt.set -> void
+Broadside.Viewer.Maui.PdfView.ReflowTextScale.get -> double
+Broadside.Viewer.Maui.PdfView.ReflowTextScale.set -> void
+static readonly Broadside.Viewer.Maui.PdfView.ReflowTextScaleProperty -> Microsoft.Maui.Controls.BindableProperty!
 Broadside.Viewer.Maui.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.Maui.PdfView.ViewMode.get -> Broadside.Viewer.ViewMode
+Broadside.Viewer.Maui.PdfView.ViewMode.set -> void
+static readonly Broadside.Viewer.Maui.PdfView.ViewModeProperty -> Microsoft.Maui.Controls.BindableProperty!
 Broadside.Viewer.Maui.SignatureDialog.SignatureDialog(Broadside.Viewer.SignatureDialogModel! model, Broadside.Viewer.IDocumentViewer? viewer) -> void
 Broadside.Viewer.Maui.ViewerThemeKeys
 const Broadside.Viewer.Maui.ViewerThemeKeys.AccentBrush = "BroadsideViewerAccentBrush" -> string!

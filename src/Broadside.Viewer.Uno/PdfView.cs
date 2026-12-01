@@ -248,21 +248,63 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
 
     /// <summary>Shows a page (zero-based).</summary>
     /// <param name="pageIndex">The page.</param>
-    public void GoToPage(int pageIndex) => _controller.GoToPage(pageIndex);
+    public void GoToPage(int pageIndex)
+    {
+        if (!ReflowGoToPage(pageIndex))
+        {
+            _controller.GoToPage(pageIndex);
+        }
+    }
 
     /// <summary>Shows the next page or spread.</summary>
-    public void NextPage() => _controller.NextPage();
+    public void NextPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage + 1);
+            return;
+        }
+
+        _controller.NextPage();
+    }
 
     /// <summary>Shows the previous page or spread.</summary>
-    public void PreviousPage() => _controller.PreviousPage();
+    public void PreviousPage()
+    {
+        if (Reflowing)
+        {
+            ReflowGoToPage(ReflowPage - 1);
+            return;
+        }
+
+        _controller.PreviousPage();
+    }
 
     /// <summary>Zooms to a fit mode or the actual size, animated.</summary>
     /// <param name="mode">The zoom mode.</param>
-    public void ZoomTo(ZoomMode mode) => _controller.ZoomTo(mode);
+    public void ZoomTo(ZoomMode mode)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale = 1; // the reading mode's text is as wide as the view at any size (#693)
+            return;
+        }
+
+        _controller.ZoomTo(mode);
+    }
 
     /// <summary>Zooms by a factor around the view's center.</summary>
     /// <param name="factor">The factor (above 1 zooms in).</param>
-    public void ZoomBy(double factor) => _controller.ZoomBy(factor);
+    public void ZoomBy(double factor)
+    {
+        if (Reflowing)
+        {
+            ReflowTextScale *= factor; // the reading mode zooms its text (#693)
+            return;
+        }
+
+        _controller.ZoomBy(factor);
+    }
 
     /// <summary>Scrolls the view by a distance in device-independent units, as a wheel or trackpad scroll does (no animation).</summary>
     /// <param name="deltaX">The horizontal distance; positive scrolls right.</param>
@@ -328,7 +370,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     System.Globalization.CultureInfo IDocumentViewer.Culture => Options?.Culture ?? CurrentSession?.Culture ?? System.Globalization.CultureInfo.CurrentUICulture;
 
     /// <inheritdoc/>
-    int IDocumentViewer.PageIndex => State.PageIndex;
+    int IDocumentViewer.PageIndex => Reflowing ? ReflowPage : State.PageIndex;
 
     // The view's text table and culture (#665), for its own dialogs.
     private IViewerStrings TextTable => ((IDocumentViewer)this).Strings;
@@ -384,6 +426,11 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPointerPressed(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         PointerPoint point = e.GetCurrentPoint(this);
         PointerKind kind = KindOf(e);
         if (kind == PointerKind.Mouse && !point.Properties.IsLeftButtonPressed)
@@ -403,6 +450,11 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPointerMoved(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         PointerPoint point = e.GetCurrentPoint(this);
         PointerKind kind = KindOf(e);
         _controller.PointerMove(e.Pointer.PointerId, kind, point.Position.X, point.Position.Y, point.IsInContact);
@@ -419,6 +471,11 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnPointerReleased(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         PointerPoint point = e.GetCurrentPoint(this);
         _controller.PointerUp(e.Pointer.PointerId, point.Position.X, point.Position.Y);
         ReleasePointerCapture(e.Pointer);
@@ -444,6 +501,11 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
 
     private void OnWheel(object sender, PointerRoutedEventArgs e)
     {
+        if (Reflowing)
+        {
+            return; // the reading mode scrolls itself (#693)
+        }
+
         PointerPoint point = e.GetCurrentPoint(this);
 
         // A wheel notch is 120, positive away from the user (scroll up); a notch is three lines.
@@ -466,6 +528,11 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnKeyDown(e);
+        if (Reflowing)
+        {
+            return; // the reading mode's own controls take the input (#693)
+        }
+
         if (TrackModifier(e.Key, true) || _editorView is not null)
         {
             return;
@@ -592,6 +659,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
             _shownTheme = frame.Theme;
             _background.Color = FrameView.ToColor(frame.Theme.Background);
             ThemeResources.Apply(Resources, frame.Theme);
+            RestyleReflow(); // the reading mode's colors (#693)
         }
 
         _frameView.Show(frame);
@@ -599,6 +667,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
 
     void IViewerHost.StateChanged(PdfViewState state)
     {
+        FollowReflowSession(); // the reading mode follows a new document (#693)
         StateChanged?.Invoke(this, new PdfViewStateChangedEventArgs(state));
         _viewChanged?.Invoke(this, EventArgs.Empty);
     }

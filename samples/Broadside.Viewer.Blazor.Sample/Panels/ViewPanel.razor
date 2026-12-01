@@ -3,6 +3,7 @@
 <section class="panel-section" data-section="toolbar">
   <h3>Toolbar</h3>
   <PdfToolbar Viewer="Demo.Viewer" />
+  <PdfToolbar Viewer="Demo.Viewer" Options="Reading" />
   <p class="hint">The built-in <code>PdfToolbar</code>: the same commands in every Broadside viewer, laid out with each framework's own
     controls. Apps reorder, hide or add commands, or restyle them with a template.</p>
 </section>
@@ -70,6 +71,9 @@
 </section>
 
 @code {
+  // The reading mode (#693) is opt-in while it is in beta.
+  private static readonly ViewerToolbarOptions Reading = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.Reading]);
+
   private static readonly (PageLayoutMode Mode, string Title)[] Modes =
   [
     (PageLayoutMode.Continuous, "Continuous"),

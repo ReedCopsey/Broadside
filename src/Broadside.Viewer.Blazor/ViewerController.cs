@@ -330,6 +330,13 @@ internal sealed class ViewerController : IAsyncDisposable
         return result;
     }
 
+    /// <summary>The part of the current page in view, for the reading mode to start at (#693).</summary>
+    internal (int PageIndex, PdfRectangle? Area) VisibleArea() =>
+        _zoom is { } zoom ? ReflowFlow.VisibleArea(zoom.Layout, zoom.Viewport) : (_state.PageIndex, null);
+
+    /// <summary>The view's width in device pixels: the width the reading mode draws figures at (#693).</summary>
+    internal double PixelWidth => _width * _ratio;
+
     public void GoToPage(int pageIndex)
     {
         _input?.GoToPage(pageIndex);

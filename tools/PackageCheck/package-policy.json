@@ -59,6 +59,10 @@
         "licenses/hyph-utf8/LICENSE.md"
       ]
     },
+    "Broadside.Signatures.TrustedLists": {
+      "$comment": "Issue #677: XML signatures of trusted lists need System.Security.Cryptography.Xml, kept out of the core (ADR 0001 allows it; #545 keeps System.Xml out of the core).",
+      "dependencies": [ "@microsoft-managed", "System.Security.Cryptography.Xml" ]
+    },
     "Broadside.Rendering.Skia": {
       "$comment": "A backend may depend on its platform library and nothing else.",
       "dependencies": [ "@microsoft-managed", "SkiaSharp" ]

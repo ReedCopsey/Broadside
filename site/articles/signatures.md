@@ -220,6 +220,40 @@ foreach (PdfSignatureValidation signature in document.ValidateSignatures(options
 
 `Status` is `Valid`, `Invalid` (the file was changed or the signature is wrong) or `Indeterminate` (it could not be decided, for example without a trusted path or revocation status), and `Problems` says why. `ValidateSignaturesAsync` does the same without blocking while it fetches revocation data through `UseOnlineRevocation`.
 
+### EU trusted lists
+
+Whether an EU signature is qualified depends on its certification authority being listed, with the status granted, in its member state's trusted list (ETSI TS 119 612), which the European Commission's list of trusted lists points to. The `Broadside.Signatures.TrustedLists` package reads them; it is separate from the core because XML signatures need `System.Security.Cryptography.Xml`. `PdfTrustedLists.OpenEuAsync` fetches the list of trusted lists through the `HttpClient` you pass, verifies its XML signature with the certificates the Official Journal publishes (you supply them: none are built in, because the Commission replaces them), then fetches and verifies each territory's list with the certificates the list of trusted lists gives for it. Certificates a list's `KeyInfo` offers are never trusted, and a list with more than one signature, a signature outside its root or a reference to anything but the list is refused. `PdfTrustedLists.OpenSigned` reads one list offline. Lists signed with RSA verify; a list signed with ECDSA is refused (and, through the list of trusted lists, reported) for now, because .NET's `SignedXml` has no ECDSA method. Nothing is fetched unless you call `OpenEuAsync`.
+
+<!-- snippet: samples/guides/Signatures/Program.cs#trusted-lists -->
+```csharp
+// The certificates the European Commission publishes in the Official Journal for the list of trusted lists.
+X509Certificate2Collection lotlSigners = [];
+lotlSigners.ImportFromPemFile(lotlCertificatesPem);
+
+// Fetched once, verified, and saved: the snapshot is not verified again, so keep it where only your app can write.
+using var http = new HttpClient();
+PdfTrustedList trustedList = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+    .WithLotlSigningCertificates(lotlSigners)
+    .WithTerritories("BE", "DE", "FR"));
+using (FileStream cache = File.Create("eu-trusted-lists.bin"))
+{
+    trustedList.Save(cache);
+}
+
+using PdfDocument document = await PdfDocument.OpenAsync("signed-b-lta.pdf");
+foreach (PdfSignatureValidation signature in await document.ValidateSignaturesAsync(new PdfSignatureValidationOptions().WithTrustedList(trustedList)))
+{
+    Console.WriteLine($"{signature.FieldName}: {signature.Status}, qualified: {signature.IsQualified}, by {signature.TrustService?.ProviderName}");
+}
+```
+<!-- endsnippet -->
+
+With `WithTrustedList`, the certificates of the list's qualified certification authorities (`CA/QC`) are trust anchors beside `TrustAnchors`, but only at times their status was granted: the time of a valid signature time-stamp, or the validation time when there is none. A signature made after the authority's status was withdrawn is not trusted unless a time-stamp shows it existed before. `TrustService` names the service the path reached, and `IsQualified` is true when the signature is valid, the service is granted, and the signer's certificate is qualified for electronic signatures with its key in a qualified device, by its QC statements (ETSI EN 319 412-5) or the service's qualifiers (`QCStatement`, `QCForESig`, `QCWithQSCD`); a `NotQualified` or `QCForESeal` qualifier rules it out, and the qualifications' criteria lists are not evaluated.
+
+A territory whose list cannot be fetched or does not verify is skipped and listed in `PdfTrustedList.Problems`, as are malformed entries; the other territories still load. If the list of trusted lists itself does not verify, `OpenEuAsync` throws. A list used after its next update was due still counts, and each signature it anchors gets a `TrustedListExpired` problem that is only a warning (`IsWarning`): the status stays `Valid`.
+
+`Save` writes the verified list to a stream and `PdfTrustedList.OpenSnapshot` reads it back without the package and without verifying anything again, so store the snapshot where only your application can write it.
+
 ## Removing signatures
 
 To reuse a signed contract as a template, strip a test signature, or remove a certification so a form can be edited again, `RemoveSignatures` clears every signed field: the field's value goes, its widgets get the empty appearance of a new signature field, the catalog's certification (`Perms` `DocMDP`) goes with its signature, and the form's `SigFlags` is recomputed. The fields stay, ready to be signed again, unless `WithRemoveFields(true)` removes them with their widgets. Document timestamps are removed too unless `WithIncludeDocumentTimestamps(false)` keeps them, and the document security store (`DSS`) goes once no signature is left. For one field, call `PdfSignatureField.ClearSignature` or `PdfAcroForm.RemoveField`.

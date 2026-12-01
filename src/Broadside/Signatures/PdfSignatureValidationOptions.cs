@@ -33,6 +33,20 @@ public sealed class PdfSignatureValidationOptions
     }
 
     /// <summary>
+    /// Gets or sets a verified trusted list whose qualified certification authorities (<see cref="PdfTrustService.QualifiedCertificateAuthorityType"/>)
+    /// are trust anchors alongside <see cref="TrustAnchors"/>, but only at times their status is granted: the time of a valid signature
+    /// time-stamp token when there is one, otherwise <see cref="ValidationTime"/>. Its qualified time-stamping authorities
+    /// (<see cref="PdfTrustService.QualifiedTimestampAuthorityType"/>) are anchors for time-stamp tokens at the current time.
+    /// <see langword="null"/> (the default) uses none.
+    /// </summary>
+    /// <remarks>
+    /// ISO 32000-2 §12.8.3.3.1 ("the policy of how to establish trusted identity lists ... is up to the validation signature handler"),
+    /// §12.8.3.4.8 for the time; ETSI TS 119 612 for the list. See <see cref="PdfSignatureValidation.TrustService"/> and
+    /// <see cref="PdfSignatureValidation.IsQualified"/>.
+    /// </remarks>
+    public PdfTrustedList? TrustedList { get; set; }
+
+    /// <summary>
     /// Gets or sets other certificates that may complete a chain the signature does not carry in full (intermediates from a
     /// document security store or a local cache). They are not trusted. Empty by default.
     /// </summary>
@@ -105,6 +119,16 @@ public sealed class PdfSignatureValidationOptions
     public PdfSignatureValidationOptions WithTrustAnchors(params IEnumerable<X509Certificate2> trustAnchors)
     {
         TrustAnchors = [.. trustAnchors];
+        return this;
+    }
+
+    /// <summary>Sets <see cref="TrustedList"/>.</summary>
+    /// <param name="trustedList">The verified trusted list, or <see langword="null"/> for none.</param>
+    /// <returns>These options.</returns>
+    /// <remarks>ISO 32000-2 §12.8.3.3.1 and §12.8.3.4.8; ETSI TS 119 612.</remarks>
+    public PdfSignatureValidationOptions WithTrustedList(PdfTrustedList? trustedList)
+    {
+        TrustedList = trustedList;
         return this;
     }
 

@@ -38,6 +38,39 @@ document.Sign(output, signer, options); // writes the document and the signature
 
 `WithCertification` makes a certification signature, which says what later changes are allowed, and `WithFieldLock` locks form fields when the signature is applied.
 
+### Creating a test digital ID
+
+Signing needs a certificate with its private key. To try signing, for tests, or for documents signed and checked within your own organization, `PdfDigitalId.CreateSelfSigned` makes one: a certificate for document signing (key usage `digitalSignature` and `nonRepudiation`, Adobe's document-signing extended key usage) with a new RSA or ECDSA key. `SavePfx` saves it as a PKCS #12 file encrypted with AES-256 under the password you give; Broadside never keeps or logs the password, and a `null` password leaves the key readable by anyone who gets the file.
+
+<!-- snippet: samples/guides/Signatures/Program.cs#digital-id -->
+```csharp
+// A self-signed ID for trying out signing and for documents checked within your own organization: no one else trusts it.
+using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(new PdfDigitalIdOptions()
+    .WithCommonName("Ada Lovelace")
+    .WithOrganization("Analytical Engines Ltd")
+    .WithEmail("ada@example.com")
+    .WithCountryCode("GB")); // an RSA 3072 key, valid for five years; WithKeyType and WithValidity change both
+
+string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)); // in an application: a password the user chose
+using (FileStream pfx = File.Create("ada-lovelace.pfx"))
+{
+    PdfDigitalId.SavePfx(id, pfx, password); // PKCS #12, AES-256
+}
+
+using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
+using (FileStream output = File.Create("signed-digital-id.pdf"))
+{
+    document.Sign(output, new PdfCertificateSigner(id));
+}
+
+// Valid only for a validator that trusts the ID; without it the path is untrusted (ChainUntrusted).
+using PdfDocument signed = PdfDocument.Open("signed-digital-id.pdf");
+PdfSignatureValidation validation = signed.ValidateSignatures(new PdfSignatureValidationOptions().WithTrustAnchors(id))[0];
+```
+<!-- endsnippet -->
+
+A self-signed ID is trusted by no one but you. `ValidateSignatures` reports its signatures with a `ChainUntrusted` problem unless the certificate is one of your `WithTrustAnchors`, and other readers show the signer as unknown until their user trusts the certificate. Sign documents that others must trust with a certificate a certificate authority issued. The browser cannot create or export IDs: .NET on WebAssembly has no X.509 support. In a viewer, an app can create an ID in its `CertificateRequested` handler and pass a `PdfCertificateSigner` for it.
+
 ## Timestamps (PAdES B-T)
 
 A time-stamp from a trusted authority proves the signature existed at that time, which a validator uses instead of the signer's own clock. `PdfTimestampClient` speaks RFC 3161 through the `HttpClient` you give it:

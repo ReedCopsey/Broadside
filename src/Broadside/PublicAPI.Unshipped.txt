@@ -99,6 +99,38 @@ Broadside.PdfStampLayer.Foreground = 0 -> Broadside.PdfStampLayer
 Broadside.PdfDocument.FindText(Broadside.Text.TextQuery! query, System.Range? pages = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<Broadside.Text.TextMatch>!
 Broadside.PdfPage.FindText(Broadside.Text.TextQuery! query) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
 Broadside.PdfPage.FindText(Broadside.Text.TextQuery! query, Broadside.Text.TextExtractionOptions! options) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
+Broadside.Signatures.PdfDigitalId
+Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.EcdsaP256 = 3 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.EcdsaP384 = 4 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.Rsa2048 = 0 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.Rsa3072 = 1 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.Rsa4096 = 2 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdOptions
+Broadside.Signatures.PdfDigitalIdOptions.CommonName.get -> string!
+Broadside.Signatures.PdfDigitalIdOptions.CommonName.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.CountryCode.get -> string?
+Broadside.Signatures.PdfDigitalIdOptions.CountryCode.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.Email.get -> string?
+Broadside.Signatures.PdfDigitalIdOptions.Email.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.KeyType.get -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdOptions.KeyType.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.Organization.get -> string?
+Broadside.Signatures.PdfDigitalIdOptions.Organization.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.OrganizationalUnit.get -> string?
+Broadside.Signatures.PdfDigitalIdOptions.OrganizationalUnit.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.PdfDigitalIdOptions() -> void
+Broadside.Signatures.PdfDigitalIdOptions.Validity.get -> System.TimeSpan
+Broadside.Signatures.PdfDigitalIdOptions.Validity.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.WithCommonName(string! name) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithCountryCode(string? code) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithEmail(string? email) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithKeyType(Broadside.Signatures.PdfDigitalIdKeyType keyType) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithOrganization(string? organization) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithOrganizationalUnit(string? unit) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithValidity(System.TimeSpan validity) -> Broadside.Signatures.PdfDigitalIdOptions!
+static Broadside.Signatures.PdfDigitalId.CreateSelfSigned(Broadside.Signatures.PdfDigitalIdOptions! options) -> System.Security.Cryptography.X509Certificates.X509Certificate2!
+static Broadside.Signatures.PdfDigitalId.SavePfx(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.IO.Stream! output, string? password) -> void
 Broadside.Text.SearchableText
 Broadside.Text.SearchableText.Find(Broadside.Text.TextQuery! query, int pageIndex = -1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
 Broadside.Text.SearchableText.Text.get -> string!

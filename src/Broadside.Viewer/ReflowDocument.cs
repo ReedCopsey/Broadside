@@ -17,7 +17,7 @@ namespace Broadside.Viewer;
 /// an untagged one. Artifacts (running headers, footers, page numbers) are not in the tree, so they are not in the reading mode.
 /// </para>
 /// <para>
-/// The text is not drawn through display lists (ADR 0006 covers page renders): it is native text, which the platform wraps, zooms and
+/// The text is not drawn through display lists, which are for page renders: it is native text, which the platform wraps, zooms and
 /// reads aloud. Figures are rendered through <see cref="DocumentSession.RenderTileAsync"/>.
 /// </para>
 /// <para>

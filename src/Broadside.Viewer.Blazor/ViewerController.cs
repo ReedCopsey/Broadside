@@ -13,6 +13,13 @@ namespace Broadside.Viewer.Blazor;
 [SupportedOSPlatform("browser")]
 internal sealed class ViewerController : IAsyncDisposable
 {
+    // The kinds of compare change drawn, in drawing order: whole pages under the words on them (#680).
+    private static readonly CompareChangeKind[] CompareKinds =
+    [
+        CompareChangeKind.PageInserted, CompareChangeKind.PageDeleted, CompareChangeKind.VisualOnly,
+        CompareChangeKind.Replaced, CompareChangeKind.Inserted, CompareChangeKind.Deleted,
+    ];
+
     /// <summary>The time a frame gives the tile scheduler; the rest of a 60 Hz frame is left to composing and the browser.</summary>
     private static readonly TimeSpan FrameBudget = TimeSpan.FromMilliseconds(8);
 
@@ -40,6 +47,9 @@ internal sealed class ViewerController : IAsyncDisposable
     private FramePart[] _parts = new FramePart[64];
     private VisiblePage[] _visible = new VisiblePage[8];
     private Quad[] _quads = new Quad[64];
+    private DocumentComparison? _comparison; // a compare view's highlights over this view's pages (#680)
+    private DocumentSide _comparisonSide;
+    private ViewerTheme _comparisonTheme = ViewerTheme.Light;
     private double[] _commands = new double[Stride * 256];
 
     private double _width = 1;
@@ -1204,6 +1214,18 @@ internal sealed class ViewerController : IAsyncDisposable
         }
     }
 
+    /// <summary>Shows a comparison's changes on this view's side over its pages (a compare view's, #680); <see langword="null"/> hides them.</summary>
+    internal void SetComparison(DocumentComparison? comparison, DocumentSide side, ViewerTheme theme)
+    {
+        _comparison = comparison;
+        _comparisonSide = side;
+        _comparisonTheme = theme;
+        Wake();
+    }
+
+    /// <summary>Draws the frame again without rendering tiles: the comparison's highlights changed.</summary>
+    internal void RepaintOverlays() => Wake();
+
     private void Wake()
     {
         _needsFrame = true;
@@ -1553,6 +1575,40 @@ internal sealed class ViewerController : IAsyncDisposable
                 {
                     Quad quad = quads[i];
                     AddQuads(ref records, 7, layout, viewport, current.PageIndex, new ReadOnlySpan<Quad>(in quad));
+                }
+            }
+        }
+
+        // A compare view's changes on this view's side (#680): op 9 sets each kind's theme color, op 10 fills a quad, like a tool preview.
+        if (_comparison is { } comparison)
+        {
+            int visible = Math.Min(layout.GetVisiblePages(viewport, _visible), _visible.Length);
+            foreach (CompareChangeKind kind in CompareKinds)
+            {
+                bool colored = false;
+                foreach (VisiblePage page in _visible.AsSpan(0, visible))
+                {
+                    int quads = comparison.GetQuads(_comparisonSide, page.PageIndex, kind, _quads);
+                    if (quads > _quads.Length)
+                    {
+                        _quads = new Quad[quads * 2];
+                        quads = comparison.GetQuads(_comparisonSide, page.PageIndex, kind, _quads);
+                    }
+
+                    if (quads > 0 && !colored)
+                    {
+                        Add(ref records, 9, _comparisonTheme.GetCompareColor(kind));
+                        colored = true;
+                    }
+
+                    foreach (Quad quad in _quads.AsSpan(0, quads))
+                    {
+                        PathPoint a = layout.PageToViewport(viewport, page.PageIndex, quad.BottomLeft.X, quad.BottomLeft.Y);
+                        PathPoint b = layout.PageToViewport(viewport, page.PageIndex, quad.BottomRight.X, quad.BottomRight.Y);
+                        PathPoint c = layout.PageToViewport(viewport, page.PageIndex, quad.TopRight.X, quad.TopRight.Y);
+                        PathPoint e = layout.PageToViewport(viewport, page.PageIndex, quad.TopLeft.X, quad.TopLeft.Y);
+                        Add(ref records, 10, a.X, a.Y, b.X, b.Y, c.X, c.Y, e.X, e.Y);
+                    }
                 }
             }
         }

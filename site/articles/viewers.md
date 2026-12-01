@@ -395,6 +395,37 @@ Each change raises `DocumentSession.PagesChanged`, with `OldToNew` mapping every
 
 A deleted page keeps its reference, so undoing the delete puts back the same page object with the attributes it inherited. Outline items and links that point at a deleted page are left as they are and reported when you save. Page labels are not renumbered. `Warning` is raised before a change that invalidates signatures and before a delete in a tagged document; set `Cancel` to refuse it. The controls show the warning's `Message` above the grid until the user dismisses it. `Labels` and `GetPageLabel` give the labels the thumbnails show; they are read again after each change (`LabelsChanged`), since labels follow page indices. The MAUI `PdfThumbnailsPanel` follows page changes too. Remote documents cannot be edited (`CanEdit`).
 
+## Comparing documents
+
+`PdfCompareView` shows two versions of a document in two views, side by side, or one above the other when the control is narrower than 640 units. The views scroll and zoom together, page pair by page pair. Changed words are highlighted on both sides: red for deleted on the original, green for inserted on the revision, amber for replaced on both. A list beside the views holds the changes in page order. Click one, or use the previous and next buttons, and both views show it. A page only one version has pairs with nothing. It is listed as an inserted or deleted page, and the other view stays on the page before it under a "No matching page" note. Overlay mode draws both pages of a pair in one image: the original tinted red, the revision tinted cyan, multiplied, so ink both share shows dark and ink only one has shows in that side's color. A slider fades the revision.
+
+```csharp
+var compare = new PdfCompareView { Options = options };
+await compare.CompareAsync(originalSession, revisedSession); // the view leaves these sessions open
+await compare.CompareFilesAsync("contract-v1.pdf", "contract-v2.pdf"); // or: opens, owns and closes them
+compare.NextChange();
+compare.Mode = CompareMode.Overlay;
+```
+
+In Blazor, `<PdfCompareView Original="original" Revised="revised" Options="options" />` takes two open sessions. The Blazor sample shows it with `?compare=1`.
+
+The model is in `Broadside.Viewer` for apps with their own UI. `DocumentComparison.CreateAsync` aligns the pages by their words and returns, then compares the words with `PdfDocument.CompareText` (and, with `CompareOptions.WithVisualComparison`, the pixels of each page pair with `VisualComparison`) off the UI thread. `Changes` grows meanwhile, and `IsComplete` and `Completion` tell when it is done. `GetQuads(side, page, kind, destination)` gives a page's highlights for one kind of change, allocating nothing. `CompareViewSync` keeps any two `IDocumentViewer`s on paired pages, and `CompareOverlay` renders a page pair's overlay tiles through any `IRenderSurface`:
+
+```csharp
+using DocumentComparison comparison = await DocumentComparison.CreateAsync(original, revised,
+    new CompareOptions().WithIgnoreCase().WithVisualComparison(true));
+await comparison.Completion;
+foreach (CompareChange change in comparison.Changes)
+{
+    Console.WriteLine(comparison.Describe(change)); // Page 1: "delivery." replaced by "acceptance."
+}
+
+var overlay = new CompareOverlay(comparison) { Opacity = 0.6, OffsetX = 0, OffsetY = 12 };
+await overlay.RenderPageAsync(pairIndex: 0, scale: 2, surface);
+```
+
+Scanned pages have no words, so only the visual comparison finds their changes. A page that cannot be read (its text cannot be extracted, or it cannot be rendered) is listed as "Could not compare page N", with the library's `Diagnostics` on the change, and the comparison goes on. Closing either session, disposing the comparison or canceling its token stops it. Both documents are only read, through their sessions' reads, so an edit in either view pauses the comparison until the edit ends. Two documents open at once double the tile and display-list memory, so `CompareFilesAsync` opens each session with half its usual `MaxConcurrency`. The highlight colors are `ViewerTheme.CompareInserted`, `CompareDeleted`, `CompareReplaced` and `CompareVisual`, and the text is under the `compare.*` keys.
+
 ## Localization and theming
 
 Every piece of text a viewer shows (toolbar labels and tooltips, "3 of 12", "No matches", panel headings, dialog buttons, accessible names) comes from one table, looked up by a stable key such as `toolbar.zoomIn` or `search.status.current`. The English table is embedded in `Broadside.Viewer` (`ViewerStrings.resx`). Text from the document itself (outline titles, field names, the document's language) is shown as it is.

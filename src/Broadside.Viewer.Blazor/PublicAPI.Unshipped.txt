@@ -1,4 +1,27 @@
 #nullable enable
+Broadside.Viewer.Blazor.PdfCompareView
+Broadside.Viewer.Blazor.PdfCompareView.Class.get -> string?
+Broadside.Viewer.Blazor.PdfCompareView.Class.set -> void
+Broadside.Viewer.Blazor.PdfCompareView.CompareOptions.get -> Broadside.Viewer.CompareOptions?
+Broadside.Viewer.Blazor.PdfCompareView.CompareOptions.set -> void
+Broadside.Viewer.Blazor.PdfCompareView.Comparison.get -> Broadside.Viewer.DocumentComparison?
+Broadside.Viewer.Blazor.PdfCompareView.CurrentChange.get -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Blazor.PdfCompareView.Dispose() -> void
+Broadside.Viewer.Blazor.PdfCompareView.GoTo(Broadside.Viewer.CompareChange? change) -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Blazor.PdfCompareView.Mode.get -> Broadside.Viewer.CompareMode
+Broadside.Viewer.Blazor.PdfCompareView.Mode.set -> void
+Broadside.Viewer.Blazor.PdfCompareView.NextChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Blazor.PdfCompareView.Options.get -> Broadside.Viewer.ViewerOptions?
+Broadside.Viewer.Blazor.PdfCompareView.Options.set -> void
+Broadside.Viewer.Blazor.PdfCompareView.Original.get -> Broadside.Viewer.DocumentSession?
+Broadside.Viewer.Blazor.PdfCompareView.Original.set -> void
+Broadside.Viewer.Blazor.PdfCompareView.OriginalView.get -> Broadside.Viewer.Blazor.PdfViewer?
+Broadside.Viewer.Blazor.PdfCompareView.PdfCompareView() -> void
+Broadside.Viewer.Blazor.PdfCompareView.PreviousChange() -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.Blazor.PdfCompareView.Revised.get -> Broadside.Viewer.DocumentSession?
+Broadside.Viewer.Blazor.PdfCompareView.Revised.set -> void
+Broadside.Viewer.Blazor.PdfCompareView.RevisedView.get -> Broadside.Viewer.Blazor.PdfViewer?
+Broadside.Viewer.Blazor.PdfCompareView.Sync.get -> Broadside.Viewer.CompareViewSync?
 Broadside.Viewer.Blazor.PdfToolbar
 Broadside.Viewer.Blazor.PdfToolbar.Class.get -> string?
 Broadside.Viewer.Blazor.PdfToolbar.Class.set -> void

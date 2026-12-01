@@ -1,4 +1,71 @@
 #nullable enable
+Broadside.Viewer.CompareChange
+Broadside.Viewer.CompareChange.CompareChange(Broadside.Viewer.CompareChangeKind Kind, int? OriginalPage, int? RevisedPage, string? OldText, string? NewText, Broadside.PdfRectangle? OriginalArea, Broadside.PdfRectangle? RevisedArea) -> void
+Broadside.Viewer.CompareChange.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.Viewer.CompareChange.Diagnostics.init -> void
+Broadside.Viewer.CompareChange.Kind.get -> Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareChange.Kind.init -> void
+Broadside.Viewer.CompareChange.NewText.get -> string?
+Broadside.Viewer.CompareChange.NewText.init -> void
+Broadside.Viewer.CompareChange.OldText.get -> string?
+Broadside.Viewer.CompareChange.OldText.init -> void
+Broadside.Viewer.CompareChange.OriginalArea.get -> Broadside.PdfRectangle?
+Broadside.Viewer.CompareChange.OriginalArea.init -> void
+Broadside.Viewer.CompareChange.OriginalPage.get -> int?
+Broadside.Viewer.CompareChange.OriginalPage.init -> void
+Broadside.Viewer.CompareChange.RevisedArea.get -> Broadside.PdfRectangle?
+Broadside.Viewer.CompareChange.RevisedArea.init -> void
+Broadside.Viewer.CompareChange.RevisedPage.get -> int?
+Broadside.Viewer.CompareChange.RevisedPage.init -> void
+Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareChangeKind.Deleted = 1 -> Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareChangeKind.Failed = 6 -> Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareChangeKind.Inserted = 0 -> Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareChangeKind.PageDeleted = 5 -> Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareChangeKind.PageInserted = 4 -> Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareChangeKind.Replaced = 2 -> Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareChangeKind.VisualOnly = 3 -> Broadside.Viewer.CompareChangeKind
+Broadside.Viewer.CompareMode
+Broadside.Viewer.CompareMode.Overlay = 1 -> Broadside.Viewer.CompareMode
+Broadside.Viewer.CompareMode.SideBySide = 0 -> Broadside.Viewer.CompareMode
+Broadside.Viewer.CompareOptions
+Broadside.Viewer.CompareOptions.CompareOptions() -> void
+const Broadside.Viewer.CompareOptions.DefaultVisualThreshold = 0.02 -> double
+Broadside.Viewer.CompareOptions.IgnoreCase.get -> bool
+Broadside.Viewer.CompareOptions.IgnorePunctuation.get -> bool
+Broadside.Viewer.CompareOptions.TextComparison.get -> bool
+Broadside.Viewer.CompareOptions.VisualComparison.get -> bool
+Broadside.Viewer.CompareOptions.VisualThreshold.get -> double
+Broadside.Viewer.CompareOptions.WithIgnoreCase(bool ignore = true) -> Broadside.Viewer.CompareOptions!
+Broadside.Viewer.CompareOptions.WithIgnorePunctuation(bool ignore = true) -> Broadside.Viewer.CompareOptions!
+Broadside.Viewer.CompareOptions.WithTextComparison(bool enabled = true) -> Broadside.Viewer.CompareOptions!
+Broadside.Viewer.CompareOptions.WithVisualComparison(bool enabled, double threshold = 0.02) -> Broadside.Viewer.CompareOptions!
+Broadside.Viewer.CompareOverlay
+Broadside.Viewer.CompareOverlay.CompareOverlay(Broadside.Viewer.DocumentComparison! comparison) -> void
+Broadside.Viewer.CompareOverlay.Comparison.get -> Broadside.Viewer.DocumentComparison!
+static Broadside.Viewer.CompareOverlay.Compose(Broadside.Rendering.Bitmap! original, Broadside.Rendering.Bitmap! revised, Broadside.Rendering.Bitmap! destination, double opacity) -> void
+Broadside.Viewer.CompareOverlay.OffsetX.get -> double
+Broadside.Viewer.CompareOverlay.OffsetX.set -> void
+Broadside.Viewer.CompareOverlay.OffsetY.get -> double
+Broadside.Viewer.CompareOverlay.OffsetY.set -> void
+Broadside.Viewer.CompareOverlay.Opacity.get -> double
+Broadside.Viewer.CompareOverlay.Opacity.set -> void
+Broadside.Viewer.CompareOverlay.RenderPageAsync(int pairIndex, double scale, Broadside.Viewer.IRenderSurface! surface, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.Tile>!
+Broadside.Viewer.CompareOverlay.RenderTileAsync(int pairIndex, Broadside.Viewer.Tile tile, Broadside.Viewer.IRenderSurface! surface, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Broadside.Viewer.CompareOverlay.ScaleToOriginal.get -> bool
+Broadside.Viewer.CompareOverlay.ScaleToOriginal.set -> void
+Broadside.Viewer.CompareViewSync
+Broadside.Viewer.CompareViewSync.CompareViewSync(Broadside.Viewer.DocumentComparison! comparison, Broadside.Viewer.IDocumentViewer! original, Broadside.Viewer.IDocumentViewer! revised) -> void
+Broadside.Viewer.CompareViewSync.Comparison.get -> Broadside.Viewer.DocumentComparison!
+Broadside.Viewer.CompareViewSync.Dispose() -> void
+Broadside.Viewer.CompareViewSync.Follow(Broadside.Viewer.DocumentSide from) -> void
+Broadside.Viewer.CompareViewSync.OriginalView.get -> Broadside.Viewer.IDocumentViewer!
+Broadside.Viewer.CompareViewSync.Reveal(Broadside.Viewer.CompareChange! change) -> void
+Broadside.Viewer.CompareViewSync.RevisedView.get -> Broadside.Viewer.IDocumentViewer!
+Broadside.Viewer.CompareViewSync.SyncPages.get -> bool
+Broadside.Viewer.CompareViewSync.SyncPages.set -> void
+Broadside.Viewer.CompareViewSync.SyncZoom.get -> bool
+Broadside.Viewer.CompareViewSync.SyncZoom.set -> void
 Broadside.Viewer.DataImportOptions
 Broadside.Viewer.DataImportOptions.Annotations.get -> bool
 Broadside.Viewer.DataImportOptions.Annotations.set -> void
@@ -27,6 +94,23 @@ Broadside.Viewer.DocumentClosingEventArgs.CanCancel.get -> bool
 Broadside.Viewer.DocumentClosingEventArgs.DocumentClosingEventArgs(Broadside.Viewer.DocumentSession! session, bool canCancel) -> void
 Broadside.Viewer.DocumentClosingEventArgs.IsModified.get -> bool
 Broadside.Viewer.DocumentClosingEventArgs.Session.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.DocumentComparison
+Broadside.Viewer.DocumentComparison.Changed -> System.EventHandler?
+Broadside.Viewer.DocumentComparison.Changes.get -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.CompareChange!>!
+Broadside.Viewer.DocumentComparison.Completion.get -> System.Threading.Tasks.Task!
+static Broadside.Viewer.DocumentComparison.CreateAsync(Broadside.Viewer.DocumentSession! original, Broadside.Viewer.DocumentSession! revised, Broadside.Viewer.CompareOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DocumentComparison!>!
+Broadside.Viewer.DocumentComparison.Describe(Broadside.Viewer.CompareChange! change) -> string!
+Broadside.Viewer.DocumentComparison.Dispose() -> void
+Broadside.Viewer.DocumentComparison.GetCounterpart(Broadside.Viewer.DocumentSide side, int pageIndex) -> int?
+Broadside.Viewer.DocumentComparison.GetPairIndex(Broadside.Viewer.DocumentSide side, int pageIndex) -> int
+Broadside.Viewer.DocumentComparison.GetQuads(Broadside.Viewer.DocumentSide side, int pageIndex, Broadside.Viewer.CompareChangeKind kind, System.Span<Broadside.Graphics.Quad> destination) -> int
+Broadside.Viewer.DocumentComparison.GetQuads(Broadside.Viewer.DocumentSide side, int pageIndex, System.Span<Broadside.Graphics.Quad> destination) -> int
+Broadside.Viewer.DocumentComparison.IsComplete.get -> bool
+Broadside.Viewer.DocumentComparison.Next(Broadside.Viewer.CompareChange? from) -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.DocumentComparison.Original.get -> Broadside.Viewer.DocumentSession!
+Broadside.Viewer.DocumentComparison.Pages.get -> System.Collections.Generic.IReadOnlyList<Broadside.Viewer.PagePair!>!
+Broadside.Viewer.DocumentComparison.Previous(Broadside.Viewer.CompareChange? from) -> Broadside.Viewer.CompareChange?
+Broadside.Viewer.DocumentComparison.Revised.get -> Broadside.Viewer.DocumentSession!
 Broadside.Viewer.DocumentSession.Culture.get -> System.Globalization.CultureInfo?
 Broadside.Viewer.DocumentDataExchange
 Broadside.Viewer.DocumentDataExchange.DocumentDataExchange(Broadside.Viewer.AnnotationLayer! layer, Broadside.Viewer.EditHistory? history = null) -> void
@@ -45,6 +129,9 @@ Broadside.Viewer.DocumentSession.SaveAsync(System.IO.Stream! output, System.Thre
 Broadside.Viewer.DocumentSession.SaveAsync(string! path, Broadside.PdfSaveOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.DocumentSession.SaveAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Broadside.Viewer.DocumentSession.Strings.get -> Broadside.Viewer.IViewerStrings!
+Broadside.Viewer.DocumentSide
+Broadside.Viewer.DocumentSide.Original = 0 -> Broadside.Viewer.DocumentSide
+Broadside.Viewer.DocumentSide.Revised = 1 -> Broadside.Viewer.DocumentSide
 Broadside.Viewer.IDocumentDataFiles
 Broadside.Viewer.IDocumentDataFiles.ImportDataAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Viewer.DataImportResult?>!
 Broadside.Viewer.IDocumentDataFiles.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
@@ -78,6 +165,12 @@ Broadside.Viewer.IPasswordPrompt
 Broadside.Viewer.IPasswordPrompt.RequestAsync(string? documentName, Broadside.Security.PdfPasswordFailure failure, int attempt, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 Broadside.Viewer.IViewerStrings
 Broadside.Viewer.IViewerStrings.Get(string! key, System.Globalization.CultureInfo! culture, params System.ReadOnlySpan<object?> arguments) -> string?
+Broadside.Viewer.PagePair
+Broadside.Viewer.PagePair.OriginalPage.get -> int?
+Broadside.Viewer.PagePair.OriginalPage.init -> void
+Broadside.Viewer.PagePair.PagePair(int? OriginalPage, int? RevisedPage) -> void
+Broadside.Viewer.PagePair.RevisedPage.get -> int?
+Broadside.Viewer.PagePair.RevisedPage.init -> void
 Broadside.Viewer.RedactionConfirmation.MessageFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
 Broadside.Viewer.RedactionConfirmation.TitleFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
 Broadside.Viewer.RedactionResult.SummaryFor(Broadside.Viewer.IViewerStrings? strings, System.Globalization.CultureInfo? culture) -> string!
@@ -163,12 +256,21 @@ Broadside.Viewer.ViewerTheme.Chrome.get -> uint
 Broadside.Viewer.ViewerTheme.Chrome.init -> void
 Broadside.Viewer.ViewerTheme.ChromeText.get -> uint
 Broadside.Viewer.ViewerTheme.ChromeText.init -> void
+Broadside.Viewer.ViewerTheme.CompareDeleted.get -> uint
+Broadside.Viewer.ViewerTheme.CompareDeleted.init -> void
+Broadside.Viewer.ViewerTheme.CompareInserted.get -> uint
+Broadside.Viewer.ViewerTheme.CompareInserted.init -> void
+Broadside.Viewer.ViewerTheme.CompareReplaced.get -> uint
+Broadside.Viewer.ViewerTheme.CompareReplaced.init -> void
+Broadside.Viewer.ViewerTheme.CompareVisual.get -> uint
+Broadside.Viewer.ViewerTheme.CompareVisual.init -> void
 static Broadside.Viewer.ViewerTheme.ContrastRatio(uint foreground, uint background, uint? backdrop = null) -> double
 Broadside.Viewer.ViewerTheme.CurrentMatch.get -> uint
 Broadside.Viewer.ViewerTheme.CurrentMatch.init -> void
 static Broadside.Viewer.ViewerTheme.Dark.get -> Broadside.Viewer.ViewerTheme!
 Broadside.Viewer.ViewerTheme.Focus.get -> uint
 Broadside.Viewer.ViewerTheme.Focus.init -> void
+Broadside.Viewer.ViewerTheme.GetCompareColor(Broadside.Viewer.CompareChangeKind kind) -> uint
 static Broadside.Viewer.ViewerTheme.HighContrast.get -> Broadside.Viewer.ViewerTheme!
 static Broadside.Viewer.ViewerTheme.Light.get -> Broadside.Viewer.ViewerTheme!
 Broadside.Viewer.ViewerTheme.Paper.get -> uint

@@ -100,7 +100,7 @@ internal sealed class ReflowFlow : IDisposable
     public static (int PageIndex, PdfRectangle? Area) VisibleArea(PageLayout layout, in Viewport viewport)
     {
         int page = layout.GetCurrentPage(viewport);
-        if (page < 0 || !layout.GetPageTransform(viewport, page).TryInvert(out Matrix toPage))
+        if (page < 0 || !layout.GetPageTransform(viewport, page).TryInvert(out Broadside.Graphics.Matrix toPage))
         {
             return (Math.Max(page, 0), null);
         }

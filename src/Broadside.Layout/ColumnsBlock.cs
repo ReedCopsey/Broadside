@@ -140,6 +140,11 @@ public sealed class ColumnsBlock : FlowBlock
 
     internal override void LayOut(FlowContext context)
     {
+        if (context.Vertical)
+        {
+            context.ReportVerticalBlock();
+        }
+
         context.AddSpace(SpaceBefore);
         context.EnsureRoom(0);
         (double[] offsets, double[] widths) = Place(context.Width);
@@ -177,7 +182,7 @@ public sealed class ColumnsBlock : FlowBlock
             {
                 FlowColumn column = Columns[index];
                 context.BeginPart(new FlowPart(StructureType, parts[index], Language));
-                using (var region = new FlowContext(context, context.Left + offsets[index], context.Left + offsets[index] + widths[index], top, heights, fragment))
+                using (var region = new FlowContext(context, context.Left + offsets[index], context.Left + offsets[index] + widths[index], top, heights, fragment, horizontal: true))
                 {
                     region.LayOutBlocks(column.Blocks);
                 }
@@ -203,7 +208,7 @@ public sealed class ColumnsBlock : FlowBlock
         bool overflowed = heights[0] <= Tolerance;
         for (int index = 0; index < Columns.Count; index++)
         {
-            using var region = new FlowContext(context, offsets[index], offsets[index] + widths[index], 0, heights, -1);
+            using var region = new FlowContext(context, offsets[index], offsets[index] + widths[index], 0, heights, -1, horizontal: true);
             region.LayOutBlocks(Columns[index].Blocks);
             pages[index] = region.PageCount;
             last[index] = region.Top - region.ContentBottom;

@@ -35,6 +35,10 @@ internal sealed class FlowContext : IDisposable
     private readonly List<Diagnostic> _diagnostics;
     private readonly bool _measuring;
     private readonly FlowReferences? _references;
+    private readonly FlowServices _services;
+    private readonly bool _horizontalRegion;
+    private FlowServices? _verticalServices;
+    private bool _rotated;
     private PageTemplate _template;
     private bool _sectionStart = true;
     private bool _sectionHasContent;
@@ -57,7 +61,7 @@ internal sealed class FlowContext : IDisposable
         _document = document;
         _flow = flow;
         _template = flow.Template;
-        Services = services;
+        _services = services;
         _diagnostics = diagnostics;
     }
 
@@ -77,15 +81,17 @@ internal sealed class FlowContext : IDisposable
     /// <paramref name="right"/> from <paramref name="top"/> down, on virtual pages whose content heights are
     /// <paramref name="heights"/> (the last repeating). Only virtual page <paramref name="drawPage"/> draws, on the parent's canvas
     /// at <paramref name="top"/>, and only while the parent draws; -1 draws nothing (measuring). A break moves to the next virtual
-    /// page, never the parent's.
+    /// page, never the parent's. A <paramref name="horizontal"/> region (a table cell, a column) lays its content out in horizontal
+    /// lines even in a vertical section, where it turns with the page as a block; other regions write as their parent does.
     /// </summary>
-    public FlowContext(FlowContext parent, double left, double right, double top, double[] heights, int drawPage)
+    public FlowContext(FlowContext parent, double left, double right, double top, double[] heights, int drawPage, bool horizontal = false)
     {
         _parent = parent;
         _document = parent._document;
         _flow = parent._flow;
         _template = parent._template;
-        Services = parent.Services;
+        _services = parent._services;
+        _horizontalRegion = horizontal;
         _diagnostics = parent._diagnostics;
         _references = parent._references;
         _heights = heights;
@@ -99,8 +105,30 @@ internal sealed class FlowContext : IDisposable
         ContentBottom = top;
     }
 
-    /// <summary>The replaceable layout steps.</summary>
-    public FlowServices Services { get; }
+    /// <summary>
+    /// The replaceable layout steps. In vertical writing (<see cref="Vertical"/>) the shaper measures upright East Asian text by its
+    /// vertical advances (<see cref="VerticalTextShaper"/>).
+    /// </summary>
+    public FlowServices Services => Vertical ? _verticalServices ??= _services with { Shaper = new VerticalTextShaper(_services.Shaper) } : _services;
+
+    /// <summary>
+    /// True when lines are written as vertical columns: in a section whose template is vertical, outside horizontal regions (table cells,
+    /// columns). The content area is then in the turned space of <see cref="Rotated"/>.
+    /// </summary>
+    public bool Vertical => _parent is null ? _template.IsVertical : !_horizontalRegion && _parent.Vertical;
+
+    /// <summary>
+    /// True when the current page's body is drawn in turned space: x runs down the page (x = −y on the page) and y runs from the right edge
+    /// leftward (y = x on the page), so horizontal layout there writes top-to-bottom columns placed right to left (ISO 32000-2 §8.3.4,
+    /// a <c>cm</c> of <c>[0 −1 1 0 0 0]</c>). <see cref="ToPage(PdfRectangle)"/> maps its coordinates back to default user space.
+    /// </summary>
+    public bool Rotated => _parent?.Rotated ?? _rotated;
+
+    /// <summary>A rectangle of the content area's space in default user space, for annotations, destinations and bounding boxes.</summary>
+    public PdfRectangle ToPage(PdfRectangle area) => Rotated ? new PdfRectangle(area.Bottom, -area.Right, area.Top, -area.Left) : area;
+
+    /// <summary>A point of the content area's space in default user space.</summary>
+    public (double X, double Y) ToPage(double x, double y) => Rotated ? (y, -x) : (x, y);
 
     /// <summary>What the layout found worth reporting, shared by a context and its regions.</summary>
     public List<Diagnostic> Diagnostics => _diagnostics;
@@ -177,6 +205,12 @@ internal sealed class FlowContext : IDisposable
             if (_parent is not null)
             {
                 return HeightOf(_virtualPage + 1);
+            }
+
+            if (_template.IsVertical)
+            {
+                PageSetup setup = _template.Setup;
+                return setup.Width - setup.Margins.Right - setup.Margins.Left;
             }
 
             (double bottom, double top) = _template.BodyFor(PageCount + 1, !PageOpen && _sectionStart);
@@ -271,7 +305,13 @@ internal sealed class FlowContext : IDisposable
         {
             // An anchor needs a page, even for a block that has drawn nothing yet (a list before its first line).
             EnsurePage();
-            _references.Place(block, PageNumber, Drawing ? Page : null, Left, CursorY);
+            (double x, double y) = ToPage(Left, CursorY);
+            _references.Place(block, PageNumber, Drawing ? Page : null, x, y);
+        }
+
+        if (Vertical && block is Table or ColumnsBlock or ImageBlock or DrawingBlock)
+        {
+            ReportVerticalBlock();
         }
 
         _open.Add(block);
@@ -280,6 +320,10 @@ internal sealed class FlowContext : IDisposable
             Begin(block);
         }
     }
+
+    /// <summary>Records that a block of a vertical section is laid out horizontally and turned with the page as a block (Information).</summary>
+    public void ReportVerticalBlock() =>
+        ReportOnce(Broadside.Diagnostics.LayoutDiagnostics.VerticalBlockRotated, "A table, columns, image or drawing in a vertical section was laid out horizontally and turned with the columns as a block.");
 
     /// <summary>Ends the innermost open block.</summary>
     public void EndBlock()
@@ -531,7 +575,7 @@ internal sealed class FlowContext : IDisposable
         }
 
         FinishPage();
-        PageDecorations.DrawHeadersAndFooters(_templated, Services.Shaper, _diagnostics, _document);
+        PageDecorations.DrawHeadersAndFooters(_templated, _services.Shaper, _diagnostics, _document);
     }
 
     /// <summary>
@@ -713,14 +757,29 @@ internal sealed class FlowContext : IDisposable
             _pages.Add(_page);
             _templated.Add(new DecoratedPage(_page, _template, first, _section));
             _canvas = _page.CreateCanvas();
-            PageDecorations.DrawBackground(_canvas, _template, Services.Shaper);
+            PageDecorations.DrawBackground(_canvas, _template, _services.Shaper);
         }
 
         (double bottom, double top) = _template.BodyFor(PageCount, first);
-        Left = setup.Margins.Left + Indent;
-        Right = setup.Width - setup.Margins.Right;
-        Bottom = bottom;
-        Top = top;
+        _rotated = _template.IsVertical;
+        if (_rotated)
+        {
+            // Vertical writing: the body is laid out in turned space (ToPage), columns down the page from its right edge leftward.
+            _canvas?.SaveState();
+            _canvas?.Transform(new Matrix(0, -1, 1, 0, 0, 0));
+            Left = -top + Indent;
+            Right = -bottom;
+            Top = setup.Width - setup.Margins.Right;
+            Bottom = setup.Margins.Left;
+        }
+        else
+        {
+            Left = setup.Margins.Left + Indent;
+            Right = setup.Width - setup.Margins.Right;
+            Bottom = bottom;
+            Top = top;
+        }
+
         CursorY = Top;
         ContentBottom = Top;
         AtPageTop = true;
@@ -730,6 +789,12 @@ internal sealed class FlowContext : IDisposable
     /// <summary>Closes the current page's canvas.</summary>
     private void FinishPage()
     {
+        if (_rotated)
+        {
+            _canvas?.RestoreState();
+            _rotated = false;
+        }
+
         _canvas?.Dispose();
         _canvas = null;
         _page = null;

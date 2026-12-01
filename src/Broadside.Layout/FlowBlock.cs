@@ -50,6 +50,14 @@ public abstract class FlowBlock
     /// <summary>Checks the block before anything is written; throws <see cref="ArgumentException"/> naming the block by its <paramref name="index"/> in the flow.</summary>
     internal abstract void Validate(int index);
 
+    /// <summary>
+    /// Checks the block can be laid out in a vertical section (<see cref="PageTemplate.WritingMode"/>); throws
+    /// <see cref="ArgumentException"/> naming the block by its <paramref name="index"/> in the flow. Nothing to check by default.
+    /// </summary>
+    internal virtual void ValidateVertical(int index)
+    {
+    }
+
     /// <summary>Lays the block out from the context's cursor, breaking pages through it as needed.</summary>
     internal abstract void LayOut(FlowContext context);
 

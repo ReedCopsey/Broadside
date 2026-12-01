@@ -35,6 +35,9 @@ Broadside.Layout.Flow.BarcodeOptions.WithQuietZone(bool include) -> Broadside.La
 Broadside.Layout.Flow.BarcodeOptions.WithText(bool show) -> Broadside.Layout.Flow.BarcodeOptions!
 Broadside.Layout.Flow.ContainerBuilder.Barcode(Broadside.Layout.Flow.Barcode! barcode, Broadside.Layout.Flow.Length width, Broadside.Layout.Flow.Length height, string? alternateText = null, Broadside.Layout.Flow.BarcodeOptions? options = null) -> Broadside.Layout.Flow.DrawingElement
 Broadside.Layout.Flow.DocumentBuilder.WithHyphenation(Broadside.Layout.Flow.Hyphenation! hyphenation) -> Broadside.Layout.Flow.DocumentBuilder
+Broadside.Layout.Flow.FlowWritingMode
+Broadside.Layout.Flow.FlowWritingMode.HorizontalTopToBottom = 0 -> Broadside.Layout.Flow.FlowWritingMode
+Broadside.Layout.Flow.FlowWritingMode.VerticalRightToLeft = 1 -> Broadside.Layout.Flow.FlowWritingMode
 Broadside.Layout.Flow.GroupElement.Hyphenate(bool enabled = true) -> Broadside.Layout.Flow.GroupElement
 Broadside.Layout.Flow.Hyphenation
 Broadside.Layout.Flow.Hyphenation.Find(string? language) -> Broadside.Layout.Flow.Hyphenator?
@@ -56,11 +59,17 @@ Broadside.Layout.Flow.Hyphenator.Save(System.IO.Stream! stream) -> void
 Broadside.Layout.Flow.Hyphenator.WithLanguage(string! language) -> Broadside.Layout.Flow.Hyphenator!
 Broadside.Layout.Flow.Hyphenator.WithLeftMin(int characters) -> Broadside.Layout.Flow.Hyphenator!
 Broadside.Layout.Flow.Hyphenator.WithRightMin(int characters) -> Broadside.Layout.Flow.Hyphenator!
+Broadside.Layout.Flow.PageTemplate.WritingMode.get -> Broadside.Layout.Flow.FlowWritingMode
+Broadside.Layout.Flow.PageTemplate.WritingMode.init -> void
 Broadside.Layout.Flow.ParagraphElement.Hyphenate(bool enabled = true) -> Broadside.Layout.Flow.ParagraphElement
 Broadside.Layout.Flow.ParagraphStyle.Hyphenation.get -> Broadside.Layout.Flow.Hyphenation?
 Broadside.Layout.Flow.ParagraphStyle.WithHyphenation(Broadside.Layout.Flow.Hyphenation? hyphenation) -> Broadside.Layout.Flow.ParagraphStyle!
+Broadside.Layout.Flow.SectionBuilder.WritingMode(Broadside.Layout.Flow.FlowWritingMode mode) -> Broadside.Layout.Flow.SectionBuilder
+Broadside.Layout.Flow.SpanElement.Upright() -> Broadside.Layout.Flow.SpanElement
 Broadside.Layout.Flow.Style.Hyphenation.get -> Broadside.Layout.Flow.Hyphenation?
 Broadside.Layout.Flow.Style.Hyphenation.init -> void
+Broadside.Layout.Flow.TextRun.Upright.get -> bool
+Broadside.Layout.Flow.TextRun.Upright.init -> void
 static Broadside.Layout.Flow.Hyphenation.None.get -> Broadside.Layout.Flow.Hyphenation!
 static Broadside.Layout.Flow.Hyphenator.FromPatterns(string! language, System.IO.TextReader! patterns, System.IO.TextReader? exceptions = null) -> Broadside.Layout.Flow.Hyphenator!
 static Broadside.Layout.Flow.Hyphenator.Open(System.IO.Stream! stream) -> Broadside.Layout.Flow.Hyphenator!

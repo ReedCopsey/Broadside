@@ -98,6 +98,8 @@ internal sealed class SectionNode
 
     public bool? Landscape { get; set; }
 
+    public FlowWritingMode WritingMode { get; set; }
+
     public PageMargins? Margins { get; set; }
 
     public Style? Style { get; set; }
@@ -189,6 +191,9 @@ internal sealed class SpanNode
     public string? PageOf { get; init; }
 
     public bool LineBreak { get; init; }
+
+    /// <summary>Whether the span stands upright across a vertical column (tate-chu-yoko).</summary>
+    public bool Upright { get; set; }
 
     /// <summary>The span's structure type instead of <c>Span</c> (<c>Em</c>, <c>Strong</c>, <c>Code</c>), or null; a link stays <c>Link</c>.</summary>
     public string? StructureType { get; init; }

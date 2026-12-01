@@ -232,6 +232,44 @@ Languages whose patterns are under LPPL, GPL, LGPL or MPL only (among them Catal
 are not bundled; load them yourself with `Hyphenator.FromPatterns` if their license suits you. The package's
 `licenses/hyph-utf8/LICENSE.md` lists each file's license and authors.
 
+## Vertical text
+
+Japanese books, legal notices and some Chinese and Korean publications set text top to bottom, with columns running right to
+left. Give a section the vertical writing mode and a CJK font with vertical metrics (an OpenType font such as Noto Sans JP):
+
+```csharp
+FontFamily mincho = FontFamily.FromPrograms(File.ReadAllBytes("NotoSerifJP-Regular.otf"));
+
+using PdfDocument pdf = PdfDocument.Create(doc => doc
+    .WithLanguage("ja")
+    .Section(s => s
+        .WritingMode(FlowWritingMode.VerticalRightToLeft)
+        .Footer(f => f.Center($"{PageField.Number}"))
+        .Content(c => c.Paragraph(p =>
+        {
+            p.Text("「縦書き」の文章は、PDF 2.0 で");
+            p.Text("20").Upright();
+            p.Text("年も読まれる。");
+        }).Font(mincho))));
+```
+
+- Each line is a column as long as the body is tall. Columns follow one another from the right edge of the body to the left, and
+  the page breaks at the left edge. Line breaking is the same as for horizontal text (UAX #14 keeps opening brackets with what
+  follows them); alignment runs along the column, so `Left` is the top and `Right` the bottom.
+- Ideographs, kana, Hangul, fullwidth forms and CJK punctuation stand upright, shown in the font's vertical variant
+  (`PdfCanvasFont.GetVerticalFont`, an `Identity-V` font over the same subset) with the OpenType `vert` and `vrt2` features, so
+  brackets turn and full stops move to the top right of their cell. Latin text and digits are turned a quarter turn clockwise.
+- `Upright()` on a span of up to four characters sets it across the column in one em (tate-chu-yoko), squeezed when it is wider.
+  Outside the builder it is `new TextRun("20") { Upright = true }`.
+- Headers, footers, watermarks and decorations stay horizontal: they belong to the page, not the flow.
+- Tables, columns, images and drawings are laid out horizontally and turned with the page as a block; the layout records
+  `VerticalBlockRotated` (Information) so you know. Form fields, and paragraphs in a Standard 14 font (which has no vertical
+  metrics), are refused with an `ArgumentException` before anything is drawn.
+- Tagged output gives the section's `Sect` and its blocks `WritingMode /TbRl`, and text extraction reads the columns in order.
+  Outside the builder, set `PageTemplate.WritingMode` on the template of a `FlowDocument` section.
+
+Ruby (furigana), warichu, vertical tables and lists with vertical markers are not supported yet.
+
 ## Columns, components and themes
 
 `Columns` places blocks side by side, without pretending to be a table: each column is tagged as one `Div`, read in column order.

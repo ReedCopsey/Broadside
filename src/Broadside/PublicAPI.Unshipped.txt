@@ -137,8 +137,11 @@ Broadside.Text.TextQuery.WithMatchDiacritics(bool matchDiacritics = true) -> Bro
 Broadside.Text.TextQuery.WithRegexTimeout(System.TimeSpan timeout) -> Broadside.Text.TextQuery!
 Broadside.Text.TextQuery.WithWholeWord(bool wholeWord = true) -> Broadside.Text.TextQuery!
 override Broadside.Text.TextQuery.ToString() -> string!
+virtual Broadside.Fonts.PdfCanvasFont.GetVerticalFont() -> Broadside.Fonts.PdfCanvasFont?
+virtual Broadside.Fonts.PdfCanvasFont.WritingMode.get -> Broadside.Fonts.WritingMode
 Broadside.Diagnostics.DiagnosticArea.Redaction = 32 -> Broadside.Diagnostics.DiagnosticArea
 Broadside.Diagnostics.RedactionDiagnostics
+Broadside.PdfDocument.EmbedFont(System.ReadOnlyMemory<byte> program, Broadside.Fonts.WritingMode writingMode) -> Broadside.Fonts.PdfCanvasFont!
 Broadside.PdfDocument.EmbedFonts() -> Broadside.PdfFontEmbedding!
 Broadside.PdfDocument.EmbedFonts(Broadside.PdfFontEmbeddingOptions! options) -> Broadside.PdfFontEmbedding!
 Broadside.PdfFontEmbedding
@@ -154,6 +157,7 @@ Broadside.PdfFontEmbeddingOptions.PdfFontEmbeddingOptions() -> void
 Broadside.PdfFontEmbeddingOptions.WithPages(System.Range? pages) -> Broadside.PdfFontEmbeddingOptions!
 Broadside.PdfFontEmbeddingOptions.WithStandard14(bool include = true) -> Broadside.PdfFontEmbeddingOptions!
 static Broadside.Diagnostics.FontDiagnostics.FontNotEmbeddable.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.LayoutDiagnostics.VerticalBlockRotated.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfDocument.Redact() -> Broadside.PdfRedactionResult!
 Broadside.PdfDocument.Redact(Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.AddCaretAnnotation(Broadside.PdfRectangle rect) -> Broadside.Annotations.PdfCaretAnnotation!

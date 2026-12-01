@@ -18,4 +18,9 @@
     <PackageReference Include="Verify.XunitV3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- A subset of Noto Sans JP with vertical metrics and the vert/vrt2 features (issue #688), SIL OFL 1.1; see docs/specs-sources.md. -->
+    <EmbeddedResource Include="Fonts/NotoSansJP-Vertical-Subset.otf" LogicalName="NotoSansJP-Vertical-Subset.otf" />
+  </ItemGroup>
+
 </Project>

@@ -232,6 +232,38 @@ public sealed class Paragraph : FlowBlock
         }
     }
 
+    /// <summary>
+    /// Checks that the paragraph can be set in vertical columns: every font it shows text in is a horizontal font with a vertical
+    /// variant (an embedded font; a Standard 14 font has no vertical metrics, ISO 32000-2 §9.7.4.3).
+    /// </summary>
+    internal override void ValidateVertical(int index)
+    {
+        foreach (TextStyle? style in _styles.Append(Style.TextStyle))
+        {
+            if (style is not null)
+            {
+                ValidateVerticalFont(style, $"Paragraph {index}");
+            }
+        }
+    }
+
+    /// <summary>Throws when <paramref name="style"/>'s font cannot show text in vertical columns, naming <paramref name="what"/> uses it.</summary>
+    internal static void ValidateVerticalFont(TextStyle style, string what)
+    {
+        if (style.Font.WritingMode != WritingMode.Horizontal)
+        {
+            throw new ArgumentException(
+                $"{what} is in the vertical font {style.Font.Name}; give it the horizontal font, whose vertical variant the layout shows upright text in.");
+        }
+
+        if (style.Font.Font is not PdfType0Font)
+        {
+            throw new ArgumentException(
+                $"{what} is in a vertical section, and its font {style.Font.Name} has no vertical writing mode: a Standard 14 font has no vertical metrics "
+                + "(ISO 32000-2 §9.7.4.3). Use an embedded TrueType or OpenType font.");
+        }
+    }
+
     internal override ContentWidths MeasureWidths(FlowServices services)
     {
         byte[]? levels = ResolveLevels(services.Bidi);
@@ -414,7 +446,8 @@ public sealed class Paragraph : FlowBlock
             Replacement[]? replacements = Replacements(start, end, automatic, continuationEnd);
 
             // UAX #9 L2: visual order. Extraction reads content order, so a line whose runs moved carries its logical text (§14.9.4).
-            string? logical = levels is not null && services.Bidi.ReorderLine(CollectionsMarshal.AsSpan(runs))
+            string? logical = (levels is not null && services.Bidi.ReorderLine(CollectionsMarshal.AsSpan(runs)))
+                || (context.Vertical && (replacements is not null || MixesOrientations(start, end)))
                 ? Replaced(start, end, hyphen, replacements).Replace(ObjectReplacement.ToString(), string.Empty, StringComparison.Ordinal)
                 : null;
             context.PlaceMarkers(baseline);
@@ -424,7 +457,11 @@ public sealed class Paragraph : FlowBlock
                 begun = true;
             }
 
-            if (context.Drawing)
+            if (context.Drawing && context.Vertical)
+            {
+                DrawVerticalLine(context, CollectionsMarshal.AsSpan(runs), context.Left + indent, available, baseline, isLast, hyphen ? end : -1, logical);
+            }
+            else if (context.Drawing)
             {
                 DrawLine(context, CollectionsMarshal.AsSpan(runs), context.Left + indent, available, baseline, isLast, hyphen ? end : -1, logical, replacements);
             }
@@ -719,10 +756,242 @@ public sealed class Paragraph : FlowBlock
         }
     }
 
-    /// <summary>Shapes and shows the part of a run from <paramref name="start"/> to <paramref name="end"/>, its spaces widened by <paramref name="extra"/>.</summary>
-    private void ShowRun(FlowContext context, int start, int end, bool hyphen, TextStyle style, bool? rightToLeft, double extra)
+    /// <summary>
+    /// Draws one line of a vertical section as a column (issue #688). The content area is turned (<see cref="FlowContext.Rotated"/>):
+    /// x runs down the column and the line's glyph box is centred across it. Upright text is shown in the font's vertical variant
+    /// (<c>Identity-V</c>) with its text matrix turned back upright, its pen on the column's centre line (ISO 32000-2 §9.2.4, Figure 55:
+    /// the vertical origin sits at the pen); other text is shown in the horizontal font along the turned baseline, so it reads a quarter
+    /// turn clockwise; an <see cref="TextRun.Upright"/> run is set across the column in one em. A line mixing orientations carries its
+    /// logical text in <paramref name="logical"/> (§14.9.4).
+    /// </summary>
+    private void DrawVerticalLine(FlowContext context, ReadOnlySpan<LineRun> runs, double top, double available, double baseline, bool isLast, int hyphenAt, string? logical)
     {
-        ShapedRun shaped = context.Services.Shaper.Shape(Shown(start, end, hyphen), style, rightToLeft);
+        ParagraphStyle style = Style;
+        ITextShaper turned = context.Services.Shaper is VerticalTextShaper vertical ? vertical.Horizontal : context.Services.Shaper;
+        double length = 0;
+        int spaces = 0;
+        bool wordSpacing = false;
+        bool leader = false;
+        foreach (LineRun run in runs)
+        {
+            length += run.Width;
+            if (_styles[run.Piece] is { } runStyle)
+            {
+                spaces += Text.AsSpan(run.Start, run.Length).Count(' ');
+                wordSpacing |= runStyle.Font.AppliesWordSpacing;
+            }
+
+            leader |= _pieces[run.Piece] is Leader;
+        }
+
+        if (length == 0 && spaces == 0 && !leader)
+        {
+            return;
+        }
+
+        // Alignment runs along the column: start (left) is the top, end (right) the bottom.
+        double fill = leader ? Math.Max(0, available - length) : 0;
+        double x = leader ? top : style.Alignment switch
+        {
+            TextAlignment.Right => top + available - length,
+            TextAlignment.Center => top + ((available - length) / 2),
+            _ => top,
+        };
+        double extra = !leader && style.Alignment == TextAlignment.Justify && !isLast && spaces > 0 ? Math.Max(0, available - length) / spaces : 0;
+        if (wordSpacing)
+        {
+            extra = Math.Floor(extra * 10000) / 10000;
+        }
+
+        PdfCanvas canvas = context.Canvas;
+        bool inText = false;
+        PdfCanvasFont? font = null;
+        double fontSize = 0;
+        PdfColor? color = null;
+        List<(double X, double Width, int Piece)>? decorated = null;
+        if (logical is not null)
+        {
+            canvas.BeginMarkedContent("Span", new CosDictionary { [ActualTextKey] = TextString(logical) });
+        }
+
+        if (wordSpacing && extra != context.WordSpacing)
+        {
+            canvas.SetWordSpacing(extra);
+            context.WordSpacing = extra;
+        }
+
+        foreach (LineRun run in runs)
+        {
+            InlineElement element = _pieces[run.Piece];
+            if (_styles[run.Piece] is not { } runStyle)
+            {
+                if (inText)
+                {
+                    canvas.EndText();
+                    inText = false;
+                }
+
+                if (element is Leader filler)
+                {
+                    DrawLeader(context, filler, x, baseline, run.Width + fill);
+                    x += run.Width + fill;
+                    fill = 0;
+                }
+                else
+                {
+                    var image = (InlineImage)element;
+                    context.BeginPart(new FlowPart(element.StructureType, element, element.Language));
+                    canvas.DrawImage(image.Image, x, baseline, image.Width, image.Height);
+                    context.EndPart();
+                    x += run.Width;
+                }
+
+                font = null;
+                color = null;
+                continue;
+            }
+
+            if (!inText)
+            {
+                canvas.BeginText();
+                inText = true;
+            }
+
+            if (runStyle.Color != color)
+            {
+                canvas.SetFillColor(runStyle.Color ?? PdfColor.FromGray(0));
+                color = runStyle.Color;
+            }
+
+            int runEnd = run.Start + run.Length;
+            if (!_plain)
+            {
+                context.BeginPart(new FlowPart(PartType(context, element), element, element.Language));
+            }
+
+            double runStart = x;
+            string shown = Shown(run.Start, runEnd, runEnd == hyphenAt);
+            double centre = baseline + ((runStyle.Ascent + runStyle.Descent) / 2);
+            if (element is TextRun { Upright: true })
+            {
+                // Tate-chu-yoko: the run across the column, squeezed into one em, its glyph box centred in the em square.
+                double em = runStyle.FontSize;
+                double width = turned.Measure(shown, runStyle);
+                double squeeze = width > em ? em / width : 1;
+                SetFont(canvas, runStyle.Font, runStyle.FontSize, ref font, ref fontSize);
+                canvas.SetTextMatrix(new Matrix(0, squeeze, -1, 0, x + (em / 2) + ((runStyle.Ascent + runStyle.Descent) / 2), centre - (width * squeeze / 2)));
+                ShapedRun shaped = turned.Shape(shown, runStyle);
+                canvas.ShowText(shaped.Glyphs, shaped.Adjustments);
+                x += em;
+            }
+            else
+            {
+                for (int from = 0; from < shown.Length;)
+                {
+                    int to = VerticalOrientation.SegmentEnd(shown, from, out bool upright);
+                    string segment = shown[from..to];
+                    if (upright)
+                    {
+                        PdfCanvasFont verticalFont = runStyle.VerticalFont;
+                        SetFont(canvas, verticalFont, runStyle.FontSize, ref font, ref fontSize);
+                        canvas.SetTextMatrix(new Matrix(0, 1, -1, 0, x, centre));
+                        ShapedText glyphs = verticalFont.Shape(segment, runStyle.VerticalShaping);
+                        canvas.ShowText(glyphs);
+                        x += glyphs.MeasureWidth(runStyle.FontSize);
+                    }
+                    else
+                    {
+                        SetFont(canvas, runStyle.Font, runStyle.FontSize, ref font, ref fontSize);
+                        canvas.SetTextMatrix(new Matrix(1, 0, 0, 1, x, baseline));
+                        ShowShaped(context, turned.Shape(segment, runStyle, run.RightToLeft), runStyle, extra);
+                        x += turned.Measure(segment, runStyle, run.RightToLeft) + (extra * segment.AsSpan().Count(' '));
+                    }
+
+                    from = to;
+                }
+            }
+
+            if (!_plain)
+            {
+                context.EndPart();
+            }
+
+            if (runStyle.Underline || runStyle.StrikeThrough || element is TextRun { Link: not null } || IsDestinationLink(context, element))
+            {
+                (decorated ??= []).Add((runStart, x - runStart, run.Piece));
+            }
+        }
+
+        if (inText)
+        {
+            canvas.EndText();
+        }
+
+        if (logical is not null)
+        {
+            canvas.EndMarkedContent();
+        }
+
+        if (color is not null)
+        {
+            canvas.SetFillColor(PdfColor.FromGray(0));
+        }
+
+        if (decorated is not null)
+        {
+            Decorate(context, decorated, baseline);
+        }
+    }
+
+    /// <summary>Sets the canvas font when it differs from the one set last.</summary>
+    private static void SetFont(PdfCanvas canvas, PdfCanvasFont next, double size, ref PdfCanvasFont? font, ref double fontSize)
+    {
+        if (!ReferenceEquals(font, next) || fontSize != size)
+        {
+            canvas.SetFont(next, size);
+            (font, fontSize) = (next, size);
+        }
+    }
+
+    /// <summary>
+    /// Whether the line from <paramref name="start"/> to <paramref name="end"/> mixes upright and turned text in a vertical column: turned
+    /// characters other than spaces, or an <see cref="TextRun.Upright"/> run. Extraction then reads it from its <c>ActualText</c>.
+    /// </summary>
+    private bool MixesOrientations(int start, int end)
+    {
+        bool upright = false;
+        bool turned = false;
+        for (int piece = PieceAt(start); piece < _pieces.Length && _starts[piece] < end; piece++)
+        {
+            if (_pieces[piece] is TextRun { Upright: true })
+            {
+                return true;
+            }
+
+            int to = Math.Min(end, _starts[piece + 1]);
+            foreach (Rune rune in Text.AsSpan(Math.Max(start, _starts[piece]), to - Math.Max(start, _starts[piece])).EnumerateRunes())
+            {
+                if (VerticalOrientation.IsUpright(rune.Value))
+                {
+                    upright = true;
+                }
+                else if (!Rune.IsWhiteSpace(rune) && rune.Value != SoftHyphen && rune.Value != ObjectReplacement)
+                {
+                    turned = true;
+                }
+            }
+        }
+
+        return upright && turned;
+    }
+
+    /// <summary>Shapes and shows the part of a run from <paramref name="start"/> to <paramref name="end"/>, its spaces widened by <paramref name="extra"/>.</summary>
+    private void ShowRun(FlowContext context, int start, int end, bool hyphen, TextStyle style, bool? rightToLeft, double extra) =>
+        ShowShaped(context, context.Services.Shaper.Shape(Shown(start, end, hyphen), style, rightToLeft), style, extra);
+
+    /// <summary>Shows shaped text, its spaces widened by <paramref name="extra"/>.</summary>
+    private static void ShowShaped(FlowContext context, ShapedRun shaped, TextStyle style, double extra)
+    {
         double[]? adjustments = shaped.Adjustments;
         if (!style.Font.AppliesWordSpacing && extra > 0)
         {
@@ -1057,7 +1326,7 @@ public sealed class Paragraph : FlowBlock
             }
 
             InlineElement element = _pieces[piece];
-            var bounds = new PdfRectangle(x, baseline + style.Descent, x + width, baseline + style.Ascent);
+            PdfRectangle bounds = context.ToPage(new PdfRectangle(x, baseline + style.Descent, x + width, baseline + style.Ascent));
             if (element is TextRun { Link: { } link })
             {
                 PdfLinkAnnotation annotation = context.Page.AddLinkAnnotation(bounds, link);
@@ -1185,6 +1454,12 @@ public sealed class Paragraph : FlowBlock
         if (_styles[piece] is not { } style)
         {
             return _pieces[piece] is InlineImage image ? image.Width : 0;
+        }
+
+        if (shaper is VerticalTextShaper && _pieces[piece] is TextRun { Upright: true })
+        {
+            // Tate-chu-yoko: the run takes one em down the column.
+            return style.FontSize;
         }
 
         ReadOnlySpan<char> text = Text.AsSpan(start, end - start);

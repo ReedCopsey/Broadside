@@ -57,6 +57,8 @@ public sealed class TableOfContents : FlowBlock
         init => field = string.IsNullOrEmpty(value) ? throw new ArgumentException("The leader text shall not be empty.", nameof(value)) : value;
     } = ".";
 
+    internal override void ValidateVertical(int index) => Paragraph.ValidateVerticalFont(Style.TextStyle, $"Table of contents {index}");
+
     internal override void Validate(int index)
     {
         if (!Style.Font.CanEncode(LeaderText) || !Style.Font.CanEncode("0123456789?"))

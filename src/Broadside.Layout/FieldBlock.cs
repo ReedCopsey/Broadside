@@ -185,6 +185,9 @@ public sealed class FieldBlock : FlowBlock
         init => field = ImageBlock.NotNegative(value, nameof(value));
     }
 
+    internal override void ValidateVertical(int index) =>
+        throw new ArgumentException($"Form field {index} is in a vertical section; vertical form fields are not supported. Put it in a horizontal section.");
+
     internal override void Validate(int index)
     {
         new Paragraph(Label, LabelStyle).Validate(index);

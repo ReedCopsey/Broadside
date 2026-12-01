@@ -131,7 +131,7 @@ public sealed partial class Table
     {
         double left = x + padding.Left;
         double right = Math.Max(left, x + width - padding.Right);
-        using var region = new FlowContext(context, left, right, top - padding.Top, heights, drawPage);
+        using var region = new FlowContext(context, left, right, top - padding.Top, heights, drawPage, horizontal: true);
         region.LayOutBlocks(cell.Blocks);
 
         return new CellResult(region.PageCount, region.Top - region.CursorY, region.OverflowedFirstPage);

@@ -59,6 +59,28 @@ public abstract class PdfCanvasFont
     /// </summary>
     public bool AppliesWordSpacing => CodeLength == 1;
 
+    /// <summary>
+    /// Gets the writing mode the font shows text in: <see cref="WritingMode.Horizontal"/> for every font but the vertical variant of an
+    /// embedded font (<see cref="GetVerticalFont"/>), whose glyphs advance down the page and whose metrics are vertical advances.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §9.2.4 and §9.7.5.1 (the CMap's <c>WMode</c>).</remarks>
+    public virtual WritingMode WritingMode => WritingMode.Horizontal;
+
+    /// <summary>
+    /// Gets the vertical variant of this font: for an embedded TrueType, OpenType or CFF font, a Type 0 font with <c>Identity-V</c>
+    /// over the same subset, whose glyphs advance down the page by their vertical advances; this font when it is already vertical;
+    /// <see langword="null"/> for a font with no vertical form (a Standard 14 font).
+    /// </summary>
+    /// <returns>The vertical font, or <see langword="null"/>.</returns>
+    /// <remarks>
+    /// ISO 32000-2 §9.7.5.2 (<c>Identity-V</c>), §9.7.6 (Type 0 fonts) and §9.7.4.3 (<c>W2</c> and <c>DW2</c> from the program's
+    /// <c>vhea</c> and <c>vmtx</c> tables, else the clause's defaults: ascent minus descent down, v.x half the width). Shape vertical
+    /// text with the <c>vert</c> and <c>vrt2</c> features (<see cref="TextShaping.WithFeature"/>) so punctuation takes its vertical
+    /// forms; <see cref="Shape"/> turns them on for a vertical font unless the shaping sets them. A save raises the document to PDF 1.2.
+    /// A mutation the first time: the font dictionary is added to the document.
+    /// </remarks>
+    public virtual PdfCanvasFont? GetVerticalFont() => null;
+
     /// <summary>Gets the document the font belongs to.</summary>
     internal PdfDocument Document { get; }
 

@@ -18,6 +18,7 @@ ScanToPdf();
 DrawTransparency();
 ImportSvg();
 FlowAReport();
+BuildAPortfolio();
 Sample.Finish();
 
 static void DrawPaths()
@@ -331,4 +332,37 @@ static void FlowAReport()
     using PdfDocument saved = PdfDocument.Open("report.pdf");
     Sample.Expect(saved.StructureTree is not null, "the report is tagged");
     Sample.Expect(saved.Pages[0].ExtractText().Text.Contains("Calibrate the sensors", StringComparison.Ordinal), "the list reads back");
+}
+
+static void BuildAPortfolio()
+{
+    #region portfolio
+    using PdfDocument document = PdfDocument.Create();
+    using (PdfCanvas canvas = document.Pages[0].CreateCanvas()) // the cover page, for readers without portfolio support
+    {
+        canvas.BeginText();
+        canvas.SetFont(document.GetStandard14Font(Standard14Font.Helvetica), 14);
+        canvas.MoveText(72, 720);
+        canvas.ShowText("Claim 1042: open the attachments to see the files.");
+        canvas.EndText();
+    }
+
+    PdfCollection portfolio = document.CreateCollection(PdfCollectionView.Details);
+    portfolio.AddField("from", "From", PdfCollectionFieldType.Text);
+    portfolio.AddField("received", "Received", PdfCollectionFieldType.Date);
+    portfolio.AddField("size", "Size", PdfCollectionFieldType.Size);
+    portfolio.SetSort(["received"], ascending: false);
+
+    PdfEmbeddedFileEntry photo = document.AddEmbeddedFile("roof.png", File.ReadAllBytes("logo.png"));
+    photo.SetCollectionValue("from", "Adjuster");
+    photo.SetCollectionValue("received", new DateTimeOffset(2024, 3, 1, 9, 30, 0, TimeSpan.Zero));
+
+    PdfCollectionFolder root = portfolio.CreateRootFolder("Claim 1042"); // folders make the file PDF 2.0
+    root.AddFolder("Photos").Add(photo);                                 // the key becomes "<1>roof.png"
+    document.Save("portfolio.pdf");
+    #endregion
+
+    using PdfDocument saved = PdfDocument.Open("portfolio.pdf");
+    Sample.Expect(saved.Collection?.RootFolder?.Children.Single().Name == "Photos", "the folder reads back");
+    Sample.Expect(saved.EmbeddedFiles.Single().FolderId == 1, "the photo is in the Photos folder");
 }

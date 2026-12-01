@@ -1,5 +1,7 @@
+using System.Globalization;
 using Broadside.Diagnostics;
 using Broadside.Objects;
+using Broadside.Writing;
 
 namespace Broadside;
 
@@ -133,10 +135,160 @@ public sealed class PdfCollectionFolder
         }
     }
 
+    /// <summary>Adds a subfolder, with an ID taken from the root folder's free IDs.</summary>
+    /// <param name="name">The folder's name, a file name unique among its siblings ignoring case (§12.3.5.2).</param>
+    /// <param name="description">The folder's description (<c>Desc</c>), or <see langword="null"/>.</param>
+    /// <returns>The new folder, also added to <see cref="Children"/>.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="name"/> is not a valid file name (empty, longer than 255 characters, holding NUL or one of
+    /// <c>/ \ : * " &lt; &gt; |</c>, or ending in a full stop), or a sibling has the same name ignoring case.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">This folder is not part of the document's collection, or is a direct object.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.3.5.2, Table 159: an indirect <c>&lt;&lt; /Type /Folder /ID … /Name … /Parent … &gt;&gt;</c>, linked from this
+    /// folder's <c>Child</c> or a sibling's <c>Next</c> so siblings stay ordered by name, as the clause recommends without a collection
+    /// sort. The ID is the lowest of the root's <c>Free</c> ranges not in use, and <c>Free</c> is updated; without free IDs it is one
+    /// more than the highest in use. PDF 2.0. A mutation: no read may run concurrently with it.
+    /// </remarks>
+    public PdfCollectionFolder AddFolder(string name, string? description = null)
+    {
+        PdfCollection.ValidateFileName(name, nameof(name));
+        PdfCollection collection = OwningCollection();
+        if (Reference is not { } reference)
+        {
+            throw new InvalidOperationException("A child folder refers to its parent indirectly (ISO 32000-2 §12.3.5.2, Table 159), so the parent shall be an indirect object.");
+        }
+
+        var siblings = new List<(CosDictionary Dictionary, string Name)>();
+        var visited = new HashSet<CosDictionary>(ReferenceEqualityComparer.Instance);
+        Dictionary.TryGetValue(FileAndLayerNames.Child, out CosObject? link);
+        while (link is not null && _document.Resolve(link) is CosDictionary sibling && visited.Add(sibling))
+        {
+            string siblingName = ViewReading.Text(_document, sibling, FileAndLayerNames.Name) ?? string.Empty;
+            if (string.Equals(siblingName, name, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException($"The folder already has a subfolder named '{siblingName}'; sibling names differ after case normalization (ISO 32000-2 §12.3.5.2, Table 159).", nameof(name));
+            }
+
+            siblings.Add((sibling, siblingName));
+            sibling.TryGetValue(FileAndLayerNames.Next, out link);
+        }
+
+        CosDictionary root = (CosDictionary)ViewReading.Get(_document, collection.Dictionary, FileAndLayerNames.Folders)!;
+        int id = collection.AllocateFolderId(root, collection.FolderIds(out _));
+        var folder = new CosDictionary
+        {
+            [KnownNames.Type] = FileAndLayerNames.Folder,
+            [FileAndLayerNames.ID] = new CosInteger(id),
+            [FileAndLayerNames.Name] = new CosString(TextStringEncoder.Encode(name)),
+            [KnownNames.Parent] = reference,
+        };
+        if (description is not null)
+        {
+            folder[FileAndLayerNames.Desc] = new CosString(TextStringEncoder.Encode(description));
+        }
+
+        CosReference folderReference = _document.AddObject(folder);
+        int index = siblings.FindIndex(sibling => CompareNames(name, sibling.Name) < 0);
+        if (index < 0)
+        {
+            index = siblings.Count;
+        }
+
+        CosDictionary previous = index == 0 ? Dictionary : siblings[index - 1].Dictionary;
+        CosName previousKey = index == 0 ? FileAndLayerNames.Child : FileAndLayerNames.Next;
+        if (index < siblings.Count && previous.TryGetValue(previousKey, out CosObject? following))
+        {
+            folder[FileAndLayerNames.Next] = following;
+        }
+
+        previous[previousKey] = folderReference;
+        _document.RequireFeature(VersionedFeatures.CollectionFolders);
+        var view = new PdfCollectionFolder(_document, folder, folderReference, this);
+        if (_children.Count == siblings.Count)
+        {
+            _children.Insert(index, view);
+        }
+
+        return view;
+    }
+
+    /// <summary>Moves an embedded file into this folder by giving its EmbeddedFiles key this folder's <c>&lt;id&gt;</c> prefix.</summary>
+    /// <param name="file">An entry of the document's EmbeddedFiles name tree; its <see cref="PdfEmbeddedFileEntry.Key"/> changes.</param>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="file"/> is not an entry of this document's EmbeddedFiles tree, its file name (the key without a folder prefix)
+    /// is not a valid file name, or another file in this folder has the same name ignoring case.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">This folder is not part of the document's collection.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.3.5.2: a file belongs to the folder whose ID its key's <c>&lt;id&gt;</c> prefix names, so the entry moves to the
+    /// key <c>&lt;id&gt;name</c> (a text string), replacing any prefix it had; <see cref="PdfEmbeddedFileEntry.FolderId"/> then reads
+    /// this folder's ID. A collection <c>D</c> that named the old key names the new one. A mutation: no read may run concurrently
+    /// with it.
+    /// </remarks>
+    public void Add(PdfEmbeddedFileEntry file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        if (!ReferenceEquals(file.File.Document, _document))
+        {
+            throw new ArgumentException("The embedded file belongs to another document.", nameof(file));
+        }
+
+        PdfCollection collection = OwningCollection();
+        if (_document.Names?.EmbeddedFiles is not { } tree
+            || !tree.TryGetValue(file.Key, out CosObject? value)
+            || !ReferenceEquals(_document.Resolve(value), file.File.Value))
+        {
+            throw new ArgumentException("The file is not an entry of the document's EmbeddedFiles name tree.", nameof(file));
+        }
+
+        string fileName = file.FileName;
+        PdfCollection.ValidateFileName(fileName, nameof(file));
+        int id = Id;
+        HashSet<int> ids = collection.FolderIds(out int rootId);
+        foreach (PdfEmbeddedFileEntry other in _document.EmbeddedFiles)
+        {
+            int folder = other.FolderId is { } otherId && ids.Contains(otherId) ? otherId : rootId;
+            if (folder == id && !other.Key.Equals(file.Key) && string.Equals(other.FileName, fileName, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException($"The folder already holds a file named '{other.FileName}'; file names in a folder differ after case normalization (ISO 32000-2 §12.3.5.2).", nameof(file));
+            }
+        }
+
+        var key = new CosString(TextStringEncoder.Encode(string.Create(CultureInfo.InvariantCulture, $"<{id}>{fileName}")));
+        if (key.Equals(file.Key))
+        {
+            return;
+        }
+
+        CosString previous = file.Key;
+        tree.Remove(previous);
+        tree.Set(key, value);
+        if (ViewReading.Get(_document, collection.Dictionary, FileAndLayerNames.D) is CosString initial && initial.Equals(previous))
+        {
+            collection.Dictionary[FileAndLayerNames.D] = key;
+        }
+
+        file.Rekey(key);
+        _document.RequireFeature(VersionedFeatures.CollectionFolders);
+    }
+
     /// <inheritdoc/>
     public override string ToString() => Name;
 
     internal void AddChild(PdfCollectionFolder child) => _children.Add(child);
+
+    private static int CompareNames(string left, string right)
+    {
+        int order = string.Compare(left, right, StringComparison.OrdinalIgnoreCase);
+        return order != 0 ? order : string.CompareOrdinal(left, right);
+    }
+
+    /// <summary>The document's collection, when this folder is one of its folders.</summary>
+    private PdfCollection OwningCollection() =>
+        _document.Collection is { } collection && collection.FindFolder(Id) is { } found && ReferenceEquals(found.Dictionary, Dictionary)
+            ? collection
+            : throw new InvalidOperationException("The folder is not part of the document's collection.");
 
     private EntryReport Issue => new(_document, FileSpecificationDiagnostics.CollectionFolderInvalid, Reference, "The collection folder");
 }

@@ -23,6 +23,7 @@ Every feature you write declares the PDF version it needs, and a save raises the
 | Shadings (gradients) | 1.3 |
 | Transparency: alpha, blend modes, soft masks, an image's alpha channel | 1.4 |
 | Tagged content from flow layout | 1.4 (1.7 namespace) or 2.0 (2.0 namespace) |
+| A portfolio (collection); its folders | 1.7; 2.0 |
 
 ## Paths
 
@@ -326,3 +327,41 @@ Console.WriteLine($"Laid out {result.Pages.Count} page(s) with {result.Diagnosti
 Paragraphs also take a list of `TextRun`s for mixed styles and links, and `ParagraphStyle.WithDirection(TextDirection.RightToLeft)` sets the base direction of right-to-left text (`TextDirection.Auto` takes it from the first strong character); the Unicode bidirectional algorithm orders the runs of each line. `FlowLayoutResult.Diagnostics` lists anything layout could not do as asked, such as a character no font has.
 
 Conformance: [ISO 32000-2 §14.7 (logical structure), §14.8 (tagged PDF)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md); for accessible output see [Accessibility and conformance](accessibility-and-conformance.md).
+
+## Portfolios
+
+A portfolio (a portable collection) packages related files, such as a claim form with its photos, and readers that support it show them as a list with columns, sorting and folders. `CreateCollection` makes the document a portfolio. `AddField` adds the columns: text, number and date fields hold values you set on each file with `SetCollectionValue`, and the file-property fields (`FileName`, `Description`, `ModificationDate`, `CreationDate`, `Size`, `CompressedSize`) show what the file specification already says. `SetSort` orders the list, and `SetInitialDocument` picks the file shown first. A reader without portfolio support shows the document's own pages, so draw a cover page that says what the portfolio holds:
+
+<!-- snippet: samples/guides/Writing/Program.cs#portfolio -->
+```csharp
+using PdfDocument document = PdfDocument.Create();
+using (PdfCanvas canvas = document.Pages[0].CreateCanvas()) // the cover page, for readers without portfolio support
+{
+    canvas.BeginText();
+    canvas.SetFont(document.GetStandard14Font(Standard14Font.Helvetica), 14);
+    canvas.MoveText(72, 720);
+    canvas.ShowText("Claim 1042: open the attachments to see the files.");
+    canvas.EndText();
+}
+
+PdfCollection portfolio = document.CreateCollection(PdfCollectionView.Details);
+portfolio.AddField("from", "From", PdfCollectionFieldType.Text);
+portfolio.AddField("received", "Received", PdfCollectionFieldType.Date);
+portfolio.AddField("size", "Size", PdfCollectionFieldType.Size);
+portfolio.SetSort(["received"], ascending: false);
+
+PdfEmbeddedFileEntry photo = document.AddEmbeddedFile("roof.png", File.ReadAllBytes("logo.png"));
+photo.SetCollectionValue("from", "Adjuster");
+photo.SetCollectionValue("received", new DateTimeOffset(2024, 3, 1, 9, 30, 0, TimeSpan.Zero));
+
+PdfCollectionFolder root = portfolio.CreateRootFolder("Claim 1042"); // folders make the file PDF 2.0
+root.AddFolder("Photos").Add(photo);                                 // the key becomes "<1>roof.png"
+document.Save("portfolio.pdf");
+```
+<!-- endsnippet -->
+
+A value must match its field's type (a text value for a text field, and so on), or `SetCollectionValue` throws. `CreateRootFolder` and `AddFolder` build a folder tree, and `PdfCollectionFolder.Add` moves a file into a folder by giving its `EmbeddedFiles` key the folder's `<id>` prefix. Folder and file names follow the file-name rules: 1 to 255 characters, none of `/ \ : * " < > |`, no trailing full stop, and unique within a folder ignoring case.
+
+Collections need PDF 1.7. Folders need PDF 2.0, so a portfolio with folders saves as a PDF 2.0 file; many readers other than Acrobat ignore folders and list every file flat. The navigator view is not written, because it needs a navigator (ISO 32000-2 §12.3.6), which Broadside only preserves.
+
+Conformance: [ISO 32000-2 §12.3.5 (collections), §7.11.6 (collection items)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).

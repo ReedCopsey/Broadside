@@ -292,6 +292,8 @@ Broadside.PdfRedactionResult.FieldsCleared.get -> int
 Broadside.PdfRedactionResult.GlyphsRemoved.get -> int
 Broadside.PdfRedactionResult.ImagesChanged.get -> int
 Broadside.PdfRedactionResult.PathsRemoved.get -> int
+Broadside.Forms.PdfAcroForm.RemoveField(Broadside.Forms.PdfField! field) -> bool
+Broadside.Forms.PdfAcroForm.RenameField(Broadside.Forms.PdfField! field, string! partialName) -> bool
 Broadside.Forms.PdfFormDataFormat
 Broadside.Forms.PdfFormDataFormat.Fdf = 0 -> Broadside.Forms.PdfFormDataFormat
 Broadside.Forms.PdfFormDataFormat.Xfdf = 1 -> Broadside.Forms.PdfFormDataFormat
@@ -326,6 +328,8 @@ Broadside.Forms.PdfFormDataOptions.WithFields(bool include = true) -> Broadside.
 Broadside.Forms.PdfFormDataOptions.WithFormat(Broadside.Forms.PdfFormDataFormat format) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithReplaceExisting(bool replace = true) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithSourceFile(string? file) -> Broadside.Forms.PdfFormDataOptions!
+Broadside.Forms.PdfPushButtonField.WriteAppearances() -> void
+Broadside.Forms.PdfSignatureField.WriteAppearances() -> void
 Broadside.PdfDocument.ImportFormData(System.IO.Stream! stream, Broadside.Forms.PdfFormDataOptions? options = null) -> Broadside.Forms.PdfFormDataImport!
 Broadside.PdfDocument.SaveFormData(System.IO.Stream! stream, Broadside.Forms.PdfFormDataOptions? options = null) -> void
 Broadside.PdfSaveOptions.MergeDuplicateObjects.get -> bool
@@ -406,6 +410,7 @@ Broadside.PdfDocument.PlanImageOptimization(Broadside.Images.PdfImageOptimizatio
 Broadside.PdfSaveOptions.ImageOptimization.get -> Broadside.Images.PdfImageOptimization?
 Broadside.PdfSaveOptions.ImageOptimization.set -> void
 Broadside.PdfSaveOptions.WithImageOptimization(Broadside.Images.PdfImageOptimization? optimization) -> Broadside.PdfSaveOptions!
+static Broadside.Diagnostics.FormDiagnostics.FieldRemovalInconsistent.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.FormDiagnostics.FormDataAnnotationSkipped.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.FormDiagnostics.FormDataInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.FormDiagnostics.FormDataNotApplied.get -> Broadside.Diagnostics.DiagnosticCode!

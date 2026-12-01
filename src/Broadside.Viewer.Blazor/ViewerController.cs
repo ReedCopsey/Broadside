@@ -63,6 +63,8 @@ internal sealed class ViewerController : IAsyncDisposable
     private DocumentSearch? _search;
     private AnnotationLayer? _annotations;
     private AnnotationTools? _tools;
+    private FormDesigner? _designer;
+    private int _designPointer = -1;
     private int _toolPointer = -1;
     private SigningFlow? _signing;
     private long? _placementPointer;
@@ -100,6 +102,7 @@ internal sealed class ViewerController : IAsyncDisposable
         Select,
         Annotation,
         Tool,
+        Design,
     }
 
     /// <summary>Gets the id the JavaScript side knows this viewer by.</summary>
@@ -225,6 +228,8 @@ internal sealed class ViewerController : IAsyncDisposable
         _tools.Changed += (_, _) => Wake();
         _tools.EditingChanged += OnToolsEditingChanged; // a free text edit opens the field editor over its box (#752)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
+        _designer = new FormDesigner(_annotations, _tools);
+        _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };
         _annotations.Accessibility = _bridge;
         _annotations.XfaFormDetected += (_, e) => _owner.RaiseXfaForm(e);
@@ -387,6 +392,9 @@ internal sealed class ViewerController : IAsyncDisposable
     /// <summary>The annotation tools of the open document (#637): pointer input goes to them first while one is active.</summary>
     public AnnotationTools? Tools => _tools;
 
+    /// <summary>The form designer of the open document (#678): pointer and key input go to it first while it designs.</summary>
+    public FormDesigner? Designer => _designer;
+
     /// <summary>Gets the signing flow of the open document (#639), or null.</summary>
     public SigningFlow? Signing => _signing;
 
@@ -483,14 +491,30 @@ internal sealed class ViewerController : IAsyncDisposable
 
         _touched = kind != PointerKind.Mouse; // a finger leaves no hover behind: only a mouse's hover is drawn
 
-        if (_mode == PointerMode.Tool)
+        if (_mode is PointerMode.Tool or PointerMode.Design)
         {
-            // A second finger during a stroke: the stroke is abandoned (#637).
+            // A second finger during a stroke or a design gesture: it is abandoned (#637, #678).
             _tools?.PointerCancel();
+            _designer?.PointerCancel();
             _mode = PointerMode.None;
             _toolPointer = -1;
+            _designPointer = -1;
             Wake();
             return;
+        }
+
+        if (_mode == PointerMode.None && _designer is { IsDesigning: true } designer && TryGetPagePoint(x, y, out PagePoint designPoint))
+        {
+            // The form designer takes the press before the annotation layer: fields stop taking input while it designs (#678).
+            designer.Zoom = _input.Viewport.Zoom;
+            designer.Constrain = (modifiers & InputModifiers.Shift) != 0;
+            if (designer.PointerDown(designPoint))
+            {
+                _designPointer = pointerId;
+                _mode = PointerMode.Design;
+                Wake();
+                return;
+            }
         }
 
         if (_mode == PointerMode.None && _tools is { } tools && (tools.Active != AnnotationToolKind.None || eraser) && TryGetPagePoint(x, y, out PagePoint toolPoint))
@@ -601,6 +625,13 @@ internal sealed class ViewerController : IAsyncDisposable
                 }
 
                 return 1;
+            case PointerMode.Design:
+                if (pointerId == _designPointer && _designer?.GesturePage is int designPage)
+                {
+                    _designer.PointerMove(ToolPoint(designPage, x, y));
+                }
+
+                return 3;
             case PointerMode.Tool:
             case PointerMode.None when _tools?.GesturePage is not null: // a polygon's next edge follows the pointer between taps
                 if (_tools?.GesturePage is int toolPage && (pointerId == _toolPointer || _mode == PointerMode.None))
@@ -663,6 +694,17 @@ internal sealed class ViewerController : IAsyncDisposable
             case PointerMode.Tool:
                 _mode = PointerMode.Tool; // another pointer's release: the tool's own press is still down
                 break;
+            case PointerMode.Design when pointerId == _designPointer:
+                _designPointer = -1;
+                if (_designer?.GesturePage is int designPage)
+                {
+                    _designer.PointerUp(ToolPoint(designPage, x, y));
+                }
+
+                break;
+            case PointerMode.Design:
+                _mode = PointerMode.Design; // another pointer's release: the designer's own press is still down
+                break;
             case PointerMode.Annotation:
                 if (TryGetPagePoint(x, y, out PagePoint point))
                 {
@@ -700,9 +742,15 @@ internal sealed class ViewerController : IAsyncDisposable
             return;
         }
 
-        if (_mode == PointerMode.Tool && pointerId != _toolPointer)
+        if ((_mode == PointerMode.Tool && pointerId != _toolPointer) || (_mode == PointerMode.Design && pointerId != _designPointer))
         {
             return;
+        }
+
+        if (_mode == PointerMode.Design)
+        {
+            _designer?.PointerCancel();
+            _designPointer = -1;
         }
 
         if (_mode == PointerMode.Tool)
@@ -750,6 +798,13 @@ internal sealed class ViewerController : IAsyncDisposable
 
         bool shift = (modifiers & InputModifiers.Shift) != 0;
         bool command = (modifiers & (InputModifiers.Control | InputModifiers.Meta)) != 0;
+        if (!command && _designer is { IsDesigning: true } designer && designer.KeyDown(DesignKey(key), modifiers))
+        {
+            // Arrows nudge the selected widget, Delete removes it, Escape steps back (#678).
+            Wake();
+            return true;
+        }
+
         bool handled = HandleKey(key, shift, command, modifiers);
         if (handled)
         {
@@ -1542,6 +1597,22 @@ internal sealed class ViewerController : IAsyncDisposable
             }
         }
 
+        // The form designer's outlines, handles and rubber band (#678): drawn as selection quads (op 3), over the tiles.
+        if (_designer is { IsDesigning: true } designer)
+        {
+            int chrome = designer.GetChromeQuads(layout, viewport, _quads);
+            if (chrome > _quads.Length)
+            {
+                _quads = new Quad[chrome * 2];
+                chrome = designer.GetChromeQuads(layout, viewport, _quads);
+            }
+
+            foreach (Quad quad in _quads.AsSpan(0, chrome))
+            {
+                Add(ref records, 3, quad.BottomLeft.X, quad.BottomLeft.Y, quad.BottomRight.X, quad.BottomRight.Y, quad.TopRight.X, quad.TopRight.Y, quad.TopLeft.X, quad.TopLeft.Y);
+            }
+        }
+
         // Links and fields show they are live: pressed while a pointer holds them, hovered under a mouse (#350).
         AnnotationLayer annotations = _annotations!;
         if (annotations.Pressed is { } pressed && annotations.GetRole(pressed) != AnnotationRole.Annotation)
@@ -1613,6 +1684,18 @@ internal sealed class ViewerController : IAsyncDisposable
         records++;
     }
 
+    private static InputKey DesignKey(string key) => key switch
+    {
+        "ArrowLeft" => InputKey.ArrowLeft,
+        "ArrowRight" => InputKey.ArrowRight,
+        "ArrowUp" => InputKey.ArrowUp,
+        "ArrowDown" => InputKey.ArrowDown,
+        "Delete" => InputKey.Delete,
+        "Backspace" => InputKey.Backspace,
+        "Escape" => InputKey.Escape,
+        _ => InputKey.None,
+    };
+
     /// <summary>A view point on the page of the tools' gesture, on or off the page (the tools clamp it to the crop box).</summary>
     private PagePoint ToolPoint(int page, double x, double y) =>
         _zoom is not null && _input is not null ? _zoom.Layout.ViewportToPage(_input.Viewport, page, x * _ratio, y * _ratio) : new PagePoint(page, double.NaN, double.NaN);
@@ -1655,6 +1738,8 @@ internal sealed class ViewerController : IAsyncDisposable
         _annotations?.ActionRequested -= OnActionRequested;
         _tools?.PointerCancel();
         _tools = null;
+        _designer?.PointerCancel();
+        _designer = null;
         _annotations = null;
         _signing = null;
         _placementPointer = null;

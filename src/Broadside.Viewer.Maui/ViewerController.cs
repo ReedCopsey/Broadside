@@ -59,6 +59,8 @@ internal sealed class ViewerController : IDisposable
     private DocumentSearch? _search;
     private AnnotationLayer? _annotations;
     private AnnotationTools? _tools;
+    private FormDesigner? _designer;
+    private long _designPointer = -1;
     private long _toolPointer = -1;
     private SigningFlow? _signing;
     private long? _placementPointer;
@@ -116,6 +118,7 @@ internal sealed class ViewerController : IDisposable
         Handle,
         Annotation,
         Tool,
+        Design,
     }
 
     public FramePresenter Presenter { get; } = new();
@@ -138,6 +141,9 @@ internal sealed class ViewerController : IDisposable
 
     /// <summary>The annotation tools of the open document (#637): pointer input goes to them first while one is active.</summary>
     public AnnotationTools? Tools => _tools;
+
+    /// <summary>The form designer of the open document (#678): pointer and key input go to it first while it designs.</summary>
+    public FormDesigner? Designer => _designer;
 
     /// <summary>Gets the signing flow of the open document (#639), or null.</summary>
     public SigningFlow? Signing => _signing;
@@ -255,6 +261,8 @@ internal sealed class ViewerController : IDisposable
         _tools.Changed += (_, _) => Wake();
         _tools.EditingChanged += OnToolsEditingChanged; // a free text edit opens the field editor over its box (#752)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
+        _designer = new FormDesigner(_annotations, _tools);
+        _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
         _filling = new FormFilling(_annotations);
         _filling.Changed += OnFillingChanged;
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };
@@ -572,12 +580,14 @@ internal sealed class ViewerController : IDisposable
         _interacted = true;
         _keyboardFocus = false;
         _mouseHover = kind == PointerKind.Mouse;
-        if (_mode == PointerMode.Tool)
+        if (_mode is PointerMode.Tool or PointerMode.Design)
         {
-            // A second finger during a stroke: the stroke is abandoned (#637).
+            // A second finger during a stroke or a design gesture: it is abandoned (#637, #678).
             _tools?.PointerCancel();
+            _designer?.PointerCancel();
             _mode = PointerMode.None;
             _toolPointer = -1;
+            _designPointer = -1;
             Wake();
             return;
         }
@@ -595,6 +605,20 @@ internal sealed class ViewerController : IDisposable
         if (_mode != PointerMode.None)
         {
             return;
+        }
+
+        if (_designer is { IsDesigning: true } designer && TryGetPagePoint(x, y, out PagePoint designPoint))
+        {
+            // The form designer takes the press before the annotation layer: fields stop taking input while it designs (#678).
+            designer.Zoom = _input.Viewport.Zoom;
+            designer.Constrain = (modifiers & InputModifiers.Shift) != 0;
+            if (designer.PointerDown(designPoint))
+            {
+                _designPointer = pointerId;
+                _mode = PointerMode.Design;
+                Wake();
+                return;
+            }
         }
 
         if (_tools is { } tools && (tools.Active != AnnotationToolKind.None || eraser) && TryGetPagePoint(x, y, out PagePoint toolPoint))
@@ -728,6 +752,9 @@ internal sealed class ViewerController : IDisposable
             case PointerMode.None when _tools?.GesturePage is not null: // a polygon's next edge follows the pointer between taps
                 ToolMove(pointerId, x, y);
                 return;
+            case PointerMode.Design when pointerId == _designPointer && _designer?.GesturePage is int designPage:
+                _designer.PointerMove(ToolPoint(designPage, x, y));
+                return;
         }
     }
 
@@ -775,6 +802,15 @@ internal sealed class ViewerController : IDisposable
                 if (_tools?.GesturePage is int toolPage)
                 {
                     _tools.PointerUp(ToolPoint(toolPage, x, y));
+                }
+
+                break;
+            case PointerMode.Design when pointerId == _designPointer:
+                _mode = PointerMode.None;
+                _designPointer = -1;
+                if (_designer?.GesturePage is int designPage)
+                {
+                    _designer.PointerUp(ToolPoint(designPage, x, y));
                 }
 
                 break;
@@ -826,6 +862,11 @@ internal sealed class ViewerController : IDisposable
                 _tools?.PointerCancel();
                 _mode = PointerMode.None;
                 _toolPointer = -1;
+                break;
+            case PointerMode.Design when pointerId == _designPointer:
+                _designer?.PointerCancel();
+                _mode = PointerMode.None;
+                _designPointer = -1;
                 break;
             case PointerMode.Pan:
                 _input?.PointerCancel(pointerId);
@@ -884,6 +925,14 @@ internal sealed class ViewerController : IDisposable
 
         bool shift = (modifiers & InputModifiers.Shift) != 0;
         bool command = (modifiers & (InputModifiers.Control | InputModifiers.Meta)) != 0;
+        if (!command && _designer is { IsDesigning: true } designer && designer.KeyDown(DesignKey(key), modifiers))
+        {
+            // Arrows nudge the selected widget, Delete removes it, Escape steps back (#678).
+            _interacted = true;
+            Wake();
+            return true;
+        }
+
         bool handled = HandleKey(key, shift, command, modifiers);
         if (handled)
         {
@@ -1418,6 +1467,7 @@ internal sealed class ViewerController : IDisposable
         AddSearchMatches(frame, layout, viewport);
         AddSelection(frame, layout, viewport);
         AddToolPreview(frame, layout, viewport);
+        AddDesignChrome(frame, layout, viewport);
         // Chrome: a pressed link or field, the mouse's hovered one, and the keyboard focus (never a ring after a tap or click).
         if (_annotations!.Pressed is { } pressed)
         {
@@ -1505,6 +1555,39 @@ internal sealed class ViewerController : IDisposable
             }
         }
     }
+
+    private void AddDesignChrome(ViewerFrame frame, PageLayout layout, in Viewport viewport)
+    {
+        // The form designer's outlines, handles and rubber band (#678), in the selection color, over the tiles.
+        if (_designer is not { IsDesigning: true } designer)
+        {
+            return;
+        }
+
+        int count = designer.GetChromeQuads(layout, viewport, _quads);
+        if (count > _quads.Length)
+        {
+            _quads = new Quad[count * 2];
+            count = designer.GetChromeQuads(layout, viewport, _quads);
+        }
+
+        foreach (Quad quad in _quads.AsSpan(0, count))
+        {
+            frame.Add(new ViewerFrame.Item(ViewerFrame.ItemKind.Selection, default, null, ToPoint(quad.BottomLeft), ToPoint(quad.BottomRight), ToPoint(quad.TopRight), ToPoint(quad.TopLeft)));
+        }
+    }
+
+    private static InputKey DesignKey(string key) => key switch
+    {
+        "ArrowLeft" => InputKey.ArrowLeft,
+        "ArrowRight" => InputKey.ArrowRight,
+        "ArrowUp" => InputKey.ArrowUp,
+        "ArrowDown" => InputKey.ArrowDown,
+        "Delete" => InputKey.Delete,
+        "Backspace" => InputKey.Backspace,
+        "Escape" => InputKey.Escape,
+        _ => InputKey.None,
+    };
 
     private void AddToolPreview(ViewerFrame frame, PageLayout layout, in Viewport viewport)
     {
@@ -1929,6 +2012,8 @@ internal sealed class ViewerController : IDisposable
         _filling = null;
         _tools?.PointerCancel();
         _tools = null;
+        _designer?.PointerCancel();
+        _designer = null;
         _annotations = null;
         _signing = null;
         _placementPointer = null;

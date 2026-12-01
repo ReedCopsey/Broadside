@@ -107,6 +107,16 @@ Broadside.Viewer.Blazor.PdfViewer.OnRedactionConfirmationRequested.set -> void
 Broadside.Viewer.Blazor.PdfViewer.Redaction.get -> Broadside.Viewer.RedactionSession?
 Broadside.Viewer.Blazor.PdfViewer.SaveDataAsync(Broadside.Viewer.ViewerDataContent content, Broadside.Viewer.ViewerDataFormat format, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Broadside.Viewer.Blazor.PdfViewer.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.Blazor.PdfFormDesignerPane
+Broadside.Viewer.Blazor.PdfFormDesignerPane.Apply() -> bool
+Broadside.Viewer.Blazor.PdfFormDesignerPane.PdfFormDesignerPane() -> void
+Broadside.Viewer.Blazor.PdfFormDesignerPane.Shown.get -> Broadside.Viewer.FormFieldProperties?
+Broadside.Viewer.Blazor.PdfFormDesignerPane.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.Blazor.PdfFormDesignerPane.Viewer.set -> void
+Broadside.Viewer.Blazor.PdfViewer.FormDesigner.get -> Broadside.Viewer.FormDesigner?
+Broadside.Viewer.Blazor.PdfFormDesignerPane.Class.get -> string?
+Broadside.Viewer.Blazor.PdfFormDesignerPane.Class.set -> void
+Broadside.Viewer.Blazor.PdfFormDesignerPane.Dispose() -> void
 Broadside.Viewer.Blazor.PdfViewer.OnCertificateRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.CertificateRequestedEventArgs!>
 Broadside.Viewer.Blazor.PdfViewer.OnCertificateRequested.set -> void
 Broadside.Viewer.Blazor.PdfViewer.OnSignatureRequested.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.SignaturePlacementEventArgs!>

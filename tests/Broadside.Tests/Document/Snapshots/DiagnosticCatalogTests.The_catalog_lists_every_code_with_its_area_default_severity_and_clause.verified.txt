@@ -564,6 +564,7 @@ Form	FieldTypeMissing	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
 Form	ButtonFlagsConflict	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
 Form	SignatureFieldMultipleWidgets	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
 Form	WidgetNotInFieldTree	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
+Form	FieldRemovalInconsistent	Warning	ISO 32000-2 §12.7.3, §12.7.4.1, §12.5.6.19
 Form	FieldEntryInvalid	Warning	ISO 32000-2 §12.7.4, §12.7.5
 Form	FieldFlagsInvalid	Warning	ISO 32000-2 §12.7.4, §12.7.5
 Form	FieldValueTypeInvalid	Warning	ISO 32000-2 §12.7.4, §12.7.5

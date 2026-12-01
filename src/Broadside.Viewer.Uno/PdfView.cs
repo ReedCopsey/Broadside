@@ -218,6 +218,12 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     /// </summary>
     public AnnotationTools? Tools => _controller.Tools;
 
+    /// <summary>
+    /// Gets the form designer of the open document, or null: set <see cref="Broadside.Viewer.FormDesigner.IsDesigning"/> to place, move,
+    /// resize and edit form fields with the pointer and the arrow keys (#678); a <see cref="PdfFormDesignerPane"/> edits the selected field's properties.
+    /// </summary>
+    public FormDesigner? FormDesigner => _controller.Designer;
+
     /// <summary>Gets the accessibility bridge of the open document, or null.</summary>
     public AccessibilityBridge? Accessibility => _controller.Bridge;
 

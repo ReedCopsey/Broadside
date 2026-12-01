@@ -20,7 +20,7 @@ namespace Broadside.Forms;
 /// methods (<see cref="AddTextField"/> and the others) create fields with their widgets and appearances (§12.7.4, §12.7.5).
 /// </para>
 /// </remarks>
-public sealed class PdfAcroForm
+public sealed partial class PdfAcroForm
 {
     private readonly object _gate = new();
     private volatile FieldTree? _tree;

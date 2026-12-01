@@ -266,6 +266,15 @@ internal static partial class EnglishStrings
         "redaction.pages.other\u001F{0} pages\u001E" +
         "redaction.summary.one\u001F1 page redacted\u001E" +
         "redaction.summary.other\u001F{0} pages redacted\u001E" +
+        "reflow.error\u001FThis page could not be reflowed, so it is shown as an image: {0}\u001E" +
+        "reflow.figure\u001FFigure\u001E" +
+        "reflow.loading\u001FReading page {0}…\u001E" +
+        "reflow.name\u001FReading mode\u001E" +
+        "reflow.noText\u001FThis page has no text to reflow, so it is shown as an image.\u001E" +
+        "reflow.page\u001FPage {0}\u001E" +
+        "reflow.textSize\u001FText size\u001E" +
+        "reflow.textSize.toolTip\u001FText size in reading mode\u001E" +
+        "reflow.vertical\u001FThis page has vertical text, so it is shown as an image.\u001E" +
         "search.diacritics\u001FDiacritics\u001E" +
         "search.hint\u001FMatches are highlighted over the pages while the rest of the document is indexed in the background.\u001E" +
         "search.matchCase\u001FMatch case\u001E" +
@@ -414,6 +423,8 @@ internal static partial class EnglishStrings
         "toolbar.pagePrevious\u001FPrevious page\u001E" +
         "toolbar.pagePrevious.toolTip\u001FPrevious page\u001E" +
         "toolbar.previousMatch\u001FPrevious match\u001E" +
+        "toolbar.readingMode\u001FReading mode (beta)\u001E" +
+        "toolbar.readingMode.toolTip\u001FShow the text in one column that wraps to the window\u001E" +
         "toolbar.redo\u001FRedo\u001E" +
         "toolbar.redo.toolTip\u001FRedo\u001E" +
         "toolbar.rotate\u001FRotate clockwise\u001E" +

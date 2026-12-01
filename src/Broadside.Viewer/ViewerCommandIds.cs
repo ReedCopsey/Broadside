@@ -78,6 +78,13 @@ public static class ViewerCommandIds
     /// <remarks>ISO 32000-2 §12.7.8; Adobe XFDF 3.0 (ISO 19444-1).</remarks>
     public const string DataExport = "data.export";
 
+    /// <summary>
+    /// The reading mode on or off (a <see cref="ViewerToggleCommand"/> that sets <see cref="IReflowViewer.ViewMode"/>; disabled for a
+    /// viewer that is not an <see cref="IReflowViewer"/>). Not in <see cref="All"/>.
+    /// </summary>
+    /// <remarks>Issue #693; ISO 32000-2 §14.8.1.</remarks>
+    public const string ReadingMode = "view.readingMode";
+
     /// <summary>Gets every built-in identifier of the default toolbar, in the default order.</summary>
     public static IReadOnlyList<string> All { get; } =
         [PagePrevious, PageNext, PageNumber, ZoomOut, ZoomIn, ZoomMode, LayoutMode, Rotate, Search, DarkMode];
@@ -102,4 +109,11 @@ public static class ViewerCommandIds
     /// </summary>
     /// <remarks>Issue #663.</remarks>
     public static IReadOnlyList<string> Data { get; } = [DataImport, DataExport];
+
+    /// <summary>
+    /// Gets the built-in view commands, <see cref="ReadingMode"/>: left out of the default toolbar while the reading mode is in beta, and
+    /// accepted by <see cref="ViewerToolbarOptions.WithItems"/> and <see cref="ViewerToolbar.CreateBuiltIn"/>.
+    /// </summary>
+    /// <remarks>Issue #693.</remarks>
+    public static IReadOnlyList<string> Reading { get; } = [ReadingMode];
 }

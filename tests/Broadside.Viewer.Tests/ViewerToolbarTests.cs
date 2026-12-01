@@ -504,6 +504,27 @@ public sealed class ViewerToolbarTests
         Assert.Equal(["import-data", "export-data Annotations Fdf", "export-data FormData Xfdf"], viewer.Calls.Where(call => call.Contains("-data", StringComparison.Ordinal)));
     }
 
+    [Fact]
+    public async Task The_reading_mode_command_switches_a_reflow_viewer_between_pages_and_reflow()
+    {
+        Assert.DoesNotContain(ViewerCommandIds.ReadingMode, ViewerCommandIds.All); // beta: opt in (#693)
+        var viewer = new FakeViewer();
+        using var toolbar = new ViewerToolbar(viewer, new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.Reading]));
+        var reading = (ViewerToggleCommand)toolbar.Find(ViewerCommandIds.ReadingMode)!;
+        Assert.False(reading.IsEnabled); // nothing open
+        Assert.Equal("Reading mode (beta)", reading.Label);
+
+        await using DocumentSession session = Open(AnnotationSamples.Grid(1, 1));
+        viewer.Open(session);
+        Assert.True(reading.IsEnabled);
+        Assert.False(reading.IsChecked);
+        reading.IsChecked = true;
+        Assert.Equal(ViewMode.Reflow, viewer.ViewMode);
+        Assert.True(reading.IsChecked);
+        reading.IsChecked = false;
+        Assert.Equal(["view Reflow", "view Pages"], viewer.Calls.Where(call => call.StartsWith("view ", StringComparison.Ordinal)));
+    }
+
     private static DocumentSession Open(byte[] bytes, ViewerThreading threading = ViewerThreading.Cooperative) =>
         DocumentSession.Open(bytes, new ViewerOptions().WithDocumentOptions(new PdfOptions().UseStandard14Fonts()).WithThreading(threading));
 
@@ -543,9 +564,23 @@ public sealed class ViewerToolbarTests
     }
 
     /// <summary>A viewer without a view: it records the calls and moves as the toolbar asks.</summary>
-    private sealed class FakeViewer : IDocumentViewer, IDocumentFiles, IDocumentDataFiles
+    private sealed class FakeViewer : IReflowViewer, IDocumentFiles, IDocumentDataFiles
     {
         private ColorFilter? _colorFilter;
+        private ViewMode _viewMode;
+
+        public ViewMode ViewMode
+        {
+            get => _viewMode;
+            set
+            {
+                _viewMode = value;
+                Calls.Add($"view {value}");
+                Raise();
+            }
+        }
+
+        public double ReflowTextScale { get; set; } = 1;
 
         public event EventHandler? ViewChanged;
 

@@ -785,6 +785,33 @@
   <data name="redaction.summary.other" xml:space="preserve">
     <value>{0} pages redacted</value>
   </data>
+  <data name="reflow.error" xml:space="preserve">
+    <value>This page could not be reflowed, so it is shown as an image: {0}</value>
+  </data>
+  <data name="reflow.figure" xml:space="preserve">
+    <value>Figure</value>
+  </data>
+  <data name="reflow.loading" xml:space="preserve">
+    <value>Reading page {0}…</value>
+  </data>
+  <data name="reflow.name" xml:space="preserve">
+    <value>Reading mode</value>
+  </data>
+  <data name="reflow.noText" xml:space="preserve">
+    <value>This page has no text to reflow, so it is shown as an image.</value>
+  </data>
+  <data name="reflow.page" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="reflow.textSize" xml:space="preserve">
+    <value>Text size</value>
+  </data>
+  <data name="reflow.textSize.toolTip" xml:space="preserve">
+    <value>Text size in reading mode</value>
+  </data>
+  <data name="reflow.vertical" xml:space="preserve">
+    <value>This page has vertical text, so it is shown as an image.</value>
+  </data>
   <data name="search.diacritics" xml:space="preserve">
     <value>Diacritics</value>
   </data>
@@ -1228,6 +1255,12 @@
   </data>
   <data name="toolbar.previousMatch" xml:space="preserve">
     <value>Previous match</value>
+  </data>
+  <data name="toolbar.readingMode" xml:space="preserve">
+    <value>Reading mode (beta)</value>
+  </data>
+  <data name="toolbar.readingMode.toolTip" xml:space="preserve">
+    <value>Show the text in one column that wraps to the window</value>
   </data>
   <data name="toolbar.redo" xml:space="preserve">
     <value>Redo</value>

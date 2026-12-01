@@ -54,6 +54,27 @@ public sealed partial class PdfPage
     public PdfPageAdditionalActions? AdditionalActions =>
         PdfAdditionalActions.Create(_document, Dictionary.TryGetValue(ActionNames.AA, out CosObject? aa) ? aa : null, Reference, static (d, a, r, o) => new PdfPageAdditionalActions(d, a, r, o));
 
+    /// <summary>Sets the action for one of the page's trigger events (its <c>AA</c>), or removes it.</summary>
+    /// <param name="trigger">The event.</param>
+    /// <param name="action">An action of this page's document, such as one from <see cref="PdfDocument.CreateJavaScriptAction"/>; <see langword="null"/> removes the trigger.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="trigger"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException"><paramref name="action"/> belongs to another document.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.6.3, Table 198 (PDF 1.2), and §7.7.3.3, Table 31. The page's own additional-actions dictionary is created when
+    /// absent and removed when its last trigger is; <see cref="AdditionalActions"/> reads the change at once. A damaged <c>AA</c> is
+    /// replaced with an <c>AdditionalActionsInvalid</c> diagnostic. A mutation.
+    /// </remarks>
+    public void SetAction(PdfPageTrigger trigger, PdfAction? action)
+    {
+        CosName key = trigger switch
+        {
+            PdfPageTrigger.Open => ActionNames.O,
+            PdfPageTrigger.Close => new CosName("C"),
+            _ => throw new ArgumentOutOfRangeException(nameof(trigger), trigger, "Not a page trigger."),
+        };
+        AdditionalActionsWriter.Set(_document, Dictionary, Reference, key, action, Writing.VersionedFeatures.AdditionalActions);
+    }
+
     /// <summary>Gets the page's own output intents (<c>OutputIntents</c>, PDF 2.0), in the order written; empty when it has none.</summary>
     /// <remarks>
     /// ISO 32000-2 §7.7.3.3, Table 31, and §14.11.5: when a page has output intents, a processor that respects output intents uses

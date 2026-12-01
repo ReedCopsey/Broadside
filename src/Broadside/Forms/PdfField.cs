@@ -248,6 +248,34 @@ public abstract class PdfField
     public PdfFieldAdditionalActions? AdditionalActions =>
         Dictionary.TryGetValue(FormNames.AA, out CosObject? value) ? Document.GetFieldAdditionalActions(value, DiagnosticReference) : null;
 
+    /// <summary>Sets the action for one of the field's trigger events (its <c>AA</c>: keystroke, format, validate, calculate), or removes it.</summary>
+    /// <param name="trigger">The event.</param>
+    /// <param name="action">
+    /// An action of this field's document, usually an ECMAScript action from <see cref="PdfDocument.CreateJavaScriptAction"/> holding
+    /// a script from <see cref="PdfFieldScripts"/>; <see langword="null"/> removes the trigger.
+    /// </param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="trigger"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException"><paramref name="action"/> belongs to another document.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.6.3, Table 199 (PDF 1.3), and §12.7.4.1, Table 226. The field's own additional-actions dictionary is created
+    /// when absent and removed when its last trigger is; <see cref="AdditionalActions"/> reads the change at once. A field merged with
+    /// its single widget shares the dictionary with the widget's annotation triggers (<see cref="PdfWidgetAnnotation.SetAction"/>).
+    /// A calculated field also belongs in the form's calculation order (<see cref="PdfAcroForm.SetCalculationOrder"/>). A damaged
+    /// <c>AA</c> is replaced with an <c>AdditionalActionsInvalid</c> diagnostic. Nothing is run. A mutation.
+    /// </remarks>
+    public void SetAction(PdfFieldTrigger trigger, PdfAction? action)
+    {
+        CosName key = trigger switch
+        {
+            PdfFieldTrigger.Keystroke => new CosName("K"),
+            PdfFieldTrigger.Format => new CosName("F"),
+            PdfFieldTrigger.Validate => new CosName("V"),
+            PdfFieldTrigger.Calculate => new CosName("C"),
+            _ => throw new ArgumentOutOfRangeException(nameof(trigger), trigger, "Not a field trigger."),
+        };
+        AdditionalActionsWriter.Set(Document, Dictionary, DiagnosticReference, key, action, Writing.VersionedFeatures.FieldAdditionalActions);
+    }
+
     /// <summary>Gets the document the field belongs to.</summary>
     internal PdfDocument Document => Form.Document;
 

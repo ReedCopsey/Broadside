@@ -18,6 +18,48 @@ Broadside.PdfPageFormOptions.WithAnnotations(bool include = true) -> Broadside.P
 Broadside.PdfPageFormOptions.WithBoundary(Broadside.PdfPageBoundary boundary) -> Broadside.PdfPageFormOptions!
 Broadside.PdfPageFormOptions.WithRotation(bool apply = true) -> Broadside.PdfPageFormOptions!
 Broadside.PdfPageFormOptions.WithStructure(bool keep = true) -> Broadside.PdfPageFormOptions!
+Broadside.Annotations.PdfWidgetAnnotation.SetAction(Broadside.PdfAnnotationTrigger trigger, Broadside.PdfAction? action) -> void
+Broadside.Forms.PdfAcroForm.SetCalculationOrder(System.Collections.Generic.IEnumerable<Broadside.Forms.PdfField!>! fields) -> void
+Broadside.Forms.PdfField.SetAction(Broadside.PdfFieldTrigger trigger, Broadside.PdfAction? action) -> void
+Broadside.Forms.PdfFieldScripts
+static Broadside.Forms.PdfFieldScripts.Average(params string![]! fieldNames) -> string!
+static Broadside.Forms.PdfFieldScripts.Date(string! format) -> (string! Keystroke, string! Format)
+static Broadside.Forms.PdfFieldScripts.Number(int decimals, bool groupDigits = true, string? currency = null, bool currencyPrepended = true) -> (string! Keystroke, string! Format)
+static Broadside.Forms.PdfFieldScripts.Percent(int decimals) -> (string! Keystroke, string! Format)
+static Broadside.Forms.PdfFieldScripts.Product(params string![]! fieldNames) -> string!
+static Broadside.Forms.PdfFieldScripts.RangeValidate(double? minimum, double? maximum) -> string!
+static Broadside.Forms.PdfFieldScripts.Sum(params string![]! fieldNames) -> string!
+Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.Blur = 5 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.CursorEnter = 0 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.CursorExit = 1 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.Focus = 4 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.MouseDown = 2 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.MouseUp = 3 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.PageClose = 7 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.PageInvisible = 9 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.PageOpen = 6 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.PageVisible = 8 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfDocument.CreateJavaScriptAction(string! script) -> Broadside.PdfJavaScriptAction!
+Broadside.PdfDocument.RemoveDocumentScript(string! name) -> bool
+Broadside.PdfDocument.SetAction(Broadside.PdfDocumentTrigger trigger, Broadside.PdfAction? action) -> void
+Broadside.PdfDocument.SetDocumentScript(string! name, string! script) -> void
+Broadside.PdfDocument.SetOpenAction(Broadside.PdfAction? action) -> void
+Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.DidPrint = 4 -> Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.DidSave = 2 -> Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.WillClose = 0 -> Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.WillPrint = 3 -> Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.WillSave = 1 -> Broadside.PdfDocumentTrigger
+Broadside.PdfFieldTrigger
+Broadside.PdfFieldTrigger.Calculate = 3 -> Broadside.PdfFieldTrigger
+Broadside.PdfFieldTrigger.Format = 1 -> Broadside.PdfFieldTrigger
+Broadside.PdfFieldTrigger.Keystroke = 0 -> Broadside.PdfFieldTrigger
+Broadside.PdfFieldTrigger.Validate = 2 -> Broadside.PdfFieldTrigger
+Broadside.PdfPage.SetAction(Broadside.PdfPageTrigger trigger, Broadside.PdfAction? action) -> void
+Broadside.PdfPageTrigger
+Broadside.PdfPageTrigger.Close = 1 -> Broadside.PdfPageTrigger
+Broadside.PdfPageTrigger.Open = 0 -> Broadside.PdfPageTrigger
 Broadside.PdfDocument.AddHeaderFooter(Broadside.PdfHeaderFooter! headerFooter, System.Range? pages = null) -> void
 Broadside.PdfDocument.Stamp(Broadside.PdfStamp! stamp, System.Range? pages = null) -> void
 Broadside.PdfHeaderFooter

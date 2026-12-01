@@ -229,6 +229,14 @@ Broadside.PdfFontEmbeddingOptions.PdfFontEmbeddingOptions() -> void
 Broadside.PdfFontEmbeddingOptions.WithPages(System.Range? pages) -> Broadside.PdfFontEmbeddingOptions!
 Broadside.PdfFontEmbeddingOptions.WithStandard14(bool include = true) -> Broadside.PdfFontEmbeddingOptions!
 static Broadside.Diagnostics.FontDiagnostics.FontNotEmbeddable.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.Fonts.ColorGlyphs
+Broadside.Fonts.ColorGlyphs.Auto = 0 -> Broadside.Fonts.ColorGlyphs
+Broadside.Fonts.ColorGlyphs.Monochrome = 1 -> Broadside.Fonts.ColorGlyphs
+Broadside.Fonts.PdfCanvasFont.HasColorGlyphs.get -> bool
+Broadside.PdfDocument.EmbedFont(System.ReadOnlyMemory<byte> program, Broadside.Fonts.ColorGlyphs colorGlyphs) -> Broadside.Fonts.PdfCanvasFont!
+static Broadside.Diagnostics.FontDiagnostics.ColorGlyphApproximated.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FontDiagnostics.ColorGlyphTableInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FontDiagnostics.ColorGlyphTableUnsupported.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfDocument.Redact() -> Broadside.PdfRedactionResult!
 Broadside.PdfDocument.Redact(Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.AddCaretAnnotation(Broadside.PdfRectangle rect) -> Broadside.Annotations.PdfCaretAnnotation!

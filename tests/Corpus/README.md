@@ -316,6 +316,24 @@ A measured corpus for table detection from white space (issue #659), read by `Bo
 | `borderless-tables/fund-summary.pdf` | A short table of three columns with percentages. | `qpdf --check` clean; `pdfinfo` (Tagged: no, 1 page); `pdftotext -layout` prints the columns as the CSV has them |
 | `borderless-tables/order-status.pdf` | 30 rows on a 13-point pitch. | `qpdf --check` clean; `pdfinfo` (Tagged: no, 1 page); `pdftotext -layout` prints the columns as the CSV has them |
 
+## Color fonts
+
+Subsets of real color fonts for issue #685 (color glyphs written as Type 3 fonts), read by `ColorGlyphWritingTests`,
+`ColorGlyphRenderingTests`, the `colr`, `sbix` and `cbdt` fuzz seeds and the writing guide's sample through `ColorFonts`
+(`tests/Broadside.TestSupport`). They sit in `color-fonts/`, a folder of their own, so `Corpus.cs`, the golden images and the
+whole-file fuzz seeds leave them out. Unlike the synthesized programs above they are real typefaces, licensed under the SIL Open Font
+License 1.1, which allows redistributing modified versions; neither license declares a Reserved Font Name, and the subsets keep
+every `name` record (copyright, license). The license texts are beside them (`OFL-BungeeColor.txt`, `OFL-NotoColorEmoji.txt`);
+`docs/specs-sources.md` records where each came from. `subset.sh` rebuilds them (fontTools 4.62); only `head.modified` and the
+checksum differ between runs.
+
+| File | Font and tables | Glyphs | Size (bytes) | SHA-256 |
+|---|---|---|---|---|
+| `color-fonts/bungee-color-colrv0.ttf` | Bungee Color Regular (Google Fonts): `COLR` version 0 and `CPAL` (9 palettes of 2), `glyf` | `H`, `I`, two layers each | 2,308 | `e13c4bb9c3b3d2304398ea54fb991b9142cda42eaf23aaa971506fce062ea85c` |
+| `color-fonts/noto-color-emoji-colrv1.ttf` | Noto Color Emoji 2.051, COLRv1 build: `COLR` version 1 (paint formats 1, 2, 4, 6, 10, 12 and 16, a ClipList), `CPAL`, `glyf`, `GSUB` | space, ZWJ, U+2764, U+1F467, U+1F468, U+1F469, U+1F600, and the ZWJ family ligatures of those | 16,840 | `cbde51f108a7c4986326c5dfb4307a258750ae8e0e560b0b27ec6e5253af4490` |
+| `color-fonts/noto-color-emoji-cbdt.ttf` | Noto Color Emoji 2.051, bitmap build: `CBLC` version 3 and `CBDT` (one 109 ppem strike, PNG format 17), `GSUB`, no outlines | as above | 37,996 | `f2bea3f9b01ee59bc1d9675f3117039cd6a0c3c22fb799dcb5649364a9ba6dae` |
+| `color-fonts/noto-color-emoji-sbix.ttf` | The CBDT subset with its strike rewritten as an `sbix` strike (`cbdt_to_sbix.py`: origin offsets from the CBDT metrics) over empty `glyf` outlines, as Apple's color fonts are built | as above | 37,976 | `8e62f099647d9ba2e055b042513ad3c7e1f65c3657b2ed2387b8c298a67f418d` |
+
 ## Adding a file
 
 Add a `gen_<name>` function to `generate.py`, register it in `FILES`, run the script, verify with the tools above, and add a row here with the clause(s) it exercises and what the external tools report. Keep each file to one feature; if a test needs two features combined, that is a new file.

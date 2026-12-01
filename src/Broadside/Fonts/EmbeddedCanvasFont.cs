@@ -228,7 +228,7 @@ internal sealed class EmbeddedCanvasFont : PdfCanvasFont
         + "(ISO 32000-2 §9.7.4.2). Show it in a font whose program has a glyph for it.";
 
     /// <summary>The Unicode subtable: (3, 10), else (3, 1), else (0, any).</summary>
-    private static FontCharacterMap? PickCharacterMap(FontProgram program)
+    internal static FontCharacterMap? PickCharacterMap(FontProgram program)
     {
         FontCharacterMap? best = null;
         int rank = 0;

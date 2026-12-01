@@ -92,6 +92,12 @@ Broadside.Fonts.Type1.PostScriptTokenizer               font-type1
 Broadside.Fonts.OpenType.LayoutTable                    gsub gpos
 Broadside.Fonts.OpenType.GdefTable                      gpos gsub
 Broadside.Fonts.OpenType.KernTable                      gpos
+Broadside.Fonts.Color.ColrTable                         colr
+Broadside.Fonts.Color.ColrTable+Decoder                 colr
+Broadside.Fonts.Color.CpalTable                         colr
+Broadside.Fonts.Color.ColorTableReader                  colr sbix cbdt
+Broadside.Fonts.Color.SbixTable                         sbix
+Broadside.Fonts.Color.CbdtTable                         cbdt
 Broadside.Fonts.Resolution.FontFileReader               font-scanner font-index
 Broadside.Fonts.Resolution.MemoryFontFileReader         font-scanner
 Broadside.Fonts.Resolution.HandleFontFileReader         font-index

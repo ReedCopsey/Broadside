@@ -40,6 +40,16 @@ public sealed partial class PdfDocument
     internal Fonts.SharedFontSubsets FontSubsets => _fontSubsets ??= new Fonts.SharedFontSubsets();
 
     /// <summary>
+    /// Gets the color programs canvases show text with (issue #685): one per embedded program, kept beside the document so a
+    /// document that embeds none carries nothing more. Used only by mutations.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §9.6.4.</remarks>
+    internal Fonts.Color.ColorFontStates ColorFonts => Fonts.Color.ColorFontStates.Of(this);
+
+    /// <summary>A parse context whose diagnostics go to this document, once per code against <paramref name="reference"/> (strict mode throws).</summary>
+    internal FontProgramContext CreateFontProgramContext(CosReference? reference) => new(_diagnostics, reference);
+
+    /// <summary>
     /// Once a save has passed every check that can refuse it (issue #300): subsets every shared font that grew since it was last
     /// subset (issue #285).
     /// </summary>

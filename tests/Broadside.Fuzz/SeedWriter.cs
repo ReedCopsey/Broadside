@@ -131,6 +131,9 @@ internal static class SeedWriter
         {
             "gpos" => [PositioningTestFont.Build(), PositioningTestFont.Build(gpos: true, (1, 22, -80), (22, 1, -70), (20, 15, -50))],
             "gsub" => [ShapingTestFont.Build(), PositioningTestFont.Build()],
+            "colr" => [ColorTableBuilder.Font(("COLR", ColorTableBuilder.ColrV1()), ("CPAL", ColorTableBuilder.Cpal())), .. ColorFontFiles("bungee-color-colrv0.ttf", "noto-color-emoji-colrv1.ttf")],
+            "sbix" => [ColorTableBuilder.Font(("sbix", ColorTableBuilder.Sbix(ColorTableBuilder.GlyphCount))), .. ColorFontFiles("noto-color-emoji-sbix.ttf")],
+            "cbdt" => [ColorTableBuilder.Font(("CBLC", ColorTableBuilder.Cbdt().Cblc), ("CBDT", ColorTableBuilder.Cbdt().Cbdt)), .. ColorFontFiles("noto-color-emoji-cbdt.ttf")],
             "cmap" => [.. PredefinedCMaps()],
             _ => [],
         };
@@ -146,6 +149,10 @@ internal static class SeedWriter
 
         return written.Count;
     }
+
+    /// <summary>The color font subsets of <c>tests/Corpus/color-fonts/</c> (issue #685).</summary>
+    private static IEnumerable<byte[]> ColorFontFiles(params string[] names) =>
+        names.Select(name => File.ReadAllBytes(Path.Combine(CorpusLocator.CorpusDirectory, "color-fonts", name)));
 
     /// <summary>The predefined CMaps bundled in Broadside.Fonts.Cmaps, inflated.</summary>
     private static IEnumerable<byte[]> PredefinedCMaps()

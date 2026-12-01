@@ -344,6 +344,9 @@ Font	FontTableInvalid	Warning	ISO 32000-2 §9.9
 Font	FontGlyphInvalid	Warning	ISO 32000-2 §9.9
 Font	FontCmapInvalid	Warning	ISO 32000-2 §9.9
 Font	FontGlyphMappingFallback	Information	ISO 32000-2 §9.6.5.4
+Font	ColorGlyphTableInvalid	Warning	ISO 32000-2 §9.6.4
+Font	ColorGlyphTableUnsupported	Information	ISO 32000-2 §9.6.4
+Font	ColorGlyphApproximated	Information	ISO 32000-2 §9.6.4, §8.7.4.5, §11.3.5
 CharString	FontCharstringStackOverflow	Error	Adobe Technical Note #5177; Type 1 Font Format chapters 6 and 8
 CharString	FontCharstringArgumentCount	Warning	Adobe Technical Note #5177; Type 1 Font Format chapters 6 and 8
 CharString	FontCharstringSubrOutOfRange	Warning	Adobe Technical Note #5177; Type 1 Font Format chapters 6 and 8

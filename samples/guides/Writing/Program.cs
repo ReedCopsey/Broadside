@@ -11,6 +11,7 @@ Sample.Start("Writing");
 DrawPaths();
 DrawText();
 EmbedAFont();
+EmbedColorFonts();
 EmbedMissingFonts();
 DrawImages();
 MakeAScanSearchable();
@@ -100,6 +101,29 @@ static void EmbedAFont()
     Sample.Expect(saved < whole / 4, "the font is subset");
     using PdfDocument reopened = PdfDocument.Open("fonts.pdf");
     Sample.Expect(reopened.Pages[0].ExtractText().Text.Contains("Ωμέγα", StringComparison.Ordinal), "the embedded text reads back");
+}
+
+static void EmbedColorFonts()
+{
+    #region color-fonts
+    using PdfDocument document = PdfDocument.Create();
+    byte[] program = File.ReadAllBytes("NotoColorEmoji.ttf"); // COLR/CPAL, sbix or CBDT/CBLC color glyphs
+    PdfCanvasFont emoji = document.EmbedFont(program); // ColorGlyphs.Auto: glyphs with color data go to Type 3 fonts
+    using (PdfCanvas canvas = document.Pages[0].CreateCanvas())
+    {
+        canvas.BeginText();
+        canvas.SetFont(emoji, 32);
+        canvas.MoveText(72, 700);
+        canvas.ShowText(emoji.Shape("😀 👨‍👩‍👧", TextShaping.Default)); // shaping joins the ZWJ sequence into one glyph
+        canvas.EndText();
+    }
+
+    document.Save("emoji.pdf");
+    #endregion
+
+    Sample.Expect(emoji.HasColorGlyphs, "the font draws its color glyphs");
+    using PdfDocument reopened = PdfDocument.Open("emoji.pdf");
+    Sample.Expect(reopened.Pages[0].ExtractText().Text == "😀 👨‍👩‍👧", "the emoji read back as their code points");
 }
 
 static void EmbedMissingFonts()

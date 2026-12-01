@@ -267,6 +267,15 @@ internal sealed class SharedFontSubset
     /// <summary>Gets the number of glyphs of the program.</summary>
     public int GlyphCount => _program.GlyphCount;
 
+    /// <summary>Gets the parsed program (issue #685: a color program's layer outlines and metrics).</summary>
+    public FontProgram Program => _program;
+
+    /// <summary>Gets the Unicode map that selects the program's glyphs for characters.</summary>
+    public FontCharacterMap CharacterMap => _cmap;
+
+    /// <summary>Gets the program's table directory, or <see langword="null"/> for a bare CFF program.</summary>
+    public SfntFile? Sfnt => _sfnt;
+
     /// <summary>Gets the program's OpenType layout tables (read once), or <see langword="null"/> when it has no <c>GSUB</c>, <c>GPOS</c> or <c>kern</c> table or is a bare CFF program.</summary>
     public OpenType.OpenTypeLayout? Layout
     {
@@ -434,7 +443,7 @@ internal sealed class SharedFontSubset
     /// The ascender and descender in font units: the program's, else (a CFF program, which has none) its OpenType <c>hhea</c>
     /// table's, else its bounding box's top and bottom.
     /// </summary>
-    private static (double Ascender, double Descender) ReadAscent(FontProgram program, SfntFile? sfnt)
+    internal static (double Ascender, double Descender) ReadAscent(FontProgram program, SfntFile? sfnt)
     {
         if (program.Ascender != 0 || program.Descender != 0)
         {
@@ -461,7 +470,7 @@ internal sealed class SharedFontSubset
     }
 
     /// <summary>OS/2 <c>sCapHeight</c>, <c>sxHeight</c> (version 2 and later), <c>usWeightClass</c> and the italic selection bit.</summary>
-    private static (double CapHeight, double XHeight, int Weight, bool Italic) ReadOs2(SfntFile? sfnt, double scale)
+    internal static (double CapHeight, double XHeight, int Weight, bool Italic) ReadOs2(SfntFile? sfnt, double scale)
     {
         if (sfnt is null || !sfnt.TryGetTable(SfntFile.Tag("OS/2"), out ReadOnlyMemory<byte> table) || table.Length < 64)
         {
@@ -552,7 +561,7 @@ internal sealed class SharedFontSubset
     }
 
     /// <summary>The PostScript name without characters a name object or a <c>BaseFont</c> should not carry (§7.3.5, §9.6.2.1).</summary>
-    private static string Sanitize(string? postScriptName)
+    internal static string Sanitize(string? postScriptName)
     {
         var name = new StringBuilder();
         foreach (char character in postScriptName ?? "Font")

@@ -556,6 +556,12 @@ public sealed class DocumentComparison : IDisposable
 
             Changed?.Invoke(this, EventArgs.Empty);
         }
+        catch (ObjectDisposedException) when (token.IsCancellationRequested || Original.IsClosed || Revised.IsClosed)
+        {
+            // A session closed while a step was starting: closing cancels the comparison, so report it as canceled, whichever of
+            // the session's checks (its token or its closed flag) the step met first.
+            throw new OperationCanceledException(token);
+        }
         finally
         {
             Revised.Exit(second);

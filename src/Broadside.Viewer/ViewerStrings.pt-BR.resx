@@ -245,6 +245,62 @@
   <data name="annotationsPanel.text" xml:space="preserve">
     <value>Texto</value>
   </data>
+  <data name="comments.reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.delete.name" xml:space="preserve">
+    <value>Delete reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.delete.withText.name" xml:space="preserve">
+    <value>Delete reply: {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.placeholder" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.reply.withAuthor" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.review" xml:space="preserve">
+    <value>Review status</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.accepted" xml:space="preserve">
+    <value>Accepted</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.cancelled" xml:space="preserve">
+    <value>Canceled</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.completed" xml:space="preserve">
+    <value>Completed</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.none" xml:space="preserve">
+    <value>None</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.rejected" xml:space="preserve">
+    <value>Rejected</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.state.set.name" xml:space="preserve">
+    <value>Set review status to {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.thread.name" xml:space="preserve">
+    <value>Thread</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="comments.thread.state" xml:space="preserve">
+    <value>[{0}]</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="common.apply" xml:space="preserve">
     <value>Aplicar</value>
   </data>
@@ -272,6 +328,174 @@
   <data name="common.show" xml:space="preserve">
     <value>Mostrar</value>
   </data>
+  <data name="design.alignment" xml:space="preserve">
+    <value>Alignment</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.center" xml:space="preserve">
+    <value>Center</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.left" xml:space="preserve">
+    <value>Left</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.alignment.right" xml:space="preserve">
+    <value>Right</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.borderWidth" xml:space="preserve">
+    <value>Border width</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.choices" xml:space="preserve">
+    <value>Choices (one per line)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.defaultCaption" xml:space="preserve">
+    <value>Button</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.defaultValue" xml:space="preserve">
+    <value>Default value</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.exportValue" xml:space="preserve">
+    <value>An export value cannot be empty.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.failed" xml:space="preserve">
+    <value>The change could not be made: {0}</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.hierarchy" xml:space="preserve">
+    <value>A field keeps its parent: change only the last part of its name.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.name" xml:space="preserve">
+    <value>Another field already has that name.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.readOnly" xml:space="preserve">
+    <value>The document's permissions do not allow changing its form.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.signed" xml:space="preserve">
+    <value>A signed signature field cannot be moved, resized, deleted or edited.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.error.xfa" xml:space="preserve">
+    <value>This form is an XFA form: its fields cannot be designed without breaking it.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.exportValue" xml:space="preserve">
+    <value>Export value</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.fontSize" xml:space="preserve">
+    <value>Font size (0 = auto)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.hidden" xml:space="preserve">
+    <value>Hidden</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.checkBox" xml:space="preserve">
+    <value>Check box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.comboBox" xml:space="preserve">
+    <value>Combo box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.listBox" xml:space="preserve">
+    <value>List box</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.multilineText" xml:space="preserve">
+    <value>Multi-line text field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.pushButton" xml:space="preserve">
+    <value>Button</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.radioGroup" xml:space="preserve">
+    <value>Radio buttons</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.signature" xml:space="preserve">
+    <value>Signature field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.kind.text" xml:space="preserve">
+    <value>Text field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.maxLength" xml:space="preserve">
+    <value>Maximum length</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.name" xml:space="preserve">
+    <value>Name</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.off" xml:space="preserve">
+    <value>Fill form</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.pane.empty" xml:space="preserve">
+    <value>Select a field to edit its properties.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.pane.title" xml:space="preserve">
+    <value>Field properties</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.readOnly" xml:space="preserve">
+    <value>Read-only</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.required" xml:space="preserve">
+    <value>Required</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.select" xml:space="preserve">
+    <value>Select fields</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.tooltip" xml:space="preserve">
+    <value>Tooltip</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="design.warning.locked" xml:space="preserve">
+    <value>A signature locks this field: changing it invalidates that signature.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.dataFilter" xml:space="preserve">
+    <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.exportDataTitle" xml:space="preserve">
+    <value>Export data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.fdfFilter" xml:space="preserve">
+    <value>FDF (*.fdf)|*.fdf</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.formData" xml:space="preserve">
+    <value>Form data (XFDF, FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="files.importDataTitle" xml:space="preserve">
+    <value>Import annotations and form data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="files.openError" xml:space="preserve">
     <value>Não foi possível abrir o documento: {0}</value>
   </data>
@@ -289,6 +513,10 @@
   </data>
   <data name="files.saveTitle" xml:space="preserve">
     <value>Salvar o documento PDF</value>
+  </data>
+  <data name="files.xfdfFilter" xml:space="preserve">
+    <value>XFDF (*.xfdf)|*.xfdf</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="forms.checkRequired" xml:space="preserve">
     <value>Verificar campos obrigatórios</value>
@@ -344,26 +572,50 @@
   <data name="history.deleteAnnotation" xml:space="preserve">
     <value>Excluir anotação</value>
   </data>
+  <data name="history.deleteField" xml:space="preserve">
+    <value>Delete field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="history.deletePage" xml:space="preserve">
     <value>Excluir página</value>
   </data>
   <data name="history.deletePages" xml:space="preserve">
     <value>Excluir páginas</value>
   </data>
+  <data name="history.deleteReply" xml:space="preserve">
+    <value>Delete reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="history.drawInk" xml:space="preserve">
     <value>Desenhar à mão livre</value>
+  </data>
+  <data name="history.duplicateField" xml:space="preserve">
+    <value>Duplicate field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="history.editAnnotation" xml:space="preserve">
     <value>Editar anotação</value>
   </data>
+  <data name="history.editComment" xml:space="preserve">
+    <value>Edit comment</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="history.editField" xml:space="preserve">
     <value>Editar campo</value>
+  </data>
+  <data name="history.editFieldProperties" xml:space="preserve">
+    <value>Edit field properties</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="history.erase" xml:space="preserve">
     <value>Apagar</value>
   </data>
   <data name="history.highlight" xml:space="preserve">
     <value>Realçar</value>
+  </data>
+  <data name="history.importData" xml:space="preserve">
+    <value>Import data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="history.insertPage" xml:space="preserve">
     <value>Inserir página</value>
@@ -377,20 +629,40 @@
   <data name="history.moveAnnotation" xml:space="preserve">
     <value>Mover anotação</value>
   </data>
+  <data name="history.moveField" xml:space="preserve">
+    <value>Move field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="history.movePage" xml:space="preserve">
     <value>Mover página</value>
   </data>
   <data name="history.movePages" xml:space="preserve">
     <value>Mover páginas</value>
   </data>
+  <data name="history.placeField" xml:space="preserve">
+    <value>Add field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="history.reply" xml:space="preserve">
+    <value>Reply</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="history.resetForm" xml:space="preserve">
     <value>Redefinir formulário</value>
+  </data>
+  <data name="history.resizeField" xml:space="preserve">
+    <value>Resize field</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="history.rotatePage" xml:space="preserve">
     <value>Girar página</value>
   </data>
   <data name="history.rotatePages" xml:space="preserve">
     <value>Girar páginas</value>
+  </data>
+  <data name="history.setReviewState" xml:space="preserve">
+    <value>Set review state</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="history.squiggly" xml:space="preserve">
     <value>Sublinhado ondulado</value>
@@ -530,6 +802,10 @@
   <data name="organizer.delete.toolTip" xml:space="preserve">
     <value>Excluir as páginas selecionadas</value>
   </data>
+  <data name="organizer.dismissWarning.name" xml:space="preserve">
+    <value>Dismiss the warning</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="organizer.gap.after" xml:space="preserve">
     <value>Inserir uma página em branco depois da página {0}</value>
   </data>
@@ -619,6 +895,14 @@
   </data>
   <data name="organizer.selectSeveral.name" xml:space="preserve">
     <value>Selecionar várias páginas: cada toque adiciona ou remove uma página</value>
+  </data>
+  <data name="organizer.warning.invalidatesSignatures" xml:space="preserve">
+    <value>This document is signed: changing its pages invalidates its signatures.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="organizer.warning.orphansStructure" xml:space="preserve">
+    <value>This document is tagged: deleting pages leaves parts of its structure, which assistive technology reads, without their page.</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="outline.empty" xml:space="preserve">
     <value>Este documento não tem marcadores.</value>
@@ -1070,11 +1354,51 @@
   <data name="toolbar.darkMode.toolTip" xml:space="preserve">
     <value>Modo escuro inteligente</value>
   </data>
+  <data name="toolbar.dataExport" xml:space="preserve">
+    <value>Export data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.annotationsFdf" xml:space="preserve">
+    <value>Annotations as FDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.annotationsXfdf" xml:space="preserve">
+    <value>Annotations as XFDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.formFdf" xml:space="preserve">
+    <value>Form data as FDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.formXfdf" xml:space="preserve">
+    <value>Form data as XFDF</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataExport.toolTip" xml:space="preserve">
+    <value>Export annotations or form data (XFDF or FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataImport" xml:space="preserve">
+    <value>Import data</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.dataImport.toolTip" xml:space="preserve">
+    <value>Import annotations and form data (XFDF or FDF)</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="toolbar.download" xml:space="preserve">
     <value>Baixar</value>
   </data>
   <data name="toolbar.download.toolTip" xml:space="preserve">
     <value>Baixar o documento</value>
+  </data>
+  <data name="toolbar.formDesign" xml:space="preserve">
+    <value>Design form</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.formDesign.toolTip" xml:space="preserve">
+    <value>Fill the form, or place, move and edit its fields</value>
+    <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="toolbar.layout" xml:space="preserve">
     <value>Layout de página</value>

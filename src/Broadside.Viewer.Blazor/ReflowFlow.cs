@@ -1,12 +1,22 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using Broadside.Graphics;
 
 namespace Broadside.Viewer.Blazor;
 
 /// <summary>
+/// One row of the reading mode's list: a page that is not read yet (a placeholder), the heading row of a read page, or one of its blocks.
+/// </summary>
+/// <param name="PageIndex">The page.</param>
+/// <param name="Block">The block, or <see langword="null"/> for a placeholder or a page's heading row.</param>
+/// <param name="IsRead">Whether the page is read: <see langword="false"/> for a placeholder.</param>
+internal sealed record ReflowItem(int PageIndex, ReflowBlock? Block, bool IsRead);
+
+/// <summary>
 /// What the view's reading mode needs apart from its framework (issue #693): the open session's <see cref="ReflowDocument"/>, pages
-/// read as the list scrolls to them (each once, its completion posted back to the UI thread), the reader's place across a mode switch,
-/// and the text, sizes and notices the blocks are shown with.
+/// read as the list scrolls to them (each once, its completion posted back to the UI thread), the list's rows (<see cref="Items"/>: a
+/// placeholder per page until it is read, then its heading row and blocks), the reader's place across a mode switch, and the text,
+/// sizes and notices the blocks are shown with.
 /// </summary>
 internal sealed class ReflowFlow : IDisposable
 {
@@ -36,6 +46,9 @@ internal sealed class ReflowFlow : IDisposable
 
     /// <summary>Gets the reading mode of the open session, once <see cref="Attach"/> made it.</summary>
     public ReflowDocument? Document => _document;
+
+    /// <summary>Gets the rows of a native list: a placeholder per page until it is read, then its heading row and its blocks.</summary>
+    public ObservableCollection<ReflowItem> Items { get; } = [];
 
     /// <summary>Gets the number of pages, 0 while nothing is attached.</summary>
     public int PageCount => _document?.PageCount ?? 0;
@@ -112,6 +125,7 @@ internal sealed class ReflowFlow : IDisposable
         ReflowDocument document = ReflowDocument.CreateAsync(session).AsTask().GetAwaiter().GetResult();
         document.Changed += OnChanged;
         _document = document;
+        ResetItems();
         return document;
     }
 
@@ -126,7 +140,29 @@ internal sealed class ReflowFlow : IDisposable
         }
 
         _reading.Clear();
+        Items.Clear();
     }
+
+    /// <summary>The row of a block, or of its page's first row when the page is not read; -1 when there is none.</summary>
+    /// <param name="pageIndex">The page.</param>
+    /// <param name="block">The block's index on the page.</param>
+    /// <returns>The row.</returns>
+    public int IndexOf(int pageIndex, int block)
+    {
+        int first = FirstRow(pageIndex);
+        if (first < 0)
+        {
+            return -1;
+        }
+
+        int row = first + 1 + Math.Max(block, 0);
+        return Items[first].IsRead && row < Items.Count && Items[row].PageIndex == pageIndex ? row : first;
+    }
+
+    /// <summary>Gets the page a row is on, for the list's first row in view.</summary>
+    /// <param name="row">The row.</param>
+    /// <returns>The page, or -1 for no row.</returns>
+    public int PageOf(int row) => (uint)row < (uint)Items.Count ? Items[row].PageIndex : -1;
 
     /// <summary>Reads the page a mode switch starts at and finds the block in view there.</summary>
     /// <param name="session">The open session.</param>
@@ -144,6 +180,7 @@ internal sealed class ReflowFlow : IDisposable
 
         pageIndex = Math.Clamp(pageIndex, 0, document.PageCount - 1);
         await document.ReadPageAsync(pageIndex, cancellationToken).ConfigureAwait(true);
+        Fill(document, pageIndex);
         Request(pageIndex);
         return area is { } visible ? Math.Max(document.FindBlock(pageIndex, visible), 0) : 0;
     }
@@ -163,7 +200,7 @@ internal sealed class ReflowFlow : IDisposable
             return blocks;
         }
 
-        Read(document, pageIndex);
+        _ = ReadAsync(document, pageIndex);
         return null;
     }
 
@@ -179,9 +216,13 @@ internal sealed class ReflowFlow : IDisposable
         int last = Math.Min(document.PageCount - 1, firstVisible + Around);
         for (int page = Math.Max(0, firstVisible - Around); page <= last; page++)
         {
-            if (!document.TryGetPage(page, out _))
+            if (document.TryGetPage(page, out _))
             {
-                Read(document, page);
+                Fill(document, page);
+            }
+            else
+            {
+                _ = ReadAsync(document, page);
             }
         }
     }
@@ -194,7 +235,7 @@ internal sealed class ReflowFlow : IDisposable
         document?.Dispose(); // Detach disposed it already; disposing twice does nothing
     }
 
-    private async void Read(ReflowDocument document, int pageIndex)
+    private async Task ReadAsync(ReflowDocument document, int pageIndex)
     {
         if (!_reading.Add(pageIndex))
         {
@@ -220,6 +261,7 @@ internal sealed class ReflowFlow : IDisposable
         {
             if (ReferenceEquals(document, _document))
             {
+                Fill(document, pageIndex);
                 _pageRead(pageIndex);
             }
         });
@@ -228,8 +270,62 @@ internal sealed class ReflowFlow : IDisposable
     private void OnChanged(object? sender, EventArgs e) => Post(() =>
     {
         _reading.Clear();
+        ResetItems();
         _pageRead(-1);
     });
+
+    private void ResetItems()
+    {
+        Items.Clear();
+        for (int page = 0; page < PageCount; page++)
+        {
+            Items.Add(new ReflowItem(page, null, false));
+        }
+    }
+
+    /// <summary>Replaces a page's placeholder with its heading row and blocks.</summary>
+    private void Fill(ReflowDocument document, int pageIndex)
+    {
+        int first = FirstRow(pageIndex);
+        if (first < 0 || Items[first].IsRead || !document.TryGetPage(pageIndex, out IReadOnlyList<ReflowBlock>? blocks))
+        {
+            return;
+        }
+
+        Items[first] = new ReflowItem(pageIndex, null, true);
+        for (int index = 0; index < blocks.Count; index++)
+        {
+            Items.Insert(first + 1 + index, new ReflowItem(pageIndex, blocks[index], true));
+        }
+    }
+
+    // The rows are in page order: the first row of a page by binary search.
+    private int FirstRow(int pageIndex)
+    {
+        int low = 0;
+        int high = Items.Count - 1;
+        int found = -1;
+        while (low <= high)
+        {
+            int middle = (low + high) >>> 1;
+            int page = Items[middle].PageIndex;
+            if (page < pageIndex)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                if (page == pageIndex)
+                {
+                    found = middle;
+                }
+
+                high = middle - 1;
+            }
+        }
+
+        return found;
+    }
 
     private void Post(Action action)
     {

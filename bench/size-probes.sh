@@ -31,6 +31,7 @@ probes=(
   "fill-form|FillForm|tests/Corpus/acroform-fields.pdf name"
   "save|Save|tests/Corpus/info-dictionary.pdf"
   "sign|Sign|tests/Corpus/empty-page.pdf"
+  "trusted-list|TrustedList|bench/SizeProbes/TrustedList/tsl-be.xml bench/SizeProbes/TrustedList/tsl-be-signer.pem"
 )
 
 rid="$(dotnet --info | awk -F': *' '/^ *RID:/ { print $2; exit }')"

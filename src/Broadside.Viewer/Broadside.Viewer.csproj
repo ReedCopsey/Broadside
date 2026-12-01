@@ -13,7 +13,9 @@
     <!--
       ViewerStrings.resx is the English source translators work from; EnglishStrings.g.cs is compiled from it (ViewerStringsTests
       checks they agree and rewrites the file with BROADSIDE_UPDATE_STRINGS=1), so English needs no resource reader. Translations
-      (ViewerStrings.<culture>.resx) build into satellite assemblies as usual.
+      (ViewerStrings.<culture>.resx) build into satellite assemblies as usual. Chinese is named zh-hans and zh-hant in lower case: with
+      invariant globalization the runtime spells those cultures zh-HANS and zh-HANT, and on a case-sensitive file system it looks for the
+      satellite folder by that name or in lower case only.
     -->
     <EmbeddedResource Remove="ViewerStrings.resx" />
     <None Include="ViewerStrings.resx" />

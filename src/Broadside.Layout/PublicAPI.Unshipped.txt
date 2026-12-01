@@ -94,3 +94,73 @@ Broadside.Layout.Flow.MarkdownOptions.WithImageResolver(System.Func<string!, Bro
 Broadside.Layout.Flow.PdfDocumentMarkdownExtensions
 Broadside.Layout.Flow.PdfDocumentMarkdownExtensions.extension(Broadside.PdfDocument!)
 static Broadside.Layout.Flow.PdfDocumentMarkdownExtensions.extension(Broadside.PdfDocument!).CreateFromMarkdown(string! markdown, Broadside.Layout.Flow.MarkdownOptions? options = null, System.Action<Broadside.Layout.Flow.DocumentBuilder>? configure = null) -> Broadside.PdfDocument!
+Broadside.Layout.Flow.ContainerBuilder.Float(Broadside.Layout.Flow.FloatSide side, Broadside.Layout.Flow.Length width, System.Action<Broadside.Layout.Flow.ContainerBuilder>! build) -> Broadside.Layout.Flow.FloatElement
+Broadside.Layout.Flow.ContainerBuilder.Grid(System.Action<Broadside.Layout.Flow.GridBuilder>! build) -> Broadside.Layout.Flow.GridElement
+Broadside.Layout.Flow.DocumentBuilder.WithFootnotes(Broadside.Layout.Flow.FootnoteStyle! style) -> Broadside.Layout.Flow.DocumentBuilder
+Broadside.Layout.Flow.FloatBlock
+Broadside.Layout.Flow.FloatBlock.Blocks.get -> System.Collections.Generic.IReadOnlyList<Broadside.Layout.Flow.FlowBlock!>!
+Broadside.Layout.Flow.FloatBlock.FloatBlock(Broadside.Layout.Flow.FloatSide side, double width, params System.Collections.Generic.IEnumerable<Broadside.Layout.Flow.FlowBlock!>! blocks) -> void
+Broadside.Layout.Flow.FloatBlock.Gap.get -> double
+Broadside.Layout.Flow.FloatBlock.Gap.init -> void
+Broadside.Layout.Flow.FloatBlock.Side.get -> Broadside.Layout.Flow.FloatSide
+Broadside.Layout.Flow.FloatBlock.Width.get -> double
+Broadside.Layout.Flow.FloatElement
+Broadside.Layout.Flow.FloatElement.FloatElement() -> void
+Broadside.Layout.Flow.FloatElement.Gap(Broadside.Layout.Flow.Length gap) -> Broadside.Layout.Flow.FloatElement
+Broadside.Layout.Flow.FloatElement.KeepWithNext() -> Broadside.Layout.Flow.FloatElement
+Broadside.Layout.Flow.FloatSide
+Broadside.Layout.Flow.FloatSide.Left = 0 -> Broadside.Layout.Flow.FloatSide
+Broadside.Layout.Flow.FloatSide.Right = 1 -> Broadside.Layout.Flow.FloatSide
+Broadside.Layout.Flow.FlowDocument.Footnotes.get -> Broadside.Layout.Flow.FootnoteStyle!
+Broadside.Layout.Flow.FlowDocument.Footnotes.set -> void
+Broadside.Layout.Flow.Footnote
+Broadside.Layout.Flow.Footnote.Blocks.get -> System.Collections.Generic.IReadOnlyList<Broadside.Layout.Flow.FlowBlock!>!
+Broadside.Layout.Flow.Footnote.Footnote(params System.Collections.Generic.IEnumerable<Broadside.Layout.Flow.FlowBlock!>! blocks) -> void
+Broadside.Layout.Flow.Footnote.Footnote(string! text, Broadside.Layout.Flow.ParagraphStyle! style) -> void
+Broadside.Layout.Flow.Footnote.Id.get -> string?
+Broadside.Layout.Flow.Footnote.Id.init -> void
+Broadside.Layout.Flow.Footnote.Style.get -> Broadside.Layout.Flow.TextStyle?
+Broadside.Layout.Flow.Footnote.Style.init -> void
+Broadside.Layout.Flow.FootnoteStyle
+Broadside.Layout.Flow.FootnoteStyle.Numbering.get -> Broadside.Layout.Flow.ListNumbering
+Broadside.Layout.Flow.FootnoteStyle.RestartEachPage.get -> bool
+Broadside.Layout.Flow.FootnoteStyle.Separator.get -> Broadside.Layout.Flow.Length
+Broadside.Layout.Flow.FootnoteStyle.WithNumbering(Broadside.Layout.Flow.ListNumbering numbering) -> Broadside.Layout.Flow.FootnoteStyle!
+Broadside.Layout.Flow.FootnoteStyle.WithRestartEachPage(bool restart) -> Broadside.Layout.Flow.FootnoteStyle!
+Broadside.Layout.Flow.FootnoteStyle.WithSeparator(Broadside.Layout.Flow.Length width) -> Broadside.Layout.Flow.FootnoteStyle!
+Broadside.Layout.Flow.GridBlock
+Broadside.Layout.Flow.GridBlock.Cells.get -> System.Collections.Generic.IReadOnlyList<Broadside.Layout.Flow.GridCell!>!
+Broadside.Layout.Flow.GridBlock.ColumnGap.get -> double
+Broadside.Layout.Flow.GridBlock.ColumnGap.init -> void
+Broadside.Layout.Flow.GridBlock.Columns.get -> System.Collections.Generic.IReadOnlyList<Broadside.Layout.Flow.ColumnWidth>!
+Broadside.Layout.Flow.GridBlock.GridBlock(System.Collections.Generic.IEnumerable<Broadside.Layout.Flow.ColumnWidth>! columns, params System.Collections.Generic.IEnumerable<Broadside.Layout.Flow.GridCell!>! cells) -> void
+Broadside.Layout.Flow.GridBlock.RowCount.get -> int
+Broadside.Layout.Flow.GridBlock.RowGap.get -> double
+Broadside.Layout.Flow.GridBlock.RowGap.init -> void
+Broadside.Layout.Flow.GridBlock.SpaceAfter.get -> double
+Broadside.Layout.Flow.GridBlock.SpaceAfter.init -> void
+Broadside.Layout.Flow.GridBlock.SpaceBefore.get -> double
+Broadside.Layout.Flow.GridBlock.SpaceBefore.init -> void
+Broadside.Layout.Flow.GridBuilder
+Broadside.Layout.Flow.GridBuilder.Cell(int row, int column, System.Action<Broadside.Layout.Flow.ContainerBuilder>! build, int rowSpan = 1, int columnSpan = 1) -> void
+Broadside.Layout.Flow.GridBuilder.Columns(params System.ReadOnlySpan<Broadside.Layout.Flow.ColumnWidth> columns) -> void
+Broadside.Layout.Flow.GridBuilder.Gap(Broadside.Layout.Flow.Length rowGap, Broadside.Layout.Flow.Length columnGap) -> void
+Broadside.Layout.Flow.GridBuilder.GridBuilder() -> void
+Broadside.Layout.Flow.GridCell
+Broadside.Layout.Flow.GridCell.Blocks.get -> System.Collections.Generic.IReadOnlyList<Broadside.Layout.Flow.FlowBlock!>!
+Broadside.Layout.Flow.GridCell.Column.get -> int
+Broadside.Layout.Flow.GridCell.ColumnSpan.get -> int
+Broadside.Layout.Flow.GridCell.ColumnSpan.init -> void
+Broadside.Layout.Flow.GridCell.GridCell(int row, int column, params System.Collections.Generic.IEnumerable<Broadside.Layout.Flow.FlowBlock!>! blocks) -> void
+Broadside.Layout.Flow.GridCell.Row.get -> int
+Broadside.Layout.Flow.GridCell.RowSpan.get -> int
+Broadside.Layout.Flow.GridCell.RowSpan.init -> void
+Broadside.Layout.Flow.GridElement
+Broadside.Layout.Flow.GridElement.GridElement() -> void
+Broadside.Layout.Flow.GridElement.KeepTogether() -> Broadside.Layout.Flow.GridElement
+Broadside.Layout.Flow.GridElement.KeepWithNext() -> Broadside.Layout.Flow.GridElement
+Broadside.Layout.Flow.GridElement.SpaceAfter(Broadside.Layout.Flow.Length space) -> Broadside.Layout.Flow.GridElement
+Broadside.Layout.Flow.GridElement.SpaceBefore(Broadside.Layout.Flow.Length space) -> Broadside.Layout.Flow.GridElement
+Broadside.Layout.Flow.TextBuilder.Footnote(string! note) -> Broadside.Layout.Flow.SpanElement
+Broadside.Layout.Flow.TextBuilder.Footnote(System.Action<Broadside.Layout.Flow.ContainerBuilder>! note) -> Broadside.Layout.Flow.SpanElement
+static Broadside.Layout.Flow.FootnoteStyle.Default.get -> Broadside.Layout.Flow.FootnoteStyle!

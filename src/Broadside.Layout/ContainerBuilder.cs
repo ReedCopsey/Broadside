@@ -267,6 +267,63 @@ public readonly ref struct ContainerBuilder
     }
 
     /// <summary>
+    /// Adds a float: content <paramref name="width"/> wide at one side, such as an image or a call-out, that the paragraphs after it flow
+    /// beside until they pass its bottom. One that does not fit below the cursor moves to the top of the next page, and the text after it fills
+    /// the rest of the page. It is tagged as one <c>Div</c> where it was declared.
+    /// </summary>
+    /// <param name="side">The side.</param>
+    /// <param name="width">The width; one wider than the space it is in is narrowed to it.</param>
+    /// <param name="build">Describes the content.</param>
+    /// <returns>The float's builder.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="side"/> is not defined, or <paramref name="width"/> is not positive and finite.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="build"/> is null.</exception>
+    /// <remarks>ISO 32000-2 §14.8.4.4 (grouping elements). A float inside a float is refused when the document is built.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "A float is the layout term (CSS float, Apryse, Aspose FloatingBox).")]
+    public FloatElement Float(FloatSide side, Length width, Action<ContainerBuilder> build)
+    {
+        if (!Enum.IsDefined(side))
+        {
+            throw new ArgumentOutOfRangeException(nameof(side), side, "Unknown float side.");
+        }
+
+        if (!(width.ToPoints() > 0 && double.IsFinite(width.ToPoints())))
+        {
+            throw new ArgumentOutOfRangeException(nameof(width), width, "The width shall be positive and finite.");
+        }
+
+        ArgumentNullException.ThrowIfNull(build);
+        BuildContext context = Context;
+        var node = new FloatNode(side, width);
+        _container!.Blocks.Add(node);
+        build(new ContainerBuilder(context, node.Content));
+        return new FloatElement(context, node);
+    }
+
+    /// <summary>
+    /// Adds a grid: content placed at rows and columns, such as the tiles of a dashboard, with columns sized like a table's and rows as tall
+    /// as their tallest cell. It breaks between rows across pages. Each cell is tagged as one <c>Div</c>, never as a table.
+    /// </summary>
+    /// <param name="build">Describes the columns and cells.</param>
+    /// <returns>The grid's builder.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="build"/> is null.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="build"/> sets no columns.</exception>
+    /// <remarks>ISO 32000-2 §14.8.4.4 (grouping elements). A cell spanning past the columns or overlapping another is refused when the document is built.</remarks>
+    public GridElement Grid(Action<GridBuilder> build)
+    {
+        ArgumentNullException.ThrowIfNull(build);
+        BuildContext context = Context;
+        var grid = new GridNode();
+        _container!.Blocks.Add(grid);
+        build(new GridBuilder(context, grid));
+        if (grid.Columns.Length == 0)
+        {
+            throw new InvalidOperationException("A grid needs its columns: call Columns in the grid's builder.");
+        }
+
+        return new GridElement(context, grid);
+    }
+
+    /// <summary>
     /// Adds a table of contents: one entry per heading of the document down to level 3 (<see cref="TableOfContentsElement.Depth"/>), each
     /// linking to its heading, with a dot leader and the heading's page number.
     /// </summary>
@@ -550,6 +607,40 @@ public readonly ref struct TextBuilder
     {
         ArgumentException.ThrowIfNullOrEmpty(id);
         return Add(new SpanNode { Text = string.Empty, PageOf = id });
+    }
+
+    /// <summary>
+    /// Adds a footnote here: its number raised above the baseline, linked to the note, and the note described by <paramref name="note"/> at
+    /// the foot of the page the number lands on, in the body style at 80% of its size by default.
+    /// </summary>
+    /// <param name="note">Describes the note's content.</param>
+    /// <returns>The marker's builder: its modifiers style the number.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="note"/> is null.</exception>
+    /// <remarks>
+    /// ISO 32000-2 §14.8.4.5 (<c>FENote</c>), §14.7.2 (<c>Ref</c>) and §9.3.7 (text rise); ISO 14289-2 §8.2.5.14. Numbering follows
+    /// <see cref="DocumentBuilder.WithFootnotes"/>. A footnote inside a note is refused when the document is built.
+    /// </remarks>
+    public SpanElement Footnote(Action<ContainerBuilder> note)
+    {
+        ArgumentNullException.ThrowIfNull(note);
+        BuildContext context = BuildContext.Check(_context);
+        var content = new ContainerNode();
+        note(new ContainerBuilder(context, content));
+        return Add(new SpanNode { Text = string.Empty, Note = content });
+    }
+
+    /// <summary>Adds a footnote whose note is one paragraph of <paramref name="note"/>.</summary>
+    /// <param name="note">The note's text.</param>
+    /// <returns>The marker's builder: its modifiers style the number.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="note"/> is null.</exception>
+    /// <remarks>ISO 32000-2 §14.8.4.5 (<c>FENote</c>).</remarks>
+    public SpanElement Footnote(string note)
+    {
+        ArgumentNullException.ThrowIfNull(note);
+        _ = BuildContext.Check(_context);
+        var content = new ContainerNode();
+        content.Blocks.Add(new ParagraphNode { Text = note });
+        return Add(new SpanNode { Text = string.Empty, Note = content });
     }
 
     /// <summary>Ends the line: what follows starts on the next one.</summary>

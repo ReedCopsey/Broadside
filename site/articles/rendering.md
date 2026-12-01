@@ -92,6 +92,25 @@ using (var rasterizer = new SoftwareRasterizer())
 
 Every page records its resolution and its page number. Strips hold about 64 KB of rows, except Group 4 and JPEG pages, which are one strip each. Each page's directory is linked by patching the one before it, so the stream must be seekable (`Bitmap.SaveTiff` buffers in memory for one that is not). TIFF offsets are 32-bit: a page that would end the file past 4 GB throws before it is written. A writer belongs to one thread; to render pages in parallel, render on several rasterizers and add the bitmaps in order. The CCITT encoder is also a PDF stream encoder, `CcittFaxEncoder`, for `CCITTFaxDecode` image data.
 
+## Embedding page thumbnails
+
+Some viewers, document management systems and older readers show a page's embedded thumbnail image (`Thumb`, ISO 32000-2 §12.3.4) instead of rendering the page, which is cheaper for large or remote files. `PdfDocument.CreateThumbnails` renders each page with the software rasterizer (crop box, rotation applied, on white) so its longest side is `MaxSize` pixels, and writes it as the page's `Thumb`; `PdfPage.CreateThumbnail` does one page. Pages render in parallel and the thumbnails are written one after another on the calling thread, so nobody else may change the document meanwhile. A page that fails to render (a canceled token, a crop box without area) is skipped and not counted.
+
+<!-- snippet: samples/guides/Rendering/Program.cs#embed-thumbnails -->
+```csharp
+using PdfDocument document = PdfDocument.Open("page-rotation.pdf");
+
+// Every page rendered at 128 pixels on its longest side and written as its Thumb, DCT at quality 75.
+int written = document.CreateThumbnails(new ThumbnailWritingOptions()
+    .WithMaxSize(128)                                     // 8 to 1024 pixels
+    .WithGrayscale(false)                                 // DeviceRGB; true for DeviceGray
+    .WithQuality(75));                                    // or .WithCompression(PdfImageCompression.Flate)
+document.Save("page-rotation-thumbnails.pdf");
+```
+<!-- endsnippet -->
+
+The cost is file size: a 128 pixel RGB thumbnail at DCT quality 75 is about 3 to 6 KB per page; Flate is lossless and several times larger; gray is about a third of RGB. To set an image of your own, call `PdfPage.SetThumbnail(image)`: it accepts DeviceGray, DeviceRGB, or Indexed over one of them, refuses anything else with an `ArgumentException`, keeps only the entries the clause says are significant, and copies an image of another document in. `PdfPage.RemoveThumbnail` removes one, and `PdfDocument.Sanitize` removes them all by default. Neither method changes the document's `PageMode`; set `/PageMode /UseThumbs` in the catalog to open the document showing the thumbnails panel.
+
 ## Fonts and character maps
 
 A PDF file may use a font without embedding it, most often one of the 14 standard fonts (Helvetica, Times, Courier, Symbol and ZapfDingbats). Two optional packages make such pages render the same everywhere:

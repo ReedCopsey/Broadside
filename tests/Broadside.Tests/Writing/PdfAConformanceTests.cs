@@ -135,6 +135,23 @@ public sealed class PdfAConformanceTests
     }
 
     [Fact]
+    public void A_pdf_a_2b_conversion_removes_every_script_the_authoring_api_writes()
+    {
+        using PdfDocument document = PdfDocument.Open(Actions.JavaScriptAuthoringTests.BuildScriptedForm());
+
+        PdfAConversion conversion = document.ConvertToPdfA(PdfAConformance.PdfA2b);
+
+        Assert.Null(document.OpenAction);
+        Assert.Null(document.AdditionalActions);
+        Assert.Null(document.Pages[0].AdditionalActions);
+        Assert.Null(document.Names?.JavaScript);
+        Assert.All(document.AcroForm!.AllFields, field => Assert.Null(field.AdditionalActions));
+        Assert.All(document.AcroForm!.TerminalFields.SelectMany(field => field.Widgets), widget => Assert.Null(widget.AdditionalActions));
+        Assert.DoesNotContain(Security.SanitizeTests.ReachableDictionaries(document), dictionary => document.Resolve(dictionary.GetValueOrDefault(new CosName("S"))) is CosName { Value: "JavaScript" });
+        Assert.Contains(conversion.Changes, change => change.Contains("6.5.1-1", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void A_save_without_a_conformance_level_checks_nothing()
     {
         using PdfDocument document = PdfDocument.Create();

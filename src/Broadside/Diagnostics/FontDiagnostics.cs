@@ -186,6 +186,21 @@ public static class FontDiagnostics
     public static DiagnosticCode FontGlyphMappingFallback { get; } = new(nameof(FontGlyphMappingFallback), DiagnosticArea.Font, DiagnosticSeverity.Information, "ISO 32000-2 §9.6.5.4",
         "The specification leaves the glyph selection for a TrueType font to the processor, for example when conflicting flags are set. Broadside records which mapping it chose.");
 
+    /// <summary>Gets the <c>ColorGlyphTableInvalid</c> code.</summary>
+    /// <remarks>ISO 32000-2 §9.6.4; OpenType <c>COLR</c>, <c>CPAL</c>, <c>sbix</c>, <c>CBLC</c> and <c>CBDT</c> tables</remarks>
+    public static DiagnosticCode ColorGlyphTableInvalid { get; } = new(nameof(ColorGlyphTableInvalid), DiagnosticArea.Font, DiagnosticSeverity.Warning, "ISO 32000-2 §9.6.4",
+        "A color table of an embedded font program (COLR, CPAL, sbix, CBLC or CBDT) is malformed, such as an offset or count past the end of the table or a paint graph with a cycle. The affected glyphs are written from their outlines, without color.");
+
+    /// <summary>Gets the <c>ColorGlyphTableUnsupported</c> code.</summary>
+    /// <remarks>ISO 32000-2 §9.6.4; OpenType <c>SVG </c> table</remarks>
+    public static DiagnosticCode ColorGlyphTableUnsupported { get; } = new(nameof(ColorGlyphTableUnsupported), DiagnosticArea.Font, DiagnosticSeverity.Information, "ISO 32000-2 §9.6.4",
+        "An embedded font program has color glyphs only in a table Broadside does not translate (an SVG table). Its glyphs are written from their outlines, without color.");
+
+    /// <summary>Gets the <c>ColorGlyphApproximated</c> code.</summary>
+    /// <remarks>ISO 32000-2 §9.6.4, §8.7.4.5, §11.3.5; OpenType <c>COLR</c> table version 1</remarks>
+    public static DiagnosticCode ColorGlyphApproximated { get; } = new(nameof(ColorGlyphApproximated), DiagnosticArea.Font, DiagnosticSeverity.Information, "ISO 32000-2 §9.6.4, §8.7.4.5, §11.3.5",
+        "A color glyph uses a COLR version 1 feature PDF has no exact equivalent for (a sweep gradient, or a Porter-Duff composite mode). It is written as close as PDF allows: a sweep as wedges of interpolated color, a composite mode as source over.");
+
     /// <summary>Gets every code of this area, in declaration order.</summary>
     internal static DiagnosticCode[] Codes { get; } =
     [
@@ -225,5 +240,8 @@ public static class FontDiagnostics
         FontGlyphInvalid,
         FontCmapInvalid,
         FontGlyphMappingFallback,
+        ColorGlyphTableInvalid,
+        ColorGlyphTableUnsupported,
+        ColorGlyphApproximated,
     ];
 }

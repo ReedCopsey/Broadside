@@ -81,6 +81,9 @@ internal sealed record VersionedFeature(string Name, string Clause, PdfVersion M
 /// <item><term><see cref="FileDescription"/></term><description>1.6 (§7.11.3, Table 43, <c>Desc</c>)</description></item>
 /// <item><term><see cref="UnicodeFileName"/></term><description>1.7 (§7.11.3, Table 43, <c>UF</c>)</description></item>
 /// <item><term><see cref="AssociatedFiles"/></term><description>2.0 (§14.13, <c>AF</c> and <c>AFRelationship</c>)</description></item>
+/// <item><term><see cref="Collection"/></term><description>1.7 (§12.3.5, Table 153, <c>Collection</c>; §7.11.6, <c>CI</c>)</description></item>
+/// <item><term><see cref="CollectionFolders"/></term><description>2.0 (§12.3.5.2, Table 159, <c>Folders</c>)</description></item>
+/// <item><term><see cref="CollectionCompressedSizeField"/></term><description>2.0 (§12.3.5, Table 155, <c>CompressedSize</c>)</description></item>
 /// <item><term><see cref="BoundingBoxDestinations"/></term><description>1.1 (§12.3.2.2, Table 149, <c>FitB</c>, <c>FitBH</c>, <c>FitBV</c>)</description></item>
 /// <item><term><see cref="NamedDestinationsTree"/></term><description>1.2 (§12.3.2.4; §7.7.4, Table 32, <c>Dests</c>)</description></item>
 /// <item><term><see cref="PageLabels"/></term><description>1.3 (§12.4.2; §7.7.2, Table 29, <c>PageLabels</c>)</description></item>
@@ -117,7 +120,13 @@ internal sealed record VersionedFeature(string Name, string Clause, PdfVersion M
 /// <item><term><see cref="ProgressiveDct"/></term><description>1.3 (§7.4.8, progressive JPEG in <c>DCTDecode</c>)</description></item>
 /// <item><term><see cref="EmbeddedTrueTypeFont"/></term><description>1.2 (§9.7.6, Table 119, <c>Type0</c>; §9.10.3, <c>ToUnicode</c>): every <see cref="PdfDocument.EmbedTrueTypeFont(ReadOnlyMemory{byte}, int)"/>.</description></item>
 /// <item><term><see cref="EmbeddedCffFont"/></term><description>1.3 (§9.9, Table 124, <c>FontFile3</c> <c>CIDFontType0C</c>): <see cref="PdfDocument.EmbedFont(ReadOnlyMemory{byte}, int)"/> of a program with CFF outlines.</description></item>
+/// <item><term><see cref="Type3Font"/></term><description>1.0 (§9.6.4, Table 110): the Type 3 fonts that carry a color program's color glyphs (<see cref="PdfDocument.EmbedFont(ReadOnlyMemory{byte}, Fonts.ColorGlyphs)"/>).</description></item>
 /// <item><term><see cref="InteractiveForm"/></term><description>1.2 (§12.7.3; §7.7.2, Table 29, <c>AcroForm</c>): every field <see cref="Forms.PdfAcroForm"/> creates.</description></item>
+/// <item><term><see cref="JavaScriptActions"/></term><description>1.3 (§12.6.4.17, Table 221; §7.7.4, Table 32, <c>JavaScript</c>): <see cref="PdfDocument.CreateJavaScriptAction"/> and <see cref="PdfDocument.SetDocumentScript"/>.</description></item>
+/// <item><term><see cref="AdditionalActions"/></term><description>1.2 (§12.6.3, Tables 197 and 198, <c>AA</c> of a page or an annotation)</description></item>
+/// <item><term><see cref="AnnotationPageTriggers"/></term><description>1.5 (§12.6.3, Table 197, <c>PO</c>, <c>PC</c>, <c>PV</c>, <c>PI</c>)</description></item>
+/// <item><term><see cref="FieldAdditionalActions"/></term><description>1.3 (§12.6.3, Table 199, a field's <c>K</c>, <c>F</c>, <c>V</c>, <c>C</c>; §12.7.3, Table 224, <c>CO</c>)</description></item>
+/// <item><term><see cref="DocumentAdditionalActions"/></term><description>1.4 (§12.6.3, Table 200, the catalog's <c>AA</c>)</description></item>
 /// <item><term><see cref="SignatureFields"/></term><description>1.3 (§12.7.5.5; Table 224, <c>SigFlags</c>)</description></item>
 /// <item><term><see cref="FieldAlternateName"/></term><description>1.3 (§12.7.4.1, Table 226, <c>TU</c>)</description></item>
 /// <item><term><see cref="FieldFlags14"/></term><description>1.4 (Tables 231 and 233: FileSelect, MultiSelect, DoNotSpellCheck, DoNotScroll)</description></item>
@@ -229,6 +238,15 @@ internal static class VersionedFeatures
 
     /// <summary>Gets associated files (<c>AF</c>, <c>AFRelationship</c>): PDF 2.0.</summary>
     public static VersionedFeature AssociatedFiles { get; } = new("associated files (AF, AFRelationship)", "ISO 32000-2 §14.13", Pdf20);
+
+    /// <summary>Gets a portable collection (<c>Collection</c>, with its schema, sort and collection items): PDF 1.7.</summary>
+    public static VersionedFeature Collection { get; } = new("a portable collection (Collection, CI)", "ISO 32000-2 §12.3.5, Table 153; §7.11.6", new PdfVersion(1, 7));
+
+    /// <summary>Gets a portable collection's folders (<c>Folders</c>): PDF 2.0.</summary>
+    public static VersionedFeature CollectionFolders { get; } = new("a portable collection's folders (Folders)", "ISO 32000-2 §12.3.5.2, Table 159", Pdf20);
+
+    /// <summary>Gets a collection schema field of subtype <c>CompressedSize</c>: PDF 2.0.</summary>
+    public static VersionedFeature CollectionCompressedSizeField { get; } = new("a collection field of subtype CompressedSize", "ISO 32000-2 §12.3.5, Table 155", Pdf20);
 
     /// <summary>Gets an unencrypted wrapper document (an encrypted payload, <c>EP</c>, presented by a hidden collection): PDF 2.0.</summary>
     public static VersionedFeature UnencryptedWrapper { get; } = new("an unencrypted wrapper document (EP, AFRelationship EncryptedPayload)", "ISO 32000-2 §7.6.7, Table 28", Pdf20);
@@ -395,9 +413,32 @@ internal static class VersionedFeatures
     public static VersionedFeature EmbeddedCffFont { get; } = new(
         "an embedded CFF Type 0 font (CIDFontType0, FontFile3 CIDFontType0C)", "ISO 32000-2 §9.9, Table 124", new PdfVersion(1, 3));
 
+    /// <summary>Gets a Type 3 font whose glyph procedures draw a color program's color glyphs: PDF 1.0.</summary>
+    public static VersionedFeature Type3Font { get; } = new("a Type 3 font (color glyphs)", "ISO 32000-2 §9.6.4, Table 110", new PdfVersion(1, 0));
+
     /// <summary>Gets an interactive form (<c>AcroForm</c>) with its fields, widget annotations and their appearance characteristics: PDF 1.2.</summary>
     public static VersionedFeature InteractiveForm { get; } = new(
         "an interactive form (AcroForm) with fields and widget annotations", "ISO 32000-2 §12.7.3; §7.7.2, Table 29", Pdf12);
+
+    /// <summary>Gets an ECMAScript action (<c>S</c> <c>JavaScript</c>) and the name dictionary's <c>JavaScript</c> tree: PDF 1.3.</summary>
+    public static VersionedFeature JavaScriptActions { get; } = new(
+        "ECMAScript actions (S JavaScript) and the JavaScript name tree", "ISO 32000-2 §12.6.4.17, Table 221; §7.7.4, Table 32", new PdfVersion(1, 3));
+
+    /// <summary>Gets a page's or an annotation's additional-actions dictionary (<c>AA</c>): PDF 1.2.</summary>
+    public static VersionedFeature AdditionalActions { get; } = new(
+        "a page's or an annotation's additional actions (AA)", "ISO 32000-2 §12.6.3, Tables 197 and 198", Pdf12);
+
+    /// <summary>Gets an annotation's page triggers (<c>PO</c>, <c>PC</c>, <c>PV</c>, <c>PI</c>): PDF 1.5.</summary>
+    public static VersionedFeature AnnotationPageTriggers { get; } = new(
+        "an annotation's page triggers (PO, PC, PV, PI)", "ISO 32000-2 §12.6.3, Table 197", Pdf15);
+
+    /// <summary>Gets a form field's triggers (<c>K</c>, <c>F</c>, <c>V</c>, <c>C</c>) and the interactive form's calculation order (<c>CO</c>): PDF 1.3.</summary>
+    public static VersionedFeature FieldAdditionalActions { get; } = new(
+        "a form field's additional actions (K, F, V, C) and the calculation order (CO)", "ISO 32000-2 §12.6.3, Table 199; §12.7.3, Table 224", new PdfVersion(1, 3));
+
+    /// <summary>Gets the document's additional-actions dictionary (the catalog's <c>AA</c>): PDF 1.4.</summary>
+    public static VersionedFeature DocumentAdditionalActions { get; } = new(
+        "the document's additional actions (WC, WS, DS, WP, DP)", "ISO 32000-2 §12.6.3, Table 200", Pdf14);
 
     /// <summary>Gets signature fields (<c>FT</c> <c>Sig</c>) and the interactive form's <c>SigFlags</c>: PDF 1.3.</summary>
     public static VersionedFeature SignatureFields { get; } = new(

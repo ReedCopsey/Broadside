@@ -30,6 +30,8 @@ public static class SymbolVerifier
 
         var assemblies = package.Entries
             .Where(e => e.FullName.StartsWith("lib/", StringComparison.OrdinalIgnoreCase) && e.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+            // Satellite assemblies (lib/<tfm>/<culture>/<name>.resources.dll) hold resources and no code: the compiler writes no PDB.
+            .Where(e => !e.FullName.EndsWith(".resources.dll", StringComparison.OrdinalIgnoreCase))
             .ToList();
         if (assemblies.Count == 0)
         {

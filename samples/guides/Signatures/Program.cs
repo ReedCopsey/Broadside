@@ -12,12 +12,19 @@ X509Certificate2 certificate = services.Signer;
 X509Certificate2 root = services.Root;
 
 SignBaseline(certificate, root);
+SignWithDigitalId();
 SignWithTimestamp(certificate, root, http);
 AddLongTermValidation(root, http);
 Archive(http);
 await SignExternally(certificate, root);
 await SignDeferred(certificate, root);
 Validate(root, services.Requests);
+if (Environment.GetEnvironmentVariable("BROADSIDE_LOTL_CERTIFICATES") is { Length: > 0 } lotlCertificates)
+{
+    // Opt-in: fetches the EU's lists over the network, so the sample runs it only when given the list of trusted lists' signers.
+    await ValidateWithEuTrustedLists(lotlCertificates);
+}
+
 RemoveSignatures();
 Sample.Finish();
 
@@ -35,6 +42,41 @@ static void SignBaseline(X509Certificate2 certificate, X509Certificate2 root)
     using FileStream output = File.Create("signed-b-b.pdf");
     document.Sign(output, signer, options); // writes the document and the signature as an incremental update
     #endregion
+}
+
+static void SignWithDigitalId()
+{
+    #region digital-id
+    // A self-signed ID for trying out signing and for documents checked within your own organization: no one else trusts it.
+    using X509Certificate2 id = PdfDigitalId.CreateSelfSigned(new PdfDigitalIdOptions()
+        .WithCommonName("Ada Lovelace")
+        .WithOrganization("Analytical Engines Ltd")
+        .WithEmail("ada@example.com")
+        .WithCountryCode("GB")); // an RSA 3072 key, valid for five years; WithKeyType and WithValidity change both
+
+    string password = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)); // in an application: a password the user chose
+    using (FileStream pfx = File.Create("ada-lovelace.pfx"))
+    {
+        PdfDigitalId.SavePfx(id, pfx, password); // PKCS #12, AES-256
+    }
+
+    using PdfDocument document = PdfDocument.Open("text-standard14.pdf");
+    using (FileStream output = File.Create("signed-digital-id.pdf"))
+    {
+        document.Sign(output, new PdfCertificateSigner(id));
+    }
+
+    // Valid only for a validator that trusts the ID; without it the path is untrusted (ChainUntrusted).
+    using PdfDocument signed = PdfDocument.Open("signed-digital-id.pdf");
+    PdfSignatureValidation validation = signed.ValidateSignatures(new PdfSignatureValidationOptions().WithTrustAnchors(id))[0];
+    #endregion
+
+    Sample.Expect(validation.Status == PdfSignatureStatus.Valid, string.Join("; ", validation.Problems));
+    Sample.Expect(
+        signed.ValidateSignatures()[0].Problems.Any(problem => problem.Kind == PdfSignatureProblemKind.ChainUntrusted),
+        "a self-signed ID is untrusted without the anchor");
+    using X509Certificate2 reloaded = X509CertificateLoader.LoadPkcs12FromFile("ada-lovelace.pfx", password);
+    Sample.Expect(reloaded.HasPrivateKey, "the PFX holds the private key");
 }
 
 static void SignWithTimestamp(X509Certificate2 certificate, X509Certificate2 root, HttpClient http)
@@ -159,6 +201,33 @@ static void Validate(X509Certificate2 root, int requests)
         using PdfDocument signed = PdfDocument.Open(file);
         Sample.Expect(signed.ValidateSignatures(new PdfSignatureValidationOptions().WithTrustAnchors(root))[0].Status == PdfSignatureStatus.Valid, file);
     }
+}
+
+static async Task ValidateWithEuTrustedLists(string lotlCertificatesPem)
+{
+    #region trusted-lists
+    // The certificates the European Commission publishes in the Official Journal for the list of trusted lists.
+    X509Certificate2Collection lotlSigners = [];
+    lotlSigners.ImportFromPemFile(lotlCertificatesPem);
+
+    // Fetched once, verified, and saved: the snapshot is not verified again, so keep it where only your app can write.
+    using var http = new HttpClient();
+    PdfTrustedList trustedList = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+        .WithLotlSigningCertificates(lotlSigners)
+        .WithTerritories("BE", "DE", "FR"));
+    using (FileStream cache = File.Create("eu-trusted-lists.bin"))
+    {
+        trustedList.Save(cache);
+    }
+
+    using PdfDocument document = await PdfDocument.OpenAsync("signed-b-lta.pdf");
+    foreach (PdfSignatureValidation signature in await document.ValidateSignaturesAsync(new PdfSignatureValidationOptions().WithTrustedList(trustedList)))
+    {
+        Console.WriteLine($"{signature.FieldName}: {signature.Status}, qualified: {signature.IsQualified}, by {signature.TrustService?.ProviderName}");
+    }
+    #endregion
+
+    Sample.Expect(trustedList.Services.Count > 0, "the territories' lists were read");
 }
 
 static void RemoveSignatures()

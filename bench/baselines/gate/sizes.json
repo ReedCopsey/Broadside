@@ -8,7 +8,8 @@
       "open-metadata-no-image-codecs": 4374336,
       "render": 8656832,
       "save": 7920808,
-      "sign": 8621688
+      "sign": 8621688,
+      "trusted-list": 7518024
     },
     "osx-arm64": {
       "empty": 1102768,
@@ -18,7 +19,8 @@
       "open-metadata-no-image-codecs": 3821600,
       "render": 7849312,
       "save": 7268624,
-      "sign": 8034320
+      "sign": 8034320,
+      "trusted-list": 6815368
     },
     "win-x64": {
       "empty": 933376,
@@ -28,7 +30,8 @@
       "open-metadata-no-image-codecs": 3836928,
       "render": 8309248,
       "save": 7831552,
-      "sign": 8756224
+      "sign": 8756224,
+      "trusted-list": 6616576
     }
   }
 }

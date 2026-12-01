@@ -18,6 +18,48 @@ Broadside.PdfPageFormOptions.WithAnnotations(bool include = true) -> Broadside.P
 Broadside.PdfPageFormOptions.WithBoundary(Broadside.PdfPageBoundary boundary) -> Broadside.PdfPageFormOptions!
 Broadside.PdfPageFormOptions.WithRotation(bool apply = true) -> Broadside.PdfPageFormOptions!
 Broadside.PdfPageFormOptions.WithStructure(bool keep = true) -> Broadside.PdfPageFormOptions!
+Broadside.Annotations.PdfWidgetAnnotation.SetAction(Broadside.PdfAnnotationTrigger trigger, Broadside.PdfAction? action) -> void
+Broadside.Forms.PdfAcroForm.SetCalculationOrder(System.Collections.Generic.IEnumerable<Broadside.Forms.PdfField!>! fields) -> void
+Broadside.Forms.PdfField.SetAction(Broadside.PdfFieldTrigger trigger, Broadside.PdfAction? action) -> void
+Broadside.Forms.PdfFieldScripts
+static Broadside.Forms.PdfFieldScripts.Average(params string![]! fieldNames) -> string!
+static Broadside.Forms.PdfFieldScripts.Date(string! format) -> (string! Keystroke, string! Format)
+static Broadside.Forms.PdfFieldScripts.Number(int decimals, bool groupDigits = true, string? currency = null, bool currencyPrepended = true) -> (string! Keystroke, string! Format)
+static Broadside.Forms.PdfFieldScripts.Percent(int decimals) -> (string! Keystroke, string! Format)
+static Broadside.Forms.PdfFieldScripts.Product(params string![]! fieldNames) -> string!
+static Broadside.Forms.PdfFieldScripts.RangeValidate(double? minimum, double? maximum) -> string!
+static Broadside.Forms.PdfFieldScripts.Sum(params string![]! fieldNames) -> string!
+Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.Blur = 5 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.CursorEnter = 0 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.CursorExit = 1 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.Focus = 4 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.MouseDown = 2 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.MouseUp = 3 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.PageClose = 7 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.PageInvisible = 9 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.PageOpen = 6 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfAnnotationTrigger.PageVisible = 8 -> Broadside.PdfAnnotationTrigger
+Broadside.PdfDocument.CreateJavaScriptAction(string! script) -> Broadside.PdfJavaScriptAction!
+Broadside.PdfDocument.RemoveDocumentScript(string! name) -> bool
+Broadside.PdfDocument.SetAction(Broadside.PdfDocumentTrigger trigger, Broadside.PdfAction? action) -> void
+Broadside.PdfDocument.SetDocumentScript(string! name, string! script) -> void
+Broadside.PdfDocument.SetOpenAction(Broadside.PdfAction? action) -> void
+Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.DidPrint = 4 -> Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.DidSave = 2 -> Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.WillClose = 0 -> Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.WillPrint = 3 -> Broadside.PdfDocumentTrigger
+Broadside.PdfDocumentTrigger.WillSave = 1 -> Broadside.PdfDocumentTrigger
+Broadside.PdfFieldTrigger
+Broadside.PdfFieldTrigger.Calculate = 3 -> Broadside.PdfFieldTrigger
+Broadside.PdfFieldTrigger.Format = 1 -> Broadside.PdfFieldTrigger
+Broadside.PdfFieldTrigger.Keystroke = 0 -> Broadside.PdfFieldTrigger
+Broadside.PdfFieldTrigger.Validate = 2 -> Broadside.PdfFieldTrigger
+Broadside.PdfPage.SetAction(Broadside.PdfPageTrigger trigger, Broadside.PdfAction? action) -> void
+Broadside.PdfPageTrigger
+Broadside.PdfPageTrigger.Close = 1 -> Broadside.PdfPageTrigger
+Broadside.PdfPageTrigger.Open = 0 -> Broadside.PdfPageTrigger
 Broadside.PdfDocument.AddHeaderFooter(Broadside.PdfHeaderFooter! headerFooter, System.Range? pages = null) -> void
 Broadside.PdfDocument.Stamp(Broadside.PdfStamp! stamp, System.Range? pages = null) -> void
 Broadside.PdfHeaderFooter
@@ -97,8 +139,41 @@ Broadside.PdfStampLayer
 Broadside.PdfStampLayer.Background = 1 -> Broadside.PdfStampLayer
 Broadside.PdfStampLayer.Foreground = 0 -> Broadside.PdfStampLayer
 Broadside.PdfDocument.FindText(Broadside.Text.TextQuery! query, System.Range? pages = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<Broadside.Text.TextMatch>!
+Broadside.PdfPage.Document.get -> Broadside.PdfDocument!
 Broadside.PdfPage.FindText(Broadside.Text.TextQuery! query) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
 Broadside.PdfPage.FindText(Broadside.Text.TextQuery! query, Broadside.Text.TextExtractionOptions! options) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
+Broadside.Signatures.PdfDigitalId
+Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.EcdsaP256 = 3 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.EcdsaP384 = 4 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.Rsa2048 = 0 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.Rsa3072 = 1 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdKeyType.Rsa4096 = 2 -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdOptions
+Broadside.Signatures.PdfDigitalIdOptions.CommonName.get -> string!
+Broadside.Signatures.PdfDigitalIdOptions.CommonName.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.CountryCode.get -> string?
+Broadside.Signatures.PdfDigitalIdOptions.CountryCode.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.Email.get -> string?
+Broadside.Signatures.PdfDigitalIdOptions.Email.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.KeyType.get -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Signatures.PdfDigitalIdOptions.KeyType.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.Organization.get -> string?
+Broadside.Signatures.PdfDigitalIdOptions.Organization.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.OrganizationalUnit.get -> string?
+Broadside.Signatures.PdfDigitalIdOptions.OrganizationalUnit.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.PdfDigitalIdOptions() -> void
+Broadside.Signatures.PdfDigitalIdOptions.Validity.get -> System.TimeSpan
+Broadside.Signatures.PdfDigitalIdOptions.Validity.set -> void
+Broadside.Signatures.PdfDigitalIdOptions.WithCommonName(string! name) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithCountryCode(string? code) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithEmail(string? email) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithKeyType(Broadside.Signatures.PdfDigitalIdKeyType keyType) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithOrganization(string? organization) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithOrganizationalUnit(string? unit) -> Broadside.Signatures.PdfDigitalIdOptions!
+Broadside.Signatures.PdfDigitalIdOptions.WithValidity(System.TimeSpan validity) -> Broadside.Signatures.PdfDigitalIdOptions!
+static Broadside.Signatures.PdfDigitalId.CreateSelfSigned(Broadside.Signatures.PdfDigitalIdOptions! options) -> System.Security.Cryptography.X509Certificates.X509Certificate2!
+static Broadside.Signatures.PdfDigitalId.SavePfx(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.IO.Stream! output, string? password) -> void
 Broadside.Text.SearchableText
 Broadside.Text.SearchableText.Find(Broadside.Text.TextQuery! query, int pageIndex = -1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.TextMatch>!
 Broadside.Text.SearchableText.Text.get -> string!
@@ -154,6 +229,14 @@ Broadside.PdfFontEmbeddingOptions.PdfFontEmbeddingOptions() -> void
 Broadside.PdfFontEmbeddingOptions.WithPages(System.Range? pages) -> Broadside.PdfFontEmbeddingOptions!
 Broadside.PdfFontEmbeddingOptions.WithStandard14(bool include = true) -> Broadside.PdfFontEmbeddingOptions!
 static Broadside.Diagnostics.FontDiagnostics.FontNotEmbeddable.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.Fonts.ColorGlyphs
+Broadside.Fonts.ColorGlyphs.Auto = 0 -> Broadside.Fonts.ColorGlyphs
+Broadside.Fonts.ColorGlyphs.Monochrome = 1 -> Broadside.Fonts.ColorGlyphs
+Broadside.Fonts.PdfCanvasFont.HasColorGlyphs.get -> bool
+Broadside.PdfDocument.EmbedFont(System.ReadOnlyMemory<byte> program, Broadside.Fonts.ColorGlyphs colorGlyphs) -> Broadside.Fonts.PdfCanvasFont!
+static Broadside.Diagnostics.FontDiagnostics.ColorGlyphApproximated.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FontDiagnostics.ColorGlyphTableInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FontDiagnostics.ColorGlyphTableUnsupported.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfDocument.Redact() -> Broadside.PdfRedactionResult!
 Broadside.PdfDocument.Redact(Broadside.PdfRedactionOptions? options) -> Broadside.PdfRedactionResult!
 Broadside.PdfPage.AddCaretAnnotation(Broadside.PdfRectangle rect) -> Broadside.Annotations.PdfCaretAnnotation!
@@ -217,6 +300,8 @@ Broadside.PdfRedactionResult.FieldsCleared.get -> int
 Broadside.PdfRedactionResult.GlyphsRemoved.get -> int
 Broadside.PdfRedactionResult.ImagesChanged.get -> int
 Broadside.PdfRedactionResult.PathsRemoved.get -> int
+Broadside.Forms.PdfAcroForm.RemoveField(Broadside.Forms.PdfField! field) -> bool
+Broadside.Forms.PdfAcroForm.RenameField(Broadside.Forms.PdfField! field, string! partialName) -> bool
 Broadside.Forms.PdfFormDataFormat
 Broadside.Forms.PdfFormDataFormat.Fdf = 0 -> Broadside.Forms.PdfFormDataFormat
 Broadside.Forms.PdfFormDataFormat.Xfdf = 1 -> Broadside.Forms.PdfFormDataFormat
@@ -251,6 +336,8 @@ Broadside.Forms.PdfFormDataOptions.WithFields(bool include = true) -> Broadside.
 Broadside.Forms.PdfFormDataOptions.WithFormat(Broadside.Forms.PdfFormDataFormat format) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithReplaceExisting(bool replace = true) -> Broadside.Forms.PdfFormDataOptions!
 Broadside.Forms.PdfFormDataOptions.WithSourceFile(string? file) -> Broadside.Forms.PdfFormDataOptions!
+Broadside.Forms.PdfPushButtonField.WriteAppearances() -> void
+Broadside.Forms.PdfSignatureField.WriteAppearances() -> void
 Broadside.PdfDocument.ImportFormData(System.IO.Stream! stream, Broadside.Forms.PdfFormDataOptions? options = null) -> Broadside.Forms.PdfFormDataImport!
 Broadside.PdfDocument.SaveFormData(System.IO.Stream! stream, Broadside.Forms.PdfFormDataOptions? options = null) -> void
 Broadside.PdfSaveOptions.MergeDuplicateObjects.get -> bool
@@ -331,6 +418,7 @@ Broadside.PdfDocument.PlanImageOptimization(Broadside.Images.PdfImageOptimizatio
 Broadside.PdfSaveOptions.ImageOptimization.get -> Broadside.Images.PdfImageOptimization?
 Broadside.PdfSaveOptions.ImageOptimization.set -> void
 Broadside.PdfSaveOptions.WithImageOptimization(Broadside.Images.PdfImageOptimization? optimization) -> Broadside.PdfSaveOptions!
+static Broadside.Diagnostics.FormDiagnostics.FieldRemovalInconsistent.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.FormDiagnostics.FormDataAnnotationSkipped.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.FormDiagnostics.FormDataInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.FormDiagnostics.FormDataNotApplied.get -> Broadside.Diagnostics.DiagnosticCode!
@@ -379,7 +467,9 @@ Broadside.PdfImageFit.Fill = 2 -> Broadside.PdfImageFit
 Broadside.PdfImageFit.Fit = 1 -> Broadside.PdfImageFit
 Broadside.PdfImageFit.Stretch = 0 -> Broadside.PdfImageFit
 Broadside.PdfPage.RemoveImage(in Broadside.Images.ExtractedImage placement) -> void
+Broadside.PdfPage.RemoveThumbnail() -> bool
 Broadside.PdfPage.ReplaceImage(in Broadside.Images.ExtractedImage placement, Broadside.Images.PdfImage! replacement, Broadside.PdfImageFit fit = Broadside.PdfImageFit.Stretch) -> void
+Broadside.PdfPage.SetThumbnail(Broadside.Images.PdfImage! image) -> void
 static Broadside.Diagnostics.ContentDiagnostics.ContentFormCopied.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfRedactionOptions.GlyphsOnly.get -> bool
 Broadside.PdfRedactionOptions.GlyphsOnly.set -> void
@@ -545,6 +635,22 @@ Broadside.PdfDocument.CreateFormXObjectFromSvg(System.IO.Stream! svg) -> Broadsi
 Broadside.PdfDocument.CreateFormXObjectFromSvg(System.IO.Stream! svg, Broadside.Graphics.SvgImportOptions? options) -> Broadside.Graphics.PdfFormXObject!
 Broadside.PdfDocument.CreateFormXObjectFromSvg(System.ReadOnlySpan<byte> svg) -> Broadside.Graphics.PdfFormXObject!
 Broadside.PdfDocument.CreateFormXObjectFromSvg(System.ReadOnlySpan<byte> svg, Broadside.Graphics.SvgImportOptions? options) -> Broadside.Graphics.PdfFormXObject!
+Broadside.PdfCollection.AddField(string! key, string! name, Broadside.PdfCollectionFieldType type, bool visible = true, bool editable = false) -> Broadside.PdfCollectionField!
+Broadside.PdfCollection.CreateRootFolder(string! name) -> Broadside.PdfCollectionFolder!
+Broadside.PdfCollection.RemoveField(string! key) -> bool
+Broadside.PdfCollection.SetInitialDocument(string? embeddedFileName) -> void
+Broadside.PdfCollection.SetSort(System.Collections.Generic.IReadOnlyList<string!>! keys, bool ascending = true) -> void
+Broadside.PdfCollection.SetView(Broadside.PdfCollectionView view) -> void
+Broadside.PdfCollectionFolder.Add(Broadside.PdfEmbeddedFileEntry! file) -> void
+Broadside.PdfCollectionFolder.AddFolder(string! name, string? description = null) -> Broadside.PdfCollectionFolder!
+Broadside.PdfDocument.CreateCollection(Broadside.PdfCollectionView view = Broadside.PdfCollectionView.Details) -> Broadside.PdfCollection!
+Broadside.PdfEmbeddedFileEntry.RemoveCollectionValue(string! fieldKey) -> bool
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, double number) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, double number, string? prefix) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, string! text) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, string! text, string? prefix) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, System.DateTimeOffset date) -> void
+Broadside.PdfEmbeddedFileEntry.SetCollectionValue(string! fieldKey, System.DateTimeOffset date, string? prefix) -> void
 Broadside.PdfDocument.AddComparisonMarkup(Broadside.Text.TextComparison! comparison, bool isNewSide) -> int
 Broadside.PdfDocument.CompareText(Broadside.PdfDocument! other, Broadside.Text.TextComparisonOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Broadside.Text.TextComparison!
 Broadside.Text.TextChange
@@ -632,6 +738,8 @@ Broadside.PdfSanitizeOptions.WithRemoveMetadata(bool remove) -> Broadside.PdfSan
 Broadside.PdfSanitizeOptions.WithRemoveThumbnails(bool remove) -> Broadside.PdfSanitizeOptions!
 Broadside.PdfSanitizeOptions.WithRemoveXfa(bool remove) -> Broadside.PdfSanitizeOptions!
 Broadside.PdfSanitizeActions.All = Broadside.PdfSanitizeActions.Uri | Broadside.PdfSanitizeActions.Default -> Broadside.PdfSanitizeActions
+static Broadside.Diagnostics.LayoutDiagnostics.FloatMovedToNextPage.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.LayoutDiagnostics.FootnoteSplit.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.LayoutDiagnostics.MarkdownHtmlIgnored.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.LayoutDiagnostics.MarkdownImageNotFound.get -> Broadside.Diagnostics.DiagnosticCode!
 Broadside.PdfBatesNumbering
@@ -734,6 +842,61 @@ Broadside.Signatures.PdfSignatureRemovalOptions.RemoveFields.get -> bool
 Broadside.Signatures.PdfSignatureRemovalOptions.RemoveFields.set -> void
 Broadside.Signatures.PdfSignatureRemovalOptions.RemoveSecurityStore.get -> bool
 Broadside.Signatures.PdfSignatureRemovalOptions.RemoveSecurityStore.set -> void
+Broadside.Signatures.PdfSignatureProblem.IsWarning.get -> bool
+Broadside.Signatures.PdfSignatureProblemKind.TrustedListExpired = 26 -> Broadside.Signatures.PdfSignatureProblemKind
+Broadside.Signatures.PdfSignatureValidation.IsQualified.get -> bool
+Broadside.Signatures.PdfSignatureValidation.TrustService.get -> Broadside.Signatures.PdfTrustService?
+Broadside.Signatures.PdfSignatureValidationOptions.TrustedList.get -> Broadside.Signatures.PdfTrustedList?
+Broadside.Signatures.PdfSignatureValidationOptions.TrustedList.set -> void
+Broadside.Signatures.PdfSignatureValidationOptions.WithTrustedList(Broadside.Signatures.PdfTrustedList? trustedList) -> Broadside.Signatures.PdfSignatureValidationOptions!
+Broadside.Signatures.PdfTrustedList
+Broadside.Signatures.PdfTrustedList.IssuedAt.get -> System.DateTimeOffset
+Broadside.Signatures.PdfTrustedList.NextUpdate.get -> System.DateTimeOffset?
+Broadside.Signatures.PdfTrustedList.PdfTrustedList(string! territoryCode, System.DateTimeOffset issuedAt, System.DateTimeOffset? nextUpdate, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustService!>! services, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustedListProblem!>! problems) -> void
+Broadside.Signatures.PdfTrustedList.Problems.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfTrustedListProblem!>!
+Broadside.Signatures.PdfTrustedList.Save(System.IO.Stream! cache) -> void
+Broadside.Signatures.PdfTrustedList.Services.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfTrustService!>!
+Broadside.Signatures.PdfTrustedList.TerritoryCode.get -> string!
+static Broadside.Signatures.PdfTrustedList.OpenSnapshot(System.IO.Stream! cache) -> Broadside.Signatures.PdfTrustedList!
+Broadside.Signatures.PdfTrustedListProblem
+Broadside.Signatures.PdfTrustedListProblem.Message.get -> string!
+Broadside.Signatures.PdfTrustedListProblem.PdfTrustedListProblem(string? territoryCode, string! message) -> void
+Broadside.Signatures.PdfTrustedListProblem.TerritoryCode.get -> string?
+override Broadside.Signatures.PdfTrustedListProblem.ToString() -> string!
+Broadside.Signatures.PdfTrustService
+Broadside.Signatures.PdfTrustService.AdditionalInformation.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Signatures.PdfTrustService.Certificates.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Broadside.Signatures.PdfTrustService.History.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfTrustServiceStatusChange!>!
+Broadside.Signatures.PdfTrustService.IsGrantedAt(System.DateTimeOffset time) -> bool
+Broadside.Signatures.PdfTrustService.PdfTrustService(string! territoryCode, string! providerName, string! serviceName, string! serviceType, System.Collections.Generic.IEnumerable<System.Security.Cryptography.X509Certificates.X509Certificate2!>! certificates, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustServiceStatusChange!>! history, System.Collections.Generic.IEnumerable<string!>! qualifiers, System.Collections.Generic.IEnumerable<string!>! additionalInformation) -> void
+Broadside.Signatures.PdfTrustService.ProviderName.get -> string!
+Broadside.Signatures.PdfTrustService.Qualifiers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Signatures.PdfTrustService.ServiceName.get -> string!
+Broadside.Signatures.PdfTrustService.ServiceType.get -> string!
+Broadside.Signatures.PdfTrustService.StatusAt(System.DateTimeOffset time) -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustService.TerritoryCode.get -> string!
+const Broadside.Signatures.PdfTrustService.QualifiedCertificateAuthorityType = "http://uri.etsi.org/TrstSvc/Svctype/CA/QC" -> string!
+const Broadside.Signatures.PdfTrustService.QualifiedTimestampAuthorityType = "http://uri.etsi.org/TrstSvc/Svctype/TSA/QTST" -> string!
+override Broadside.Signatures.PdfTrustService.ToString() -> string!
+Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.AccreditationCeased = 10 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.AccreditationRevoked = 11 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.Accredited = 9 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.DeprecatedAtNationalLevel = 4 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.Granted = 1 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.NotListed = 0 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.RecognizedAtNationalLevel = 3 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.SupervisionCeased = 7 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.SupervisionInCessation = 6 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.SupervisionRevoked = 8 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.UnderSupervision = 5 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatus.Withdrawn = 2 -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatusChange
+Broadside.Signatures.PdfTrustServiceStatusChange.PdfTrustServiceStatusChange(string! statusIdentifier, System.DateTimeOffset startsAt) -> void
+Broadside.Signatures.PdfTrustServiceStatusChange.StartsAt.get -> System.DateTimeOffset
+Broadside.Signatures.PdfTrustServiceStatusChange.Status.get -> Broadside.Signatures.PdfTrustServiceStatus
+Broadside.Signatures.PdfTrustServiceStatusChange.StatusIdentifier.get -> string!
+override Broadside.Signatures.PdfTrustServiceStatusChange.ToString() -> string!
 Broadside.Signatures.PdfSignatureRemovalOptions.WithIncludeDocumentTimestamps(bool include) -> Broadside.Signatures.PdfSignatureRemovalOptions!
 Broadside.Signatures.PdfSignatureRemovalOptions.WithRemoveFields(bool remove) -> Broadside.Signatures.PdfSignatureRemovalOptions!
 Broadside.Signatures.PdfSignatureRemovalOptions.WithRemoveSecurityStore(bool remove) -> Broadside.Signatures.PdfSignatureRemovalOptions!

@@ -349,6 +349,7 @@ public API one scenario needs, so the trimmer keeps only what that scenario reac
 | `fill-form` | Opens a form, sets a text field (regenerating its appearance) and saves |
 | `save` | Opens a file, sets its title and saves |
 | `sign` | Opens a file and signs it with a certificate |
+| `trusted-list` | Verifies the XML signature of a small trusted list and reads it (`Broadside.Signatures.TrustedLists`, issue #677) |
 
 [`bench/size-probes.sh`](../../size-probes.sh) publishes each probe for the current runtime (`dotnet publish -c Release
 --use-current-runtime`; trimmer and AOT warnings are errors), runs it over a corpus file (a probe exits non-zero when its result is

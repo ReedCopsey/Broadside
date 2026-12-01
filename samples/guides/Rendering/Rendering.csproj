@@ -29,6 +29,7 @@
     <None Include="$(CorpusDirectory)output-intent-cmyk.pdf" Link="output-intent-cmyk.pdf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(CorpusDirectory)compare-old.pdf" Link="compare-old.pdf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(CorpusDirectory)compare-new.pdf" Link="compare-new.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(CorpusDirectory)page-rotation.pdf" Link="page-rotation.pdf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(GoldenDirectory)paths-fill-rules.page0.verified.png" Link="golden/paths-fill-rules.page0.verified.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(GoldenDirectory)text-standard14.page0.verified.png" Link="golden/text-standard14.page0.verified.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(GoldenDirectory)text-cidcff-predefined-cmap.page0.verified.png" Link="golden/text-cidcff-predefined-cmap.page0.verified.png" CopyToOutputDirectory="PreserveNewest" />

@@ -1,0 +1,63 @@
+﻿Text1 PdfTextField
+  FT /Tx
+  DA (/Helv 0 Tf 0 g)
+  widget Rect [72 720 272 760] F 4
+    MK <</BC [0.5]>>
+    BS <</W 1 /S /S>>
+    AP N stream
+Text2 PdfTextField
+  FT /Tx
+  Ff 4096
+  DA (/Helv 0 Tf 0 g)
+  widget Rect [72 660 272 700] F 4
+    MK <</BC [0.5]>>
+    BS <</W 1 /S /S>>
+    AP N stream
+CheckBox1 PdfCheckBoxField
+  FT /Btn
+  DA (/ZaDb 0 Tf 0 g)
+  widget Rect [72 600 272 640] F 4
+    MK <</BC [0.5]>>
+    BS <</W 1 /S /S>>
+    AS /Off
+    AP N /Yes /Off
+Radio1 PdfRadioButtonField
+  FT /Btn
+  Ff 32768
+  DA (/ZaDb 0 Tf 0 g)
+  widget Rect [72 540 272 580] F 4
+    MK <</BC [0.5]>>
+    BS <</W 1 /S /S>>
+    AS /Off
+    AP N /Choice1 /Off
+ComboBox1 PdfComboBoxField
+  FT /Ch
+  Ff 131072
+  DA (/Helv 0 Tf 0 g)
+  Opt []
+  widget Rect [72 480 272 520] F 4
+    MK <</BC [0.5]>>
+    BS <</W 1 /S /S>>
+    AP N stream
+ListBox1 PdfListBoxField
+  FT /Ch
+  DA (/Helv 0 Tf 0 g)
+  Opt []
+  widget Rect [72 420 272 460] F 4
+    MK <</BC [0.5]>>
+    BS <</W 1 /S /S>>
+    AP N stream
+Button1 PdfPushButtonField
+  FT /Btn
+  Ff 65536
+  DA (/Helv 0 Tf 0 g)
+  widget Rect [72 360 272 400] F 4
+    MK <</BC [0.5] /CA (Button)>>
+    BS <</W 1 /S /S>>
+    AP N stream
+Signature1 PdfSignatureField
+  FT /Sig
+  widget Rect [72 300 272 340] F 4
+    MK <</BC [0.5]>>
+    BS <</W 1 /S /S>>
+    AP N stream

@@ -57,6 +57,9 @@ cff-subset                  ^src/Broadside/(Fonts|Writing)/
 type1-to-cff                ^src/Broadside/Fonts/
 gsub                        ^src/Broadside/Fonts/|^src/Broadside\.Layout/
 gpos                        ^src/Broadside/Fonts/|^src/Broadside\.Layout/
+colr                        ^src/Broadside/Fonts/Color/
+sbix                        ^src/Broadside/Fonts/Color/
+cbdt                        ^src/Broadside/Fonts/Color/
 cmap                        ^src/Broadside/Fonts/|^src/Broadside\.Fonts\.Cmaps/
 tounicode                   ^src/Broadside/(Fonts|Text)/
 colorspace                  ^src/Broadside/Graphics/
@@ -80,3 +83,4 @@ svg-css                     ^src/Broadside/(Css|Graphics/Svg)/
 markdown                    ^src/Broadside\.Layout/(Markdown[^/]*|ContainerBuilder|DocumentAssembler|DocumentBuilderNodes|PdfDocumentMarkdownExtensions)\.cs$
 hyphenation-patterns        ^src/Broadside\.Layout/Hyphen[^/]*\.cs$
 hyphenation-compiled        ^src/Broadside\.Layout/Hyphen[^/]*\.cs$|^src/Broadside\.Layout\.Hyphenation/
+tsl-parse                   ^src/Broadside\.Signatures\.TrustedLists/|^src/Broadside/Signatures/PdfTrust[^/]*\.cs$

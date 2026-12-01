@@ -23,6 +23,9 @@ internal sealed class DocumentSanitizer
 {
     private static readonly CosName A = new("A");
     private static readonly CosName AA = new("AA");
+    private static readonly CosName AcroFormKey = new("AcroForm");
+    private static readonly CosName CalculationOrderKey = new("CO");
+    private static readonly CosName CalculateKey = new("C");
     private static readonly CosName AF = new("AF");
     private static readonly CosName AP = new("AP");
     private static readonly CosName Collection = new("Collection");
@@ -101,6 +104,7 @@ internal sealed class DocumentSanitizer
 
         sanitizer.SanitizeCatalog();
         sanitizer.SweepObjects();
+        sanitizer.SanitizeCalculationOrder();
         sanitizer.SanitizePages();
         sanitizer.SanitizeContent();
         sanitizer.SanitizeOptionalContentProperties();
@@ -249,6 +253,48 @@ internal sealed class DocumentSanitizer
                 Count("metadata streams (Metadata)");
             }
         }
+    }
+
+    /// <summary>
+    /// The interactive form's calculation order (<c>CO</c>, §12.7.3, Table 224), once scripts are removed: it lists the fields with a
+    /// calculate action, so a field whose <c>C</c> trigger went leaves it, and an order left empty is removed.
+    /// </summary>
+    private void SanitizeCalculationOrder()
+    {
+        if ((Actions & PdfSanitizeActions.JavaScript) == 0 || Dictionary(_document.Catalog, AcroFormKey) is not { } form
+            || !form.TryGetValue(CalculationOrderKey, out CosObject? entry))
+        {
+            return;
+        }
+
+        int before = Resolve(entry) is CosArray listed ? listed.Count : 1;
+        var kept = new CosArray();
+        if (Resolve(entry) is CosArray order)
+        {
+            foreach (CosObject element in order)
+            {
+                if (Resolve(element) is CosDictionary field && Dictionary(field, AA) is { } triggers && triggers.ContainsKey(CalculateKey))
+                {
+                    kept.Add(element);
+                }
+            }
+        }
+
+        if (kept.Count == before)
+        {
+            return;
+        }
+
+        if (kept.Count == 0)
+        {
+            form.Remove(CalculationOrderKey);
+        }
+        else
+        {
+            form[CalculationOrderKey] = kept;
+        }
+
+        Count("calculation order entries (CO)", before - kept.Count);
     }
 
     /// <summary>

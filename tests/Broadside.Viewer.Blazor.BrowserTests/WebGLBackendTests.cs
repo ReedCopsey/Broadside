@@ -119,6 +119,14 @@ public sealed class WebGLBackendTests(BrowserHost host)
         Viewer.Log($"view panel: {status}; {json}");
         Assert.Contains("\"renderer\":\"webgl\"", json, StringComparison.Ordinal);
         Assert.Contains("\"fallbackTiles\":0", json, StringComparison.Ordinal);
+
+        // The statistics count a tile once the backend has drawn it, and the frame that shows it comes after: under SwiftShader a tile
+        // takes 60 to 110 ms, and the wheel that brought it into view keeps going, so the canvas shows ink a frame or two later. The
+        // other drawing tests wait for ink the same way (DemoTests, RemoteFirstPageTests).
+        await page.WaitForFunctionAsync(
+            Viewer.CountDarkPixels.Replace("return n;", "return n > 0;", StringComparison.Ordinal),
+            null,
+            new PageWaitForFunctionOptions { Timeout = 30_000 });
         Assert.True(await page.EvaluateAsync<int>(Viewer.CountDarkPixels) > 0, "the redrawn page has ink");
     }
 

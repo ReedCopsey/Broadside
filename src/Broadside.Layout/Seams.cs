@@ -195,6 +195,13 @@ internal interface IStructureSink
 
     /// <summary>The open <paramref name="block"/> (a drawing) occupies <paramref name="box"/> on its page, in default user space.</summary>
     void SetBoundingBox(FlowBlock block, PdfRectangle box);
+
+    /// <summary>
+    /// Adds an element of <paramref name="structureType"/> for <paramref name="owner"/> here, in reading order, before its content is drawn
+    /// (a float moved to the next page, a footnote drawn at the page foot): from now on a block or part of that owner begins in it, wherever
+    /// it is drawn. Here is beside the open paragraph, not inside it.
+    /// </summary>
+    void Reserve(string structureType, object owner, string? language);
 }
 
 /// <summary>

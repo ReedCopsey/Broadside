@@ -20,7 +20,7 @@ namespace Broadside.Forms;
 /// methods (<see cref="AddTextField"/> and the others) create fields with their widgets and appearances (§12.7.4, §12.7.5).
 /// </para>
 /// </remarks>
-public sealed class PdfAcroForm
+public sealed partial class PdfAcroForm
 {
     private readonly object _gate = new();
     private volatile FieldTree? _tree;
@@ -129,6 +129,59 @@ public sealed class PdfAcroForm
 
             return fields;
         }
+    }
+
+    /// <summary>Sets the order in which the form's calculated fields are recalculated (<c>CO</c>), or removes it when <paramref name="fields"/> is empty.</summary>
+    /// <param name="fields">The fields, in calculation order: each a field of this form, held as an indirect object, with a <see cref="PdfFieldTrigger.Calculate"/> action, listed once.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="fields"/> or one of its elements is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// A field belongs to another form, is not an indirect object, has no calculate action (<see cref="PdfFieldAdditionalActions.Calculate"/>),
+    /// or is listed twice.
+    /// </exception>
+    /// <remarks>
+    /// ISO 32000-2 §12.7.3, Table 224 (PDF 1.3), and §12.6.3, Table 199: <c>CO</c> is an array of indirect references to the field
+    /// dictionaries with calculation actions, required when any field has one. Read back through <see cref="CalculationOrder"/>.
+    /// Calculations are not run. A mutation.
+    /// </remarks>
+    public void SetCalculationOrder(IEnumerable<PdfField> fields)
+    {
+        ArgumentNullException.ThrowIfNull(fields);
+        var order = new CosArray();
+        var seen = new HashSet<CosDictionary>(ReferenceEqualityComparer.Instance);
+        foreach (PdfField field in fields)
+        {
+            ArgumentNullException.ThrowIfNull(field, nameof(fields));
+            if (!ReferenceEquals(field.Form, this) || FindField(field.Dictionary) is null)
+            {
+                throw new ArgumentException($"The field '{field.FullyQualifiedName}' is not a field of this form.", nameof(fields));
+            }
+
+            if (field.Reference is not { } reference)
+            {
+                throw new ArgumentException($"The field '{field.FullyQualifiedName}' is not an indirect object; CO holds indirect references.", nameof(fields));
+            }
+
+            if (field.AdditionalActions?.Calculate is null)
+            {
+                throw new ArgumentException($"The field '{field.FullyQualifiedName}' has no calculate action; set one with PdfField.SetAction first.", nameof(fields));
+            }
+
+            if (!seen.Add(field.Dictionary))
+            {
+                throw new ArgumentException($"The field '{field.FullyQualifiedName}' is listed twice.", nameof(fields));
+            }
+
+            order.Add(reference);
+        }
+
+        if (order.Count == 0)
+        {
+            Dictionary.Remove(FormNames.CO);
+            return;
+        }
+
+        Dictionary[FormNames.CO] = order;
+        Document.RequireFeature(Writing.VersionedFeatures.FieldAdditionalActions);
     }
 
     /// <summary>Gets the default resources used by the form's appearance streams (<c>DR</c>), or <see langword="null"/>.</summary>

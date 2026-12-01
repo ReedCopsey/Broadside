@@ -328,6 +328,36 @@ blank.Save("application-imported.pdf");
 
 FDF template pages and scripts are kept in the file but not applied, and an encrypted FDF file is refused.
 
+### Form scripts
+
+Viewers such as Acrobat run small scripts attached to form fields: a keystroke filter and a display format, a validation, and a calculation from other fields. Without them, a generated invoice shows `1234.5` instead of `$1,234.50`, and its total never updates. `CreateJavaScriptAction` writes a script as an action, and `SetAction` attaches it to a trigger of a field, a widget, a page or the document. `PdfFieldScripts` builds the `AF*` calls of the Acrobat JavaScript API that most forms need. A calculated field also goes into the form's calculation order, and `SetDocumentScript` adds a script the viewer runs when it opens the file:
+
+<!-- snippet: samples/guides/Editing/Program.cs#form-scripts -->
+```csharp
+using PdfDocument document = PdfDocument.Create();
+PdfPage page = document.Pages[0];
+PdfAcroForm form = document.CreateAcroForm();
+PdfTextField price = form.AddTextField("price", page, new PdfRectangle(72, 700, 222, 720));
+PdfTextField tax = form.AddTextField("tax", page, new PdfRectangle(72, 670, 222, 690));
+PdfTextField total = form.AddTextField("total", page, new PdfRectangle(72, 640, 222, 660));
+
+(string keystroke, string format) = PdfFieldScripts.Number(2, currency: "$"); // shows 1234.5 as $1,234.50
+foreach (PdfTextField field in (PdfTextField[])[price, tax, total])
+{
+    field.SetAction(PdfFieldTrigger.Keystroke, document.CreateJavaScriptAction(keystroke));
+    field.SetAction(PdfFieldTrigger.Format, document.CreateJavaScriptAction(format));
+}
+
+price.SetAction(PdfFieldTrigger.Validate, document.CreateJavaScriptAction(PdfFieldScripts.RangeValidate(0, 10_000)));
+total.SetAction(PdfFieldTrigger.Calculate, document.CreateJavaScriptAction(PdfFieldScripts.Sum("price", "tax")));
+form.SetCalculationOrder([total]); // CO: the order viewers recalculate in
+document.SetDocumentScript("init", "var currency = \"USD\";"); // the name dictionary's JavaScript tree
+document.Save("invoice-scripted.pdf");
+```
+<!-- endsnippet -->
+
+Broadside writes these scripts but never runs them. It has no script engine, does not check a script's syntax, and its viewers report a JavaScript action through `ActionRequested` without running it. The `AF*` functions are a convention of the viewers that run form scripts, not part of ISO 32000. Field actions need PDF 1.3, document triggers PDF 1.4, and a save raises the version to match. `Sanitize` and a PDF/A-2 or PDF/A-3 conversion remove every script written this way.
+
 Conformance: [ISO 32000-2 §12.7 (forms)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
 ## Annotations

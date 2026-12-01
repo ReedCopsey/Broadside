@@ -40,6 +40,7 @@ public sealed class TextStyle
         StrikeThrough = source.StrikeThrough;
         Kerning = source.Kerning;
         Shaping = source.Shaping;
+        Rise = source.Rise;
     }
 
     /// <summary>The font.</summary>
@@ -47,6 +48,13 @@ public sealed class TextStyle
 
     /// <summary>The font size in points.</summary>
     public double FontSize { get; private init; }
+
+    /// <summary>How far the text is raised above the baseline in points (a footnote marker), 0 for none.</summary>
+    /// <remarks>ISO 32000-2 §9.3.7 (text rise, <c>Ts</c>).</remarks>
+    internal double Rise { get; private init; }
+
+    /// <summary>A copy raised <paramref name="rise"/> points above the baseline.</summary>
+    internal TextStyle WithRise(double rise) => new(this) { Rise = rise };
 
     /// <summary>The fill colour of the glyphs and decorations, or null for the default (black in DeviceGray).</summary>
     public PdfColor? Color { get; private init; }

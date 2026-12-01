@@ -69,6 +69,13 @@ public interface IDocumentViewer
     /// <remarks>Not a spec feature. Issue #665.</remarks>
     CultureInfo Culture => Session?.Culture ?? CultureInfo.CurrentUICulture;
 
+    /// <summary>
+    /// Gets the form designer of the open document, or <see langword="null"/> (the default, for a view without one): a
+    /// <see cref="ViewerToolbar"/>'s <see cref="ViewerCommandIds.FormDesign"/> command switches it on and picks the field kind to place.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.7. Issue #678.</remarks>
+    FormDesigner? FormDesigner => null;
+
     /// <summary>Raised on the UI thread when the page, the page count, the zoom, the session, the layout or the color filter changed.</summary>
     event EventHandler? ViewChanged;
 

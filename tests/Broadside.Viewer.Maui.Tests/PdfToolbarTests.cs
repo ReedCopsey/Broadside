@@ -111,7 +111,7 @@ public sealed class PdfToolbarTests
     /// A dispatcher for a view without a platform: work runs inline and the frame timer never ticks by itself (the test runs frames
     /// through <see cref="PdfView.RunFrame"/>).
     /// </summary>
-    private sealed class ManualDispatcher : IDispatcher, IDispatcherProvider
+    internal sealed class ManualDispatcher : IDispatcher, IDispatcherProvider
     {
         private static readonly ManualDispatcher Instance = new();
         private static int _installed;

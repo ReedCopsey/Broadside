@@ -57,6 +57,22 @@ public sealed class PdfSignatureField : PdfTerminalField
     /// <remarks>ISO 32000-2 §12.7.5.5, Tables 235 and 237; shall be an indirect reference, else read with <c>SignatureFieldDictNotIndirect</c>.</remarks>
     public CosDictionary? SeedValue => ReadIndirectDictionary(FormNames.SV);
 
+    /// <summary>
+    /// Regenerates the normal appearance of every widget of an unsigned field: its background and border (<c>MK</c> <c>BG</c> and
+    /// <c>BC</c>), as <see cref="PdfAcroForm.AddSignatureField"/> draws it. Call it after changing the widget's rectangle or colors.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The field is signed: its appearance is part of what was signed.</exception>
+    /// <remarks>ISO 32000-2 §12.7.5.5 and §12.5.6.19 (Table 192). Each widget gets a new form XObject as its normal appearance; its appearance state is removed.</remarks>
+    public void WriteAppearances()
+    {
+        if (IsSigned)
+        {
+            throw new InvalidOperationException($"The signature field {FullyQualifiedName} is signed; its appearance is not regenerated (ISO 32000-2 §12.7.5.5).");
+        }
+
+        SignatureRemoval.ResetAppearances(this);
+    }
+
     /// <summary>Removes the field's signature: the field stays, unsigned and ready to be signed again.</summary>
     /// <remarks>
     /// <para>

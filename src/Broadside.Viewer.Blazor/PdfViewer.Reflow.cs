@@ -348,30 +348,31 @@ public sealed partial class PdfViewer : IReflowViewer
                 builder.AddAttribute(1, "href", href);
                 builder.AddAttribute(2, "rel", "noopener noreferrer");
                 builder.AddAttribute(3, "target", "_blank");
+                builder.AddAttribute(4, "title", ReflowFlow.LinkTip(span, Strings, Culture));
                 open++;
             }
             else if (span.Target is { } target)
             {
-                builder.OpenElement(4, "a");
-                builder.AddAttribute(5, "href", "#");
-                builder.AddAttribute(6, "onclick", EventCallback.Factory.Create(this, () => FollowReflowLink(target)));
-                builder.AddEventPreventDefaultAttribute(7, "onclick", true);
+                builder.OpenElement(5, "a");
+                builder.AddAttribute(6, "href", "#");
+                builder.AddAttribute(7, "onclick", EventCallback.Factory.Create(this, () => FollowReflowLink(target)));
+                builder.AddEventPreventDefaultAttribute(8, "onclick", true);
                 open++;
             }
 
             if (span.IsBold)
             {
-                builder.OpenElement(8, "strong");
+                builder.OpenElement(9, "strong");
                 open++;
             }
 
             if (span.IsItalic)
             {
-                builder.OpenElement(9, "em");
+                builder.OpenElement(10, "em");
                 open++;
             }
 
-            builder.AddContent(10, text);
+            builder.AddContent(11, text);
             for (; open > 0; open--)
             {
                 builder.CloseElement();

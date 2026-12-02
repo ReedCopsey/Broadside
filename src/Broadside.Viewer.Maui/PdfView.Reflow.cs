@@ -115,6 +115,11 @@ public sealed partial class PdfView : IReflowViewer
             {
                 span.TextColor = accent;
                 span.TextDecorations = TextDecorations.Underline;
+                if (ReflowFlow.LinkAction(run) is { } action)
+                {
+                    // An address: raised as ActionRequested, as the page view raises the same link (issue #808); the app opens it.
+                    span.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => ActionRequested?.Invoke(this, action)) });
+                }
             }
 
             formatted.Spans.Add(span);

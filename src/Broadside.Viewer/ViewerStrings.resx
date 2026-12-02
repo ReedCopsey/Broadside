@@ -1001,6 +1001,10 @@
   <data name="reflow.figure" xml:space="preserve">
     <value>Figure</value>
   </data>
+  <data name="reflow.link" xml:space="preserve">
+    <value>Open {0}</value>
+    <comment>Tooltip of a link in the reading mode; {0} is the address it opens.</comment>
+  </data>
   <data name="reflow.loading" xml:space="preserve">
     <value>Reading page {0}…</value>
   </data>

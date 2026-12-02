@@ -57,6 +57,41 @@ public sealed class ReflowViewTests
         Assert.Equal(0, viewer.Viewer.State.PageIndex);
     });
 
+    [Fact]
+    public Task A_tap_on_a_reading_mode_link_raises_ActionRequested_with_its_address() => Ui.RunAsync(async () =>
+    {
+        using ViewerHarness viewer = await ViewerHarness.OpenAsync(ViewerHarness.CorpusFile("layout-tagged.pdf"));
+        viewer.Viewer.ViewMode = ViewMode.Reflow;
+        for (int i = 0; i < 3000 && !viewer.Viewer.ReflowItems.Any(item => item.Block is not null); i++)
+        {
+            viewer.Tick();
+            await Task.Delay(5);
+        }
+
+        await viewer.SettleAsync();
+        ReflowItem row = viewer.Viewer.ReflowItems.First(item => item.Block?.Spans.Any(span => span.Link is not null) == true);
+        ReflowBlock block = row.Block!;
+        ReflowSpan link = block.Spans.Single(span => span.Link is not null);
+        var text = (SelectableTextBlock)viewer.Viewer.BuildReflowRow(row);
+        Assert.Equal("Open https://example.com/report", ToolTip.GetTip(text));
+
+        // The block's runs are its text in order, so a hit-tested position is a position in the block's text.
+        text.Measure(new global::Avalonia.Size(600, double.PositiveInfinity));
+        global::Avalonia.Rect bounds = text.TextLayout.HitTestTextPosition(link.Start + 1);
+        TextHitTestResult hit = text.TextLayout.HitTestPoint(bounds.Center);
+        Assert.InRange(hit.TextPosition, link.Start, link.Start + link.Length - 1);
+
+        var raised = new List<ViewerActionEventArgs>();
+        viewer.Viewer.ActionRequested += (_, e) => raised.Add(e);
+        Assert.True(viewer.Viewer.FollowReflowLink(block, hit.TextPosition));
+        Assert.False(viewer.Viewer.FollowReflowLink(block, 0)); // "See" links nowhere
+
+        ViewerActionEventArgs action = Assert.Single(raised);
+        Assert.Equal(new Uri("https://example.com/report"), action.Uri);
+        Assert.Equal(PdfActionKind.Uri, action.Kind);
+        Assert.Same(link.Annotation, action.Annotation);
+    });
+
     private static string Text(SelectableTextBlock block) => string.Concat(block.Inlines!.Select(Flatten));
 
     private static string Flatten(Inline inline) => inline switch

@@ -87,6 +87,24 @@ internal sealed class ReflowFlow : IDisposable
         { } reason => ViewerStrings.Resolve(strings, "reflow.error", culture, reason),
     };
 
+    /// <summary>
+    /// The event a run linking to an address raises when it is followed: its link annotation and URI action, as the annotation layer
+    /// raises them in the page view (issue #808). The view opens nothing itself: the app decides, through <c>ActionRequested</c>.
+    /// </summary>
+    /// <param name="span">The run.</param>
+    /// <returns>The event, or <see langword="null"/> when the run links to no address.</returns>
+    /// <remarks>ISO 32000-2 §12.5.6.5 (link annotations) and §12.6.4.8 (URI actions).</remarks>
+    public static ViewerActionEventArgs? LinkAction(ReflowSpan span) =>
+        span.Link is not null && span.Annotation is { } annotation ? new ViewerActionEventArgs(annotation, span.Action, null) : null;
+
+    /// <summary>The tooltip of a run linking to an address: the address it opens.</summary>
+    /// <param name="span">The run.</param>
+    /// <param name="strings">The view's text.</param>
+    /// <param name="culture">The view's culture.</param>
+    /// <returns>The tooltip.</returns>
+    public static string LinkTip(ReflowSpan span, IViewerStrings? strings, CultureInfo? culture) =>
+        ViewerStrings.Resolve(strings, "reflow.link", culture, span.Link?.AbsoluteUri ?? string.Empty);
+
     /// <summary>A link's address when it is safe to follow from the view: http, https, mailto, ftp or tel; otherwise <see langword="null"/>.</summary>
     /// <param name="link">The link.</param>
     /// <returns>The address, or <see langword="null"/>.</returns>

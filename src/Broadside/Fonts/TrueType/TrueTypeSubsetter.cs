@@ -77,9 +77,10 @@ internal static class TrueTypeSubsetter
     /// <param name="glyphs">
     /// Each glyph's description (components already numbered in the output) and horizontal metrics, asked for once each, in order.
     /// </param>
+    /// <param name="extra">Further tables to write (a <c>cmap</c>), or <see langword="null"/>.</param>
     /// <typeparam name="TGlyphs">The glyph source, a struct so that writing a subset allocates nothing for it.</typeparam>
     /// <returns>The program.</returns>
-    internal static byte[] Assemble<TGlyphs>(TrueTypeGlyphTable template, TGlyphs glyphs)
+    internal static byte[] Assemble<TGlyphs>(TrueTypeGlyphTable template, TGlyphs glyphs, List<(uint Tag, byte[] Data)>? extra = null)
         where TGlyphs : ITrueTypeGlyphSource
     {
         int count = glyphs.Count;
@@ -146,6 +147,11 @@ internal static class TrueTypeSubsetter
             byte[] header = post[..32].ToArray();
             BinaryPrimitives.WriteUInt32BigEndian(header, 0x00030000);
             tables.Add((SfntFile.Tag("post"), header));
+        }
+
+        if (extra is not null)
+        {
+            tables.AddRange(extra);
         }
 
         return Write(tables);

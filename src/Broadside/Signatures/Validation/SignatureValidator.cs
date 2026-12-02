@@ -121,7 +121,7 @@ internal static class SignatureValidator
         {
             // A document timestamp (§12.8.5): the signature is a time-stamp token, checked as one at the current time.
             CheckTimestampUnit(cms, signer, info, problems);
-            context.Path = CertificatePath.Build(signer, pool, AnchorsAt(parameters.Options, parameters.Now, timestamp: true), parameters.Now, problems, out int unitAnchor);
+            context.Path = CertificatePath.Build(signer, pool, AnchorsAt(parameters.Options, parameters.Now, timestamp: true, pool), parameters.Now, problems, out int unitAnchor);
             context.Revocations = await RevocationChecker.CheckAsync(context.Path, unitAnchor, parameters.Now, parameters.Now, info.Time, sources, problems, asynchronous, cancellationToken).ConfigureAwait(false);
             context.Timestamp = new PdfTimestampValidation(info.Time, info.Policy, check.ImprintAlgorithm, signer, context.Path, context.Revocations, problems);
             return;
@@ -142,7 +142,7 @@ internal static class SignatureValidator
             }
         }
 
-        context.Path = CertificatePath.Build(signer, pool, AnchorsAt(parameters.Options, context.Time, timestamp: false), context.Time, problems, out int anchor);
+        context.Path = CertificatePath.Build(signer, pool, AnchorsAt(parameters.Options, context.Time, timestamp: false, pool), context.Time, problems, out int anchor);
         if (anchor >= 0
             && parameters.Options.TrustedList is { } list
             && list.FindService(context.Path[anchor], context.Time) is { } service
@@ -166,16 +166,18 @@ internal static class SignatureValidator
     /// The trust anchors at <paramref name="time"/>: the options' own, and the certificates of the trusted list's qualified certification
     /// authorities (and, for a time-stamp token, qualified time-stamping authorities) whose status is granted then (ETSI TS 119 612).
     /// </summary>
-    private static IReadOnlyList<X509Certificate2> AnchorsAt(PdfSignatureValidationOptions options, DateTimeOffset time, bool timestamp)
+    private static IReadOnlyList<X509Certificate2> AnchorsAt(PdfSignatureValidationOptions options, DateTimeOffset time, bool timestamp, IReadOnlyList<X509Certificate2> pool)
     {
         if (options.TrustedList is not { } list)
         {
             return options.TrustAnchors;
         }
 
+        // The pool lets a service identified by another certificate of its key, or by a subject key identifier alone (ETSI TS 119 612
+        // §5.5.3, §5.6.3), anchor the certificate of that key the signature carries.
         IEnumerable<X509Certificate2> listed = timestamp
-            ? list.AnchorsAt(time, PdfTrustService.QualifiedCertificateAuthorityType, PdfTrustService.QualifiedTimestampAuthorityType)
-            : list.AnchorsAt(time, PdfTrustService.QualifiedCertificateAuthorityType);
+            ? list.AnchorsAt(time, pool, PdfTrustService.QualifiedCertificateAuthorityType, PdfTrustService.QualifiedTimestampAuthorityType)
+            : list.AnchorsAt(time, pool, PdfTrustService.QualifiedCertificateAuthorityType);
         return [.. options.TrustAnchors, .. listed];
     }
 
@@ -217,7 +219,7 @@ internal static class SignatureValidator
 
         CheckTimestampUnit(cms, unit, info, problems);
         X509Certificate2[] pool = [.. check.Certificates, .. parameters.ExtraCertificates];
-        IReadOnlyList<X509Certificate2> path = CertificatePath.Build(unit, pool, AnchorsAt(parameters.Options, parameters.Now, timestamp: true), parameters.Now, problems, out int anchor);
+        IReadOnlyList<X509Certificate2> path = CertificatePath.Build(unit, pool, AnchorsAt(parameters.Options, parameters.Now, timestamp: true, pool), parameters.Now, problems, out int anchor);
         RevocationSources tokenSources = sources.Including(cms.OcspResponses, cms.Crls);
         IReadOnlyList<PdfCertificateRevocation> revocations = await RevocationChecker.CheckAsync(path, anchor, parameters.Now, parameters.Now, info.Time, tokenSources, problems, asynchronous, cancellationToken).ConfigureAwait(false);
         return new PdfTimestampValidation(info.Time, info.Policy, check.ImprintAlgorithm, unit, path, revocations, problems);

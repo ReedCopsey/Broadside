@@ -17,18 +17,36 @@ public sealed class PdfTrustedListOptions
     public static readonly Uri EuListOfTrustedListsLocation = new("https://ec.europa.eu/tools/lotl/eu-lotl.xml");
 
     private IReadOnlyList<X509Certificate2>? _lotlSigningCertificates;
+    private IReadOnlyList<string>? _lotlSigningCertificateDigests;
     private IReadOnlyList<string>? _territories;
 
     /// <summary>
     /// Gets or sets the certificates allowed to sign the list of trusted lists: those the European Commission publishes in the Official
-    /// Journal of the European Union. Required: no set is built in, because the Commission replaces them, and a stale pinned set would
-    /// refuse every list. <see langword="null"/> (the default) makes <see cref="PdfTrustedLists.OpenEuAsync"/> throw.
+    /// Journal of the European Union. This or <see cref="LotlSigningCertificateDigests"/> is required: no set is built in, because the
+    /// Commission replaces them, and a stale pinned set would refuse every list. When neither is set (the default),
+    /// <see cref="PdfTrustedLists.OpenEuAsync"/> throws.
     /// </summary>
-    /// <remarks>ETSI TS 119 612 (the list of trusted lists' signer). ISO 32000-2 §12.8.3.4.</remarks>
+    /// <remarks>ETSI TS 119 612 §5.3.13 (the list of trusted lists' signers "as published in the Official Journal") and Annex A.1, note 4. ISO 32000-2 §12.8.3.4.</remarks>
     public IReadOnlyList<X509Certificate2>? LotlSigningCertificates
     {
         get => _lotlSigningCertificates;
         set => _lotlSigningCertificates = value is null ? null : [.. value];
+    }
+
+    /// <summary>
+    /// Gets or sets the SHA-256 digests (hexadecimal; spaces and colons are ignored) of the certificates allowed to sign the list of trusted
+    /// lists, as the Official Journal of the European Union publishes them. The certificate itself is taken from the list's <c>KeyInfo</c>,
+    /// where ETSI TS 119 612 §5.7.1 puts it, and used only when its digest is one of these. Pins add to
+    /// <see cref="LotlSigningCertificates"/>; <see langword="null"/> (the default) for none.
+    /// </summary>
+    /// <remarks>
+    /// ETSI TS 119 612 Annex A.1, note 4 (validate the list of trusted lists "once having verified that the digest of the LOTL scheme operator
+    /// public key certificate ... maps one of the digests ... published in OJEU") and §5.7.1. ISO 32000-2 §12.8.3.4.
+    /// </remarks>
+    public IReadOnlyList<string>? LotlSigningCertificateDigests
+    {
+        get => _lotlSigningCertificateDigests;
+        set => _lotlSigningCertificateDigests = value is null ? null : [.. value];
     }
 
     /// <summary>
@@ -49,10 +67,20 @@ public sealed class PdfTrustedListOptions
     /// <summary>Sets <see cref="LotlSigningCertificates"/>.</summary>
     /// <param name="certificates">The certificates allowed to sign the list of trusted lists.</param>
     /// <returns>These options.</returns>
-    /// <remarks>ETSI TS 119 612. ISO 32000-2 §12.8.3.4.</remarks>
+    /// <remarks>ETSI TS 119 612 §5.3.13. ISO 32000-2 §12.8.3.4.</remarks>
     public PdfTrustedListOptions WithLotlSigningCertificates(params IEnumerable<X509Certificate2> certificates)
     {
         LotlSigningCertificates = [.. certificates];
+        return this;
+    }
+
+    /// <summary>Sets <see cref="LotlSigningCertificateDigests"/>.</summary>
+    /// <param name="sha256Digests">The SHA-256 digests, in hexadecimal, of the certificates allowed to sign the list of trusted lists.</param>
+    /// <returns>These options.</returns>
+    /// <remarks>ETSI TS 119 612 Annex A.1, note 4. ISO 32000-2 §12.8.3.4.</remarks>
+    public PdfTrustedListOptions WithLotlSigningCertificateDigests(params IEnumerable<string> sha256Digests)
+    {
+        LotlSigningCertificateDigests = [.. sha256Digests];
         return this;
     }
 

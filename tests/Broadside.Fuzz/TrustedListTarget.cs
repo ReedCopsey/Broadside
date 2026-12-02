@@ -22,6 +22,8 @@ internal static class TrustedListTarget
             .CreateSelfSigned(new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(2040, 1, 1, 0, 0, 0, TimeSpan.Zero));
     });
 
+    private static readonly byte[] PinnedDigest = SHA256.HashData("Broadside fuzz pinned list signer"u8);
+
     public static void Target(ReadOnlySpan<byte> data)
     {
         XmlDocument xml;
@@ -36,7 +38,8 @@ internal static class TrustedListTarget
 
         try
         {
-            TrustedListSignature.Verify(xml, [Signer.Value]);
+            // A pinned digest too, so certificates the input offers in KeyInfo are hashed and compared (issue #677).
+            TrustedListSignature.Verify(xml, new TrustedListSigners([Signer.Value], [PinnedDigest]));
         }
         catch (CryptographicException)
         {

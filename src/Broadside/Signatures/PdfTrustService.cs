@@ -133,7 +133,11 @@ public sealed class PdfTrustService
     /// <param name="history">Its statuses, in any order: the current one and each history instance.</param>
     /// <param name="qualifiers">The qualifier URIs of its qualifications extension.</param>
     /// <param name="additionalInformation">The URIs of its <c>AdditionalServiceInformation</c> extensions.</param>
-    /// <remarks>ETSI TS 119 612, <c>TSPService</c>. ISO 32000-2 §12.8.3.4.</remarks>
+    /// <param name="keyIdentities">
+    /// Its digital identities given without a certificate (a subject key identifier, a subject name, or both), such as those of its history
+    /// instances; <see langword="null"/> for none.
+    /// </param>
+    /// <remarks>ETSI TS 119 612 §5.5 (<c>TSPService</c>), §5.5.3 and §5.6.3 (service digital identity). ISO 32000-2 §12.8.3.4.</remarks>
     public PdfTrustService(
         string territoryCode,
         string providerName,
@@ -142,7 +146,8 @@ public sealed class PdfTrustService
         IEnumerable<X509Certificate2> certificates,
         IEnumerable<PdfTrustServiceStatusChange> history,
         IEnumerable<string> qualifiers,
-        IEnumerable<string> additionalInformation)
+        IEnumerable<string> additionalInformation,
+        IEnumerable<PdfTrustServiceIdentity>? keyIdentities = null)
     {
         ArgumentNullException.ThrowIfNull(territoryCode);
         ArgumentNullException.ThrowIfNull(providerName);
@@ -160,6 +165,7 @@ public sealed class PdfTrustService
         History = [.. history.OrderBy(static change => change.StartsAt)];
         Qualifiers = [.. qualifiers];
         AdditionalInformation = [.. additionalInformation];
+        KeyIdentities = keyIdentities is null ? [] : [.. keyIdentities];
     }
 
     /// <summary>Gets the territory of the list that names the service: an ISO 3166-1 alpha-2 code (<c>EL</c> for Greece), or <c>EU</c>.</summary>
@@ -179,8 +185,17 @@ public sealed class PdfTrustService
     public string ServiceType { get; }
 
     /// <summary>Gets the X.509 certificates of the service's digital identity, current and historical.</summary>
-    /// <remarks>ETSI TS 119 612, <c>ServiceDigitalIdentity</c>. ISO 32000-2 §12.8.3.4; RFC 5280 §6.1.1 (d).</remarks>
+    /// <remarks>ETSI TS 119 612 §5.5.3, <c>ServiceDigitalIdentity</c>. ISO 32000-2 §12.8.3.4; RFC 5280 §6.1.1 (d).</remarks>
     public IReadOnlyList<X509Certificate2> Certificates { get; }
+
+    /// <summary>
+    /// Gets the service's digital identities given without a certificate: a subject key identifier, a subject name, or both. History
+    /// instances name the service this way (ETSI TS 119 612 §5.6.3). A certificate a signature carries is the service's when its subject key
+    /// identifier is one of these and is the SHA-1 hash of its own public key (RFC 5280 §4.2.1.2 method 1), so that the identifier names the
+    /// key. A subject name alone names no key and is not matched: §5.5.3 says applications should not process it by machine.
+    /// </summary>
+    /// <remarks>ETSI TS 119 612 §5.5.3 and §5.6.3, <c>X509SKI</c> and <c>X509SubjectName</c>. ISO 32000-2 §12.8.3.4.</remarks>
+    public IReadOnlyList<PdfTrustServiceIdentity> KeyIdentities { get; }
 
     /// <summary>Gets the service's statuses, earliest first.</summary>
     /// <remarks>ETSI TS 119 612, <c>ServiceStatus</c> and <c>ServiceHistory</c>. ISO 32000-2 §12.8.3.4.</remarks>
@@ -240,12 +255,24 @@ public sealed class PdfTrustService
     /// <summary>Whether an additional service information URI ending with <paramref name="name"/> is present.</summary>
     internal bool HasAdditionalInformation(string name) => AdditionalInformation.Any(uri => uri.EndsWith("/" + name, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Whether <paramref name="certificate"/> is one of the service's.</summary>
+    /// <summary>
+    /// Whether <paramref name="certificate"/> represents the service's public key: one of its certificates; a certificate with the same
+    /// subject name and public key as one of them (ETSI TS 119 612 §5.5.3: certificates of one key and one subject name are one identifier);
+    /// or a certificate whose key-bound subject key identifier is one of <see cref="KeyIdentities"/>.
+    /// </summary>
     internal bool Holds(X509Certificate2 certificate)
     {
         foreach (X509Certificate2 own in Certificates)
         {
-            if (own.RawDataMemory.Span.SequenceEqual(certificate.RawDataMemory.Span))
+            if (own.RawDataMemory.Span.SequenceEqual(certificate.RawDataMemory.Span) || SameKeyAndSubject(own, certificate))
+            {
+                return true;
+            }
+        }
+
+        foreach (PdfTrustServiceIdentity identity in KeyIdentities)
+        {
+            if (identity.Matches(certificate))
             {
                 return true;
             }
@@ -253,4 +280,10 @@ public sealed class PdfTrustService
 
         return false;
     }
+
+    private static bool SameKeyAndSubject(X509Certificate2 own, X509Certificate2 certificate) =>
+        own.SubjectName.RawData.AsSpan().SequenceEqual(certificate.SubjectName.RawData)
+        && own.PublicKey.Oid.Value == certificate.PublicKey.Oid.Value
+        && own.PublicKey.EncodedKeyValue.RawData.AsSpan().SequenceEqual(certificate.PublicKey.EncodedKeyValue.RawData)
+        && (own.PublicKey.EncodedParameters?.RawData ?? []).AsSpan().SequenceEqual(certificate.PublicKey.EncodedParameters?.RawData ?? []);
 }

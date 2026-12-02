@@ -4,10 +4,11 @@ using Broadside.TestSupport;
 namespace Broadside.Benchmarks;
 
 /// <summary>
-/// Opens a merge of copies of <c>duplicate-font-subsets.pdf</c>, whose pages each carry their own subset of one TrueType program,
-/// and saves it in full with and without <see cref="PdfSaveOptions.MergeFontSubsets"/> (issue #731; ISO 32000-2 §9.9.2). Merging
-/// decodes each candidate font's program, ToUnicode CMap and CIDToGIDMap once, compares the glyphs of the CIDs the fonts share and
-/// writes one program per set. Saving builds output by design, so <c>Allocated</c> is a baseline to watch, not a zero to assert; the
+/// Opens a merge of copies of <c>duplicate-font-subsets.pdf</c> (pages that each carry their own Type 0 subset of one TrueType
+/// program) or <c>duplicate-simple-font-subsets.pdf</c> (simple TrueType, Type1C and Type 1 subsets), and saves it in full with and
+/// without <see cref="PdfSaveOptions.MergeFontSubsets"/> (issue #731; ISO 32000-2 §9.9.2). Merging decodes each candidate font's
+/// program and CMaps once (a simple font's codes through its font view), compares the glyphs of the CIDs or codes the fonts share
+/// and writes one program per set. Saving builds output by design, so <c>Allocated</c> is a baseline to watch, not a zero to assert; the
 /// difference between the two methods is the merge pass.
 /// </summary>
 [MemoryDiagnoser]
@@ -15,7 +16,11 @@ public class FontSubsetMergeBenchmarks
 {
     private byte[] _bytes = [];
 
-    /// <summary>How many copies of the corpus file the merged file holds (three subsets each).</summary>
+    /// <summary>The corpus file copied.</summary>
+    [Params("duplicate-font-subsets.pdf", "duplicate-simple-font-subsets.pdf")]
+    public string File { get; set; } = "duplicate-font-subsets.pdf";
+
+    /// <summary>How many copies of the corpus file the merged file holds.</summary>
     [Params(2, 16)]
     public int Copies { get; set; }
 
@@ -27,7 +32,7 @@ public class FontSubsetMergeBenchmarks
         {
             for (int copy = 0; copy < Copies; copy++)
             {
-                sources.Add(PdfDocument.Open(Path.Combine(CorpusLocator.CorpusDirectory, "duplicate-font-subsets.pdf")));
+                sources.Add(PdfDocument.Open(Path.Combine(CorpusLocator.CorpusDirectory, File)));
             }
 
             using PdfDocument merged = PdfDocument.Merge(sources);

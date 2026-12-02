@@ -28,6 +28,9 @@ internal enum FrameItemKind
 
     /// <summary>A segment of the annotation tools' preview (#637): quad A, B, C, D filled with <see cref="FrameItem.Color"/>.</summary>
     ToolStroke,
+
+    /// <summary>A measurement's live reading (#667): <see cref="FrameItem.Text"/> in a box beside the point A.</summary>
+    Readout,
 }
 
 /// <summary>One thing to draw, in device pixels from the view's top-left.</summary>
@@ -40,6 +43,7 @@ internal enum FrameItemKind
 /// <param name="D">The fourth corner (top-left).</param>
 /// <param name="Stroke">An outline's width or a handle's knob radius.</param>
 /// <param name="Color">A tool stroke's color, <c>0xAARRGGBB</c>.</param>
+/// <param name="Text">A readout's text.</param>
 internal readonly record struct FrameItem(
     FrameItemKind Kind,
     LayoutRectangle Bounds,
@@ -49,7 +53,8 @@ internal readonly record struct FrameItem(
     PathPoint C = default,
     PathPoint D = default,
     double Stroke = 0,
-    uint Color = 0);
+    uint Color = 0,
+    string? Text = null);
 
 /// <summary>One composed frame: what the view shows, in device pixels, built on the UI thread by <see cref="ViewerController.Frame"/>.</summary>
 internal sealed class ViewerFrame

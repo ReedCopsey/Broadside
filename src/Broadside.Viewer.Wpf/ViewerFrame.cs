@@ -22,6 +22,9 @@ internal sealed class ViewerFrame
 
         /// <summary>A segment of the annotation tools' preview (#637): a quad A to D filled with the 0xAARRGGBB color boxed in Image.</summary>
         ToolStroke,
+
+        /// <summary>A measurement's live reading (#667): the text in Image, beside the point Destination.X, Destination.Y; the pixel ratio in A.X.</summary>
+        Readout,
     }
 
     public int Count { get; private set; }

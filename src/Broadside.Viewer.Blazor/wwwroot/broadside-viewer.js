@@ -475,6 +475,11 @@ function paint(v, c) {
         editor = true;
         placeEditor(v, c[o + 1], c[o + 2], c[o + 3], c[o + 4]);
         break;
+      case 11:
+        // A resize handle of the content-editing mode's selected image or path (#807), in the theme's accent.
+        g.fillStyle = theme.accent;
+        g.fillRect(c[o + 1], c[o + 2], c[o + 3], c[o + 4]);
+        break;
     }
   }
 

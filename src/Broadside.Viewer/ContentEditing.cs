@@ -56,6 +56,7 @@ public sealed partial class ContentEditing
     private readonly Dictionary<int, PageItems> _pages = [];
     private bool _isEditing;
     private bool _signedConfirmed;
+    private bool _signedPending;
     private ContentItem? _selected;
     private ContentItem? _textEdit;
     private string _editText = string.Empty;
@@ -101,10 +102,19 @@ public sealed partial class ContentEditing
 
     /// <summary>
     /// Raised before the first change to a signed document: changing the content invalidates its signatures. Set
-    /// <see cref="CancelEventArgs.Cancel"/> to refuse the change; otherwise later changes do not ask again.
+    /// <see cref="CancelEventArgs.Cancel"/> to refuse the change, or <see cref="SignedDocumentEditingEventArgs.PendingConfirmation"/>
+    /// to hold it until a dialog answers (other changes are refused meanwhile); once a change is allowed, later changes do not ask
+    /// again. The shells show a dialog with the event's text unless the app handles their own event.
     /// </summary>
     /// <remarks>ISO 32000-2 §12.8.1.</remarks>
-    public event EventHandler<CancelEventArgs>? SignedDocumentEditing;
+    public event EventHandler<SignedDocumentEditingEventArgs>? SignedDocumentEditing;
+
+    /// <summary>
+    /// Raised once for each page the mode starts on (the first press on it, or <see cref="ReadPageAsync"/> while <see cref="IsEditing"/>)
+    /// when the reader repaired the page's objects: an edit saves the repaired content. <see cref="Notice"/> says so too.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §7.5 and §7.8.2.</remarks>
+    public event EventHandler<ContentRepairsEventArgs>? RepairsFound;
 
     /// <summary>Gets the session.</summary>
     public DocumentSession Session => _layer.Session;
@@ -136,6 +146,13 @@ public sealed partial class ContentEditing
 
             _isEditing = value;
             Changed?.Invoke(this, EventArgs.Empty);
+            if (value)
+            {
+                foreach (int pageIndex in (int[])[.. _pages.Keys])
+                {
+                    ReportRepairs(pageIndex);
+                }
+            }
         }
     }
 
@@ -152,10 +169,10 @@ public sealed partial class ContentEditing
     public string? Notice { get; private set; }
 
     /// <summary>Gets a value indicating whether the selected item is being dragged; <see cref="DragOffset"/> holds how far.</summary>
-    public bool IsDragging => _dragging;
+    public bool IsDragging => _dragging && _handle < 0;
 
     /// <summary>Gets how far the selected item has been dragged, in default user space units; zero when it is not being dragged.</summary>
-    public PathPoint DragOffset => _dragging ? new PathPoint(_dragX, _dragY) : default;
+    public PathPoint DragOffset => IsDragging ? new PathPoint(_dragX, _dragY) : default;
 
     /// <summary>Gets a value indicating whether the document carries a signature that a change of its content invalidates.</summary>
     /// <remarks>ISO 32000-2 §12.8.1.</remarks>
@@ -184,6 +201,7 @@ public sealed partial class ContentEditing
         {
             _pages[pageIndex] = read;
             Changed?.Invoke(this, EventArgs.Empty);
+            ReportRepairs(pageIndex);
         }
 
         return read.Items;
@@ -272,7 +290,7 @@ public sealed partial class ContentEditing
 
             result = replacement.Length == 0 ? page.DeleteText(match, options) : page.ReplaceText(match, replacement, options);
             return result.Replaced > 0;
-        });
+        }, () => ReplaceText(block, text, style).Applied);
 
         bool substituted = applied && result!.UsedFallbackFont > 0;
         Notice = substituted ? Session.Text("contentEditing.fontSubstituted") : null;
@@ -299,7 +317,7 @@ public sealed partial class ContentEditing
         }
 
         PdfRectangle moved = new(item.Bounds.Left + dx, item.Bounds.Bottom + dy, item.Bounds.Right + dx, item.Bounds.Top + dy);
-        return Transform(item, Matrix.CreateTranslation(dx, dy), MoveName, moved);
+        return Transform(item, Matrix.CreateTranslation(dx, dy), MoveName, moved, () => Move(item, dx, dy));
     }
 
     /// <summary>Resizes an image (or a path) to fill an area, keeping its orientation.</summary>
@@ -320,7 +338,7 @@ public sealed partial class ContentEditing
         Matrix scale = Matrix.CreateTranslation(-bounds.Left, -bounds.Bottom)
             * Matrix.CreateScale(area.Width / bounds.Width, area.Height / bounds.Height)
             * Matrix.CreateTranslation(area.Left, area.Bottom);
-        return Transform(image, scale, ResizeName, area);
+        return Transform(image, scale, ResizeName, area, () => Resize(image, area));
     }
 
     /// <summary>Deletes an item: its operators are removed (with the <c>q cm</c> … <c>Q</c> that wraps exactly it).</summary>
@@ -328,7 +346,9 @@ public sealed partial class ContentEditing
     /// <returns>Whether it was deleted.</returns>
     /// <remarks>
     /// ISO 32000-2 §7.8.2 and §8.2. A text block that shares its text objects with other text has its text deleted through
-    /// <see cref="PdfPage.DeleteText"/> instead (§9.4.3).
+    /// <see cref="PdfPage.DeleteText"/> instead (§9.4.3). In a tagged document an image goes through <see cref="PdfPage.RemoveImage"/>:
+    /// a marked-content sequence it is alone in goes with it, and so do the structure tree's reference to the sequence and a
+    /// <c>Figure</c> element left with no content (§14.6, §14.7.5).
     /// </remarks>
     public bool Delete(ContentItem item)
     {
@@ -346,12 +366,12 @@ public sealed partial class ContentEditing
                 return false;
             }
 
-            deleted = Change(item.PageIndex, DeleteName, p => FindMatch(p, item) is { } match && p.DeleteText(match).Replaced > 0);
+            deleted = Change(item.PageIndex, DeleteName, p => FindMatch(p, item) is { } match && p.DeleteText(match).Replaced > 0, () => Delete(item));
         }
         else
         {
             ContentSegment[] segments = item.Segments;
-            deleted = Change(item.PageIndex, DeleteName, p => Rewrite(p, page.OperatorCount, editor =>
+            deleted = Change(item.PageIndex, DeleteName, p => RemoveTaggedImage(p, item, page) || Rewrite(p, page.OperatorCount, editor =>
             {
                 foreach (ContentSegment segment in segments)
                 {
@@ -362,7 +382,7 @@ public sealed partial class ContentEditing
                         editor.Remove(i);
                     }
                 }
-            }));
+            }), () => Delete(item), structure: IsTagged(item));
         }
 
         if (deleted)
@@ -407,7 +427,7 @@ public sealed partial class ContentEditing
             canvas.ShowText(line);
             canvas.EndText();
             return true;
-        });
+        }, () => InsertText(pageIndex, origin, text, style) is not null);
 
         return inserted ? SelectLast(pageIndex, ContentItemKind.TextBlock) : null;
     }
@@ -436,7 +456,7 @@ public sealed partial class ContentEditing
             using PdfCanvas canvas = page.CreateCanvas();
             canvas.DrawImage(image, area.Left, area.Bottom, area.Width, area.Height);
             return true;
-        });
+        }, () => InsertImage(pageIndex, area, pngOrJpeg) is not null);
 
         return inserted ? SelectLast(pageIndex, ContentItemKind.Image) : null;
     }
@@ -444,8 +464,9 @@ public sealed partial class ContentEditing
     // ---- Gestures ----
 
     /// <summary>
-    /// A press on a page in the mode: selects the item there (clearing the selection over nothing), starts a drag of a movable one, and
-    /// on a double click edits a text block in place (<see cref="BeginTextEdit"/>).
+    /// A press on a page in the mode: on a resize handle of the selected item (<see cref="GetHandles"/>), starts a resize; otherwise
+    /// selects the item there (clearing the selection over nothing), starts a drag of a movable one, and on a double click edits a
+    /// text block in place (<see cref="BeginTextEdit"/>).
     /// </summary>
     /// <param name="point">The point, from <see cref="PageLayout.TryGetPageAt"/>.</param>
     /// <param name="clicks">The click count: 2 for a double click.</param>
@@ -463,6 +484,18 @@ public sealed partial class ContentEditing
         }
 
         EnsureRead(point.PageIndex);
+        ReportRepairs(point.PageIndex);
+        _handle = -1;
+        if (_selected is { CanResize: true } selected && selected.PageIndex == point.PageIndex && IsCurrent(selected)
+            && HitHandle(selected.Bounds, point) is int handle and >= 0)
+        {
+            _handle = handle;
+            _pressed = true;
+            _pressPoint = point;
+            _dragX = _dragY = 0;
+            return true;
+        }
+
         ContentItem? hit = HitTest(point);
         if (clicks >= 2 && hit is { Kind: ContentItemKind.TextBlock } && BeginTextEdit(hit))
         {
@@ -476,7 +509,10 @@ public sealed partial class ContentEditing
         return true;
     }
 
-    /// <summary>A move of the pointer while pressed: drags the selected item (a preview; nothing changes until <see cref="PointerUp"/>).</summary>
+    /// <summary>
+    /// A move of the pointer while pressed: drags the selected item, or the handle being dragged (a preview; nothing changes until
+    /// <see cref="PointerUp"/>).
+    /// </summary>
     /// <param name="point">The point on the page the press began on.</param>
     /// <returns>Whether a drag is in progress.</returns>
     /// <remarks>Allocates nothing.</remarks>
@@ -492,19 +528,26 @@ public sealed partial class ContentEditing
         _dragging = _dragging || Math.Abs(_dragX) > 0.5 || Math.Abs(_dragY) > 0.5;
         if (_dragging)
         {
+            if (_handle >= 0 && _selected is { } item)
+            {
+                _resized = ResizeArea(item.Bounds, _handle, point);
+            }
+
             Changed?.Invoke(this, EventArgs.Empty);
         }
 
         return _dragging;
     }
 
-    /// <summary>The release: a drag moves the selected item (<see cref="Move"/>).</summary>
+    /// <summary>The release: a drag moves the selected item (<see cref="Move"/>), and a drag of a handle resizes it (<see cref="Resize"/>).</summary>
     /// <param name="point">The point on the page the press began on.</param>
-    /// <returns>Whether the item moved.</returns>
+    /// <returns>Whether the item moved or was resized.</returns>
     public bool PointerUp(in PagePoint point)
     {
         bool dragged = _pressed && PointerMove(point);
+        int handle = _handle;
         _pressed = false;
+        _handle = -1;
         if (!dragged || _selected is not { } item)
         {
             _dragging = false;
@@ -513,16 +556,17 @@ public sealed partial class ContentEditing
 
         double dx = _dragX, dy = _dragY;
         _dragging = false;
-        bool moved = Move(item, dx, dy);
+        bool moved = handle >= 0 ? Resize(item, _resized) : Move(item, dx, dy);
         Changed?.Invoke(this, EventArgs.Empty);
         return moved;
     }
 
-    /// <summary>Abandons a drag in progress.</summary>
+    /// <summary>Abandons a drag or a resize in progress.</summary>
     public void PointerCancel()
     {
         bool was = _dragging;
         _pressed = false;
+        _handle = -1;
         _dragging = false;
         _dragX = _dragY = 0;
         if (was)
@@ -535,7 +579,7 @@ public sealed partial class ContentEditing
     /// <returns>Whether it was deleted.</returns>
     public bool DeleteSelected() => _isEditing && _textEdit is null && _selected is { } item && Delete(item);
 
-    /// <summary>Gets an item's bounds on screen, moved by the drag in progress when it is the selected item.</summary>
+    /// <summary>Gets an item's bounds on screen, moved by the drag or resized by the handle in progress when it is the selected item.</summary>
     /// <param name="item">The item.</param>
     /// <param name="layout">The view's layout.</param>
     /// <param name="viewport">The view's viewport.</param>
@@ -544,13 +588,7 @@ public sealed partial class ContentEditing
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(layout);
-        PdfRectangle rect = item.Bounds;
-        if (_dragging && ReferenceEquals(item, _selected))
-        {
-            rect = new PdfRectangle(rect.Left + _dragX, rect.Bottom + _dragY, rect.Right + _dragX, rect.Top + _dragY);
-        }
-
-        return layout.PageToViewport(viewport, item.PageIndex, rect);
+        return layout.PageToViewport(viewport, item.PageIndex, Displayed(item));
     }
 
     // ---- Text edit in place ----
@@ -630,7 +668,7 @@ public sealed partial class ContentEditing
 
     // ---- Changes ----
 
-    private bool Transform(ContentItem item, Matrix change, string name, PdfRectangle reselect)
+    private bool Transform(ContentItem item, Matrix change, string name, PdfRectangle reselect, Func<bool> retry)
     {
         if (item.IsLocked || !item.CanMove || item.Segments.Length == 0 || !IsCurrent(item) || Current(item.PageIndex) is not { } page)
         {
@@ -669,7 +707,7 @@ public sealed partial class ContentEditing
                     editor.Replace(index, concat);
                 }
             }
-        }));
+        }), retry);
 
         if (changed)
         {
@@ -685,10 +723,13 @@ public sealed partial class ContentEditing
         return page.RewriteContent(rewriter) && !rewriter.Mismatch;
     }
 
-    /// <summary>Runs one change of a page inside the session's edit, records it, re-reads the page and redraws it.</summary>
-    private bool Change(int pageIndex, string name, Func<PdfPage, bool> change)
+    /// <summary>
+    /// Runs one change of a page inside the session's edit, records it, re-reads the page and redraws it. <paramref name="retry"/>
+    /// makes the whole change again once a held warning about a signed document is confirmed.
+    /// </summary>
+    private bool Change(int pageIndex, string name, Func<PdfPage, bool> change, Func<bool> retry, bool structure = false)
     {
-        if (!ConfirmSigned())
+        if (!ConfirmSigned(retry))
         {
             return false;
         }
@@ -699,11 +740,11 @@ public sealed partial class ContentEditing
         using (Session.BeginEdit())
         {
             EditHistory? history = _layer.History;
-            CosSnapshot? before = history is { IsRestoring: false } ? Capture(document, page) : null;
+            CosSnapshot? before = history is { IsRestoring: false } ? Capture(document, page, structure) : null;
             changed = change(page);
             if (changed && before is not null)
             {
-                history!.Record(new StateEditStep(Session.Text(name), before, Capture(document, page), [new StepArea(page, null, DisplayLayers.All, Required: true)]));
+                history!.Record(new StateEditStep(Session.Text(name), before, Capture(document, page, structure), [new StepArea(page, null, DisplayLayers.All, Required: true)]));
             }
         }
 
@@ -719,8 +760,9 @@ public sealed partial class ContentEditing
         return true;
     }
 
-    // The page's dictionary keeps its Contents by reference; its resources and their subdictionaries are copied.
-    private static CosSnapshot Capture(PdfDocument document, PdfPage page)
+    // The page's dictionary keeps its Contents by reference; its resources and their subdictionaries are copied, and with
+    // structure, the structure tree's containers too.
+    private static CosSnapshot Capture(PdfDocument document, PdfPage page, bool structure)
     {
         var more = new List<CosDictionary>();
         if (page.Resources is { } resources)
@@ -735,20 +777,71 @@ public sealed partial class ContentEditing
             }
         }
 
-        return StateEditStep.CapturePage(document, page, [.. more]);
+        CosSnapshot snapshot = StateEditStep.CapturePage(document, page, [.. more]);
+        return structure ? CosSnapshot.Capture([.. snapshot.Containers, .. StructureContainers(document)]) : snapshot;
     }
 
-    private bool ConfirmSigned()
+    private bool ConfirmSigned(Func<bool> retry)
     {
         if (_signedConfirmed || !IsSigned)
         {
             return true;
         }
 
-        var e = new CancelEventArgs();
+        if (_signedPending)
+        {
+            return false; // the warning is still open: no other change until it is answered
+        }
+
+        var e = new SignedDocumentEditingEventArgs(
+            Session.Text("contentEditing.signed.title"), Session.Text("contentEditing.signed.message"), Session.Text("contentEditing.signed.confirm"));
         SignedDocumentEditing?.Invoke(this, e);
-        _signedConfirmed = !e.Cancel;
-        return _signedConfirmed;
+        if (e.Cancel)
+        {
+            return false;
+        }
+
+        if (e.PendingConfirmation is not { } pending)
+        {
+            _signedConfirmed = true;
+            return true;
+        }
+
+        if (pending.IsCompleted)
+        {
+            _signedConfirmed = pending.IsCompletedSuccessfully && pending.Result;
+            return _signedConfirmed;
+        }
+
+        _signedPending = true;
+        _ = AwaitSignedAsync(pending, retry);
+        return false;
+    }
+
+    /// <summary>Waits for the answer to the warning about a signed document, then makes the held change when it is yes.</summary>
+    private async Task AwaitSignedAsync(Task<bool> pending, Func<bool> retry)
+    {
+        bool confirmed;
+        try
+        {
+            confirmed = await pending.ConfigureAwait(true); // the UI thread's context: the change runs where every change runs
+        }
+#pragma warning disable CA1031 // a failed dialog is a no: the change is not made
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+            confirmed = false;
+        }
+        finally
+        {
+            _signedPending = false;
+        }
+
+        if (confirmed && !Session.IsClosed)
+        {
+            _signedConfirmed = true;
+            _ = retry();
+        }
     }
 
     private static TextMatch? FindMatch(PdfPage page, ContentItem block)

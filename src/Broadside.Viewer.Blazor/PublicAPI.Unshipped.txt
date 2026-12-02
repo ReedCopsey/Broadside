@@ -184,3 +184,5 @@ Broadside.Viewer.Blazor.PdfPageOrganizer.RotateSelected(int quarterTurns) -> boo
 Broadside.Viewer.Blazor.PdfPageOrganizer.Select(int pageIndex, Broadside.Viewer.InputModifiers modifiers = Broadside.Viewer.InputModifiers.None) -> void
 Broadside.Viewer.Blazor.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Blazor.PdfViewer?
 Broadside.Viewer.Blazor.PdfPageOrganizer.Viewer.set -> void
+Broadside.Viewer.Blazor.PdfViewer.OnSignedDocumentEditing.get -> Microsoft.AspNetCore.Components.EventCallback<Broadside.Viewer.SignedDocumentEditingEventArgs!>
+Broadside.Viewer.Blazor.PdfViewer.OnSignedDocumentEditing.set -> void

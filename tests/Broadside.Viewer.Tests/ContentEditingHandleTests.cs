@@ -1,9 +1,7 @@
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Broadside.Diagnostics;
 using Broadside.Graphics;
 using Broadside.Objects;
-using Broadside.Signatures;
 using Broadside.TestSupport;
 using Fixture = Broadside.Viewer.Tests.ContentEditingTests.Fixture;
 
@@ -129,7 +127,7 @@ public sealed class ContentEditingHandleTests
     [Fact]
     public async Task The_first_change_to_a_signed_document_waits_for_the_warning_and_is_made_when_it_is_confirmed()
     {
-        await using Fixture f = await Fixture.OpenAsync(SignedSample());
+        await using Fixture f = await Fixture.OpenAsync(ContentEditingSamples.SignedPage());
         f.Editing.IsEditing = true;
         Assert.True(f.Editing.IsSigned);
         var asked = new List<SignedDocumentEditingEventArgs>();
@@ -162,7 +160,7 @@ public sealed class ContentEditingHandleTests
     [Fact]
     public async Task A_canceled_or_declined_warning_leaves_a_signed_document_unchanged_and_asks_again()
     {
-        await using Fixture f = await Fixture.OpenAsync(SignedSample());
+        await using Fixture f = await Fixture.OpenAsync(ContentEditingSamples.SignedPage());
         f.Editing.IsEditing = true;
         int asked = 0;
         bool cancel = true;
@@ -230,17 +228,6 @@ public sealed class ContentEditingHandleTests
         Assert.True(f.History.Undo());
         Assert.Contains("/Im0 Do", Content(f), StringComparison.Ordinal);
         Assert.Equal(["Document", "Figure", "P"], ElementTypes(f));
-    }
-
-    /// <summary>The content-editing sample with a signature on its second page.</summary>
-    private static byte[] SignedSample()
-    {
-        using X509Certificate2 certificate = SigningFlowTests.SelfSigned("CN=Broadside content editor");
-        using PdfDocument document = PdfDocument.Open(ContentEditingSamples.Page());
-        document.CreateAcroForm().AddSignatureField("approval", document.Pages[1], new PdfRectangle(72, 72, 272, 132));
-        using var output = new MemoryStream();
-        document.Sign(output, new PdfCertificateSigner(certificate), new PdfSignatureOptions().WithFieldName("approval"));
-        return output.ToArray();
     }
 
     /// <summary>Two pages; the first page's content stream (object 4) declares a wrong <c>Length</c>, which the reader repairs.</summary>

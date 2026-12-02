@@ -1,6 +1,9 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using Broadside.Fonts;
 using Broadside.Graphics;
 using Broadside.Images;
+using Broadside.Signatures;
 
 namespace Broadside.TestSupport;
 
@@ -49,6 +52,21 @@ public static class ContentEditingSamples
         using var stream = new MemoryStream();
         document.Save(stream);
         return stream.ToArray();
+    }
+
+    /// <summary>Builds the two-page file signed with a self-signed certificate in a field on its second page (#807).</summary>
+    /// <returns>The signed file's bytes.</returns>
+    public static byte[] SignedPage()
+    {
+        using var rsa = RSA.Create(2048);
+        var request = new CertificateRequest("CN=Broadside content editor", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.NonRepudiation, critical: true));
+        using X509Certificate2 certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(1));
+        using PdfDocument document = PdfDocument.Open(Page());
+        document.CreateAcroForm().AddSignatureField("approval", document.Pages[1], new PdfRectangle(72, 72, 272, 132));
+        using var output = new MemoryStream();
+        document.Sign(output, new PdfCertificateSigner(certificate), new PdfSignatureOptions().WithFieldName("approval"));
+        return output.ToArray();
     }
 
     private static void Line(PdfCanvas canvas, PdfCanvasFont font, double x, double y, string text)

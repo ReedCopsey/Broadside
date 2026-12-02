@@ -86,6 +86,7 @@ public sealed partial class PdfView : ContentView, IViewerHost, IDocumentViewer,
     {
         _controller = new ViewerController(this);
         InitializeSigning();
+        InitializeContentEditing();
         PasswordPrompt = new SheetPrompt(this);
         _canvas = CreateCanvas();
         _root.Add(_canvas);

@@ -78,6 +78,7 @@
     "Broadside.Benchmarks.CompositingRowBenchmarks.ScaleRowScalar": 0,
     "Broadside.Benchmarks.ContentEditingHitTestBenchmarks.Drag": 0,
     "Broadside.Benchmarks.ContentEditingHitTestBenchmarks.HitTest": 0,
+    "Broadside.Benchmarks.ContentEditingHitTestBenchmarks.Resize": 0,
     "Broadside.Benchmarks.ContentInterpretationBenchmarks.InterpretWarm(File: \"cjk: text-cid-identity-h.pdf\")": 0,
     "Broadside.Benchmarks.ContentInterpretationBenchmarks.InterpretWarm(File: \"image-heavy: image-smask.pdf\")": 0,
     "Broadside.Benchmarks.ContentInterpretationBenchmarks.InterpretWarm(File: \"inline-image-heavy: inline-image-filters.pdf\")": 4472,

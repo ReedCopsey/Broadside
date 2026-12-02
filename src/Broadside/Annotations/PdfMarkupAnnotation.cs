@@ -125,9 +125,29 @@ public abstract class PdfMarkupAnnotation : PdfAnnotation
         }
     }
 
-    /// <summary>Gets the intent of the annotation (<c>IT</c>, PDF 1.6), such as <c>FreeTextCallout</c>, or <see langword="null"/>.</summary>
-    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172. Absent, or equal to the subtype, means no explicit intent.</remarks>
-    public CosName? Intent => ReadName(AnnotationNames.IT);
+    /// <summary>
+    /// Gets or sets the intent of the annotation (<c>IT</c>, PDF 1.6), such as <c>FreeTextCallout</c> or <c>LineDimension</c>, or
+    /// <see langword="null"/>; setting <see langword="null"/> removes it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.2, Table 172. Absent, or equal to the subtype, means no explicit intent. Setting a dimension intent (<c>LineDimension</c>, <c>PolyLineDimension</c>, <c>PolygonDimension</c>) records PDF 1.7 (Tables 178 and 181).</remarks>
+    public CosName? Intent
+    {
+        get => ReadName(AnnotationNames.IT);
+        set
+        {
+            if (value is null)
+            {
+                Dictionary.Remove(AnnotationNames.IT);
+                return;
+            }
+
+            Dictionary[AnnotationNames.IT] = value;
+            if (value.Value is "LineDimension" or "PolyLineDimension" or "PolygonDimension")
+            {
+                Document.RequireFeature(Writing.VersionedFeatures.MeasureProperties);
+            }
+        }
+    }
 
     /// <summary>Gets the external data dictionary (<c>ExData</c>, PDF 1.7), such as 3D markup, as stored, or <see langword="null"/>.</summary>
     /// <remarks>ISO 32000-2 §12.5.6.2, Tables 172 and 173.</remarks>

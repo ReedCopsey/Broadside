@@ -22,13 +22,16 @@ namespace Broadside.Annotations;
 /// in the order most writers use (top left, top right, bottom left, bottom right); stamps as their name in a rounded frame
 /// (a stamp whose appearance is its own, an image or a form, is kept); carets as a filled wedge, with a pilcrow for <c>Sy</c>
 /// <c>P</c>; file attachments as a 20 by 20 icon for <c>Name</c> (push pin, graph, paperclip or tag) in a form space of its own.
-/// Line endings (<c>LE</c>), border styles other than solid and border effects are not drawn.
+/// A line's caption (<c>Cap</c>, its <c>Contents</c>) is drawn inline with a gap in the line, or on top for <c>CP</c> <c>Top</c>, and
+/// a polyline or polygon dimension (<c>IT</c> <c>PolyLineDimension</c>, <c>PolygonDimension</c>) shows its <c>Contents</c> at the
+/// middle of its path or its centroid, so a measurement reads the same in every processor (§12.5.6.7, §12.5.6.9, §12.9).
+/// Line endings (<c>LE</c>) other than the arrows, leader lines, border styles other than solid and border effects are not drawn.
 /// </para>
 /// <para>
 /// The constant opacity (<c>CA</c>) is not written into the stream: §12.5.5 applies the annotation's own to its appearance.
 /// </para>
 /// </remarks>
-internal static class AnnotationAppearances
+internal static partial class AnnotationAppearances
 {
     private const double Kappa = 0.5522847498307936;
 
@@ -135,6 +138,17 @@ internal static class AnnotationAppearances
             return null;
         }
 
+        if (MeasureLabel(annotation, width) is { } label)
+        {
+            foreach (PathPoint corner in Corners(label))
+            {
+                left = Math.Min(left, corner.X);
+                bottom = Math.Min(bottom, corner.Y);
+                right = Math.Max(right, corner.X);
+                top = Math.Max(top, corner.Y);
+            }
+        }
+
         // A stroke reaches half its width past its points; a miter up to the default limit's ten widths, so lines get a full width
         // and round joins; the text markups draw inside their quadrilaterals.
         double margin = annotation is PdfTextMarkupAnnotation ? 0 : width + 1;
@@ -168,15 +182,34 @@ internal static class AnnotationAppearances
                 DrawFreeText(annotation.Document, freeText, canvas, rect, width, stroke);
                 break;
             case PdfLineAnnotation line:
-                DrawPath(canvas, [line.Start, line.End], close: false, width, stroke, fill: null, round: false);
-                DrawArrow(canvas, line.End, line.Start, line.EndLineEnding, width, stroke, Interior(annotation));
-                DrawArrow(canvas, line.Start, line.End, line.StartLineEnding, width, stroke, Interior(annotation));
-                break;
+                {
+                    Label? caption = MeasureLabel(annotation, width);
+                    DrawLine(canvas, line, caption, width, stroke);
+                    DrawArrow(canvas, line.End, line.Start, line.EndLineEnding, width, stroke, Interior(annotation));
+                    DrawArrow(canvas, line.Start, line.End, line.StartLineEnding, width, stroke, Interior(annotation));
+                    if (caption is not null)
+                    {
+                        DrawLabel(canvas, caption, stroke);
+                    }
+
+                    break;
+                }
+
             case PdfPolygonAnnotation polygon:
                 DrawPath(canvas, polygon.Vertices, close: true, width, stroke, Interior(annotation), round: false);
+                if (MeasureLabel(annotation, width) is { } area)
+                {
+                    DrawLabel(canvas, area, stroke);
+                }
+
                 break;
             case PdfPolyLineAnnotation polyline:
                 DrawPath(canvas, polyline.Vertices, close: false, width, stroke, fill: null, round: false);
+                if (MeasureLabel(annotation, width) is { } perimeter)
+                {
+                    DrawLabel(canvas, perimeter, stroke);
+                }
+
                 break;
             case PdfInkAnnotation ink:
                 foreach (IReadOnlyList<PathPoint> path in ink.InkList)

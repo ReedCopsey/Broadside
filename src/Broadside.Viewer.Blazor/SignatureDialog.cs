@@ -70,7 +70,7 @@ public sealed class SignatureDialog : ComponentBase
         ArgumentNullException.ThrowIfNull(builder);
         SignatureDialogModel model = Model;
         builder.OpenElement(0, "div");
-        builder.AddAttribute(1, "class", "bs-signature-dialog");
+        builder.AddAttribute(1, "class", "bs-dialog bs-signature-dialog"); // bs-dialog: the viewer leaves its pointer and key input alone (#810)
         builder.AddAttribute(2, "role", "dialog");
         builder.AddAttribute(3, "aria-modal", "true");
         builder.AddAttribute(4, "aria-label", Text("signing.title"));

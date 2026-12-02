@@ -97,7 +97,7 @@ export async function attach(id, elementId) {
   };
 
   const inEditor = (e) => v.editor && v.editor.contains(e.target);
-  const inDialog = (e) => e.target instanceof Element && e.target.closest(".bs-dialog") !== null; // the password box (#664)
+  const inDialog = (e) => e.target instanceof Element && e.target.closest(".bs-dialog") !== null; // the password box (#664), the signature dialog and the redaction confirmation
   // The reading mode (#693) is native HTML: the browser scrolls, selects, copies and focuses it.
   const inReflow = (e) => e.target instanceof Element && e.target.closest(".bs-reflow") !== null;
   host.addEventListener("pointerdown", (e) => {

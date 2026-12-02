@@ -51,14 +51,20 @@ public sealed class MeasureToolRoutingTests
         Assert.Equal((10.0, "ft"), (measure.Scale.RealValue, measure.Scale.Unit));
         Assert.Equal(0, shell.Controller.Annotations!.GetCount(0));
 
-        var dialog = new CalibrationDialog(asked, new PdfView());
-        Assert.Contains("72 pt", dialog.Message.Text, StringComparison.Ordinal);
-        dialog.Box.Text = "ten feet";
-        Assert.False(dialog.Accept());
-        Assert.Equal("Type a positive length followed by a unit, such as 10 ft.", dialog.Message.Text);
-        dialog.Box.Text = "12.5 m";
-        Assert.True(dialog.Accept());
-        Assert.Equal((12.5, "m"), dialog.Length);
+        MeasureCalibrationEventArgs request = asked;
+        Sta.Run(() =>
+        {
+            // The dialog is a window: it needs an STA thread.
+            var dialog = new CalibrationDialog(request, new PdfView());
+            Assert.Contains("72 pt", dialog.Message.Text, StringComparison.Ordinal);
+            dialog.Box.Text = "ten feet";
+            Assert.False(dialog.Accept());
+            Assert.Equal("Type a positive length followed by a unit, such as 10 ft.", dialog.Message.Text);
+            dialog.Box.Text = "12.5 m";
+            Assert.True(dialog.Accept());
+            Assert.Equal((12.5, "m"), dialog.Length);
+            return Task.CompletedTask;
+        });
     });
 
     private static byte[] Blank()

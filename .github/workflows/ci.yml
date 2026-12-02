@@ -487,7 +487,8 @@ jobs:
           if-no-files-found: ignore
 
   # Validates the files Broadside writes in a PDF/A mode with veraPDF, the PDF Association's reference validator (issue #201; spec
-  # story 42; PDF/A-4 and 4f, #203): every test in the VeraPdf trait saves a document as PDF/A and asserts that veraPDF reports no failed rule. veraPDF is a
+  # story 42; PDF/A-4 and 4f, #203): every test in the VeraPdf trait saves a document as PDF/A and asserts that veraPDF reports no failed rule, and one
+  # runs veraPDF over tests/Corpus and snapshots where it and Broadside's own PDF/A and PDF/UA validation disagree (#805). veraPDF is a
   # Java tool used here only, never by the library (ADR 0001); its release is pinned and checksummed like qpdf above, and
   # BROADSIDE_REQUIRE_VERAPDF makes a test fail rather than skip if the tool cannot be found, so the check never silently stops.
   verapdf:
@@ -575,6 +576,17 @@ jobs:
       # runs the same samples with the qpdf and pdfsig checks.
       - name: Validate the guide samples' PDF/A and PDF/UA output with veraPDF
         run: samples/guides/run-samples.sh -c Release --verapdf
+
+      # The first test step also runs veraPDF over every file of tests/Corpus (#805, CorpusVeraPdfValidationTests) against PDF/A-2B, PDF/A-4,
+      # PDF/UA-1, PDF/UA-2 and the level a file claims, and snapshots each rule where its verdict and ValidatePdfA or ValidatePdfUA
+      # differ. A changed or new snapshot fails the job; the received files are uploaded so they can be reviewed and committed.
+      - name: Upload the received veraPDF snapshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: verapdf-received-snapshots
+          path: tests/**/Snapshots/*.received.*
+          if-no-files-found: ignore
 
   # Validates the Factur-X and ZUGFeRD 2.x e-invoices Broadside writes with the Mustang validator (issue #732): every test in the
   # Mustang trait saves one hybrid invoice per profile (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED, XRECHNUNG) as PDF/A-3 and

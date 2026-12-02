@@ -872,7 +872,7 @@ Broadside.Signatures.PdfTrustService.AdditionalInformation.get -> System.Collect
 Broadside.Signatures.PdfTrustService.Certificates.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
 Broadside.Signatures.PdfTrustService.History.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfTrustServiceStatusChange!>!
 Broadside.Signatures.PdfTrustService.IsGrantedAt(System.DateTimeOffset time) -> bool
-Broadside.Signatures.PdfTrustService.PdfTrustService(string! territoryCode, string! providerName, string! serviceName, string! serviceType, System.Collections.Generic.IEnumerable<System.Security.Cryptography.X509Certificates.X509Certificate2!>! certificates, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustServiceStatusChange!>! history, System.Collections.Generic.IEnumerable<string!>! qualifiers, System.Collections.Generic.IEnumerable<string!>! additionalInformation) -> void
+Broadside.Signatures.PdfTrustService.PdfTrustService(string! territoryCode, string! providerName, string! serviceName, string! serviceType, System.Collections.Generic.IEnumerable<System.Security.Cryptography.X509Certificates.X509Certificate2!>! certificates, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustServiceStatusChange!>! history, System.Collections.Generic.IEnumerable<string!>! qualifiers, System.Collections.Generic.IEnumerable<string!>! additionalInformation, System.Collections.Generic.IEnumerable<Broadside.Signatures.PdfTrustServiceIdentity!>? keyIdentities = null) -> void
 Broadside.Signatures.PdfTrustService.ProviderName.get -> string!
 Broadside.Signatures.PdfTrustService.Qualifiers.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Broadside.Signatures.PdfTrustService.ServiceName.get -> string!
@@ -1031,3 +1031,9 @@ Broadside.Layout.LayoutTree.ToHtml(Broadside.Layout.HtmlSaveOptions? options = n
 Broadside.PdfDocument.ExtractHtml(Broadside.Layout.HtmlSaveOptions? options = null) -> string!
 Broadside.PdfPage.ExtractHtml(Broadside.Layout.HtmlSaveOptions? options = null) -> string!
 override Broadside.Layout.HtmlImage.ToString() -> string!
+Broadside.Signatures.PdfTrustService.KeyIdentities.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfTrustServiceIdentity!>!
+Broadside.Signatures.PdfTrustServiceIdentity
+Broadside.Signatures.PdfTrustServiceIdentity.PdfTrustServiceIdentity(System.ReadOnlySpan<byte> subjectKeyIdentifier, string? subjectName) -> void
+Broadside.Signatures.PdfTrustServiceIdentity.SubjectKeyIdentifier.get -> System.ReadOnlyMemory<byte>
+Broadside.Signatures.PdfTrustServiceIdentity.SubjectName.get -> string?
+override Broadside.Signatures.PdfTrustServiceIdentity.ToString() -> string!

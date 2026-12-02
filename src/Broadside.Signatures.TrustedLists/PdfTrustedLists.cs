@@ -34,7 +34,29 @@ public static class PdfTrustedLists
     {
         ArgumentNullException.ThrowIfNull(tsl);
         ArgumentNullException.ThrowIfNull(signingCertificates);
-        TrustedListDocument list = OpenVerified(tsl, signingCertificates);
+        TrustedListDocument list = OpenVerified(tsl, TrustedListSigners.Of(signingCertificates));
+        return new PdfTrustedList(list.TerritoryCode, list.IssuedAt, list.NextUpdate, list.Services, list.Problems);
+    }
+
+    /// <summary>
+    /// Verifies and reads one trusted list whose signer is pinned by certificate or by the SHA-256 digest of its certificate, as the Official
+    /// Journal of the European Union publishes those of the list of trusted lists. A certificate pinned by digest is taken from the list's
+    /// <c>KeyInfo</c>; any other certificate there is not trusted.
+    /// </summary>
+    /// <param name="tsl">The list's XML.</param>
+    /// <param name="signingCertificates">The certificates allowed to sign it.</param>
+    /// <param name="signingCertificateDigests">The SHA-256 digests (hexadecimal; spaces and colons are ignored) of further certificates allowed to sign it.</param>
+    /// <returns>The list.</returns>
+    /// <exception cref="ArgumentException">A digest is not 32 bytes of hexadecimal.</exception>
+    /// <exception cref="CryptographicException">The signature is missing, does not verify with an allowed certificate, or has a shape signature wrapping uses.</exception>
+    /// <exception cref="InvalidDataException">The stream is not well-formed XML or not a trusted list.</exception>
+    /// <remarks>ETSI TS 119 612 §5.7.1 and Annex A.1, note 4. ISO 32000-2 §12.8.3.4.</remarks>
+    public static PdfTrustedList OpenSigned(Stream tsl, IReadOnlyList<X509Certificate2> signingCertificates, IReadOnlyList<string> signingCertificateDigests)
+    {
+        ArgumentNullException.ThrowIfNull(tsl);
+        ArgumentNullException.ThrowIfNull(signingCertificates);
+        ArgumentNullException.ThrowIfNull(signingCertificateDigests);
+        TrustedListDocument list = OpenVerified(tsl, new TrustedListSigners(signingCertificates, Digests(signingCertificateDigests, nameof(signingCertificateDigests))));
         return new PdfTrustedList(list.TerritoryCode, list.IssuedAt, list.NextUpdate, list.Services, list.Problems);
     }
 
@@ -46,22 +68,35 @@ public static class PdfTrustedLists
     /// pointers to lists in PDF are skipped.
     /// </summary>
     /// <param name="httpClient">The client the lists are fetched through.</param>
-    /// <param name="options">The options; <see cref="PdfTrustedListOptions.LotlSigningCertificates"/> is required.</param>
+    /// <param name="options">
+    /// The options; <see cref="PdfTrustedListOptions.LotlSigningCertificates"/> or <see cref="PdfTrustedListOptions.LotlSigningCertificateDigests"/>
+    /// is required.
+    /// </param>
     /// <param name="cancellationToken">Cancels the fetches.</param>
     /// <returns>The services of every list read, with the territory <c>EU</c>, the list of trusted lists' issue time and the earliest next update.</returns>
-    /// <exception cref="ArgumentException"><see cref="PdfTrustedListOptions.LotlSigningCertificates"/> is not set.</exception>
+    /// <exception cref="ArgumentException">
+    /// Neither <see cref="PdfTrustedListOptions.LotlSigningCertificates"/> nor <see cref="PdfTrustedListOptions.LotlSigningCertificateDigests"/>
+    /// is set, or a digest is not 32 bytes of hexadecimal.
+    /// </exception>
     /// <exception cref="CryptographicException">The list of trusted lists' signature does not verify: nothing it points to can be trusted.</exception>
     /// <exception cref="InvalidDataException">The list of trusted lists is not well-formed XML or not a trusted list.</exception>
     /// <exception cref="HttpRequestException">The list of trusted lists cannot be fetched.</exception>
-    /// <remarks>ETSI TS 119 612 (<c>PointersToOtherTSL</c>); RFC 3275. ISO 32000-2 §12.8.3.4.</remarks>
+    /// <remarks>
+    /// ETSI TS 119 612 §5.3.13 (<c>PointersToOtherTSL</c>: one of a pointer's digital identities authenticates the list pointed to), §5.7.1,
+    /// and Annex A.1, note 4 (the procedure); RFC 3275. ISO 32000-2 §12.8.3.4.
+    /// </remarks>
     public static async Task<PdfTrustedList> OpenEuAsync(HttpClient httpClient, PdfTrustedListOptions? options = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
         options ??= new PdfTrustedListOptions();
-        if (options.LotlSigningCertificates is not { Count: > 0 } lotlSigners)
+        IReadOnlyList<X509Certificate2> pinnedCertificates = options.LotlSigningCertificates ?? [];
+        List<byte[]> pinnedDigests = Digests(options.LotlSigningCertificateDigests ?? [], nameof(options));
+        if (pinnedCertificates.Count == 0 && pinnedDigests.Count == 0)
         {
-            throw new ArgumentException("LotlSigningCertificates must hold the certificates the European Commission publishes for the list of trusted lists.", nameof(options));
+            throw new ArgumentException("LotlSigningCertificates or LotlSigningCertificateDigests must pin the certificates the European Commission publishes for the list of trusted lists.", nameof(options));
         }
+
+        var lotlSigners = new TrustedListSigners(pinnedCertificates, pinnedDigests);
 
         TrustedListDocument lotl;
         using (Stream stream = await FetchAsync(httpClient, options.LotlLocation, cancellationToken).ConfigureAwait(false))
@@ -98,7 +133,7 @@ public static class PdfTrustedLists
     }
 
     /// <summary>Loads, verifies and reads a list.</summary>
-    internal static TrustedListDocument OpenVerified(Stream stream, IReadOnlyList<X509Certificate2> signers)
+    internal static TrustedListDocument OpenVerified(Stream stream, TrustedListSigners signers)
     {
         XmlDocument xml = TrustedListDocument.LoadXml(stream);
         TrustedListSignature.Verify(xml, signers);
@@ -130,7 +165,7 @@ public static class PdfTrustedLists
         try
         {
             using Stream stream = await FetchAsync(httpClient, location, cancellationToken).ConfigureAwait(false);
-            TrustedListDocument list = OpenVerified(stream, pointer.Certificates);
+            TrustedListDocument list = OpenVerified(stream, TrustedListSigners.Of(pointer.Certificates));
             if (!string.Equals(list.TerritoryCode, territory, StringComparison.OrdinalIgnoreCase))
             {
                 return new Fetched(null, [new(territory, $"The list at '{location}' is for the territory '{list.TerritoryCode}', not the one pointed to; it is skipped.")]);
@@ -174,6 +209,34 @@ public static class PdfTrustedLists
 
         buffer.Position = 0;
         return buffer;
+    }
+
+    /// <summary>Decodes hexadecimal SHA-256 digests, ignoring spaces and colons.</summary>
+    private static List<byte[]> Digests(IReadOnlyList<string> hex, string parameter)
+    {
+        var digests = new List<byte[]>(hex.Count);
+        foreach (string text in hex)
+        {
+            string compact = string.Concat((text ?? "").Where(static c => c is not (' ' or ':')));
+            byte[] digest;
+            try
+            {
+                digest = Convert.FromHexString(compact);
+            }
+            catch (FormatException)
+            {
+                digest = [];
+            }
+
+            if (digest.Length != 32)
+            {
+                throw new ArgumentException($"'{text}' is not a SHA-256 digest in hexadecimal.", parameter);
+            }
+
+            digests.Add(digest);
+        }
+
+        return digests;
     }
 
     private sealed record Fetched(TrustedListDocument? List, IReadOnlyList<PdfTrustedListProblem> Problems);

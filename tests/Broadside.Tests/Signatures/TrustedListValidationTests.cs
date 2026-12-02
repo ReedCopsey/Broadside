@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Broadside.Signatures;
 using static Broadside.Tests.Signatures.RevocationTestSupport;
@@ -117,6 +118,81 @@ public sealed class TrustedListValidationTests
 
         Assert.Equal(PdfSignatureStatus.Indeterminate, validation.Status);
         Assert.Null(validation.TrustService);
+    }
+
+    [Fact]
+    public void A_service_identified_by_subject_key_identifier_anchors_the_certificate_of_that_key_the_signature_carries()
+    {
+        using X509Certificate2 authority = ValidationCertificates.Authority("CN=Broadside qualified CA");
+        using X509Certificate2 signer = QualifiedSigner(authority, "CN=Broadside qualified signer");
+        using X509Certificate2 listSigner = ListSigner("CN=Broadside test BE scheme operator");
+        string xml = Xml("BE", [new TestService(PdfTrustService.QualifiedCertificateAuthorityType, authority, [(Granted, LongAgo)], Name: "Qualified CA", KeyIdentifierOnly: true)]);
+        PdfTrustedList list = PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(Sign(xml, listSigner))), [listSigner]);
+
+        // ETSI TS 119 612 §5.5.3 and §5.6.3: the identifier is the SHA-1 hash of the key, so the authority's certificate in the signature is it.
+        PdfTrustedList reopened = RoundTrip(list);
+        PdfSignatureValidation validation = ValidateSingle(Signed(signer, [authority]), new PdfSignatureValidationOptions().WithTrustedList(reopened));
+
+        Assert.Equal(PdfSignatureStatus.Valid, validation.Status);
+        Assert.Equal("Qualified CA", validation.TrustService?.ServiceName);
+        Assert.Equal(authority.Thumbprint, validation.CertificatePath[^1].Thumbprint);
+        Assert.True(validation.IsQualified);
+
+        // Without the certificate in the signature, the identifier alone has no key to anchor.
+        PdfSignatureValidation alone = ValidateSingle(Signed(signer, []), new PdfSignatureValidationOptions().WithTrustedList(list));
+        Assert.Equal(PdfSignatureStatus.Indeterminate, alone.Status);
+    }
+
+    [Fact]
+    public void A_certificate_that_copies_the_subject_key_identifier_onto_another_key_is_not_an_anchor()
+    {
+        using X509Certificate2 authority = ValidationCertificates.Authority("CN=Broadside qualified CA");
+        using var forgedKey = RSA.Create(2048);
+        var request = new CertificateRequest(authority.SubjectName, forgedKey, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        request.CertificateExtensions.Add(new X509BasicConstraintsExtension(certificateAuthority: true, false, 0, critical: true));
+        request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign | X509KeyUsageFlags.CrlSign, critical: true));
+        request.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(KeyIdentifier(authority), critical: false));
+        using X509Certificate2 forged = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-2), DateTimeOffset.UtcNow.AddYears(1));
+        using X509Certificate2 signer = QualifiedSigner(forged, "CN=Broadside forged signer");
+        PdfTrustedList list = List(new PdfTrustService("BE", "Provider", "Qualified CA", PdfTrustService.QualifiedCertificateAuthorityType, [],
+            [new(Granted, LongAgo)], [], [], [new PdfTrustServiceIdentity(KeyIdentifier(authority), authority.Subject)]));
+
+        PdfSignatureValidation validation = ValidateSingle(Signed(signer, [forged]), new PdfSignatureValidationOptions().WithTrustedList(list));
+
+        Assert.Equal(PdfSignatureStatus.Indeterminate, validation.Status);
+        Assert.Null(validation.TrustService);
+    }
+
+    [Fact]
+    public void A_certificate_of_the_same_key_and_subject_as_the_listed_one_is_an_anchor()
+    {
+        using X509Certificate2 authority = ValidationCertificates.Authority("CN=Broadside qualified CA");
+        using RSA key = authority.GetRSAPrivateKey()!;
+        var request = new CertificateRequest(authority.SubjectName, key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        foreach (X509Extension extension in authority.Extensions)
+        {
+            request.CertificateExtensions.Add(extension);
+        }
+
+        // Re-issued with the same key and subject, as ETSI TS 119 612 §5.5.3 allows for one identifier.
+        using X509Certificate2 renewed = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(3));
+        using X509Certificate2 signer = QualifiedSigner(authority, "CN=Broadside qualified signer");
+
+        // The path ends at the renewed certificate, an anchor of the caller's own; the list's service is still found for it.
+        PdfSignatureValidation validation = ValidateSingle(Signed(signer, []), new PdfSignatureValidationOptions().WithTrustAnchors(renewed).WithTrustedList(List(Service(authority))));
+
+        Assert.Equal(PdfSignatureStatus.Valid, validation.Status);
+        Assert.Equal(renewed.Thumbprint, validation.CertificatePath[^1].Thumbprint);
+        Assert.Equal("Qualified CA", validation.TrustService?.ServiceName);
+        Assert.True(validation.IsQualified);
+    }
+
+    private static PdfTrustedList RoundTrip(PdfTrustedList list)
+    {
+        using var cache = new MemoryStream();
+        list.Save(cache);
+        cache.Position = 0;
+        return PdfTrustedList.OpenSnapshot(cache);
     }
 
     private static PdfTrustService Service(X509Certificate2 authority, string[]? qualifiers = null) =>

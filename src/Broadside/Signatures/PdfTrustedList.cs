@@ -47,7 +47,8 @@ public sealed class PdfTrustedList
 {
     private static ReadOnlySpan<byte> Magic => "BSTL"u8;
 
-    private const int Version = 1;
+    // Version 2 adds the services' key identities (issue #677); version 1 snapshots still open.
+    private const int Version = 2;
 
     /// <summary>Initializes a new instance of the <see cref="PdfTrustedList"/> class. The caller vouches that the services come from verified lists.</summary>
     /// <param name="territoryCode">The territory of the list (<c>EU</c> for the list of trusted lists and the lists it points to).</param>
@@ -139,6 +140,17 @@ public sealed class PdfTrustedList
 
             WriteStrings(writer, service.Qualifiers);
             WriteStrings(writer, service.AdditionalInformation);
+            writer.Write(service.KeyIdentities.Count);
+            foreach (PdfTrustServiceIdentity identity in service.KeyIdentities)
+            {
+                writer.Write(identity.SubjectKeyIdentifier.Length);
+                writer.Write(identity.SubjectKeyIdentifier.Span);
+                writer.Write(identity.SubjectName is not null);
+                if (identity.SubjectName is { } subject)
+                {
+                    writer.Write(subject);
+                }
+            }
         }
 
         writer.Write(Problems.Count);
@@ -168,7 +180,13 @@ public sealed class PdfTrustedList
         try
         {
             using var reader = new BinaryReader(cache, Encoding.UTF8, leaveOpen: true);
-            if (!reader.ReadBytes(Magic.Length).AsSpan().SequenceEqual(Magic) || reader.ReadInt32() != Version)
+            if (!reader.ReadBytes(Magic.Length).AsSpan().SequenceEqual(Magic))
+            {
+                throw new InvalidDataException("The stream is not a trusted list snapshot.");
+            }
+
+            int version = reader.ReadInt32();
+            if (version is not (1 or Version))
             {
                 throw new InvalidDataException("The stream is not a trusted list snapshot.");
             }
@@ -209,7 +227,23 @@ public sealed class PdfTrustedList
                     history.Add(new PdfTrustServiceStatusChange(reader.ReadString(), ReadTime(reader)));
                 }
 
-                services.Add(new PdfTrustService(serviceTerritory, provider, name, type, certificates, history, ReadStrings(reader), ReadStrings(reader)));
+                List<string> qualifiers = ReadStrings(reader);
+                List<string> additional = ReadStrings(reader);
+                var identities = new List<PdfTrustServiceIdentity>();
+                int identityCount = version >= 2 ? ReadCount(reader) : 0;
+                for (int identity = 0; identity < identityCount; identity++)
+                {
+                    int length = ReadCount(reader);
+                    byte[] keyIdentifier = reader.ReadBytes(length);
+                    if (keyIdentifier.Length != length)
+                    {
+                        throw new EndOfStreamException();
+                    }
+
+                    identities.Add(new PdfTrustServiceIdentity(keyIdentifier, reader.ReadBoolean() ? reader.ReadString() : null));
+                }
+
+                services.Add(new PdfTrustService(serviceTerritory, provider, name, type, certificates, history, qualifiers, additional, identities));
             }
 
             int problemCount = ReadCount(reader);
@@ -248,10 +282,34 @@ public sealed class PdfTrustedList
         return found;
     }
 
-    /// <summary>The certificates of the services of <paramref name="types"/> granted at <paramref name="time"/>.</summary>
-    internal IEnumerable<X509Certificate2> AnchorsAt(DateTimeOffset time, params string[] types) =>
-        Services.Where(service => types.Contains(service.ServiceType, StringComparer.OrdinalIgnoreCase) && service.IsGrantedAt(time))
-            .SelectMany(static service => service.Certificates);
+    /// <summary>
+    /// The trust anchors the services of <paramref name="types"/> granted at <paramref name="time"/> give: their certificates, and the
+    /// certificates of <paramref name="pool"/> (those a signature carries) that represent one of their keys, which is how a service identified
+    /// by a certificate of the same key or by a subject key identifier alone becomes an anchor (ETSI TS 119 612 §5.5.3 and §5.6.3).
+    /// </summary>
+    internal IEnumerable<X509Certificate2> AnchorsAt(DateTimeOffset time, IReadOnlyList<X509Certificate2> pool, params string[] types)
+    {
+        foreach (PdfTrustService service in Services)
+        {
+            if (!types.Contains(service.ServiceType, StringComparer.OrdinalIgnoreCase) || !service.IsGrantedAt(time))
+            {
+                continue;
+            }
+
+            foreach (X509Certificate2 certificate in service.Certificates)
+            {
+                yield return certificate;
+            }
+
+            foreach (X509Certificate2 candidate in pool)
+            {
+                if (service.Holds(candidate))
+                {
+                    yield return candidate;
+                }
+            }
+        }
+    }
 
     private static void WriteTime(BinaryWriter writer, DateTimeOffset time)
     {

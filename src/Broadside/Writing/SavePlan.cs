@@ -90,6 +90,7 @@ internal static class SavePlan
     /// <see cref="MaxObjectNumber"/>, is recorded as <c>ObjectNumberOutOfRange</c> (Information), or refused in strict mode.
     /// </param>
     /// <param name="streams">The document's stream decoder: the font programs and CMaps that <see cref="PdfSaveOptions.MergeFontSubsets"/> reads.</param>
+    /// <param name="document">The document saved, whose font views <see cref="PdfSaveOptions.MergeFontSubsets"/> reads simple fonts through.</param>
     /// <returns>The writer.</returns>
     /// <exception cref="NotSupportedException">
     /// What <see cref="EncryptionPlan"/> refuses, or a linearized save of a document without a catalog or a page, whose page tree
@@ -105,7 +106,8 @@ internal static class SavePlan
         PdfSecurity? security,
         ICollection<VersionedFeature> features,
         DiagnosticSink diagnostics,
-        StreamDecoder streams)
+        StreamDecoder streams,
+        PdfDocument document)
     {
         CrossReference crossReference = loader.CrossReference;
         CosDictionary sourceTrailer = crossReference.Trailer;
@@ -172,7 +174,7 @@ internal static class SavePlan
         // Issue #731: subsets of one font program are written as one subset, every reference to another font of a set written as
         // one to the font kept. Then issue #634: duplicates are left out of what is written, and every reference to one is written
         // as one to the object kept, the fonts merged first counted as merged.
-        FontSubsetMergeResult? fonts = options.FontSubsetMerger?.Invoke(kept, trailer, encryption.HoldsLockedData, streams);
+        FontSubsetMergeResult? fonts = options.FontSubsetMerger?.Invoke(kept, trailer, encryption.HoldsLockedData, streams, document);
         IReadOnlyDictionary<CosReference, CosReference>? fontAliases = fonts is { Aliases.Count: > 0 } ? fonts.Aliases : null;
         IReadOnlySet<CosReference>? replaced = fonts is { Replaced.Count: > 0 } ? fonts.Replaced : null;
         DuplicateMergeResult? merged = options.MergeDuplicateObjects ? DuplicateMerge.Apply(kept, encryption.HoldsLockedData, fontAliases) : null;

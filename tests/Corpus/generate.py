@@ -8277,6 +8277,58 @@ def gen_duplicate_font_subsets() -> bytes:
     return simple_file(objects, binary=True)
 
 
+def gen_duplicate_simple_font_subsets() -> bytes:
+    """9.9.2, 9.6.2, 9.6.3, 9.6.5, 9.9 Tables 124 and 125 (issue #731): two pages, as a merge of two documents leaves them, each
+    showing three lines in its own copies of three simple fonts: a TrueType font over ``minimal_truetype()`` (WinAnsiEncoding,
+    nonsymbolic), a Type 1 font over ``minimal_cff()`` (FontFile3 /Type1C, symbolic, no Encoding: the program's custom encoding,
+    with subroutines, flex and an endchar accent) and a Type 1 font over ``minimal_type1()`` (FontFile, no Encoding: the built-in
+    encoding, with Subrs, hint replacement and seac). Page 1 uses the ``AAAAAA+``, ``BBBBBB+`` and ``CCCCCC+`` subsets and shows
+    "H", "HIO" and "H"; page 2 the ``DDDDDD+``, ``EEEEEE+`` and ``FFFFFF+`` subsets and shows "I", Aacute, "a" (A) and "S", and
+    Aacute. A save that merges font subsets writes one font of each kind for both pages."""
+    tt_program, _ = minimal_truetype()
+    cff_program, cff_glyphs = minimal_cff()
+    cff_widths = {code: advance for _, code, advance in cff_glyphs}
+    cff_widths[0x61] = 600
+    cff_first, cff_last = min(cff_widths), max(cff_widths)
+    cff_w = b" ".join(b"%d" % cff_widths.get(c, 0) for c in range(cff_first, cff_last + 1))
+    clear, cipher, fixed = minimal_type1()
+    t1_program = clear + cipher + fixed
+    t1_names = dict(T1_ENCODING)
+    t1_width_of = {"H": 800, "I": 400, "O": 800, "F": 300, "E": 600, "T": 500, "A": 740, "Aacute": 740, "acute": 400}
+    t1_first, t1_last = min(T1_TEXT), max(T1_TEXT)
+    t1_w = b" ".join(b"%d" % t1_width_of.get(t1_names.get(c, ""), 0) for c in range(t1_first, t1_last + 1))
+    shown = [(b"H", b"HIO", b"H"), (b"I", b"\xc1aS", b"I\xc1")]
+    tags = [(b"AAAAAA", b"BBBBBB", b"CCCCCC"), (b"DDDDDD", b"EEEEEE", b"FFFFFF")]
+    kids = [3 + 20 * index for index in range(2)]
+    objects = [(1, catalog()), (2, pages(kids))]
+    for index in range(2):
+        n = 3 + 20 * index
+        tt_name = tags[index][0] + b"+BroadsideMinimal"
+        cff_name = tags[index][1] + b"+BroadsideCff"
+        t1_name = tags[index][2] + b"+BroadsideT1"
+        objects += [
+            (n, b"<< /Type /Page /Parent 2 0 R /MediaBox %s /Contents %d 0 R /Resources << /Font << /F1 %d 0 R /F2 %d 0 R "
+                b"/F3 %d 0 R >> >> >>" % (LETTER, n + 1, n + 2, n + 5, n + 8)),
+            (n + 1, stream(b"", codes_content([("F1", shown[index][0]), ("F2", shown[index][1]), ("F3", shown[index][2])]))),
+            (n + 2, b"<< /Type /Font /Subtype /TrueType /BaseFont /%s /FirstChar 72 /LastChar 73 /Widths [800 400] "
+                    b"/Encoding /WinAnsiEncoding /FontDescriptor %d 0 R >>" % (tt_name, n + 3)),
+            (n + 3, b"<< /Type /FontDescriptor /FontName /%s /Flags 32 /FontBBox [0 0 700 700] /ItalicAngle 0 /Ascent 800 "
+                    b"/Descent -200 /CapHeight 700 /StemV 200 /FontFile2 %d 0 R >>" % (tt_name, n + 4)),
+            (n + 4, stream(b"/Length1 %d" % len(tt_program), tt_program)),
+            (n + 5, b"<< /Type /Font /Subtype /Type1 /BaseFont /%s /FirstChar %d /LastChar %d /Widths [%s] "
+                    b"/FontDescriptor %d 0 R >>" % (cff_name, cff_first, cff_last, cff_w, n + 6)),
+            (n + 6, b"<< /Type /FontDescriptor /FontName /%s /Flags 4 /FontBBox [0 0 700 850] /ItalicAngle 0 /Ascent 800 "
+                    b"/Descent -200 /CapHeight 700 /StemV 200 /FontFile3 %d 0 R >>" % (cff_name, n + 7)),
+            (n + 7, stream(b"/Subtype /Type1C", cff_program)),
+            (n + 8, b"<< /Type /Font /Subtype /Type1 /BaseFont /%s /FirstChar %d /LastChar %d /Widths [%s] "
+                    b"/FontDescriptor %d 0 R >>" % (t1_name, t1_first, t1_last, t1_w, n + 9)),
+            (n + 9, b"<< /Type /FontDescriptor /FontName /%s /Flags 32 /FontBBox [0 -10 750 850] /ItalicAngle 0 "
+                    b"/Ascent 850 /Descent -10 /CapHeight 700 /StemV 100 /FontFile %d 0 R >>" % (t1_name, n + 10)),
+            (n + 10, stream(b"/Length1 %d /Length2 %d /Length3 %d" % (len(clear), len(cipher), len(fixed)), t1_program)),
+        ]
+    return simple_file(objects, binary=True)
+
+
 def gen_redact_pii() -> bytes:
     """Personal data for search and redact (issue #633): an email address, a US Social Security number and a card number split
     across kerned TJ elements (9.4.3 Table 107), a card number broken across two lines, and an email address and a number in an
@@ -8626,6 +8678,7 @@ FILES = {
     "clip-before-path.pdf": gen_clip_before_path,
     "duplicate-images.pdf": gen_duplicate_images,
     "duplicate-font-subsets.pdf": gen_duplicate_font_subsets,
+    "duplicate-simple-font-subsets.pdf": gen_duplicate_simple_font_subsets,
     "redact-pii.pdf": gen_redact_pii,
     "redact-mixed.pdf": gen_redact_mixed,
     "text-replace.pdf": gen_text_replace,

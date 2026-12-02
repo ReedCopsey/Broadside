@@ -64,7 +64,9 @@ public static class PdfTrustedLists
     /// Fetches the list of trusted lists from <see cref="PdfTrustedListOptions.LotlLocation"/>, verifies it with
     /// <see cref="PdfTrustedListOptions.LotlSigningCertificates"/>, then fetches each XML trusted list it points to (of
     /// <see cref="PdfTrustedListOptions.Territories"/>) and verifies it with the certificates the list of trusted lists publishes for that
-    /// territory. A territory whose list cannot be fetched, read or verified is skipped and reported in <see cref="PdfTrustedList.Problems"/>;
+    /// territory. When the pinned certificates no longer sign the list of trusted lists because the European Commission has rotated them, the
+    /// pivot lists it names are followed back to one a pinned certificate signs, and each step is reported in
+    /// <see cref="PdfTrustedList.Problems"/>. A territory whose list cannot be fetched, read or verified is skipped and reported in <see cref="PdfTrustedList.Problems"/>;
     /// pointers to lists in PDF are skipped.
     /// </summary>
     /// <param name="httpClient">The client the lists are fetched through.</param>
@@ -78,12 +80,16 @@ public static class PdfTrustedLists
     /// Neither <see cref="PdfTrustedListOptions.LotlSigningCertificates"/> nor <see cref="PdfTrustedListOptions.LotlSigningCertificateDigests"/>
     /// is set, or a digest is not 32 bytes of hexadecimal.
     /// </exception>
-    /// <exception cref="CryptographicException">The list of trusted lists' signature does not verify: nothing it points to can be trusted.</exception>
+    /// <exception cref="CryptographicException">
+    /// The list of trusted lists' signature does not verify with the pinned certificates, nor through an unbroken chain of its pivot lists
+    /// (see <see cref="PdfTrustedListOptions.MaxLotlPivots"/>): nothing it points to can be trusted.
+    /// </exception>
     /// <exception cref="InvalidDataException">The list of trusted lists is not well-formed XML or not a trusted list.</exception>
     /// <exception cref="HttpRequestException">The list of trusted lists cannot be fetched.</exception>
     /// <remarks>
     /// ETSI TS 119 612 §5.3.13 (<c>PointersToOtherTSL</c>: one of a pointer's digital identities authenticates the list pointed to), §5.7.1,
-    /// and Annex A.1, note 4 (the procedure); RFC 3275. ISO 32000-2 §12.8.3.4.
+    /// and Annex A.1, note 4 (the procedure); RFC 3275. Pivot lists: the Commission's notice in OJ C, C/2026/1944 (15.4.2026), §2.1 and §2.2,
+    /// and its "LOTL Pivot Mechanism Explanation", §7.1. ISO 32000-2 §12.8.3.4.
     /// </remarks>
     public static async Task<PdfTrustedList> OpenEuAsync(HttpClient httpClient, PdfTrustedListOptions? options = null, CancellationToken cancellationToken = default)
     {
@@ -98,13 +104,26 @@ public static class PdfTrustedLists
 
         var lotlSigners = new TrustedListSigners(pinnedCertificates, pinnedDigests);
 
-        TrustedListDocument lotl;
+        XmlDocument lotlXml;
         using (Stream stream = await FetchAsync(httpClient, options.LotlLocation, cancellationToken).ConfigureAwait(false))
         {
-            lotl = OpenVerified(stream, lotlSigners);
+            lotlXml = TrustedListDocument.LoadXml(stream);
         }
 
-        var problems = new List<PdfTrustedListProblem>(lotl.Problems);
+        List<PdfTrustedListProblem> pivotSteps = [];
+        try
+        {
+            TrustedListSignature.Verify(lotlXml, lotlSigners);
+        }
+        catch (CryptographicException direct) when (options.MaxLotlPivots > 0)
+        {
+            // The Commission may have rotated its signing certificates since they were pinned: follow its pivot lists.
+            pivotSteps = await LotlPivots.AuthenticateAsync(lotlXml, lotlSigners, options.MaxLotlPivots, (location, token) => FetchAsync(httpClient, location, token), direct, cancellationToken).ConfigureAwait(false);
+        }
+
+        TrustedListDocument lotl = TrustedListDocument.Read(lotlXml);
+        var problems = new List<PdfTrustedListProblem>(pivotSteps);
+        problems.AddRange(lotl.Problems);
         DateTimeOffset? nextUpdate = lotl.NextUpdate;
         HashSet<string>? territories = options.Territories is { } codes ? new(codes, StringComparer.OrdinalIgnoreCase) : null;
         var pointers = lotl.Pointers

@@ -42,11 +42,19 @@ public sealed partial class PdfView
             return;
         }
 
-        var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement)) { Owner = Window.GetWindow(this) };
+        var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement) { CanCreateDigitalId = Options?.DigitalIdCreation == true })
+        {
+            Owner = Window.GetWindow(this),
+            ViewTheme = ActiveTheme,
+        };
         dialog.ShowDialog();
         if (dialog.Result != SignatureDialogResult.Canceled)
         {
             _ = CompleteSignatureAsync(dialog.Model, dialog.Result == SignatureDialogResult.Digital);
+        }
+        else
+        {
+            dialog.Model.ReleaseDigitalId();
         }
     }
 
@@ -96,7 +104,7 @@ public sealed partial class PdfView
                 return;
             }
 
-            var request = new CertificateRequestedEventArgs(model.CreateRequest());
+            CertificateRequestedEventArgs request = model.CreateCertificateRequest();
             CertificateRequested?.Invoke(this, request);
             if ((request.PendingSigner is { } pending ? await pending.ConfigureAwait(true) : request.Signer) is { } signer)
             {
@@ -108,6 +116,10 @@ public sealed partial class PdfView
 #pragma warning restore CA1031
         {
             Error?.Invoke(this, new PdfViewErrorEventArgs(exception));
+        }
+        finally
+        {
+            model.ReleaseDigitalId();
         }
     }
 

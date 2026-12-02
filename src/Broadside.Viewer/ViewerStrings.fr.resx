@@ -898,6 +898,50 @@
   <data name="layout.twoUpContinuous" xml:space="preserve">
     <value>Deux pages en continu</value>
   </data>
+  <data name="measure.area" xml:space="preserve">
+    <value>Area</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate" xml:space="preserve">
+    <value>Calibrate scale</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate.box.name" xml:space="preserve">
+    <value>Real length and unit</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate.invalid" xml:space="preserve">
+    <value>Type a positive length followed by a unit, such as 10 ft.</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate.message" xml:space="preserve">
+    <value>The line you drew measures {0}. Type its real length and unit, such as 10 ft.</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate.title" xml:space="preserve">
+    <value>Calibrate scale</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.distance" xml:space="preserve">
+    <value>Distance</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.geospatial" xml:space="preserve">
+    <value>Geospatial measure not supported: measuring at the tool's own scale.</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.off" xml:space="preserve">
+    <value>No measuring</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.perimeter" xml:space="preserve">
+    <value>Perimeter</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.rectangle" xml:space="preserve">
+    <value>Rectangle area</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="organizer.commands.name" xml:space="preserve">
     <value>Commandes de page</value>
   </data>
@@ -1549,6 +1593,14 @@
   </data>
   <data name="toolbar.layout.toolTip" xml:space="preserve">
     <value>Disposition des pages</value>
+  </data>
+  <data name="toolbar.measure" xml:space="preserve">
+    <value>Measure</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.measure.toolTip" xml:space="preserve">
+    <value>Measure distances, perimeters and areas at the drawing's scale</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="toolbar.more" xml:space="preserve">
     <value>Plus</value>

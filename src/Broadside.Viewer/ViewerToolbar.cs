@@ -39,6 +39,12 @@ public sealed class ViewerToolbar : IDisposable
         "design.kind.comboBox", "design.kind.listBox", "design.kind.pushButton", "design.kind.signature",
     ];
 
+    // The measure choices (#667), in the order SelectMeasure reads them.
+    private static readonly string[] MeasureKeys =
+    [
+        "measure.off", "measure.distance", "measure.perimeter", "measure.area", "measure.rectangle", "measure.calibrate",
+    ];
+
     private readonly List<ViewerCommand> _items = [];
     private readonly Lock _gate = new();
     private readonly SynchronizationContext? _context;
@@ -48,6 +54,7 @@ public sealed class ViewerToolbar : IDisposable
     private DocumentSearch? _search;
     private EditHistory? _history;
     private FormDesigner? _designer;
+    private MeasureTools? _measure;
     private PageLabelTable? _labels;
     private bool _hiddenByDocument;
     private bool _visible = true;
@@ -302,6 +309,14 @@ public sealed class ViewerToolbar : IDisposable
             ToolTipKey = "toolbar.formDesign.toolTip",
             ChoiceSource = DesignChoices,
         },
+        ViewerCommandIds.Measure => new ViewerChoiceCommand(
+            id, Text("toolbar.measure"), MeasureChoices(Viewer), SelectedMeasure, SelectMeasure, () => Viewer.MeasureTools is not null && HasPages, text: null)
+        {
+            ToolTip = Text("toolbar.measure.toolTip"),
+            LabelKey = "toolbar.measure",
+            ToolTipKey = "toolbar.measure.toolTip",
+            ChoiceSource = MeasureChoices,
+        },
         ViewerCommandIds.ReadingMode => new ViewerToggleCommand(id, Text("toolbar.readingMode"), IsReflowing, SetReflowing, () => Viewer is IReflowViewer && HasPages)
         {
             Glyph = "¶",
@@ -373,6 +388,8 @@ public sealed class ViewerToolbar : IDisposable
         _search = null;
         _history?.Changed -= OnHistoryChanged;
         _designer?.Changed -= OnHistoryChanged;
+        _measure?.Changed -= OnHistoryChanged;
+        _measure = null;
         _history = null;
         foreach (ViewerCommand command in _items)
         {
@@ -488,6 +505,15 @@ public sealed class ViewerToolbar : IDisposable
             _designer?.Changed -= OnHistoryChanged;
             _designer = designer;
             _designer?.Changed += OnHistoryChanged;
+        }
+
+        // The measurement tools the measure command follows (#667).
+        MeasureTools? measure = Viewer.MeasureTools;
+        if (!ReferenceEquals(measure, _measure))
+        {
+            _measure?.Changed -= OnHistoryChanged;
+            _measure = measure;
+            _measure?.Changed += OnHistoryChanged;
         }
 
         Refresh();
@@ -654,6 +680,32 @@ public sealed class ViewerToolbar : IDisposable
         else
         {
             designer.Placing = (FormFieldKind)(choice - 2);
+        }
+    }
+
+    private static string[] MeasureChoices(IDocumentViewer viewer) => Array.ConvertAll(MeasureKeys, key => viewer.GetText(key));
+
+    private int SelectedMeasure() => Viewer.MeasureTools switch
+    {
+        { IsCalibrating: true } => 5,
+        { Active: { } kind } => 1 + (int)kind,
+        _ => 0,
+    };
+
+    private void SelectMeasure(int choice)
+    {
+        if (Viewer.MeasureTools is not { } measure)
+        {
+            return;
+        }
+
+        if (choice == 5)
+        {
+            measure.BeginCalibration();
+        }
+        else
+        {
+            measure.Active = choice is >= 1 and <= 4 ? (MeasureToolKind)(choice - 1) : null;
         }
     }
 

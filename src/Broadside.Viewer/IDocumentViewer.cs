@@ -76,6 +76,13 @@ public interface IDocumentViewer
     /// <remarks>ISO 32000-2 §12.7. Issue #678.</remarks>
     FormDesigner? FormDesigner => null;
 
+    /// <summary>
+    /// Gets the measurement tools of the open document, or <see langword="null"/> (the default, for a view without them): a
+    /// <see cref="ViewerToolbar"/>'s <see cref="ViewerCommandIds.Measure"/> command picks the measuring tool or starts a calibration.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.9. Issue #667.</remarks>
+    MeasureTools? MeasureTools => null;
+
     /// <summary>Raised on the UI thread when the page, the page count, the zoom, the session, the layout or the color filter changed.</summary>
     event EventHandler? ViewChanged;
 

@@ -17,7 +17,9 @@ public sealed partial class PdfView
 
     /// <summary>
     /// Raised before a digital signature is made from the signature dialog: supply the signer (<see cref="CertificateRequestedEventArgs.Signer"/>),
-    /// such as a <see cref="PdfCertificateSigner"/> for a certificate the app let the user pick. The view never reads a certificate store.
+    /// such as a <see cref="PdfCertificateSigner"/> for a certificate the app let the user pick. The view never reads a certificate store. When the user created a digital ID in the dialog
+    /// (<see cref="ViewerOptions.DigitalIdCreation"/>), the signer is already a <see cref="PdfCertificateSigner"/> over it, which the
+    /// handler may replace, or clear to cancel.
     /// </summary>
     /// <remarks>ISO 32000-2 §12.8.1.</remarks>
     public event EventHandler<CertificateRequestedEventArgs>? CertificateRequested;

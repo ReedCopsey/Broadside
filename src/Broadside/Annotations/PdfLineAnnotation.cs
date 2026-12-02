@@ -52,9 +52,28 @@ public sealed class PdfLineAnnotation : PdfMarkupAnnotation
     /// <remarks>ISO 32000-2 §12.5.6.7, Table 178.</remarks>
     public double LeaderLineOffset => ReadNumber(AnnotationNames.LLO, 0);
 
-    /// <summary>Gets a value indicating whether the text is shown as a caption with the line (<c>Cap</c>, PDF 1.6); default <see langword="false"/>.</summary>
+    /// <summary>
+    /// Gets or sets a value indicating whether the text (<see cref="PdfAnnotation.Contents"/>) is shown as a caption with the line
+    /// (<c>Cap</c>, PDF 1.6); default <see langword="false"/>. Setting <see langword="false"/> removes the entry; the appearance is kept
+    /// until <see cref="PdfAnnotation.RegenerateAppearance"/>, which draws the caption.
+    /// </summary>
     /// <remarks>ISO 32000-2 §12.5.6.7, Table 178.</remarks>
-    public bool HasCaption => ReadBoolean(AnnotationNames.Cap, fallback: false);
+    public bool HasCaption
+    {
+        get => ReadBoolean(AnnotationNames.Cap, fallback: false);
+        set
+        {
+            if (value)
+            {
+                Dictionary[AnnotationNames.Cap] = CosBoolean.True;
+                Document.RequireFeature(Writing.VersionedFeatures.MeasureProperties);
+            }
+            else
+            {
+                Dictionary.Remove(AnnotationNames.Cap);
+            }
+        }
+    }
 
     /// <summary>Gets where the caption is placed (<c>CP</c>, PDF 1.7); default inline.</summary>
     /// <remarks>ISO 32000-2 §12.5.6.7, Table 178.</remarks>
@@ -74,6 +93,16 @@ public sealed class PdfLineAnnotation : PdfMarkupAnnotation
     /// <summary>Gets the measure dictionary giving the scale and units of the annotation (<c>Measure</c>, PDF 1.7), as stored, or <see langword="null"/>.</summary>
     /// <remarks>ISO 32000-2 §12.5.6.7, Table 178, and §12.9, Table 266.</remarks>
     public CosDictionary? Measure => ReadDictionary(AnnotationNames.Measure);
+
+    /// <summary>Gets the typed view of <see cref="Measure"/>, or <see langword="null"/> when the annotation has none.</summary>
+    /// <returns>The measure dictionary's view; a malformed one falls back to default user space units with a diagnostic.</returns>
+    /// <remarks>ISO 32000-2 §12.5.6.7, Table 178, and §12.9.</remarks>
+    public PdfMeasure? ReadMeasure() => PdfMeasure.Read(Document, Get(AnnotationNames.Measure), Reference);
+
+    /// <summary>Sets the measure dictionary (<c>Measure</c>), or removes it; the appearance is kept until <see cref="PdfAnnotation.RegenerateAppearance"/>.</summary>
+    /// <param name="measure">The measure, such as one from <see cref="PdfMeasure.CreateUniform"/>; <see langword="null"/> removes it.</param>
+    /// <remarks>ISO 32000-2 §12.5.6.7, Table 178, and §12.9. Records PDF 1.7. A mutation.</remarks>
+    public void SetMeasure(PdfMeasure? measure) => AnnotationMeasure.Set(this, measure);
 
     private (PathPoint Start, PathPoint End) ReadLine()
     {

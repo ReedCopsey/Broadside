@@ -188,6 +188,7 @@ public static class Corpus
         "redact-mixed.pdf",
         "text-replace.pdf",
         "pdfa4e-3d.pdf",
+        "measure-viewport.pdf",
     ];
 
     private static readonly string[] Malformed =

@@ -41,6 +41,7 @@ Work outside the phase tickets was tracked as issues without a milestone, for ex
 | `Broadside.Viewer.Avalonia` | Avalonia shell (`PdfView`) | `Avalonia` |
 | `Broadside.Viewer.Uno` | Uno Platform shell (`PdfView`) | Uno Platform (`Uno.Sdk`) |
 | `Broadside.Viewer.WinUI` | WinUI 3 shell (`PdfView`) | `Microsoft.WindowsAppSDK` |
+| `Broadside.Viewer.WinForms` | Windows Forms shell (`PdfView`), new in 1.1 | Windows Forms (Windows Desktop SDK) |
 
 Target framework: `net10.0` only. License: MIT.
 

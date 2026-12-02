@@ -43,6 +43,9 @@ windows_set=(
   tests/Broadside.Viewer.Wpf.Tests/Broadside.Viewer.Wpf.Tests.csproj
   samples/Broadside.Viewer.Wpf.Sample/Broadside.Viewer.Wpf.Sample.csproj
   samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj
+  src/Broadside.Viewer.WinForms/Broadside.Viewer.WinForms.csproj
+  tests/Broadside.Viewer.WinForms.Tests/Broadside.Viewer.WinForms.Tests.csproj
+  samples/Broadside.Viewer.WinForms.Sample/Broadside.Viewer.WinForms.Sample.csproj
   tests/Broadside.Rendering.Tests/Broadside.Rendering.Tests.csproj
 )
 macos_set=(
@@ -63,6 +66,8 @@ format_extra=(
   tests/Broadside.Viewer.Wpf.Tests/Broadside.Viewer.Wpf.Tests.csproj
   samples/Broadside.Viewer.Wpf.Sample/Broadside.Viewer.Wpf.Sample.csproj
   samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj
+  tests/Broadside.Viewer.WinForms.Tests/Broadside.Viewer.WinForms.Tests.csproj
+  samples/Broadside.Viewer.WinForms.Sample/Broadside.Viewer.WinForms.Sample.csproj
   samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj
   tests/Broadside.Viewer.WinUI.UITests/Broadside.Viewer.WinUI.UITests.csproj
 )

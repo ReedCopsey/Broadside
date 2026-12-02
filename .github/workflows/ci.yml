@@ -324,6 +324,13 @@ jobs:
         if: runner.os == 'Windows' && (env.PROJECTS == 'all' || contains(env.PROJECTS, 'tests/Broadside.Viewer.Wpf.Tests/'))
         run: dotnet test --project tests/Broadside.Viewer.Wpf.Tests -c Release --no-build --minimum-expected-tests 1 --results-directory artifacts/test-results -- --report-xunit-trx
 
+      - name: Test the Windows Forms viewer (Windows)
+        # The Windows Forms shell (issue #676): the shared controller, a composed frame's snapshot, the guard that its shared files are
+        # the WPF shell's, and the control, toolbar, side panels, file flows and accessible objects on an STA thread. Needs the Windows
+        # Desktop runtime and the runner's interactive desktop; outside Broadside.Core.slnf.
+        if: runner.os == 'Windows' && (env.PROJECTS == 'all' || contains(env.PROJECTS, 'tests/Broadside.Viewer.WinForms.Tests/'))
+        run: dotnet test --project tests/Broadside.Viewer.WinForms.Tests -c Release --no-build --minimum-expected-tests 1 --results-directory artifacts/test-results -- --report-xunit-trx
+
       - name: Test that every corpus page renders to the same bytes twice (narrowed pull request, Windows and macOS)
         # The cross-platform render-hash test (RenderHashTests, issue #233), the one core test a narrowed pull request runs on these
         # two OSes; render-determinism.yml compares the hashes across them.
@@ -734,6 +741,8 @@ jobs:
           dotnet format tests/Broadside.Viewer.Wpf.Tests/Broadside.Viewer.Wpf.Tests.csproj --verify-no-changes
           dotnet format samples/Broadside.Viewer.Wpf.Sample/Broadside.Viewer.Wpf.Sample.csproj --verify-no-changes
           dotnet format samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj --verify-no-changes
+          dotnet format tests/Broadside.Viewer.WinForms.Tests/Broadside.Viewer.WinForms.Tests.csproj --verify-no-changes
+          dotnet format samples/Broadside.Viewer.WinForms.Sample/Broadside.Viewer.WinForms.Sample.csproj --verify-no-changes
           dotnet format samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj --verify-no-changes
           dotnet format tests/Broadside.Viewer.WinUI.UITests/Broadside.Viewer.WinUI.UITests.csproj --verify-no-changes
 

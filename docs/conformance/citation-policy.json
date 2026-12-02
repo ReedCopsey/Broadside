@@ -59,6 +59,7 @@
     { "name": "Broadside.Viewer.Blazor", "checked": false, "reason": "Viewer: the Blazor host of the viewer." },
     { "name": "Broadside.Viewer.Maui", "checked": false, "reason": "Viewer: the .NET MAUI host of the viewer." },
     { "name": "Broadside.Viewer.Uno", "checked": false, "reason": "Viewer: the Uno Platform host of the viewer." },
+    { "name": "Broadside.Viewer.WinForms", "checked": false, "reason": "Viewer: the Windows Forms host of the viewer." },
     { "name": "Broadside.Viewer.WinUI", "checked": false, "reason": "Viewer: the WinUI 3 host of the viewer." },
     { "name": "Broadside.Viewer.Wpf", "checked": false, "reason": "Viewer: the WPF host of the viewer." }
   ],

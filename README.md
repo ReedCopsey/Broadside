@@ -124,6 +124,7 @@ Drop a PDF viewer into your app. Every viewer scrolls and zooms smoothly, and su
 | .NET MAUI | `Broadside.Viewer.Maui` | Android, iOS, Mac Catalyst, Windows |
 | WPF | `Broadside.Viewer.Wpf` | Windows |
 | WinUI 3 | `Broadside.Viewer.WinUI` | Windows |
+| Windows Forms | `Broadside.Viewer.WinForms` | Windows |
 | Avalonia | `Broadside.Viewer.Avalonia` | Windows, macOS, Linux |
 | Uno Platform | `Broadside.Viewer.Uno` | Windows, macOS, Linux, browser |
 

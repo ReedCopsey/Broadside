@@ -65,7 +65,7 @@ public sealed class MeasureToolRoutingTests
             await viewer.SettleAsync();
             Assert.NotNull(shown);
             Assert.Equal(72, measure.Scale.PagePoints, 6);
-        Assert.Equal((10.0, "ft"), (measure.Scale.RealValue, measure.Scale.Unit));
+            Assert.Equal((10.0, "ft"), (measure.Scale.RealValue, measure.Scale.Unit));
             Assert.Equal(0, viewer.Viewer.Annotations!.GetCount(0));
         }
         finally

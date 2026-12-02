@@ -1,3 +1,5 @@
+using Broadside.Annotations;
+
 namespace Broadside.Viewer;
 
 /// <summary>One block of the reading mode: a heading, paragraph, list item, figure, table, caption or note of a page, in reading order.</summary>
@@ -49,4 +51,21 @@ public sealed record ReflowBlock(
 /// ISO 32000-2 §9.8.1 and §9.8.2 (font descriptors: <c>FontWeight</c>, <c>ItalicAngle</c>, the <c>Italic</c> and <c>ForceBold</c>
 /// flags), §14.8.4.7.2 (<c>Link</c> elements), §12.5.6.5 (link annotations), §12.6.4.8 (URI actions) and §12.3.2 (destinations).
 /// </remarks>
-public sealed record ReflowSpan(int Start, int Length, bool IsBold, bool IsItalic, Uri? Link, ViewTarget? Target);
+public sealed record ReflowSpan(int Start, int Length, bool IsBold, bool IsItalic, Uri? Link, ViewTarget? Target)
+{
+    /// <summary>
+    /// Gets the link annotation the run's <see cref="Link"/> or <see cref="Target"/> comes from: the annotation of its <c>Link</c>
+    /// structure element on a tagged page, or the one whose area holds the run's words on an untagged page; <see langword="null"/>
+    /// when the run links nowhere.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.5.6.5 (link annotations, Table 176: <c>Rect</c> and <c>QuadPoints</c>) and §14.8.4.7.2 (<c>Link</c> elements).</remarks>
+    public PdfLinkAnnotation? Annotation { get; init; }
+
+    /// <summary>
+    /// Gets the annotation's action the run leads through: the URI action of a <see cref="Link"/>, the go-to action of a
+    /// <see cref="Target"/>, or <see langword="null"/> when the annotation gives a destination (<c>Dest</c>) and no action. A shell raises
+    /// it as <see cref="ViewerActionEventArgs"/> so the app decides whether to open the address.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.6.4.2 (go-to actions) and §12.6.4.8 (URI actions).</remarks>
+    public PdfAction? Action { get; init; }
+}

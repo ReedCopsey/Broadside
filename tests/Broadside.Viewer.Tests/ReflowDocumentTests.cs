@@ -1,3 +1,4 @@
+using Broadside.Annotations;
 using Broadside.Content;
 using Broadside.Layout;
 using Broadside.Rendering;
@@ -66,6 +67,53 @@ public sealed class ReflowDocumentTests
             [["Name", "First half", ""], ["", "Q1", "Q2"], ["Alpha", "1", "2"], ["Beta", "", "4"]],
             blocks[6].TableCells!.Select(row => row.ToArray()));
         Assert.Equal("Grouped without structure.", blocks[7].Text);
+    }
+
+    [Fact]
+    public async Task A_tagged_link_carries_its_annotation_and_URI_action_for_the_shells_to_raise()
+    {
+        (DocumentSession session, ReflowDocument reflow) = await OpenAsync("layout-tagged.pdf");
+        await using DocumentSession owned = session;
+        using ReflowDocument document = reflow;
+
+        IReadOnlyList<ReflowBlock> blocks = await reflow.ReadPageAsync(0, Token);
+
+        ReflowSpan link = Assert.Single(blocks[1].Spans, s => s.Link is not null);
+        Assert.NotNull(link.Annotation);
+        PdfUriAction action = Assert.IsType<PdfUriAction>(link.Action);
+        Assert.Equal("https://example.com/report", action.Uri);
+        Assert.All(blocks[1].Spans.Where(s => s.Link is null), s => Assert.Null(s.Annotation));
+
+        // The event a native shell raises for it (issue #808), as the annotation layer raises it for the same link.
+        var args = new ViewerActionEventArgs(link.Annotation, link.Action, null);
+        Assert.Same(link.Annotation, args.Annotation);
+        Assert.Equal(PdfActionKind.Uri, args.Kind);
+        Assert.Equal(new Uri("https://example.com/report"), args.Uri);
+        Assert.Null(args.PageIndex);
+        Assert.False(args.IsScript);
+    }
+
+    [Theory]
+    [InlineData(ViewerThreading.Background)]
+    [InlineData(ViewerThreading.Cooperative)]
+    public async Task A_page_read_from_its_geometry_takes_its_links_from_the_link_annotations_under_its_words(ViewerThreading threading)
+    {
+        // Detecting every page ignores the Link element: the word "report" lies under the link annotation's Rect [116 692 148 708].
+        ReflowOptions options = new ReflowOptions().WithLayoutOptions(new LayoutOptions().WithDetection(LayoutDetection.AllPages));
+        (DocumentSession session, ReflowDocument reflow) = await OpenAsync("layout-tagged.pdf", options, threading);
+        await using DocumentSession owned = session;
+        using ReflowDocument document = reflow;
+
+        IReadOnlyList<ReflowBlock> blocks = await reflow.ReadPageAsync(0, Token);
+
+        ReflowBlock paragraph = Assert.Single(blocks, b => b.Spans.Any(s => s.Link is not null));
+        ReflowSpan link = Assert.Single(paragraph.Spans, s => s.Link is not null);
+        Assert.Equal("report", paragraph.Text.Substring(link.Start, link.Length));
+        Assert.Equal(new Uri("https://example.com/report"), link.Link);
+        Assert.Null(link.Target);
+        Assert.NotNull(link.Annotation);
+        Assert.IsType<PdfUriAction>(link.Action);
+        Assert.Equal(paragraph.Text.Length, paragraph.Spans.Sum(s => s.Length));
     }
 
     [Fact]

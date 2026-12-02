@@ -1117,6 +1117,10 @@
     <value>Figure</value>
     <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
+  <data name="reflow.link" xml:space="preserve">
+    <value>Open {0}</value>
+    <comment>English placeholder (#808): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="reflow.loading" xml:space="preserve">
     <value>Reading page {0}…</value>
     <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>

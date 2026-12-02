@@ -67,6 +67,32 @@ public sealed class ReflowViewTests
         Assert.Equal("This page has no text to reflow, so it is shown as an image.", ((Label)figure[1]).Text);
     });
 
+    [Fact]
+    public void A_tap_on_a_reading_mode_link_raises_ActionRequested_with_its_address() => UiThread.Run(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(Corpus.Bytes("layout-tagged.pdf"), Shell.Options());
+        using PdfView view = await PdfToolbarTests.ShowAsync(session);
+        var raised = new List<ViewerActionEventArgs>();
+        view.ActionRequested += (_, e) => raised.Add(e);
+
+        view.ViewMode = ViewMode.Reflow;
+        await WaitForAsync(() => view.ReflowItems.Any(item => item.Block is not null));
+
+        ReflowItem row = view.ReflowItems.First(item => item.Block?.Spans.Any(span => span.Link is not null) == true);
+        var label = (Label)view.BuildReflowRow(row);
+        Span link = Assert.Single(label.FormattedText.Spans, span => span.GestureRecognizers.Count > 0);
+        Assert.Equal("report", link.Text);
+        Assert.Equal(TextDecorations.Underline, link.TextDecorations);
+
+        var tap = (TapGestureRecognizer)link.GestureRecognizers[0];
+        tap.Command!.Execute(null);
+
+        ViewerActionEventArgs action = Assert.Single(raised);
+        Assert.Equal(new Uri("https://example.com/report"), action.Uri);
+        Assert.Equal(PdfActionKind.Uri, action.Kind);
+        Assert.NotNull(action.Annotation);
+    });
+
     private static async Task WaitForAsync(Func<bool> condition)
     {
         for (int i = 0; i < 3000 && !condition(); i++)

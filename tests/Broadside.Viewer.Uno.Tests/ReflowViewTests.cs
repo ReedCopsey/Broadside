@@ -63,4 +63,20 @@ public sealed class ReflowViewTests
         Assert.Equal("This page has no text to reflow, so it is shown as an image.", ReflowFlow.Notice(scan, null, null));
         Assert.Equal("This page could not be reflowed, so it is shown as an image: bad", ReflowFlow.Notice(scan with { Diagnostic = "bad" }, null, null));
     });
+
+    [Fact]
+    public void A_reading_mode_link_to_an_address_becomes_the_ActionRequested_event_the_view_raises() => UiThread.Run(async () =>
+    {
+        using Shell shell = await Shell.OpenAsync(Corpus.Bytes("layout-tagged.pdf"));
+        using var flow = new ReflowFlow(_ => { });
+        await flow.EnterAsync(shell.Controller.Session!, 0, null);
+
+        ReflowSpan link = flow.Items.Select(item => item.Block).OfType<ReflowBlock>().SelectMany(block => block.Spans).Single(span => span.Link is not null);
+        ViewerActionEventArgs action = ReflowFlow.LinkAction(link)!;
+        Assert.Equal(new Uri("https://example.com/report"), action.Uri);
+        Assert.Equal(PdfActionKind.Uri, action.Kind);
+        Assert.Same(link.Annotation, action.Annotation);
+        Assert.Equal("Open https://example.com/report", ReflowFlow.LinkTip(link, null, null));
+        Assert.Null(ReflowFlow.LinkAction(new ReflowSpan(0, 1, false, false, null, null)));
+    });
 }

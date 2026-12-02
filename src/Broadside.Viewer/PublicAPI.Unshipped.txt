@@ -1176,3 +1176,8 @@ Broadside.Viewer.SignedDocumentEditingEventArgs.PendingConfirmation.get -> Syste
 Broadside.Viewer.SignedDocumentEditingEventArgs.PendingConfirmation.set -> void
 Broadside.Viewer.SignedDocumentEditingEventArgs.SignedDocumentEditingEventArgs(string! title, string! message, string! confirmText) -> void
 Broadside.Viewer.SignedDocumentEditingEventArgs.Title.get -> string!
+Broadside.Viewer.ReflowSpan.Action.get -> Broadside.PdfAction?
+Broadside.Viewer.ReflowSpan.Action.init -> void
+Broadside.Viewer.ReflowSpan.Annotation.get -> Broadside.Annotations.PdfLinkAnnotation?
+Broadside.Viewer.ReflowSpan.Annotation.init -> void
+Broadside.Viewer.ViewerActionEventArgs.ViewerActionEventArgs(Broadside.Annotations.PdfAnnotation? annotation, Broadside.PdfAction? action, Broadside.PdfExplicitDestination? destination) -> void

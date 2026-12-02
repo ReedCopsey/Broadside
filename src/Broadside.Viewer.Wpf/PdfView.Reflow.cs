@@ -243,6 +243,7 @@ public sealed partial class PdfView : IReflowViewer
     /// <summary>Switches between the pages and the reading mode, keeping the reader's place.</summary>
     private async Task SwitchModeAsync(ViewMode mode)
     {
+        Controller.SetPagesHidden(mode == ViewMode.Reflow); // the next frame reports that the page geometry went or came back (#817)
         if (mode == ViewMode.Reflow)
         {
             _reflow ??= new ReflowFlow(OnReflowPageRead);

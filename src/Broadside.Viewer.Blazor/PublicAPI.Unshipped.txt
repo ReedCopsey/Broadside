@@ -184,3 +184,6 @@ Broadside.Viewer.Blazor.PdfPageOrganizer.RotateSelected(int quarterTurns) -> boo
 Broadside.Viewer.Blazor.PdfPageOrganizer.Select(int pageIndex, Broadside.Viewer.InputModifiers modifiers = Broadside.Viewer.InputModifiers.None) -> void
 Broadside.Viewer.Blazor.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Blazor.PdfViewer?
 Broadside.Viewer.Blazor.PdfPageOrganizer.Viewer.set -> void
+Broadside.Viewer.Blazor.PdfViewer.TryGetPagePoint(double x, double y, out Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.Blazor.PdfViewer.TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform) -> bool
+Broadside.Viewer.Blazor.PdfViewer.ViewportChanged -> System.EventHandler?

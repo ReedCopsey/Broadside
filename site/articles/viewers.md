@@ -453,6 +453,35 @@ await overlay.RenderPageAsync(pairIndex: 0, scale: 2, surface);
 
 Scanned pages have no words, so only the visual comparison finds their changes. A page that cannot be read (its text cannot be extracted, or it cannot be rendered) is listed as "Could not compare page N", with the library's `Diagnostics` on the change, and the comparison goes on. Closing either session, disposing the comparison or canceling its token stops it. Both documents are only read, through their sessions' reads, so an edit in either view pauses the comparison until the edit ends. Two documents open at once double the tile and display-list memory, so `CompareFilesAsync` opens each session with half its usual `MaxConcurrency`. The highlight colors are `ViewerTheme.CompareInserted`, `CompareDeleted`, `CompareReplaced` and `CompareVisual`, and the text is under the `compare.*` keys.
 
+## Drawing over pages
+
+An app that draws its own content over the pages (a placement rectangle, guides, a highlight under the pointer) layers an element of its own over the view and asks the view where the pages are. Every view answers through `IDocumentViewer`, in the units of its own pointer input (device-independent units; CSS pixels in Blazor), measured from the view's top-left corner:
+
+- `TryGetPagePoint(x, y, out PagePoint point)` finds the page under a view point and the point on it in default user space. It is `false` in a gap between pages, in the padding, and while nothing is open. The `PagePoint` is what the hit tests of the viewer core take (`AnnotationLayer.HitTest`, `ContentEditing.HitTest`).
+- `TryGetPageTransform(pageIndex, out Matrix transform)` gives the transform from a page's default user space to view coordinates. It carries the page's rotation, its crop box and its `UserUnit` as well as the zoom and the scroll position, so content drawn through it lands where the page shows it, turned as the page is. Its inverse maps view coordinates back to the page.
+- `ViewportChanged` is raised after each frame that shows the pages somewhere else: a scroll, a zoom, a resize, a new layout, or a document opened or closed. It is raised once per frame, after the frame was composed, and never by a frame that changes nothing. It does not depend on the view's state: scrolling within a page raises it although neither the page nor the zoom changed.
+
+```csharp
+view.ViewportChanged += (_, _) =>
+{
+    // Keep a WPF element over a rectangle of page 1, in step with the page; hide it while there is no page to be over.
+    bool shown = view.TryGetPageTransform(0, out Broadside.Graphics.Matrix m);
+    overlay.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+    if (shown)
+    {
+        overlay.RenderTransform = new MatrixTransform(m.A, m.B, m.C, m.D, m.E, m.F);  // the overlay draws in page units
+    }
+};
+
+view.MouseMove += (_, e) =>
+{
+    Point at = e.GetPosition(view);
+    AnnotationTarget? under = view.TryGetPagePoint(at.X, at.Y, out PagePoint point) ? view.Annotations?.HitTest(point) : null;
+};
+```
+
+The transform only turns by quarters, so a rectangle in user space is a rectangle in the view. In the reading mode there are no pages, and both methods return `false`; entering and leaving it raises `ViewportChanged`.
+
 ## Reading mode (beta)
 
 A letter-size page on a phone is too small to read without panning. The reading mode shows the document's text as one column that wraps to the view instead, with headings, lists, tables, figures and notes in reading order, in the platform's own text controls: the browser or the OS wraps it, scales it with the system's text size, lets the reader select and find it, and reads it aloud. It is also an aid for readers who need large text. Every view has a `ViewMode` (`Pages`, the default, or `Reflow`) and a `ReflowTextScale` (1 by default, 0.5 to 4); in the reading mode the zoom commands change the text size, and the page commands scroll to a page.

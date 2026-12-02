@@ -166,3 +166,6 @@ Broadside.Viewer.WinUI.PdfPageOrganizer.RotateSelected(int quarterTurns) -> bool
 Broadside.Viewer.WinUI.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.WinUI.PdfView?
 Broadside.Viewer.WinUI.PdfPageOrganizer.Viewer.set -> void
 static readonly Broadside.Viewer.WinUI.PdfPageOrganizer.ViewerProperty -> Microsoft.UI.Xaml.DependencyProperty!
+Broadside.Viewer.WinUI.PdfView.TryGetPagePoint(double x, double y, out Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.WinUI.PdfView.TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform) -> bool
+Broadside.Viewer.WinUI.PdfView.ViewportChanged -> System.EventHandler?

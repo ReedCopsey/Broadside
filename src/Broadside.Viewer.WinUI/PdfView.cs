@@ -77,6 +77,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     public PdfView()
     {
         _controller = new ViewerController(new Host(this), new WriteableTileImageFactory());
+        _controller.ViewportChanged += (_, _) => ViewportChanged?.Invoke(this, EventArgs.Empty);
         InitializeSigning();
         PasswordPrompt = new DialogPrompt(this);
         _surface.Background = new SolidColorBrush(ThemeBrushes.ToColor(ViewerTheme.Light.Background));
@@ -339,6 +340,23 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     {
         add => _viewChanged += value;
         remove => _viewChanged -= value;
+    }
+
+    /// <inheritdoc/>
+    public event EventHandler? ViewportChanged;
+
+    /// <inheritdoc/>
+    public bool TryGetPagePoint(double x, double y, out PagePoint point)
+    {
+        point = default;
+        return !Reflowing && Controller.TryGetPagePoint(x, y, out point);
+    }
+
+    /// <inheritdoc/>
+    public bool TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform)
+    {
+        transform = Broadside.Graphics.Matrix.Identity;
+        return !Reflowing && Controller.TryGetPageTransform(pageIndex, out transform);
     }
 
     /// <inheritdoc/>

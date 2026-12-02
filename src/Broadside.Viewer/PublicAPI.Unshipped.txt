@@ -1155,3 +1155,6 @@ Broadside.Viewer.PageOpenRequestedEventArgs.File.get -> System.Threading.Tasks.T
 Broadside.Viewer.PageOpenRequestedEventArgs.File.set -> void
 Broadside.Viewer.PageOpenRequestedEventArgs.InsertIndex.get -> int
 Broadside.Viewer.PageOpenRequestedEventArgs.PageOpenRequestedEventArgs(int insertIndex) -> void
+Broadside.Viewer.IDocumentViewer.TryGetPagePoint(double x, double y, out Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.IDocumentViewer.TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform) -> bool
+Broadside.Viewer.IDocumentViewer.ViewportChanged -> System.EventHandler?

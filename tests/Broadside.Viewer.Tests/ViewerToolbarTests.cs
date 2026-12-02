@@ -584,6 +584,20 @@ public sealed class ViewerToolbarTests
 
         public event EventHandler? ViewChanged;
 
+        public event EventHandler? ViewportChanged { add { } remove { } }
+
+        public bool TryGetPagePoint(double x, double y, out PagePoint point)
+        {
+            point = default;
+            return false;
+        }
+
+        public bool TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform)
+        {
+            transform = Broadside.Graphics.Matrix.Identity;
+            return false;
+        }
+
         public DocumentSession? Session { get; private set; }
 
         public int PageIndex { get; private set; }

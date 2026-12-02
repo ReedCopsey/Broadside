@@ -54,6 +54,16 @@ public sealed class DataExchangeTests
             remove => inner.ViewChanged -= value;
         }
 
+        public event EventHandler? ViewportChanged
+        {
+            add => inner.ViewportChanged += value;
+            remove => inner.ViewportChanged -= value;
+        }
+
+        public bool TryGetPagePoint(double x, double y, out PagePoint point) => inner.TryGetPagePoint(x, y, out point);
+
+        public bool TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform) => inner.TryGetPageTransform(pageIndex, out transform);
+
         public TaskCompletionSource<byte[]> Exported { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public TaskCompletionSource<DataImportResult?> Imported { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);

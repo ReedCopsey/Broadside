@@ -59,6 +59,10 @@ internal sealed class ViewerController : IAsyncDisposable
     private DocumentSession? _session;
     private bool _remoteRendering;
     private Viewport _lastViewport;
+    private Viewport _reportedViewport;
+    private PageLayout? _reportedLayout;
+    private double _reportedRatio;
+    private bool _pagesHidden;
     private long _lastMove;
     private bool _ownsSession;
     private int _generation;
@@ -428,6 +432,12 @@ internal sealed class ViewerController : IAsyncDisposable
 
     /// <summary>Raised when a placement the signature dialog started ends on a page (#639).</summary>
     public event EventHandler<SignaturePlacementEventArgs>? SignaturePlaced;
+
+    /// <summary>
+    /// Raised after a frame that shows the pages somewhere else than the frame before it (#817): the viewport, the page layout or
+    /// the open document changed, so <see cref="TryGetPagePoint"/> and <see cref="TryGetPageTransform"/> may answer differently.
+    /// </summary>
+    public event EventHandler? ViewportChanged;
 
     /// <summary>Gets the form filling of the open document.</summary>
     public FormFilling? Forms => _filling;
@@ -1313,7 +1323,8 @@ internal sealed class ViewerController : IAsyncDisposable
 
             try
             {
-                _needsFrame |= Frame();
+                bool more = Frame();
+                _needsFrame |= more;
             }
 #pragma warning disable CA1031 // a failing frame is reported, and the next event runs another
             catch (Exception exception) when (exception is not OperationCanceledException)
@@ -1351,6 +1362,7 @@ internal sealed class ViewerController : IAsyncDisposable
             Span<double> empty = _commands.AsSpan(0, Stride);
             empty.Clear();
             ViewerInterop.Draw(Id, empty);
+            ReportViewport(default, null, _ratio, _pagesHidden);
             return false;
         }
 
@@ -1384,8 +1396,16 @@ internal sealed class ViewerController : IAsyncDisposable
         }
 
         Compose(viewport);
+
+        // The state and viewport reports run the host's handlers, which may close or replace the document: what the frame still
+        // needs from it is read first.
+        PageLayout layout = _zoom.Layout;
+        double ratio = _ratio;
+        bool hidden = _pagesHidden;
+        bool again = more || unloaded || _metricsDirty || _input.IsAnimating;
         SetState(new PdfViewerState(_input.CurrentPage, _metrics.Length, viewport.Zoom / _input.ActualSize, false));
-        return more || unloaded || _metricsDirty || _input.IsAnimating;
+        ReportViewport(viewport, layout, ratio, hidden);
+        return again;
     }
 
     /// <summary>
@@ -1880,7 +1900,7 @@ internal sealed class ViewerController : IAsyncDisposable
     private PagePoint ToolPoint(int page, double x, double y) =>
         _zoom is not null && _input is not null ? _zoom.Layout.ViewportToPage(_input.Viewport, page, x * _ratio, y * _ratio) : new PagePoint(page, double.NaN, double.NaN);
 
-    private bool TryGetPagePoint(double x, double y, out PagePoint point)
+    internal bool TryGetPagePoint(double x, double y, out PagePoint point)
     {
         if (_zoom is null || _input is null)
         {
@@ -1889,6 +1909,64 @@ internal sealed class ViewerController : IAsyncDisposable
         }
 
         return _zoom.Layout.TryGetPageAt(_input.Viewport, x * _ratio, y * _ratio, out point);
+    }
+
+    /// <summary>
+    /// The transform from a page's default user space to CSS pixels from the view's top-left (#817): the layout's
+    /// transform to device pixels (<see cref="PageLayout.GetPageTransform"/>) over the pixel ratio.
+    /// </summary>
+    internal bool TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform)
+    {
+        if (_zoom is null || _input is null || (uint)pageIndex >= (uint)_zoom.Layout.PageCount)
+        {
+            transform = Broadside.Graphics.Matrix.Identity;
+            return false;
+        }
+
+        Broadside.Graphics.Matrix pixels = _zoom.Layout.GetPageTransform(_input.Viewport, pageIndex);
+        double scale = 1 / _ratio;
+        transform = new Broadside.Graphics.Matrix(pixels.A * scale, pixels.B * scale, pixels.C * scale, pixels.D * scale, pixels.E * scale, pixels.F * scale);
+        return true;
+    }
+
+    /// <summary>
+    /// The view shows something else than the pages (its reading mode) or shows them again (#817): the pages have no geometry
+    /// while they are hidden, and the next frame reports the change.
+    /// </summary>
+    internal void SetPagesHidden(bool hidden)
+    {
+        if (hidden != _pagesHidden)
+        {
+            _pagesHidden = hidden;
+            Wake();
+        }
+    }
+
+    // Tells the view once per frame that the pages show somewhere else: another viewport (scroll, zoom, size), another pixel ratio
+    // (the same device pixels are other view coordinates), another layout (page sizes arrived, the layout options or the pages
+    // changed) or none (the document closed, or the view hid the pages). The frame was composed from what is passed here: when a
+    // handler of the state report has since closed or replaced the document, moved the view, changed the pixel ratio or hidden the
+    // pages, what the mapping answers is no longer what the frame shows, and the report waits for the frame that shows it.
+    private void ReportViewport(in Viewport viewport, PageLayout? layout, double pixelRatio, bool hidden)
+    {
+        if (!ReferenceEquals(layout, _zoom?.Layout) || (_input is { } input && input.Viewport != viewport) || pixelRatio != _ratio || hidden != _pagesHidden)
+        {
+            return;
+        }
+
+        bool shown = layout is not null && !hidden;
+        Viewport reported = shown ? viewport : default;
+        layout = shown ? layout : null;
+        double ratio = shown ? pixelRatio : 0;
+        if (ReferenceEquals(layout, _reportedLayout) && reported == _reportedViewport && ratio == _reportedRatio)
+        {
+            return;
+        }
+
+        _reportedViewport = reported;
+        _reportedLayout = layout;
+        _reportedRatio = ratio;
+        ViewportChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private bool IsOverText(in PagePoint point) =>

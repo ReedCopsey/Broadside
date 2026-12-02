@@ -103,6 +103,7 @@ public sealed partial class PdfViewer : IReflowViewer
         if (mode == ViewMode.Reflow)
         {
             _viewMode = ViewMode.Reflow;
+            _controller.SetPagesHidden(true); // the next frame reports that the page geometry went (#817)
             _reflow ??= new ReflowFlow(OnReflowPageRead);
             if (_controller.Session is { } session)
             {
@@ -116,6 +117,7 @@ public sealed partial class PdfViewer : IReflowViewer
         {
             string? first = _attached ? ViewerInterop.ReflowFirstVisible(_controller.Id) : null;
             _viewMode = ViewMode.Pages;
+            _controller.SetPagesHidden(false); // the next frame reports that the page geometry came back (#817)
             if (ParseBlockId(first) is (int page, int index) && _reflow?.Blocks(page) is { } blocks && index < blocks.Count
                 && blocks[index].Bounds is { } bounds)
             {

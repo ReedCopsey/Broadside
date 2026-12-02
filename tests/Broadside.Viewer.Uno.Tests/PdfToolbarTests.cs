@@ -83,6 +83,16 @@ public sealed class PdfToolbarTests
 
         public event EventHandler? ViewChanged;
 
+        public event EventHandler? ViewportChanged
+        {
+            add => shell.Controller.ViewportChanged += value;
+            remove => shell.Controller.ViewportChanged -= value;
+        }
+
+        public bool TryGetPagePoint(double x, double y, out PagePoint point) => shell.Controller.TryGetPagePoint(x, y, out point);
+
+        public bool TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform) => shell.Controller.TryGetPageTransform(pageIndex, out transform);
+
         public DocumentSession? Session => shell.Controller.Session;
 
         public int PageIndex => shell.Controller.State.PageIndex;

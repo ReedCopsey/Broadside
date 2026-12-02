@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Broadside/Broadside.csproj" />
     <ProjectReference Include="../../src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
+    <ProjectReference Include="../../src/Broadside.Signatures.EuTrust/Broadside.Signatures.EuTrust.csproj" />
     <ProjectReference Include="../Broadside.TestSupport/Broadside.TestSupport.csproj" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Verify.XunitV3" />
@@ -19,6 +20,8 @@
 
   <ItemGroup>
     <None Include="Images/jpx-corpus-references.txt" CopyToOutputDirectory="PreserveNewest" LinkBase="Images" />
+    <!-- The EU list of trusted lists as published (#815), written by tools/EuLotlAnchors with the notice it was checked against. -->
+    <None Include="Signatures/Data/eu-lotl.xml" CopyToOutputDirectory="PreserveNewest" LinkBase="Signatures/Data" />
   </ItemGroup>
 
 </Project>

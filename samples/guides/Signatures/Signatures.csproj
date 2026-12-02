@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/Broadside/Broadside.csproj" />
     <ProjectReference Include="../../../src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
+    <ProjectReference Include="../../../src/Broadside.Signatures.EuTrust/Broadside.Signatures.EuTrust.csproj" />
   </ItemGroup>
 
   <ItemGroup>

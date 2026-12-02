@@ -48,6 +48,7 @@
     { "name": "Broadside.Layout", "checked": true },
     { "name": "Broadside.Layout.Hyphenation", "checked": true },
     { "name": "Broadside.Signatures.TrustedLists", "checked": true },
+    { "name": "Broadside.Signatures.EuTrust", "checked": true },
     { "name": "Broadside.Rendering", "checked": true },
     { "name": "Broadside.Rendering.Android", "checked": false, "reason": "Rendering backend: draws display lists through Android Canvas; the clauses are cited where the display list is produced." },
     { "name": "Broadside.Rendering.CoreGraphics", "checked": false, "reason": "Rendering backend: draws display lists through CoreGraphics; the clauses are cited where the display list is produced." },

@@ -684,7 +684,7 @@ jobs:
       - name: Build the packages whose citations are checked
         shell: bash
         run: |
-          for package in Broadside Broadside.Fonts.Cmaps Broadside.Fonts.Standard14 Broadside.Layout Broadside.Layout.Hyphenation Broadside.Signatures.TrustedLists Broadside.Rendering; do
+          for package in Broadside Broadside.Fonts.Cmaps Broadside.Fonts.Standard14 Broadside.Layout Broadside.Layout.Hyphenation Broadside.Signatures.TrustedLists Broadside.Signatures.EuTrust Broadside.Rendering; do
             dotnet build "src/${package}/${package}.csproj" -warnaserror
           done
 

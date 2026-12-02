@@ -125,7 +125,7 @@ public static class PackageVerifier
         {
             if (IsOwnPackage(id))
             {
-                if (!string.Equals(LowerBound(range), nuspec.Version, StringComparison.OrdinalIgnoreCase))
+                if (!rule.IndependentVersion && !string.Equals(LowerBound(range), nuspec.Version, StringComparison.OrdinalIgnoreCase))
                 {
                     Fail($"depends on {id} {range}, not on its own version {nuspec.Version}");
                 }

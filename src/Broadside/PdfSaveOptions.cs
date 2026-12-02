@@ -535,7 +535,7 @@ public sealed class PdfSaveOptions
     /// <remarks>
     /// <para>
     /// ISO 32000-2 §7.5.2 (file header), §7.7.2, Table 29 (the catalog's <c>Version</c>), §7.5.6 (incremental updates) and §7.12
-    /// (developer extensions); ADR 0003. For recipients that accept only an older version, such as print shops and archives fixed on
+    /// (developer extensions). For recipients that accept only an older version, such as print shops and archives fixed on
     /// PDF 1.4 or 1.6.
     /// </para>
     /// <para>

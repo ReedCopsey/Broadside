@@ -66,7 +66,7 @@ public sealed partial class PdfDocument
     /// written or changed: a feature it writes needs a later version, the conformance level asked for is based on one (PDF/A-4,
     /// PDF/UA-2, WTPDF), or an incremental update would have to lower a document already later (§7.5.6). The
     /// <c>VersionCeilingExceeded</c> error names each, with the API that avoids it when there is one. Nothing is rewritten into an
-    /// older equivalent (ADR 0003).
+    /// older equivalent.
     /// </summary>
     /// <exception cref="Diagnostics.DiagnosticException">Always, when anything is above <paramref name="ceiling"/>.</exception>
     private void CheckVersionCeiling(PdfSaveOptions options, List<VersionedFeature> features, PdfVersion ceiling)
@@ -118,7 +118,7 @@ public sealed partial class PdfDocument
         string hints = avoid.Count == 0 ? string.Empty : " To stay within it, use " + string.Join("; ", avoid.Distinct(StringComparer.Ordinal)) + ".";
         _diagnostics.Fail(
             SavingDiagnostics.VersionCeilingExceeded,
-            string.Create(CultureInfo.InvariantCulture, $"The save is limited to PDF {ceiling} (PdfSaveOptions.MaximumVersion), but {names}. Nothing is written: Broadside does not rewrite features into older equivalents (ADR 0003).{hints} Otherwise remove what is named from the document, or raise MaximumVersion."));
+            string.Create(CultureInfo.InvariantCulture, $"The save is limited to PDF {ceiling} (PdfSaveOptions.MaximumVersion), but {names}. Nothing is written: Broadside does not rewrite features into older equivalents.{hints} Otherwise remove what is named from the document, or raise MaximumVersion."));
     }
 
     /// <summary>The save option that avoids <paramref name="feature"/>, for the <c>VersionCeilingExceeded</c> message, or <see langword="null"/>.</summary>

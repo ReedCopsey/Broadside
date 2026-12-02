@@ -19,6 +19,7 @@
     <Project Path="samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj" />
     <Project Path="samples/Broadside.Viewer.Avalonia.Sample/Broadside.Viewer.Avalonia.Sample.csproj" />
     <Project Path="samples/Broadside.Viewer.Blazor.Sample/Broadside.Viewer.Blazor.Sample.csproj" />
+    <Project Path="samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj" />
     <Project Path="samples/Broadside.Viewer.Wpf.Sample/Broadside.Viewer.Wpf.Sample.csproj" />
     <Project Path="samples/documents/generator/Broadside.SampleDocuments.csproj" />
     <Project Path="samples/guides/AccessibilityConformance/AccessibilityConformance.csproj" />

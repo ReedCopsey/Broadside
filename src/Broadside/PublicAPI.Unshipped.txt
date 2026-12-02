@@ -1037,3 +1037,7 @@ Broadside.Signatures.PdfTrustServiceIdentity.PdfTrustServiceIdentity(System.Read
 Broadside.Signatures.PdfTrustServiceIdentity.SubjectKeyIdentifier.get -> System.ReadOnlyMemory<byte>
 Broadside.Signatures.PdfTrustServiceIdentity.SubjectName.get -> string?
 override Broadside.Signatures.PdfTrustServiceIdentity.ToString() -> string!
+Broadside.PdfSaveOptions.MaximumVersion.get -> Broadside.PdfVersion?
+Broadside.PdfSaveOptions.MaximumVersion.set -> void
+Broadside.PdfSaveOptions.WithMaximumVersion(Broadside.PdfVersion? version) -> Broadside.PdfSaveOptions!
+static Broadside.Diagnostics.SavingDiagnostics.VersionCeilingExceeded.get -> Broadside.Diagnostics.DiagnosticCode!

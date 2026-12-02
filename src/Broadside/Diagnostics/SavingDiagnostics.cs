@@ -11,6 +11,11 @@ public static class SavingDiagnostics
     public static DiagnosticCode VersionRaised { get; } = new(nameof(VersionRaised), DiagnosticArea.Saving, DiagnosticSeverity.Warning, "ISO 32000-2 §7.5.2, §7.7.2 Table 29",
         "The save needs features that belong to a later PDF version than the document declares. Broadside raises the saved version, or in strict mode writes nothing.");
 
+    /// <summary>Gets the <c>VersionCeilingExceeded</c> code.</summary>
+    /// <remarks>ISO 32000-2 §7.5.2, §7.7.2 Table 29, §7.5.6, §7.12</remarks>
+    public static DiagnosticCode VersionCeilingExceeded { get; } = new(nameof(VersionCeilingExceeded), DiagnosticArea.Saving, DiagnosticSeverity.Error, "ISO 32000-2 §7.5.2, §7.7.2 Table 29, §7.5.6, §7.12",
+        "A save limited to a PDF version (PdfSaveOptions.MaximumVersion) uses features of a later version, asks for a conformance level based on one, or is an incremental update of a document already later. Nothing is written in either mode, and nothing is rewritten into an older equivalent; the message names each feature and its minimum version.");
+
     /// <summary>Gets the <c>ObjectNumberOutOfRange</c> code.</summary>
     /// <remarks>ISO 32000-2 §7.5.4, §7.5.6, Annex C Table C.1</remarks>
     public static DiagnosticCode ObjectNumberOutOfRange { get; } = new(nameof(ObjectNumberOutOfRange), DiagnosticArea.Saving, DiagnosticSeverity.Warning, "ISO 32000-2 §7.5.4, §7.5.6, Annex C Table C.1",
@@ -85,6 +90,7 @@ public static class SavingDiagnostics
     internal static DiagnosticCode[] Codes { get; } =
     [
         VersionRaised,
+        VersionCeilingExceeded,
         ObjectNumberOutOfRange,
         PdfANonConformant,
         PdfANotIdentified,

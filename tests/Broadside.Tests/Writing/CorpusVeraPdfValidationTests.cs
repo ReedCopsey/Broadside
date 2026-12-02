@@ -85,7 +85,7 @@ public sealed class CorpusVeraPdfValidationTests(ITestOutputHelper output)
                     if (veraPdfFails != ours.Reported.Contains(rule))
                     {
                         disagreements++;
-                        lines.Add($"{name} | {rule} | {(veraPdfFails ? "veraPDF fail, Broadside pass" : "veraPDF pass, Broadside fail")} | {file}");
+                        lines.Add($"{name} | {rule} | {(veraPdfFails ? "veraPDF fail, Broadside pass" : "veraPDF pass, Broadside fail")} | {file} | {Triage(name, rule)}");
                     }
                 }
             }
@@ -94,6 +94,17 @@ public sealed class CorpusVeraPdfValidationTests(ITestOutputHelper output)
         }
 
         return summary + string.Join('\n', lines.Order(StringComparer.Ordinal)) + "\n";
+    }
+
+    /// <summary>
+    /// The issue a disagreement is triaged under: the font rules (#822), the other PDF/A rules (#823), the other PDF/UA rules (#821).
+    /// A disagreement the snapshot does not hold fails the test whatever its issue; it is triaged when the snapshot is updated.
+    /// </summary>
+    private static string Triage(string profile, string rule)
+    {
+        bool font = rule.StartsWith("6.2.11.", StringComparison.Ordinal) || rule.StartsWith("6.2.10.", StringComparison.Ordinal)
+            || rule.StartsWith("7.21.", StringComparison.Ordinal) || rule.StartsWith("8.4.5.", StringComparison.Ordinal);
+        return font ? "#822" : profile.StartsWith("PDF/A", StringComparison.Ordinal) ? "#823" : "#821";
     }
 
     /// <summary>Broadside's verdict on one file: the veraPDF rules it reports, and whether it checks a rule veraPDF fails.</summary>

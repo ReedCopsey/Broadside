@@ -428,11 +428,13 @@ document.Save("contract-redacted.pdf", result.CreateSaveOptions());
 
 Applying a redaction removes the glyphs under each area from their text-showing operators (the glyphs around them keep their
 positions), the images and the subpaths under it (a filled or stroked rectangle is cut exactly), and the replacement text
-(`ActualText`, `Alt`) of what was removed. A form XObject painted over an area is copied and the copy rewritten, so other pages
-that show it keep it. Annotations under an area are removed, form fields under it lose their value, and the page's thumbnail goes.
-The overlay (the fill, the `RO` form or the overlay text) is then drawn as a pagination artifact. Whatever cannot be cut exactly,
-such as a curve or an image that an area covers only in part, is removed whole, and a `RedactionDiagnostics` code says so; in
-strict mode that throws and the document is left as it was.
+(`ActualText`, `Alt`) of what was removed. An image that an area covers only in part keeps its other pixels: the covered ones, and
+the same pixels of its soft mask or mask, are set to the area's fill (white when there is none) and the image is written again, as
+a JPEG when it was one (`PdfRedactionImageMode.RemoveImage` removes such an image whole instead). A form XObject painted over an
+area is copied and the copy rewritten, so other pages that show it keep it. Annotations under an area are removed, form fields
+under it lose their value, and the page's thumbnail goes. The overlay (the fill, the `RO` form or the overlay text) is then drawn
+as a pagination artifact. Whatever cannot be cut exactly, such as a curve, or an image that cannot be decoded and written back, is
+removed whole, and a `RedactionDiagnostics` code says so; in strict mode that throws and the document is left as it was.
 
 ### Search and redact
 

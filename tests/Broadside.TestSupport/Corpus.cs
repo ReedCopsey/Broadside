@@ -184,6 +184,7 @@ public static class Corpus
         "duplicate-images.pdf",
         "duplicate-font-subsets.pdf",
         "redact-pii.pdf",
+        "redact-mixed.pdf",
         "text-replace.pdf",
         "pdfa4e-3d.pdf",
     ];

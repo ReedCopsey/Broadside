@@ -154,7 +154,7 @@ public sealed class SignatureDialogModel
     /// <remarks>ISO 32000-2 §12.8.3.3.</remarks>
     public X509Certificate2? DigitalId => _digitalId;
 
-        /// <summary>Gets a value indicating whether the current tab holds a signature.</summary>
+    /// <summary>Gets a value indicating whether the current tab holds a signature.</summary>
     public bool HasSignature => _kind switch
     {
         SignatureInputKind.Draw => !Pad.IsEmpty,
@@ -264,7 +264,7 @@ public sealed class SignatureDialogModel
         }
     }
 
-        private SignaturePad CreatePad()
+    private SignaturePad CreatePad()
     {
         if (_kind != SignatureInputKind.Type)
         {

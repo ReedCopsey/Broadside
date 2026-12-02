@@ -196,10 +196,17 @@ public sealed class DigitalIdDialogModel
             try
             {
                 using var pfx = new MemoryStream();
-                PdfDigitalId.SavePfx(id, pfx, password);
-                await output.WriteAsync(pfx.GetBuffer().AsMemory(0, (int)pfx.Length), CancellationToken.None).ConfigureAwait(true);
-                await output.FlushAsync(CancellationToken.None).ConfigureAwait(true);
-                System.Security.Cryptography.CryptographicOperations.ZeroMemory(pfx.GetBuffer());
+                try
+                {
+                    PdfDigitalId.SavePfx(id, pfx, password);
+                    await output.WriteAsync(pfx.GetBuffer().AsMemory(0, (int)pfx.Length), CancellationToken.None).ConfigureAwait(true);
+                    await output.FlushAsync(CancellationToken.None).ConfigureAwait(true);
+                }
+                finally
+                {
+                    System.Security.Cryptography.CryptographicOperations.ZeroMemory(pfx.GetBuffer());
+                }
+
                 return id;
             }
             catch

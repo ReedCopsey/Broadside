@@ -44,7 +44,11 @@ public sealed partial class PdfView
             return;
         }
 
-        var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement) { CanCreateDigitalId = Options?.DigitalIdCreation == true }) { XamlRoot = root };
+        var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement) { CanCreateDigitalId = Options?.DigitalIdCreation == true })
+        {
+            XamlRoot = root,
+            ViewTheme = ActiveTheme,
+        };
         using CancellationTokenRegistration closing = cancellationToken.Register(() => dialog.Hide());
         await dialog.ShowAsync();
         if (dialog.Result != SignatureDialogResult.Canceled)

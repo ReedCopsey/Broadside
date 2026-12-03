@@ -24,7 +24,7 @@ root=$(pwd)
 FULL_PATHS='^(global\.json|nuget\.config|Directory\.Solution\.props|[^/]*\.slnx?|[^/]*\.slnf|\.github/(workflows|scripts|actions)/.*|tests/(Corpus|Golden)/.*)$'
 
 # What each operating system builds on a narrowed pull request, besides the core filter on Linux. Linux: Broadside.Core.slnf
-# plus the projects nothing else builds. Windows and macOS: their platform backends with tests and benchmarks, the WPF viewer,
+# plus the projects nothing else builds. Windows and macOS: their platform backends with tests and benchmarks, the WPF and WinForms viewers,
 # and Broadside.Rendering.Tests for the render-hash test (RenderHashTests: every corpus page renders to the same bytes twice).
 linux_extra=(
   samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj
@@ -42,6 +42,10 @@ windows_set=(
   src/Broadside.Viewer.Wpf/Broadside.Viewer.Wpf.csproj
   tests/Broadside.Viewer.Wpf.Tests/Broadside.Viewer.Wpf.Tests.csproj
   samples/Broadside.Viewer.Wpf.Sample/Broadside.Viewer.Wpf.Sample.csproj
+  samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj
+  src/Broadside.Viewer.WinForms/Broadside.Viewer.WinForms.csproj
+  tests/Broadside.Viewer.WinForms.Tests/Broadside.Viewer.WinForms.Tests.csproj
+  samples/Broadside.Viewer.WinForms.Sample/Broadside.Viewer.WinForms.Sample.csproj
   tests/Broadside.Rendering.Tests/Broadside.Rendering.Tests.csproj
 )
 macos_set=(
@@ -61,6 +65,9 @@ format_extra=(
   bench/Broadside.Rendering.Direct2D.Benchmarks/Broadside.Rendering.Direct2D.Benchmarks.csproj
   tests/Broadside.Viewer.Wpf.Tests/Broadside.Viewer.Wpf.Tests.csproj
   samples/Broadside.Viewer.Wpf.Sample/Broadside.Viewer.Wpf.Sample.csproj
+  samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj
+  tests/Broadside.Viewer.WinForms.Tests/Broadside.Viewer.WinForms.Tests.csproj
+  samples/Broadside.Viewer.WinForms.Sample/Broadside.Viewer.WinForms.Sample.csproj
   samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj
   tests/Broadside.Viewer.WinUI.UITests/Broadside.Viewer.WinUI.UITests.csproj
 )

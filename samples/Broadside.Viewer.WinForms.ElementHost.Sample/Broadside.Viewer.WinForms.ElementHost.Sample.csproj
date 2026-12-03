@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Hosting the WPF viewer in a Windows Forms app (#676): Broadside.Viewer.Wpf's PdfView inside an ElementHost on a Form, driven by
+    WinForms controls (a tool strip and a status strip). This was the stopgap until the native Broadside.Viewer.WinForms shell shipped;
+    it stays as the sample for an app that already uses the WPF control. Run it on Windows:
+      dotnet run (project samples/Broadside.Viewer.WinForms.ElementHost.Sample), optionally with a PDF file path as the argument
+    It builds on every host (the Windows targeting pack is a NuGet package). ElementHost's known limits (focus, DPI and airspace) are in MainForm.cs and site/articles/viewers.md.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- Controls and tool strip items belong to the form that holds them and are disposed with it. -->
+    <NoWarn>$(NoWarn);CA2000;CA2213</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The desktop SDK's implicit usings leave System.IO out. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Broadside.Viewer.Wpf/Broadside.Viewer.Wpf.csproj" />
+    <ProjectReference Include="../../src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
+    <ProjectReference Include="../../src/Broadside.Fonts.Cmaps/Broadside.Fonts.Cmaps.csproj" />
+  </ItemGroup>
+
+</Project>

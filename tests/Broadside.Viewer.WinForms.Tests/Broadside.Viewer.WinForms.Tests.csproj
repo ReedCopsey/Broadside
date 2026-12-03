@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Windows Forms shell's tests (#676): the controller (gestures, keys, search, dark mode, frames, as the WPF shell's tests check
+    the same shared controller), a snapshot of a composed frame, a guard that the shared files stay the WPF shell's, and the control,
+    its toolbar, side panels, file flows and accessible objects on an STA thread. They need the Windows Desktop runtime, so they run
+    on Windows only: CI runs this project on its Windows leg (.github/workflows/ci.yml), and it is outside Broadside.Core.slnf. It
+    builds on every host, because the Windows targeting pack is a NuGet package.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Windows Forms needs culture data (input languages); the repository's invariant mode is for the libraries' own tests. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Controls under test are disposed with the form or view that holds them. -->
+    <NoWarn>$(NoWarn);CA2000</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Broadside.Viewer.WinForms/Broadside.Viewer.WinForms.csproj" />
+    <ProjectReference Include="../../src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
+    <ProjectReference Include="../../src/Broadside.Fonts.Cmaps/Broadside.Fonts.Cmaps.csproj" />
+    <ProjectReference Include="../Broadside.TestSupport/Broadside.TestSupport.csproj" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Verify.XunitV3" />
+    <!-- The desktop SDK's implicit usings leave System.IO out; System.Drawing's Bitmap would collide with Broadside.Rendering's. -->
+    <Using Include="System.IO" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>

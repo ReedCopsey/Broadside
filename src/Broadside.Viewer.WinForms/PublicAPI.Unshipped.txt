@@ -1,0 +1,123 @@
+#nullable enable
+Broadside.Viewer.WinForms.PdfAnnotationsPanel
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.CommentAuthor.get -> string?
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.CommentAuthor.set -> void
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.Count.get -> int
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.OpenThread.get -> Broadside.Viewer.CommentThread?
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.PdfAnnotationsPanel() -> void
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.ThreadCount.get -> int
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.WinForms.PdfAnnotationsPanel.Viewer.set -> void
+Broadside.Viewer.WinForms.PdfAttachmentsPanel
+Broadside.Viewer.WinForms.PdfAttachmentsPanel.Count.get -> int
+Broadside.Viewer.WinForms.PdfAttachmentsPanel.Opening -> System.EventHandler<Broadside.Viewer.AttachmentOpeningEventArgs!>?
+Broadside.Viewer.WinForms.PdfAttachmentsPanel.PdfAttachmentsPanel() -> void
+Broadside.Viewer.WinForms.PdfAttachmentsPanel.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
+Broadside.Viewer.WinForms.PdfAttachmentsPanel.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.WinForms.PdfAttachmentsPanel.Viewer.set -> void
+Broadside.Viewer.WinForms.PdfLayersPanel
+Broadside.Viewer.WinForms.PdfLayersPanel.PdfLayersPanel() -> void
+Broadside.Viewer.WinForms.PdfLayersPanel.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
+Broadside.Viewer.WinForms.PdfLayersPanel.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.WinForms.PdfLayersPanel.Viewer.set -> void
+Broadside.Viewer.WinForms.PdfOutlinePanel
+Broadside.Viewer.WinForms.PdfOutlinePanel.PdfOutlinePanel() -> void
+Broadside.Viewer.WinForms.PdfOutlinePanel.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
+Broadside.Viewer.WinForms.PdfOutlinePanel.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.WinForms.PdfOutlinePanel.Viewer.set -> void
+Broadside.Viewer.WinForms.PdfOutlinePanel.VisibleCount.get -> int
+Broadside.Viewer.WinForms.PdfSearchPanel
+Broadside.Viewer.WinForms.PdfSearchPanel.PdfSearchPanel() -> void
+Broadside.Viewer.WinForms.PdfSearchPanel.ResultCount.get -> int
+Broadside.Viewer.WinForms.PdfSearchPanel.Search(string! query) -> void
+Broadside.Viewer.WinForms.PdfSearchPanel.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
+Broadside.Viewer.WinForms.PdfSearchPanel.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.WinForms.PdfSearchPanel.Viewer.set -> void
+Broadside.Viewer.WinForms.PdfSidebar
+Broadside.Viewer.WinForms.PdfSidebar.AttachmentOpening -> System.EventHandler<Broadside.Viewer.AttachmentOpeningEventArgs!>?
+Broadside.Viewer.WinForms.PdfSidebar.CommentAuthor.get -> string?
+Broadside.Viewer.WinForms.PdfSidebar.CommentAuthor.set -> void
+Broadside.Viewer.WinForms.PdfSidebar.PdfSidebar() -> void
+Broadside.Viewer.WinForms.PdfSidebar.SelectedPanel.get -> Broadside.Viewer.SidebarPanels
+Broadside.Viewer.WinForms.PdfSidebar.SelectedPanel.set -> void
+Broadside.Viewer.WinForms.PdfSidebar.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
+Broadside.Viewer.WinForms.PdfSidebar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.WinForms.PdfSidebar.Viewer.set -> void
+Broadside.Viewer.WinForms.PdfThumbnailsPanel
+Broadside.Viewer.WinForms.PdfThumbnailsPanel.PageCount.get -> int
+Broadside.Viewer.WinForms.PdfThumbnailsPanel.PdfThumbnailsPanel() -> void
+Broadside.Viewer.WinForms.PdfThumbnailsPanel.RenderedCount.get -> int
+Broadside.Viewer.WinForms.PdfThumbnailsPanel.Sidebar.get -> Broadside.Viewer.ViewerSidebar?
+Broadside.Viewer.WinForms.PdfThumbnailsPanel.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.WinForms.PdfThumbnailsPanel.Viewer.set -> void
+Broadside.Viewer.WinForms.PdfToolbar
+Broadside.Viewer.WinForms.PdfToolbar.ItemFactory.get -> System.Func<Broadside.Viewer.ViewerCommand!, System.Windows.Forms.ToolStripItem?>?
+Broadside.Viewer.WinForms.PdfToolbar.ItemFactory.set -> void
+Broadside.Viewer.WinForms.PdfToolbar.Options.get -> Broadside.Viewer.ViewerToolbarOptions?
+Broadside.Viewer.WinForms.PdfToolbar.Options.set -> void
+Broadside.Viewer.WinForms.PdfToolbar.PdfToolbar() -> void
+Broadside.Viewer.WinForms.PdfToolbar.Toolbar.get -> Broadside.Viewer.ViewerToolbar?
+Broadside.Viewer.WinForms.PdfToolbar.Viewer.get -> Broadside.Viewer.IDocumentViewer?
+Broadside.Viewer.WinForms.PdfToolbar.Viewer.set -> void
+Broadside.Viewer.WinForms.PdfView
+Broadside.Viewer.WinForms.PdfView.Accessibility.get -> Broadside.Viewer.AccessibilityBridge?
+Broadside.Viewer.WinForms.PdfView.ActionRequested -> System.EventHandler<Broadside.Viewer.ViewerActionEventArgs!>?
+Broadside.Viewer.WinForms.PdfView.AllowAnnotationEditing.get -> bool
+Broadside.Viewer.WinForms.PdfView.AllowAnnotationEditing.set -> void
+Broadside.Viewer.WinForms.PdfView.Annotations.get -> Broadside.Viewer.AnnotationLayer?
+Broadside.Viewer.WinForms.PdfView.Closing -> System.EventHandler<Broadside.Viewer.DocumentClosingEventArgs!>?
+Broadside.Viewer.WinForms.PdfView.ColorFilter.get -> Broadside.Rendering.ColorFilter?
+Broadside.Viewer.WinForms.PdfView.ColorFilter.set -> void
+Broadside.Viewer.WinForms.PdfView.ContentEditing.get -> Broadside.Viewer.ContentEditing?
+Broadside.Viewer.WinForms.PdfView.CopySelectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string?>!
+Broadside.Viewer.WinForms.PdfView.CurrentSession.get -> Broadside.Viewer.DocumentSession?
+Broadside.Viewer.WinForms.PdfView.Error -> System.EventHandler<Broadside.Viewer.WinForms.PdfViewErrorEventArgs!>?
+Broadside.Viewer.WinForms.PdfView.FormDesigner.get -> Broadside.Viewer.FormDesigner?
+Broadside.Viewer.WinForms.PdfView.Forms.get -> Broadside.Viewer.FormFilling?
+Broadside.Viewer.WinForms.PdfView.GoToPage(int pageIndex) -> void
+Broadside.Viewer.WinForms.PdfView.LayoutOptions.get -> Broadside.Viewer.PageLayoutOptions?
+Broadside.Viewer.WinForms.PdfView.LayoutOptions.set -> void
+Broadside.Viewer.WinForms.PdfView.NextPage() -> void
+Broadside.Viewer.WinForms.PdfView.OpenFileAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.WinForms.PdfView.Options.get -> Broadside.Viewer.ViewerOptions?
+Broadside.Viewer.WinForms.PdfView.Options.set -> void
+Broadside.Viewer.WinForms.PdfView.PasswordPrompt.get -> Broadside.Viewer.IPasswordPrompt?
+Broadside.Viewer.WinForms.PdfView.PasswordPrompt.set -> void
+Broadside.Viewer.WinForms.PdfView.PdfView() -> void
+Broadside.Viewer.WinForms.PdfView.PreviousPage() -> void
+Broadside.Viewer.WinForms.PdfView.Reveal(int pageIndex, Broadside.PdfRectangle area) -> void
+Broadside.Viewer.WinForms.PdfView.SaveAsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Broadside.Viewer.WinForms.PdfView.ScrollBy(double deltaX, double deltaY) -> void
+Broadside.Viewer.WinForms.PdfView.Search.get -> Broadside.Viewer.DocumentSearch?
+Broadside.Viewer.WinForms.PdfView.Selection.get -> Broadside.Viewer.TextSelection?
+Broadside.Viewer.WinForms.PdfView.Session.get -> Broadside.Viewer.DocumentSession?
+Broadside.Viewer.WinForms.PdfView.Session.set -> void
+Broadside.Viewer.WinForms.PdfView.ShowAnnotations.get -> bool
+Broadside.Viewer.WinForms.PdfView.ShowAnnotations.set -> void
+Broadside.Viewer.WinForms.PdfView.Source.get -> string?
+Broadside.Viewer.WinForms.PdfView.Source.set -> void
+Broadside.Viewer.WinForms.PdfView.State.get -> Broadside.Viewer.WinForms.PdfViewState
+Broadside.Viewer.WinForms.PdfView.StateChanged -> System.EventHandler<Broadside.Viewer.WinForms.PdfViewStateChangedEventArgs!>?
+Broadside.Viewer.WinForms.PdfView.Tools.get -> Broadside.Viewer.AnnotationTools?
+Broadside.Viewer.WinForms.PdfView.ZoomBy(double factor) -> void
+Broadside.Viewer.WinForms.PdfView.ZoomTo(Broadside.Viewer.ZoomMode mode) -> void
+Broadside.Viewer.WinForms.PdfViewErrorEventArgs
+Broadside.Viewer.WinForms.PdfViewErrorEventArgs.Exception.get -> System.Exception!
+Broadside.Viewer.WinForms.PdfViewErrorEventArgs.PdfViewErrorEventArgs(System.Exception! exception) -> void
+Broadside.Viewer.WinForms.PdfViewState
+Broadside.Viewer.WinForms.PdfViewState.IsLoading.get -> bool
+Broadside.Viewer.WinForms.PdfViewState.IsLoading.init -> void
+Broadside.Viewer.WinForms.PdfViewState.IsRendering.get -> bool
+Broadside.Viewer.WinForms.PdfViewState.IsRendering.init -> void
+Broadside.Viewer.WinForms.PdfViewState.PageCount.get -> int
+Broadside.Viewer.WinForms.PdfViewState.PageCount.init -> void
+Broadside.Viewer.WinForms.PdfViewState.PageIndex.get -> int
+Broadside.Viewer.WinForms.PdfViewState.PageIndex.init -> void
+Broadside.Viewer.WinForms.PdfViewState.PdfViewState() -> void
+Broadside.Viewer.WinForms.PdfViewState.PdfViewState(int PageIndex, int PageCount, double Zoom, bool IsLoading, bool IsRendering) -> void
+Broadside.Viewer.WinForms.PdfViewState.Zoom.get -> double
+Broadside.Viewer.WinForms.PdfViewState.Zoom.init -> void
+Broadside.Viewer.WinForms.PdfViewStateChangedEventArgs
+Broadside.Viewer.WinForms.PdfViewStateChangedEventArgs.PdfViewStateChangedEventArgs(Broadside.Viewer.WinForms.PdfViewState state) -> void
+Broadside.Viewer.WinForms.PdfViewStateChangedEventArgs.State.get -> Broadside.Viewer.WinForms.PdfViewState

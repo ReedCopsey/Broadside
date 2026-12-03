@@ -2426,6 +2426,44 @@ def gen_encrypted_crypt_filters(name: str = "encrypted-crypt-filters") -> bytes:
     return f.finish_classic(b"<< /Size 11 /Root 1 0 R /Info 9 0 R /Encrypt 6 0 R /ID [<%s> <%s>] >>" % ((id0.hex().encode(),) * 2))
 
 
+CUSTOM_HANDLER_LICENSE = b"BroadsideTestLicense;rights=VIEW,PRINT,EXTRACT"
+
+
+def gen_encrypted_custom_handler(name: str = "encrypted-custom-handler") -> bytes:
+    """7.6.2 custom security handler: /Filter /MicrosoftIRMServices (the name Microsoft's
+    rights-management handler uses, which no standard reader implements), no /R, a /PublishingLicense string standing in for the rights-management
+    license a real handler decrypts (the layout Microsoft uses is not public; this is a placeholder, plain text, so
+    test handlers can read the granted rights from it). /V 5 with two crypt filters (7.6.6, Table 25): /IrmCF (StmF
+    and StrF, AESV3 with the file encryption key) and /AttachmentCF (AESV3 with a key of its own, which the handler
+    supplies), selected by the second content stream through /Filter /Crypt (7.4.10). The handler's keys are
+    fixed_bytes(name + ":file-key", 32) and fixed_bytes(name + ":attachment-key", 32)."""
+    id0 = file_id(name)
+    key = fixed_bytes(name + ":file-key", 32)
+    attachment_key = fixed_bytes(name + ":attachment-key", 32)
+
+    def encrypt(k: bytes, num: int, label: str, data: bytes) -> bytes:  # 7.6.3.3 Algorithm 1.A
+        iv = fixed_bytes("%s:iv:%d:%s" % (name, num, label), 16)
+        return iv + aes_cbc_encrypt(k, iv, data, pad=True)
+
+    def text(y: int, label: bytes) -> bytes:
+        return b"BT /F1 24 Tf 72 %d Td (%s) Tj ET" % (y, label)
+
+    f = File("2.0", binary=True)
+    f.add(1, catalog())
+    f.add(2, pages())
+    f.add(3, page(contents=None, font=5, extra=b" /Contents [4 0 R 7 0 R]"))
+    f.add(4, stream(b"", encrypt(key, 4, "stream", text(700, b"Custom security handler"))))
+    f.add(5, HELVETICA)
+    f.add(6, b"<< /Filter /MicrosoftIRMServices /V 5 /Length 256 /PublishingLicense %s"
+             b" /CF << /IrmCF << /Type /CryptFilter /CFM /AESV3 /Length 32 >>"
+             b" /AttachmentCF << /Type /CryptFilter /CFM /AESV3 /Length 32 >> >> /StmF /IrmCF /StrF /IrmCF >>"
+             % hex_string(CUSTOM_HANDLER_LICENSE))
+    f.add(7, stream(b"/Filter /Crypt /DecodeParms << /Type /CryptFilterDecodeParms /Name /AttachmentCF >>",
+                    encrypt(attachment_key, 7, "stream", text(660, b"Second crypt filter"))))
+    f.add(8, b"<< /Title %s >>" % hex_string(encrypt(key, 8, "title", b"Rights-managed")))
+    return f.finish_classic(b"<< /Size 9 /Root 1 0 R /Info 8 0 R /Encrypt 6 0 R /ID [<%s> <%s>] >>" % ((id0.hex().encode(),) * 2))
+
+
 MAC_TAMPER_TARGET = b"% Integrity check target: original\n"
 
 
@@ -8555,6 +8593,7 @@ FILES = {
         "encrypted-mac-sha3", b"Integrity MAC SHA3-256 (R6)", OID_SHA3_256, hashlib.sha3_256),
     "encrypted-empty-owner-password.pdf": gen_encrypted_empty_owner_password,
     "encrypted-embedded-file-open.pdf": gen_encrypted_embedded_file_open,
+    "encrypted-custom-handler.pdf": gen_encrypted_custom_handler,
     "encrypted-user-password.pdf": gen_encrypted_user_password,
     "encrypted-rc4-user-password.pdf": gen_encrypted_rc4_user_password,
     "encrypted-mac-tampered.pdf": gen_encrypted_mac_tampered,

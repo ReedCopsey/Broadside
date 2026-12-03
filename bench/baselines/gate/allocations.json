@@ -397,6 +397,7 @@
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"encrypted-aes-256.pdf\")": 48392,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"encrypted-aes-gcm.pdf\")": 53200,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"encrypted-crypt-filters.pdf\")": 48584,
+    "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"encrypted-custom-handler.pdf\")": 35520,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"encrypted-embedded-file-open.pdf\")": 54912,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"encrypted-empty-owner-password.pdf\")": 57896,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"encrypted-mac-sha3.pdf\")": 126808,

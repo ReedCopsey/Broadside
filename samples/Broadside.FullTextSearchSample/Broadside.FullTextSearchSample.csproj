@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Cross-document full-text search (issue #694): Broadside's index text (PdfDocument.ExtractIndexText) fed to SQLite FTS5 and to
+    Lucene.NET, with each hit mapped back to the quads to highlight. `dotnet run` indexes the corpus files copied next to it (or the
+    PDF files given as arguments), runs a query on both engines and exits with 1 when a hit does not land on the glyphs core search
+    finds. The search engines are this sample's own references; the library references neither (ADR 0001).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Broadside.FullTextSearchSample</RootNamespace>
+    <AssemblyName>Broadside.FullTextSearchSample</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Broadside/Broadside.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Lucene.Net" />
+    <PackageReference Include="Lucene.Net.Analysis.Common" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../tests/Corpus/text-lines-rotated.pdf" Link="documents/text-lines-rotated.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tests/Corpus/text-standard14.pdf" Link="documents/text-standard14.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tests/Corpus/compare-old.pdf" Link="documents/compare-old.pdf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -29,6 +29,7 @@ A PDF library for .NET, written entirely in C#. Read, create, edit, sign and ren
 | **Extract** | Get the text of a page in reading order, with words, lines and their positions. |
 | **Sign** | Sign documents and check existing signatures. |
 | **Accessibility and archiving** | Create accessible (PDF/UA) and archival (PDF/A) documents, and add tags to untagged files. |
+| **Convert** | Make PDFs from Markdown and from PNG, JPEG, TIFF, GIF, BMP, WebP and SVG images. Save pages as PNG, TIFF, BMP, GIF or SVG, and content as Markdown, JSON, HTML or CSV. HTML and Word to PDF are planned; the [roadmap](https://michaelstonis.github.io/Broadside/articles/roadmap/#formats) lists the formats Broadside does not convert and what to use instead. |
 | **Images and fonts** | JPEG, JPEG 2000, JBIG2, CCITT fax and the other image formats PDF uses. TrueType, OpenType, Type 1 and Type 3 fonts. |
 
 Broadside reads JavaScript, 3D content, video and XFA forms and keeps them when it saves the file, but doesn't run or display them.

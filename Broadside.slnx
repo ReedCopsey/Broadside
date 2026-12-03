@@ -17,6 +17,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj" />
+    <Project Path="samples/Broadside.FullTextSearchSample/Broadside.FullTextSearchSample.csproj" />
     <Project Path="samples/Broadside.Viewer.Avalonia.Sample/Broadside.Viewer.Avalonia.Sample.csproj" />
     <Project Path="samples/Broadside.Viewer.Blazor.Sample/Broadside.Viewer.Blazor.Sample.csproj" />
     <Project Path="samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj" />

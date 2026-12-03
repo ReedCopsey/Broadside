@@ -16,6 +16,7 @@ WriteMarkdownAndJson();
 WriteHtml();
 SearchText();
 SearchWithARegularExpression();
+FeedASearchIndex();
 CompareDocuments();
 ExtractFieldsWithTemplates();
 Sample.Finish();
@@ -176,6 +177,37 @@ static void SearchWithARegularExpression()
 
     string[] words = [.. document.Pages[0].FindText(query).Select(match => match.Text)];
     Sample.Expect(words.SequenceEqual(["Ninety", "Thirty"]), $"the words ending in \"ty\" (found {string.Join(", ", words)})");
+}
+
+static void FeedASearchIndex()
+{
+    #region search-index
+    // Indexing: one page at a time; store each token with its page, start and length.
+    var postings = new List<(string Term, int Page, int Start, int Length)>();
+    using (PdfDocument document = PdfDocument.Open("text-lines-rotated.pdf"))
+    {
+        foreach (PageIndexText page in document.ExtractIndexText())
+        {
+            foreach (IndexToken token in page.Tokens)
+            {
+                postings.Add((token.Text, token.PageIndex, token.Start, token.Length));
+            }
+        }
+    }
+
+    // Searching: normalize the query as the text was, look it up, and map each stored hit back to the quads to highlight.
+    string term = PageIndexText.Normalize("DEGREES");
+    using PdfDocument reopened = PdfDocument.Open("text-lines-rotated.pdf");
+    foreach (var hit in postings.Where(posting => posting.Term == term))
+    {
+        PageIndexText page = reopened.Pages[hit.Page].ExtractIndexText();
+        Console.WriteLine($"Page {hit.Page + 1}: {page.GetQuads(hit.Start, hit.Length)[0].Bounds}");
+    }
+    #endregion
+
+    int hits = postings.Count(posting => posting.Term == term);
+    int matches = reopened.FindText(new TextQuery("degrees").WithWholeWord()).Count();
+    Sample.Expect(hits > 0 && hits == matches, $"every indexed \"degrees\" is a search match ({hits} postings, {matches} matches)");
 }
 
 static void CompareDocuments()

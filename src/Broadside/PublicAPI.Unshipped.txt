@@ -1216,3 +1216,37 @@ Broadside.Text.ValueDirection.RightOrBelow = 2 -> Broadside.Text.ValueDirection
 override Broadside.Text.ExtractionRule.ToString() -> string!
 override Broadside.Text.ExtractionTemplate.ToString() -> string!
 static Broadside.Text.ExtractionTemplate.Open(System.IO.Stream! json) -> Broadside.Text.ExtractionTemplate!
+Broadside.PdfDocument.ExtractIndexText(Broadside.Text.IndexOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<Broadside.Text.PageIndexText!>!
+Broadside.PdfPage.ExtractIndexText(Broadside.Text.IndexOptions? options = null) -> Broadside.Text.PageIndexText!
+Broadside.Text.IndexOptions
+Broadside.Text.IndexOptions.FoldCase.get -> bool
+Broadside.Text.IndexOptions.FoldCase.set -> void
+Broadside.Text.IndexOptions.FoldDiacritics.get -> bool
+Broadside.Text.IndexOptions.FoldDiacritics.set -> void
+Broadside.Text.IndexOptions.IncludeArtifacts.get -> bool
+Broadside.Text.IndexOptions.IncludeArtifacts.set -> void
+Broadside.Text.IndexOptions.IndexOptions() -> void
+Broadside.Text.IndexOptions.JoinHyphenation.get -> bool
+Broadside.Text.IndexOptions.JoinHyphenation.set -> void
+Broadside.Text.IndexOptions.WithArtifacts(bool include = true) -> Broadside.Text.IndexOptions!
+Broadside.Text.IndexOptions.WithFoldCase(bool fold = true) -> Broadside.Text.IndexOptions!
+Broadside.Text.IndexOptions.WithFoldDiacritics(bool fold = true) -> Broadside.Text.IndexOptions!
+Broadside.Text.IndexOptions.WithJoinHyphenation(bool join = true) -> Broadside.Text.IndexOptions!
+Broadside.Text.IndexToken
+Broadside.Text.IndexToken.IndexToken() -> void
+Broadside.Text.IndexToken.IndexToken(string! Text, int PageIndex, int Start, int Length) -> void
+Broadside.Text.IndexToken.Length.get -> int
+Broadside.Text.IndexToken.Length.init -> void
+Broadside.Text.IndexToken.PageIndex.get -> int
+Broadside.Text.IndexToken.PageIndex.init -> void
+Broadside.Text.IndexToken.Start.get -> int
+Broadside.Text.IndexToken.Start.init -> void
+Broadside.Text.IndexToken.Text.get -> string!
+Broadside.Text.IndexToken.Text.init -> void
+Broadside.Text.PageIndexText
+Broadside.Text.PageIndexText.GetQuads(int start, int length) -> System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>!
+Broadside.Text.PageIndexText.PageIndex.get -> int
+Broadside.Text.PageIndexText.Text.get -> string!
+Broadside.Text.PageIndexText.Tokens.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.IndexToken>!
+static Broadside.Text.PageIndexText.Normalize(string! text, Broadside.Text.IndexOptions? options = null) -> string!
+static Broadside.Text.PageIndexText.Tokenize(string! text, Broadside.Text.IndexOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.IndexToken>!

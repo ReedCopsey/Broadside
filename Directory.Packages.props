@@ -52,6 +52,12 @@
     <PackageVersion Include="Pkcs11Interop" Version="5.3.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Full-text search sample (#694): third-party search engines, referenced only by samples/Broadside.FullTextSearchSample, never by a package (ADR 0001)">
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.14" />
+    <PackageVersion Include="Lucene.Net" Version="4.8.0-beta00017" />
+    <PackageVersion Include="Lucene.Net.Analysis.Common" Version="4.8.0-beta00017" />
+  </ItemGroup>
+
   <ItemGroup Label="Build and analysis">
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.401" />

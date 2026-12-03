@@ -287,6 +287,42 @@ A label rule has `label` or `labelPattern`; a region is `[left, bottom, right, t
 
 A template describes one layout. In the example, layout A's rules read nothing from layout B, whose values sit under their labels and whose table has other headers: a document whose layout differs beyond what the rules allow needs a template of its own. Pick the template by the sender, or try each and keep the result with the most fields.
 
+## Feeding a search index
+
+Broadside does not ship a search index; it gives an index what it needs to search thousands of documents and jump to a hit on the right page. `PdfDocument.ExtractIndexText` yields a `PageIndexText` per page, lazily: it extracts one page at a time and keeps nothing once the next is read, so a 5,000-page file is indexed in one page of memory. `PdfPage.ExtractIndexText` does the same for one page. Each `PageIndexText` has the page's normalized `Text`, its `Tokens` (each an `IndexToken` with the word, the page, and its start and length in `Text`) and `GetQuads(start, length)`, which turns a stored hit back into the quads to highlight: one per line, the same quads `FindText` returns for the same text.
+
+<!-- snippet: samples/guides/ExtractingText/Program.cs#search-index -->
+```csharp
+// Indexing: one page at a time; store each token with its page, start and length.
+var postings = new List<(string Term, int Page, int Start, int Length)>();
+using (PdfDocument document = PdfDocument.Open("text-lines-rotated.pdf"))
+{
+    foreach (PageIndexText page in document.ExtractIndexText())
+    {
+        foreach (IndexToken token in page.Tokens)
+        {
+            postings.Add((token.Text, token.PageIndex, token.Start, token.Length));
+        }
+    }
+}
+
+// Searching: normalize the query as the text was, look it up, and map each stored hit back to the quads to highlight.
+string term = PageIndexText.Normalize("DEGREES");
+using PdfDocument reopened = PdfDocument.Open("text-lines-rotated.pdf");
+foreach (var hit in postings.Where(posting => posting.Term == term))
+{
+    PageIndexText page = reopened.Pages[hit.Page].ExtractIndexText();
+    Console.WriteLine($"Page {hit.Page + 1}: {page.GetQuads(hit.Start, hit.Length)[0].Bounds}");
+}
+```
+<!-- endsnippet -->
+
+The text is normalized exactly as a literal `TextQuery` folds text: compatibility characters fold to what they stand for ("ﬁ" to "fi"), and case and diacritics fold unless `IndexOptions.WithFoldCase(false)` or `WithFoldDiacritics(false)`. A word hyphenated at a line end ("exam-" then "ple" on the next line) is joined into one token, whose quads cover both lines; `WithJoinHyphenation(false)` keeps the parts. Normalize queries with `PageIndexText.Normalize` or `PageIndexText.Tokenize` and the same options, so they compare equal to what was indexed.
+
+Tokens follow the Unicode word boundary rules (UAX #29): "don't", "3,141.5" and "snake_case" are one token each, and "x-ray" is two. Each Han ideograph and Hiragana character is a token of its own, as there is no dictionary segmentation for Chinese, Japanese or Thai; an index that matches CJK phrases as token sequences finds them. Artifacts such as running heads and page numbers are left out unless `WithArtifacts`, hidden content is left out, and invisible text, such as an OCR layer over a scanned page, is indexed. Text in form fields and annotations is not part of the page's content and is not indexed. Embedded files are not indexed either; open each with `PdfDocument.Open` to index it on its own.
+
+`samples/Broadside.FullTextSearchSample` indexes files with SQLite FTS5 and with Lucene.NET, runs a query on each, and maps the hits back to quads. Those packages are the sample's only; the library itself references neither.
+
 ## Comparing documents
 
 `PdfDocument.CompareText` compares this document's words, as the old version, with another's, as the new one. Each document's pages are extracted in reading order and flattened into one sequence of words, so text that only moves to the next page is not a change, and the shortest edit script between the two sequences is found with Myers' diff. A run of deleted words next to a run of inserted words is one `Changed`; a change whose words are on more than one page is split per page. Each `TextChange` has its `Kind` (`Inserted`, `Deleted` or `Changed`) and, for each side, the page, the text and one quad per line, with -1, an empty text and no quads on a side that has no words.

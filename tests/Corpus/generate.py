@@ -5051,6 +5051,127 @@ def borderless_files() -> dict:
     return files
 
 
+def extraction_file(items: list[tuple], rules: list[tuple[int, int, int, int]] = ()) -> bytes:
+    """An untagged Letter page in Helvetica (F1) and Helvetica-Bold (F2) for data extraction (issue #683). ``items`` are
+    (font, size, x, y, text, align): align "r" puts the text's right edge at x (9.6.2.2 AFM widths). ``rules`` are lines
+    (x1, y1, x2, y2) stroked 0.5 wide (8.5.2, 8.5.3.2)."""
+    content = []
+    for font, size, x, y, text, align in items:
+        left = x - helvetica_width(text, size) if align == "r" else x
+        content.append(b"BT /F%d %d Tf %.2f %d Td (%s) Tj ET" % (font, size, left, y, pdf_literal(text)))
+    if rules:
+        content.append(b"0.5 w")
+        content += [b"%d %d m %d %d l S" % rule for rule in rules]
+    return simple_file([
+        (1, catalog()),
+        (2, pages()),
+        (3, page(contents=4, resources=False, extra=b" /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >>")),
+        (4, stream(b"", b"\n".join(content))),
+        (5, HELVETICA),
+        (6, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"),
+    ])
+
+
+def gen_extraction_invoice_a() -> bytes:
+    """Invoice layout A: labels with their values to the right ("Invoice No.:", "Date:", "Due Date:" top right; "Subtotal",
+    "Tax (8%)", "Total Due" under the table, amounts right-aligned), a "Bill To" block below its heading, and a ruled line-item
+    table (Description, Qty, Unit Price, Amount). 9.6.2.2; 8.5.2; 14.8.4.8.3 (what table detection recovers)."""
+    items = [
+        (2, 16, 72, 730, "Acme Supplies Ltd.", "l"),
+        (1, 10, 72, 714, "400 Industrial Way, Springfield", "l"),
+        (2, 20, 72, 680, "INVOICE", "l"),
+        (2, 10, 360, 730, "Invoice No.:", "l"), (1, 10, 440, 730, "INV-2026-0042", "l"),
+        (2, 10, 360, 716, "Date:", "l"), (1, 10, 440, 716, "2026-03-14", "l"),
+        (2, 10, 360, 702, "Due Date:", "l"), (1, 10, 440, 702, "2026-04-13", "l"),
+        (2, 10, 72, 650, "Bill To", "l"),
+        (1, 10, 72, 636, "Northwind Traders", "l"),
+        (1, 10, 72, 622, "12 Harbor Road", "l"),
+        (1, 10, 72, 608, "Portsmouth, NH 03801", "l"),
+    ]
+    rows = [("Description", "Qty", "Unit Price", "Amount"), ("Copy paper, A4, box", "4", "21.50", "86.00"),
+            ("Toner cartridge", "2", "64.00", "128.00"), ("Desk organizer", "3", "12.25", "36.75")]
+    top, pitch, xs = 570, 18, (72, 300, 360, 450, 540)
+    rules = []
+    for index in range(len(rows) + 1):
+        rules.append((xs[0], top - pitch * index, xs[-1], top - pitch * index))
+    for x in xs:
+        rules.append((x, top, x, top - pitch * len(rows)))
+    for index, cells in enumerate(rows):
+        font, y = (2 if index == 0 else 1), top - pitch * index - 13
+        items.append((font, 10, xs[0] + 5, y, cells[0], "l"))
+        for column in (1, 2, 3):
+            items.append((font, 10, xs[column + 1] - 5, y, cells[column], "r"))
+    y = top - pitch * len(rows) - 24
+    for label, amount in (("Subtotal", "250.75"), ("Tax (8%)", "20.06"), ("Total Due", "USD 270.81")):
+        items += [(2, 10, 360, y, label, "l"), (1, 10, 535, y, amount, "r")]
+        y -= 14
+    items.append((1, 9, 72, 380, "Payment is due within 30 days. Thank you for your business.", "l"))
+    return extraction_file(items, rules)
+
+
+def gen_extraction_invoice_b() -> bytes:
+    """Invoice layout B, the same kind of data placed differently: labels above their values in a band ("Invoice Number",
+    "Invoice Date", "Amount Due"), the customer under "Customer", an unruled line-item table whose columns are Item, Quantity,
+    Price and Total, and the total as "Balance Due" to the right of its label. 9.6.2.2; 14.8.4.8.3."""
+    items = [
+        (2, 18, 72, 730, "Globex Corporation", "l"),
+        (1, 9, 72, 716, "Invoice", "l"),
+        (2, 9, 72, 680, "Invoice Number", "l"), (1, 11, 72, 666, "B-77810", "l"),
+        (2, 9, 230, 680, "Invoice Date", "l"), (1, 11, 230, 666, "March 14, 2026", "l"),
+        (2, 9, 400, 680, "Amount Due", "l"), (1, 11, 400, 666, "$1,234.50", "l"),
+        (2, 9, 72, 630, "Customer", "l"),
+        (1, 10, 72, 616, "Initech LLC", "l"),
+        (1, 10, 72, 602, "4120 Freidrich Lane, Austin, TX", "l"),
+    ]
+    rows = [("Item", "Quantity", "Price", "Total"), ("Consulting hours", "10", "95.00", "950.00"),
+            ("Travel expenses", "1", "184.50", "184.50"), ("Report binding", "4", "25.00", "100.00")]
+    for index, cells in enumerate(rows):
+        font, y = (2 if index == 0 else 1), 560 - 16 * index
+        items.append((font, 10, 72, y, cells[0], "l"))
+        for x, cell in zip((330, 420, 520), cells[1:]):
+            items.append((font, 10, x, y, cell, "r"))
+    items += [(2, 10, 360, 480, "Balance Due", "l"), (1, 10, 520, 480, "$1,234.50", "r"),
+              (1, 9, 72, 440, "Please quote the invoice number with your payment.", "l")]
+    return extraction_file(items)
+
+
+def gen_extraction_statement() -> bytes:
+    """An account statement: "Account Number" and "Statement Period" with values to the right, opening and closing balances, and
+    an unruled transaction table (Date, Description, Debit, Credit, Balance) with empty debit or credit cells. 9.6.2.2;
+    14.8.4.8.3."""
+    items = [
+        (2, 16, 72, 730, "First Example Bank", "l"),
+        (2, 12, 72, 706, "Account Statement", "l"),
+        (2, 10, 72, 680, "Account Number:", "l"), (1, 10, 200, 680, "0012-3456-7890", "l"),
+        (2, 10, 72, 666, "Statement Period:", "l"), (1, 10, 200, 666, "2026-02-01 to 2026-02-28", "l"),
+        (2, 10, 360, 680, "Opening Balance", "l"), (1, 10, 540, 680, "1,000.00", "r"),
+        (2, 10, 360, 666, "Closing Balance", "l"), (1, 10, 540, 666, "1,245.10", "r"),
+    ]
+    rows = [("Date", "Description", "Debit", "Credit", "Balance"),
+            ("2026-02-03", "Salary deposit", "", "2,400.00", "3,400.00"),
+            ("2026-02-05", "Rent payment", "1,850.00", "", "1,550.00"),
+            ("2026-02-11", "Grocery store", "212.40", "", "1,337.60"),
+            ("2026-02-19", "Electric utility", "96.50", "", "1,241.10"),
+            ("2026-02-27", "Interest earned", "", "4.00", "1,245.10")]
+    for index, cells in enumerate(rows):
+        font, y = (2 if index == 0 else 1), 620 - 16 * index
+        items += [(font, 10, 72, y, cells[0], "l"), (font, 10, 150, y, cells[1], "l")]
+        for x, cell in zip((380, 460, 540), cells[2:]):
+            if cell:
+                items.append((font, 10, x, y, cell, "r"))
+    items.append((1, 9, 72, 500, "Report any discrepancy within 60 days of the statement date.", "l"))
+    return extraction_file(items)
+
+
+def data_extraction_files() -> dict:
+    """The data-extraction corpus (issue #683) in tests/Corpus/data-extraction/: two invoice layouts and a statement."""
+    return {
+        "data-extraction/invoice-a.pdf": gen_extraction_invoice_a,
+        "data-extraction/invoice-b.pdf": gen_extraction_invoice_b,
+        "data-extraction/statement.pdf": gen_extraction_statement,
+    }
+
+
 def gen_functions() -> bytes:
     """7.10 functions as Separation tint transforms (8.6.6.4), one rectangle per colour space.
     CS0: Type 0 (7.10.2), 8-bit, 1 in, 4 out (DeviceCMYK), Size [3], painted at 0.5 (the middle sample).
@@ -8603,6 +8724,7 @@ FILES = {
     "layout-figures.pdf": gen_layout_figures,
     "layout-type3-shows.pdf": gen_layout_type3_shows,
     **borderless_files(),
+    **data_extraction_files(),
     "destinations-all.pdf": gen_destinations_all,
     "outline-full.pdf": gen_outline_full,
     "outline-broken.pdf": gen_outline_broken,

@@ -1,0 +1,82 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<<  /Length 1893 >>
+stream
+BT /F2 16 Tf 72.00 730 Td (Acme Supplies Ltd.) Tj ET
+BT /F1 10 Tf 72.00 714 Td (400 Industrial Way, Springfield) Tj ET
+BT /F2 20 Tf 72.00 680 Td (INVOICE) Tj ET
+BT /F2 10 Tf 360.00 730 Td (Invoice No.:) Tj ET
+BT /F1 10 Tf 440.00 730 Td (INV-2026-0042) Tj ET
+BT /F2 10 Tf 360.00 716 Td (Date:) Tj ET
+BT /F1 10 Tf 440.00 716 Td (2026-03-14) Tj ET
+BT /F2 10 Tf 360.00 702 Td (Due Date:) Tj ET
+BT /F1 10 Tf 440.00 702 Td (2026-04-13) Tj ET
+BT /F2 10 Tf 72.00 650 Td (Bill To) Tj ET
+BT /F1 10 Tf 72.00 636 Td (Northwind Traders) Tj ET
+BT /F1 10 Tf 72.00 622 Td (12 Harbor Road) Tj ET
+BT /F1 10 Tf 72.00 608 Td (Portsmouth, NH 03801) Tj ET
+BT /F2 10 Tf 77.00 557 Td (Description) Tj ET
+BT /F2 10 Tf 339.44 557 Td (Qty) Tj ET
+BT /F2 10 Tf 401.66 557 Td (Unit Price) Tj ET
+BT /F2 10 Tf 500.54 557 Td (Amount) Tj ET
+BT /F1 10 Tf 77.00 539 Td (Copy paper, A4, box) Tj ET
+BT /F1 10 Tf 349.44 539 Td (4) Tj ET
+BT /F1 10 Tf 419.98 539 Td (21.50) Tj ET
+BT /F1 10 Tf 509.98 539 Td (86.00) Tj ET
+BT /F1 10 Tf 77.00 521 Td (Toner cartridge) Tj ET
+BT /F1 10 Tf 349.44 521 Td (2) Tj ET
+BT /F1 10 Tf 419.98 521 Td (64.00) Tj ET
+BT /F1 10 Tf 504.42 521 Td (128.00) Tj ET
+BT /F1 10 Tf 77.00 503 Td (Desk organizer) Tj ET
+BT /F1 10 Tf 349.44 503 Td (3) Tj ET
+BT /F1 10 Tf 419.98 503 Td (12.25) Tj ET
+BT /F1 10 Tf 509.98 503 Td (36.75) Tj ET
+BT /F2 10 Tf 360.00 474 Td (Subtotal) Tj ET
+BT /F1 10 Tf 504.42 474 Td (250.75) Tj ET
+BT /F2 10 Tf 360.00 460 Td (Tax \(8%\)) Tj ET
+BT /F1 10 Tf 509.98 460 Td (20.06) Tj ET
+BT /F2 10 Tf 360.00 446 Td (Total Due) Tj ET
+BT /F1 10 Tf 480.53 446 Td (USD 270.81) Tj ET
+BT /F1 9 Tf 72.00 380 Td (Payment is due within 30 days. Thank you for your business.) Tj ET
+0.5 w
+72 570 m 540 570 l S
+72 552 m 540 552 l S
+72 534 m 540 534 l S
+72 516 m 540 516 l S
+72 498 m 540 498 l S
+72 570 m 72 498 l S
+300 570 m 300 498 l S
+360 570 m 360 498 l S
+450 570 m 450 498 l S
+540 570 m 540 498 l S
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002197 00000 n 
+0000002294 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2396
+%%EOF

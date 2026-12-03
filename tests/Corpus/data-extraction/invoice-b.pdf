@@ -1,0 +1,65 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<<  /Length 1377 >>
+stream
+BT /F2 18 Tf 72.00 730 Td (Globex Corporation) Tj ET
+BT /F1 9 Tf 72.00 716 Td (Invoice) Tj ET
+BT /F2 9 Tf 72.00 680 Td (Invoice Number) Tj ET
+BT /F1 11 Tf 72.00 666 Td (B-77810) Tj ET
+BT /F2 9 Tf 230.00 680 Td (Invoice Date) Tj ET
+BT /F1 11 Tf 230.00 666 Td (March 14, 2026) Tj ET
+BT /F2 9 Tf 400.00 680 Td (Amount Due) Tj ET
+BT /F1 11 Tf 400.00 666 Td ($1,234.50) Tj ET
+BT /F2 9 Tf 72.00 630 Td (Customer) Tj ET
+BT /F1 10 Tf 72.00 616 Td (Initech LLC) Tj ET
+BT /F1 10 Tf 72.00 602 Td (4120 Freidrich Lane, Austin, TX) Tj ET
+BT /F2 10 Tf 72.00 560 Td (Item) Tj ET
+BT /F2 10 Tf 292.76 560 Td (Quantity) Tj ET
+BT /F2 10 Tf 397.22 560 Td (Price) Tj ET
+BT /F2 10 Tf 497.77 560 Td (Total) Tj ET
+BT /F1 10 Tf 72.00 544 Td (Consulting hours) Tj ET
+BT /F1 10 Tf 318.88 544 Td (10) Tj ET
+BT /F1 10 Tf 394.98 544 Td (95.00) Tj ET
+BT /F1 10 Tf 489.42 544 Td (950.00) Tj ET
+BT /F1 10 Tf 72.00 528 Td (Travel expenses) Tj ET
+BT /F1 10 Tf 324.44 528 Td (1) Tj ET
+BT /F1 10 Tf 389.42 528 Td (184.50) Tj ET
+BT /F1 10 Tf 489.42 528 Td (184.50) Tj ET
+BT /F1 10 Tf 72.00 512 Td (Report binding) Tj ET
+BT /F1 10 Tf 324.44 512 Td (4) Tj ET
+BT /F1 10 Tf 394.98 512 Td (25.00) Tj ET
+BT /F1 10 Tf 489.42 512 Td (100.00) Tj ET
+BT /F2 10 Tf 360.00 480 Td (Balance Due) Tj ET
+BT /F1 10 Tf 475.52 480 Td ($1,234.50) Tj ET
+BT /F1 9 Tf 72.00 440 Td (Please quote the invoice number with your payment.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001681 00000 n 
+0000001778 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1880
+%%EOF

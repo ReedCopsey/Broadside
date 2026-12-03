@@ -18,6 +18,8 @@
     <None Include="$(CorpusDirectory)compare-old.pdf" Link="compare-old.pdf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(CorpusDirectory)compare-new.pdf" Link="compare-new.pdf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(CorpusDirectory)layout-tagged.pdf" Link="layout-tagged.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(CorpusDirectory)data-extraction/invoice-a.pdf" Link="invoice-a.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(CorpusDirectory)data-extraction/invoice-b.pdf" Link="invoice-b.pdf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

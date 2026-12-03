@@ -319,6 +319,16 @@ A measured corpus for table detection from white space (issue #659), read by `Bo
 | `borderless-tables/fund-summary.pdf` | A short table of three columns with percentages. | `qpdf --check` clean; `pdfinfo` (Tagged: no, 1 page); `pdftotext -layout` prints the columns as the CSV has them |
 | `borderless-tables/order-status.pdf` | 30 rows on a 13-point pitch. | `qpdf --check` clean; `pdfinfo` (Tagged: no, 1 page); `pdftotext -layout` prints the columns as the CSV has them |
 
+## Data extraction
+
+Synthetic business documents for rule- and template-based extraction (issue #683), read by `DataExtractionTests`, whose expected results are Verify snapshots of `ExtractionResult.SaveJson`. Each file is an untagged Letter page in Helvetica and Helvetica-Bold; the data is invented. The files sit in a folder of their own, so `Corpus.cs`, the snapshot of file names, the golden images and the open-and-walk benchmark leave them out. Clauses: 9.6.2.2 (standard Type 1 fonts), 9.10 (text extraction), 14.8.4.8.3 (what table detection recovers).
+
+| File | Content | How to verify |
+|---|---|---|
+| `data-extraction/invoice-a.pdf` | Invoice layout A: "Invoice No.:", "Date:" and "Due Date:" with values to their right, a "Bill To" block under its heading, a ruled line-item table (Description, Qty, Unit Price, Amount), and Subtotal, Tax and "Total Due" (as `USD 270.81`) under it. | `qpdf --check` clean; `pdfinfo` (Tagged: no, 1 page); `pdftotext -layout` prints each label beside its value and the table in its columns |
+| `data-extraction/invoice-b.pdf` | Invoice layout B: "Invoice Number", "Invoice Date" and "Amount Due" above their values, the customer under "Customer", an unruled table (Item, Quantity, Price, Total), and "Balance Due" with its value to the right. | `qpdf --check` clean; `pdfinfo` (Tagged: no, 1 page); `pdftotext -layout` prints the values under their labels and the table in its columns |
+| `data-extraction/statement.pdf` | An account statement: account number and statement period to the right of their labels, opening and closing balances, and an unruled transaction table (Date, Description, Debit, Credit, Balance) with empty debit or credit cells. | `qpdf --check` clean; `pdfinfo` (Tagged: no, 1 page); `pdftotext -layout` prints the labels beside their values and the table in its columns |
+
 ## Color fonts
 
 Subsets of real color fonts for issue #685 (color glyphs written as Type 3 fonts), read by `ColorGlyphWritingTests`,

@@ -89,6 +89,10 @@ internal sealed class ViewerController : IDisposable
     private FieldEditor? _editor;
     private LayoutRectangle _editorBounds;
     private PdfViewState _state;
+    private Viewport _reportedViewport;
+    private PageLayout? _reportedLayout;
+    private double _reportedRatio;
+    private bool _pagesHidden;
     private int _pendingLoads;
     private bool _keyboardFocus;
     private bool _mouseHover;
@@ -176,6 +180,12 @@ internal sealed class ViewerController : IDisposable
 
     /// <summary>Raised when a placement the signature dialog started ends on a page (#639).</summary>
     public event EventHandler<SignaturePlacementEventArgs>? SignaturePlaced;
+
+    /// <summary>
+    /// Raised after a frame that shows the pages somewhere else than the frame before it (#817): the viewport, the page layout or
+    /// the open document changed, so <see cref="TryGetPagePoint"/> and <see cref="TryGetPageTransform"/> may answer differently.
+    /// </summary>
+    public event EventHandler? ViewportChanged;
 
     /// <summary>The form filling of the open document (#218): Tab order, one commit per edit through the form API.</summary>
     public FormFilling? Forms => _filling;
@@ -1184,6 +1194,7 @@ internal sealed class ViewerController : IDisposable
             blank.IsDark = _colorFilter == Broadside.Rendering.ColorFilter.DarkMode;
             LatestFrame = blank;
             _host.RequestPaint();
+            ReportViewport(default, null, _ratio, _pagesHidden);
             return false;
         }
 
@@ -1202,8 +1213,16 @@ internal sealed class ViewerController : IDisposable
         bool stale = Surface.ExpireStale();
         Compose(viewport);
         PlaceEditor(viewport);
+
+        // The state and viewport reports run the host's handlers, which may close or replace the document: what the frame still
+        // needs from it is read first.
+        PageLayout layout = _zoom.Layout;
+        double ratio = _ratio;
+        bool hidden = _pagesHidden;
+        bool again = more || unloaded || stale || longPress || _metricsDirty || _input.IsAnimating;
         SetState(new PdfViewState(_input.CurrentPage, _metrics.Length, viewport.Zoom / _input.ActualSize, false, !_scheduler!.IsIdle));
-        return more || unloaded || stale || longPress || _metricsDirty || _input.IsAnimating;
+        ReportViewport(viewport, layout, ratio, hidden);
+        return again;
     }
 
     private ViewerFrame Swap()
@@ -2168,6 +2187,64 @@ internal sealed class ViewerController : IDisposable
         }
 
         return _zoom.Layout.TryGetPageAt(_input.Viewport, x * _ratio, y * _ratio, out point);
+    }
+
+    /// <summary>
+    /// The transform from a page's default user space to device-independent units from the view's top-left (#817): the layout's
+    /// transform to device pixels (<see cref="PageLayout.GetPageTransform"/>) over the pixel ratio.
+    /// </summary>
+    public bool TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform)
+    {
+        if (_zoom is null || _input is null || (uint)pageIndex >= (uint)_zoom.Layout.PageCount)
+        {
+            transform = Broadside.Graphics.Matrix.Identity;
+            return false;
+        }
+
+        Broadside.Graphics.Matrix pixels = _zoom.Layout.GetPageTransform(_input.Viewport, pageIndex);
+        double scale = 1 / _ratio;
+        transform = new Broadside.Graphics.Matrix(pixels.A * scale, pixels.B * scale, pixels.C * scale, pixels.D * scale, pixels.E * scale, pixels.F * scale);
+        return true;
+    }
+
+    /// <summary>
+    /// The view shows something else than the pages (its reading mode) or shows them again (#817): the pages have no geometry
+    /// while they are hidden, and the next frame reports the change.
+    /// </summary>
+    public void SetPagesHidden(bool hidden)
+    {
+        if (hidden != _pagesHidden)
+        {
+            _pagesHidden = hidden;
+            Wake();
+        }
+    }
+
+    // Tells the view once per frame that the pages show somewhere else: another viewport (scroll, zoom, size), another pixel ratio
+    // (the same device pixels are other view coordinates), another layout (page sizes arrived, the layout options or the pages
+    // changed) or none (the document closed, or the view hid the pages). The frame was composed from what is passed here: when a
+    // handler of the state report has since closed or replaced the document, moved the view, changed the pixel ratio or hidden the
+    // pages, what the mapping answers is no longer what the frame shows, and the report waits for the frame that shows it.
+    private void ReportViewport(in Viewport viewport, PageLayout? layout, double pixelRatio, bool hidden)
+    {
+        if (!ReferenceEquals(layout, _zoom?.Layout) || (_input is { } input && input.Viewport != viewport) || pixelRatio != _ratio || hidden != _pagesHidden)
+        {
+            return;
+        }
+
+        bool shown = layout is not null && !hidden;
+        Viewport reported = shown ? viewport : default;
+        layout = shown ? layout : null;
+        double ratio = shown ? pixelRatio : 0;
+        if (ReferenceEquals(layout, _reportedLayout) && reported == _reportedViewport && ratio == _reportedRatio)
+        {
+            return;
+        }
+
+        _reportedViewport = reported;
+        _reportedLayout = layout;
+        _reportedRatio = ratio;
+        ViewportChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>A node's bounds in device-independent units from the view's top-left.</summary>

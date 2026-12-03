@@ -121,3 +121,6 @@ Broadside.Viewer.WinForms.PdfViewState.Zoom.init -> void
 Broadside.Viewer.WinForms.PdfViewStateChangedEventArgs
 Broadside.Viewer.WinForms.PdfViewStateChangedEventArgs.PdfViewStateChangedEventArgs(Broadside.Viewer.WinForms.PdfViewState state) -> void
 Broadside.Viewer.WinForms.PdfViewStateChangedEventArgs.State.get -> Broadside.Viewer.WinForms.PdfViewState
+Broadside.Viewer.WinForms.PdfView.TryGetPagePoint(double x, double y, out Broadside.Viewer.PagePoint point) -> bool
+Broadside.Viewer.WinForms.PdfView.TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform) -> bool
+Broadside.Viewer.WinForms.PdfView.ViewportChanged -> System.EventHandler?

@@ -1,8 +1,8 @@
-﻿PDF/A-2B: 203 files, 196 validated by both, 805 failed rules compared, 118 disagree
+﻿PDF/A-2B: 206 files, 199 validated by both, 821 failed rules compared, 120 disagree
 PDF/A-3B: 1 files, 1 validated by both, 1 failed rules compared, 0 disagree
-PDF/A-4: 203 files, 196 validated by both, 954 failed rules compared, 127 disagree
-PDF/UA-1: 203 files, 196 validated by both, 1635 failed rules compared, 963 disagree
-PDF/UA-2: 203 files, 196 validated by both, 1607 failed rules compared, 753 disagree
+PDF/A-4: 206 files, 199 validated by both, 973 failed rules compared, 129 disagree
+PDF/UA-1: 206 files, 199 validated by both, 1667 failed rules compared, 982 disagree
+PDF/UA-2: 206 files, 199 validated by both, 1638 failed rules compared, 768 disagree
 PDF/A-2B | 6.1.7.1-1 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf | #823
 PDF/A-2B | 6.1.7.1-2 | veraPDF fail, Broadside pass | linearized-flate-hints.pdf | #823
 PDF/A-2B | 6.1.7.1-2 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf | #823
@@ -40,6 +40,7 @@ PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | compare-old.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | compare-original.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | compare-revised.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | duplicate-font-subsets.pdf | #823
+PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | duplicate-simple-font-subsets.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-aes-128.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-aes-256.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-crypt-filters.pdf | #823
@@ -69,6 +70,7 @@ PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | linearized.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | lzw-stream.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | marked-content.pdf | #823
+PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | measure-viewport.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | optional-content-pages.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | optional-content-type3.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | optional-content.pdf | #823
@@ -169,6 +171,7 @@ PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | compare-old.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | compare-original.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | compare-revised.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | duplicate-font-subsets.pdf | #823
+PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | duplicate-simple-font-subsets.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-aes-128.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-aes-256.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-crypt-filters.pdf | #823
@@ -198,6 +201,7 @@ PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf 
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | linearized.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | lzw-stream.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | marked-content.pdf | #823
+PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | measure-viewport.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | optional-content-pages.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | optional-content-type3.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | optional-content.pdf | #823
@@ -302,6 +306,7 @@ PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | default-colorspaces.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | destinations-all.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | duplicate-font-subsets.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | duplicate-images.pdf | #821
+PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | embedded-files.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | empty-page.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | encrypted-aes-128.pdf | #821
@@ -361,6 +366,7 @@ PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | linearized-xref-stream.pdf | #82
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | linearized.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | lzw-stream.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | marked-content.pdf | #821
+PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | measure-viewport.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | missing-endobj.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | name-tree-broken.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | name-tree-deep.pdf | #821
@@ -389,6 +395,7 @@ PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | pattern-tiling-uncolored.pdf | #
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | pdf20-header.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | pdfa4e-3d.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | png-predictor.pdf | #821
+PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | redact-mixed.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | redact-pii.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | rendering-intents.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | runlength-stream.pdf | #821
@@ -491,6 +498,7 @@ PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | default-colorspaces.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | destinations-all.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | duplicate-font-subsets.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | duplicate-images.pdf | #821
+PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | embedded-files.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | empty-page.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | encrypted-aes-128.pdf | #821
@@ -550,6 +558,7 @@ PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf | #
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | linearized.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | lzw-stream.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | marked-content.pdf | #821
+PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | measure-viewport.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | metadata-xmp-forms.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | metadata-xmp.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | missing-endobj.pdf | #821
@@ -580,6 +589,7 @@ PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | pattern-tiling-uncolored.pdf |
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | pdf20-header.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | pdfa4e-3d.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | png-predictor.pdf | #821
+PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | redact-mixed.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | redact-pii.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | rendering-intents.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | runlength-stream.pdf | #821
@@ -665,6 +675,7 @@ PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | dct-progressive.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | default-colorspaces.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | duplicate-font-subsets.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | duplicate-images.pdf | #821
+PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | encrypted-aes-128.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | encrypted-aes-256.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | encrypted-crypt-filters.pdf | #821
@@ -717,6 +728,7 @@ PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf | #
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | linearized.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | lzw-stream.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | marked-content.pdf | #821
+PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | measure-viewport.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | object-metadata.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | optional-content-pages.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | optional-content-pattern.pdf | #821
@@ -734,6 +746,7 @@ PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | pattern-shading-axial.pdf | #8
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | pattern-tiling-colored.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | pattern-tiling-uncolored.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | pdfa4e-3d.pdf | #821
+PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | redact-mixed.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | redact-pii.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | rendering-intents.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | separation-special.pdf | #821
@@ -830,6 +843,7 @@ PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | default-colorspaces.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | destinations-all.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | duplicate-font-subsets.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | duplicate-images.pdf | #821
+PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | embedded-files.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | empty-page.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | encrypted-aes-128.pdf | #821
@@ -889,6 +903,7 @@ PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | linearized-xref-stream.pdf | #
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | linearized.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | lzw-stream.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | marked-content.pdf | #821
+PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | measure-viewport.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | missing-endobj.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | name-tree-broken.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | name-tree-deep.pdf | #821
@@ -917,6 +932,7 @@ PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | pattern-tiling-uncolored.pdf |
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | pdf20-header.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | pdfa4e-3d.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | png-predictor.pdf | #821
+PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | redact-mixed.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | redact-pii.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | rendering-intents.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | runlength-stream.pdf | #821
@@ -984,10 +1000,12 @@ PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | annotations-appearance.pdf 
 PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | annotations-malformed.pdf | #821
 PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | annotations-nozoom.pdf | #821
 PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | annotations-subtypes.pdf | #821
+PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | measure-viewport.pdf | #821
 PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | object-metadata.pdf | #821
 PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | optional-content-pages.pdf | #821
 PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | optional-content.pdf | #821
 PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | pdfa4e-3d.pdf | #821
+PDF/UA-1 | 7.18.1-1 | veraPDF fail, Broadside pass | redact-mixed.pdf | #821
 PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | actions-preserved.pdf | #821
 PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | annotations-appearance.pdf | #821
 PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | annotations-link.pdf | #821
@@ -998,6 +1016,7 @@ PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | layout-tagged.pdf | #821
 PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | object-metadata.pdf | #821
 PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | optional-content-pages.pdf | #821
 PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | optional-content.pdf | #821
+PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | redact-mixed.pdf | #821
 PDF/UA-1 | 7.18.1-2 | veraPDF fail, Broadside pass | tagged-structure.pdf | #821
 PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | acroform-fields.pdf | #821
 PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | acroform-filling.pdf | #821
@@ -1057,6 +1076,7 @@ PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | default-colorspaces.pdf | #82
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | destinations-all.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | duplicate-font-subsets.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | duplicate-images.pdf | #821
+PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | embedded-files.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | empty-page.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | encrypted-aes-128.pdf | #821
@@ -1116,6 +1136,7 @@ PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | linearized-xref-stream.pdf | 
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | linearized.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | lzw-stream.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | marked-content.pdf | #821
+PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | measure-viewport.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | metadata-xmp-forms.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | missing-endobj.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | name-tree-broken.pdf | #821
@@ -1145,6 +1166,7 @@ PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | pattern-tiling-uncolored.pdf 
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | pdf20-header.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | pdfa4e-3d.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | png-predictor.pdf | #821
+PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | redact-mixed.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | redact-pii.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | rendering-intents.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | runlength-stream.pdf | #821
@@ -1223,6 +1245,7 @@ PDF/UA-1 | 7.21.7-1 | veraPDF fail, Broadside pass | text-type1-hex-eexec.pdf | 
 PDF/UA-1 | 7.21.7-1 | veraPDF fail, Broadside pass | text-type1-pfb.pdf | #822
 PDF/UA-1 | 7.21.7-1 | veraPDF fail, Broadside pass | text-type1-symbolic-noencoding.pdf | #822
 PDF/UA-1 | 7.21.7-1 | veraPDF pass, Broadside fail | text-standard14-macroman.pdf | #822
+PDF/UA-1 | 7.21.7-2 | veraPDF fail, Broadside pass | duplicate-simple-font-subsets.pdf | #822
 PDF/UA-1 | 7.21.7-2 | veraPDF fail, Broadside pass | text-cff-embedded.pdf | #822
 PDF/UA-1 | 7.21.7-2 | veraPDF fail, Broadside pass | text-standard14-macroman.pdf | #822
 PDF/UA-1 | veraPDF could not validate | broken-xref-offsets.pdf
@@ -1272,6 +1295,7 @@ PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | default-colorspaces.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | destinations-all.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | duplicate-font-subsets.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | duplicate-images.pdf | #821
+PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | embedded-files.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | empty-page.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | encrypted-aes-128.pdf | #821
@@ -1331,6 +1355,7 @@ PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | linearized-xref-stream.pdf | #82
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | linearized.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | lzw-stream.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | marked-content.pdf | #821
+PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | measure-viewport.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | missing-endobj.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | name-tree-broken.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | name-tree-deep.pdf | #821
@@ -1359,6 +1384,7 @@ PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | pattern-tiling-uncolored.pdf | #
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | pdf20-header.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | pdfa4e-3d.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | png-predictor.pdf | #821
+PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | redact-mixed.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | redact-pii.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | rendering-intents.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | runlength-stream.pdf | #821
@@ -1463,6 +1489,7 @@ PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | default-colorspaces.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | destinations-all.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | duplicate-font-subsets.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | duplicate-images.pdf | #821
+PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | embedded-files.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | empty-page.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | encrypted-aes-128.pdf | #821
@@ -1522,6 +1549,7 @@ PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf | #
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | linearized.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | lzw-stream.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | marked-content.pdf | #821
+PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | measure-viewport.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | metadata-xmp-forms.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | metadata-xmp.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | missing-endobj.pdf | #821
@@ -1552,6 +1580,7 @@ PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | pattern-tiling-uncolored.pdf |
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | pdf20-header.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | pdfa4e-3d.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | png-predictor.pdf | #821
+PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | redact-mixed.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | redact-pii.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | rendering-intents.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | runlength-stream.pdf | #821
@@ -1653,6 +1682,7 @@ PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | default-colorspaces.pdf | #
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | destinations-all.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | duplicate-font-subsets.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | duplicate-images.pdf | #821
+PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | embedded-files.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | empty-page.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | encrypted-aes-128.pdf | #821
@@ -1712,6 +1742,7 @@ PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | linearized-xref-stream.pdf 
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | linearized.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | lzw-stream.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | marked-content.pdf | #821
+PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | measure-viewport.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | missing-endobj.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | name-tree-broken.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | name-tree-deep.pdf | #821
@@ -1740,6 +1771,7 @@ PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | pattern-tiling-uncolored.pd
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | pdf20-header.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | pdfa4e-3d.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | png-predictor.pdf | #821
+PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | redact-mixed.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | redact-pii.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | rendering-intents.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | runlength-stream.pdf | #821
@@ -1829,6 +1861,7 @@ PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | dct-progressive.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | default-colorspaces.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | duplicate-font-subsets.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | duplicate-images.pdf | #821
+PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | duplicate-simple-font-subsets.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | encrypted-aes-128.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | encrypted-aes-256.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | encrypted-crypt-filters.pdf | #821
@@ -1881,6 +1914,7 @@ PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf |
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | linearized.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | lzw-stream.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | marked-content.pdf | #821
+PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | measure-viewport.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | object-metadata.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | optional-content-pages.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | optional-content-pattern.pdf | #821
@@ -1898,6 +1932,7 @@ PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | pattern-shading-axial.pdf | 
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | pattern-tiling-colored.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | pattern-tiling-uncolored.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | pdfa4e-3d.pdf | #821
+PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | redact-mixed.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | redact-pii.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | rendering-intents.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | separation-special.pdf | #821
@@ -1975,15 +2010,18 @@ PDF/UA-2 | 8.4.5.8-1 | veraPDF fail, Broadside pass | text-type1-hex-eexec.pdf |
 PDF/UA-2 | 8.4.5.8-1 | veraPDF fail, Broadside pass | text-type1-pfb.pdf | #822
 PDF/UA-2 | 8.4.5.8-1 | veraPDF fail, Broadside pass | text-type1-symbolic-noencoding.pdf | #822
 PDF/UA-2 | 8.4.5.8-1 | veraPDF pass, Broadside fail | text-standard14-macroman.pdf | #822
+PDF/UA-2 | 8.4.5.8-2 | veraPDF fail, Broadside pass | duplicate-simple-font-subsets.pdf | #822
 PDF/UA-2 | 8.4.5.8-2 | veraPDF fail, Broadside pass | text-cff-embedded.pdf | #822
 PDF/UA-2 | 8.4.5.8-2 | veraPDF fail, Broadside pass | text-standard14-macroman.pdf | #822
 PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | annotations-appearance.pdf | #821
 PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | annotations-malformed.pdf | #821
 PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | annotations-nozoom.pdf | #821
 PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | annotations-subtypes.pdf | #821
+PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | measure-viewport.pdf | #821
 PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | object-metadata.pdf | #821
 PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | optional-content-pages.pdf | #821
 PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | optional-content.pdf | #821
+PDF/UA-2 | 8.9.2.3-1 | veraPDF fail, Broadside pass | redact-mixed.pdf | #821
 PDF/UA-2 | 8.9.2.4.15-1 | veraPDF fail, Broadside pass | annotations-subtypes.pdf | #821
 PDF/UA-2 | veraPDF could not validate | broken-xref-offsets.pdf
 PDF/UA-2 | veraPDF could not validate | encrypted-embedded-file-open.pdf

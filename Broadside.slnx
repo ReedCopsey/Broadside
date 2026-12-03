@@ -27,6 +27,7 @@
     <Project Path="samples/guides/Editing/Editing.csproj" />
     <Project Path="samples/guides/ExtractingText/ExtractingText.csproj" />
     <Project Path="samples/guides/GettingStarted/GettingStarted.csproj" />
+    <Project Path="samples/guides/MailMerge/MailMerge.csproj" />
     <Project Path="samples/guides/ReadingConcurrency/ReadingConcurrency.csproj" />
     <Project Path="samples/guides/ReadingCos/ReadingCos.csproj" />
     <Project Path="samples/guides/ReadingDiagnostics/ReadingDiagnostics.csproj" />

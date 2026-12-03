@@ -1,0 +1,4 @@
+number,name,city,plan,amount,autopay
+1001,Ada Lovelace,London,Pro,49.00,Yes
+1002,Grace Hopper,Arlington,Basic,19.00,Off
+1003,Katherine Johnson,Hampton,Pro,49.00,Yes

@@ -75,7 +75,7 @@ Each of these is a product of its own. Broadside does not plan to convert them; 
 
 ### Templates
 
-Broadside has no visual designer and no template format; code is the template. Write a method that takes a data record and builds a document with the [document builder](building-documents.md), run it once per record, and merge the results or save one file per record. Filling a copy of a fillable PDF form per record is the other common template ([#698](https://github.com/michaelstonis/Broadside/issues/698)). Word or HTML files as templates are not planned.
+Broadside has no visual designer and no template format: no designer UI, no DLEX- or DITO-style template files and no data-binding expressions. Code is the template. Write a method that takes a data record and builds a document with the [document builder](building-documents.md), run it once per record, and merge the results or save one file per record. For a fillable PDF form, `PdfFormMerge` fills a copy of the form per record. Word or HTML files as templates are not planned. See [Templates and mail merge](building-documents.md#templates-and-mail-merge) (issue [#698](https://github.com/michaelstonis/Broadside/issues/698)).
 
 ## Releases
 

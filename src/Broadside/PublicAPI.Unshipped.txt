@@ -1138,3 +1138,14 @@ Broadside.Signatures.PdfCscSigner.SignDigest(System.ReadOnlySpan<byte> digest, S
 Broadside.Signatures.PdfCscSigner.SignDigestAsync(System.ReadOnlyMemory<byte> digest, System.Security.Cryptography.HashAlgorithmName digestAlgorithm, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<byte[]!>
 static Broadside.Signatures.PdfCscAuthorization.FromAccessToken(string! bearerToken) -> Broadside.Signatures.PdfCscAuthorization!
 static Broadside.Signatures.PdfCscSigner.CreateAsync(System.Net.Http.HttpClient! httpClient, System.Uri! serviceUri, string! credentialId, Broadside.Signatures.PdfCscAuthorization! authorization, System.Security.Cryptography.RSASignaturePadding? rsaSignaturePadding = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Signatures.PdfCscSigner!>!
+Broadside.Forms.PdfFormMerge
+Broadside.Forms.PdfFormMergeOptions
+Broadside.Forms.PdfFormMergeOptions.Flatten.get -> bool
+Broadside.Forms.PdfFormMergeOptions.Flatten.set -> void
+Broadside.Forms.PdfFormMergeOptions.PdfFormMergeOptions() -> void
+Broadside.Forms.PdfFormMergeOptions.RenameFields.get -> bool
+Broadside.Forms.PdfFormMergeOptions.RenameFields.set -> void
+Broadside.Forms.PdfFormMergeOptions.WithFlatten(bool flatten) -> Broadside.Forms.PdfFormMergeOptions!
+Broadside.Forms.PdfFormMergeOptions.WithRenameFields(bool rename) -> Broadside.Forms.PdfFormMergeOptions!
+static Broadside.Forms.PdfFormMerge.Fill(Broadside.PdfDocument! template, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>! records, Broadside.Forms.PdfFormMergeOptions? options = null) -> System.Collections.Generic.IEnumerable<Broadside.PdfDocument!>!
+static Broadside.Forms.PdfFormMerge.Merge(Broadside.PdfDocument! template, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>! records, Broadside.Forms.PdfFormMergeOptions? options = null) -> Broadside.PdfDocument!

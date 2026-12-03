@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Templates and mail merge (site/articles/building-documents.md, issue #698): a document builder method run once per customer of
+    customers.csv and merged, and a fillable form filled per customer with PdfFormMerge. It writes its own form template first.
+  -->
+  <PropertyGroup>
+    <AssemblyName>Broadside.Samples.MailMerge</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Broadside/Broadside.csproj" />
+    <ProjectReference Include="../../../src/Broadside.Layout/Broadside.Layout.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="customers.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

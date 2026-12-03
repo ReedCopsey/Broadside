@@ -13,13 +13,13 @@ internal sealed class FakeIrmLicenseDecryptor : IIrmLicenseDecryptor
     public IrmLicense Decrypt(ReadOnlySpan<byte> publishingLicense)
     {
         string text = Encoding.ASCII.GetString(publishingLicense);
-        const string Prefix = "BroadsideTestLicense;rights=";
-        if (!text.StartsWith(Prefix, StringComparison.Ordinal))
+        const string prefix = "BroadsideTestLicense;rights=";
+        if (!text.StartsWith(prefix, StringComparison.Ordinal))
         {
             throw new PdfPasswordException("This license was not issued to the signed-in user.");
         }
 
-        return new IrmLicense(Key("file-key"), text[Prefix.Length..].Split(','))
+        return new IrmLicense(Key("file-key"), text[prefix.Length..].Split(','))
         {
             CryptFilterKeys = new Dictionary<string, ReadOnlyMemory<byte>> { ["AttachmentCF"] = Key("attachment-key") },
         };

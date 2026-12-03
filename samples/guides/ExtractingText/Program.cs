@@ -253,7 +253,7 @@ static void ExtractFieldsWithTemplates()
 
     using (FileStream file = File.OpenRead("invoice-layout-a.json"))
     {
-        layoutA = ExtractionTemplate.Load(file);
+        layoutA = ExtractionTemplate.Open(file);
     }
 
     using (FileStream file = File.Create("invoice-a.data.json"))

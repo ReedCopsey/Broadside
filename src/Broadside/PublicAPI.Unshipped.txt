@@ -1171,4 +1171,4 @@ Broadside.Text.ValueDirection.Right = 0 -> Broadside.Text.ValueDirection
 Broadside.Text.ValueDirection.RightOrBelow = 2 -> Broadside.Text.ValueDirection
 override Broadside.Text.ExtractionRule.ToString() -> string!
 override Broadside.Text.ExtractionTemplate.ToString() -> string!
-static Broadside.Text.ExtractionTemplate.Load(System.IO.Stream! json) -> Broadside.Text.ExtractionTemplate!
+static Broadside.Text.ExtractionTemplate.Open(System.IO.Stream! json) -> Broadside.Text.ExtractionTemplate!

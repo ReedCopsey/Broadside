@@ -491,7 +491,7 @@ public sealed class DataExtractionTests
     private static ExtractionTemplate Load(string json)
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
-        return ExtractionTemplate.Load(stream);
+        return ExtractionTemplate.Open(stream);
     }
 
     /// <summary>A Letter page showing each text in Helvetica 10 with its baseline starting at the point given.</summary>

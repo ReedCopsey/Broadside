@@ -258,7 +258,7 @@ using (FileStream file = File.Create("invoice-layout-a.json"))
 
 using (FileStream file = File.OpenRead("invoice-layout-a.json"))
 {
-    layoutA = ExtractionTemplate.Load(file);
+    layoutA = ExtractionTemplate.Open(file);
 }
 
 using (FileStream file = File.Create("invoice-a.data.json"))
@@ -268,7 +268,7 @@ using (FileStream file = File.Create("invoice-a.data.json"))
 ```
 <!-- endsnippet -->
 
-Templates save as JSON (`Save`, `Load`) so you can keep them with your code and version them:
+Templates save as JSON (`Save`, `Open`) so you can keep them with your code and version them:
 
 ```json
 {

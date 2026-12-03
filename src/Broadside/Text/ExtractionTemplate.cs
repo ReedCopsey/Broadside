@@ -6,7 +6,7 @@ namespace Broadside.Text;
 
 /// <summary>
 /// A named set of extraction rules for one kind of document (an invoice layout, a statement), run by
-/// <see cref="PdfDocument.ExtractData"/> and stored as JSON (<see cref="Save"/>, <see cref="Load"/>) so it can be kept and versioned.
+/// <see cref="PdfDocument.ExtractData"/> and stored as JSON (<see cref="Save"/>, <see cref="Open"/>) so it can be kept and versioned.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -27,7 +27,7 @@ namespace Broadside.Text;
 /// </remarks>
 public sealed class ExtractionTemplate
 {
-    /// <summary>The version of the JSON form <see cref="Save"/> writes and <see cref="Load"/> reads.</summary>
+    /// <summary>The version of the JSON form <see cref="Save"/> writes and <see cref="Open"/> reads.</summary>
     private const int JsonVersion = 1;
 
     private static readonly TimeSpan LoadedPatternTimeout = TimeSpan.FromSeconds(2);
@@ -73,7 +73,7 @@ public sealed class ExtractionTemplate
     /// rule without a name, of an unknown kind, with an invalid pattern or one that needs backtracking).
     /// </exception>
     /// <remarks>The form is described on <see cref="ExtractionTemplate"/>; patterns are compiled with <see cref="RegexOptions.NonBacktracking"/>.</remarks>
-    public static ExtractionTemplate Load(Stream json)
+    public static ExtractionTemplate Open(Stream json)
     {
         ArgumentNullException.ThrowIfNull(json);
         ExtractionTemplateJson? form;

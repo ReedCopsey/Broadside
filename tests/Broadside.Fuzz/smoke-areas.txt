@@ -68,6 +68,7 @@ content-objects             ^src/Broadside/Content/
 text-extraction             ^src/Broadside/(Text|Content|Fonts)/
 shading-mesh                ^src/Broadside/(Graphics|Rendering)/|^src/Broadside\.Rendering/
 default-appearance          ^src/Broadside/(Forms|Annotations)/
+form-script-recognizer      ^src/Broadside/Forms/(FormScript|FormValueFormatter|PdfAcroForm\.Calculation)\.cs$
 form-fill                   ^src/Broadside/(Forms|Annotations|Writing)/
 flatten                     ^src/Broadside/(Forms|Annotations|Content|Writing)/
 display-list                ^src/Broadside/(Rendering|Graphics|Content)/

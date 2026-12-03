@@ -135,6 +135,7 @@ internal static class FuzzTargets
         ["image-optimize"] = ImageOptimizeTarget.Target,
         ["shading-mesh"] = ShadingMeshTarget.Target,
         ["default-appearance"] = DefaultAppearanceTarget.Target,
+        ["form-script-recognizer"] = FormScriptTarget.Target,
         ["form-fill"] = FormFillTarget.Target,
         ["flatten"] = FlattenTarget.Target,
         ["display-list"] = DisplayListTarget.Target,

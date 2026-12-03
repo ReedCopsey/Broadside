@@ -112,6 +112,7 @@ public static class Corpus
         "acroform-fields.pdf",
         "acroform-filling.pdf",
         "acroform-xfa.pdf",
+        "form-calculated.pdf",
         "colorspace-families.pdf",
         "color-operators.pdf",
         "default-colorspaces.pdf",

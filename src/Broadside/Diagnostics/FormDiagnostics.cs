@@ -232,6 +232,21 @@ public static class FormDiagnostics
     public static DiagnosticCode FormDataNotApplied { get; } = new(nameof(FormDataNotApplied), DiagnosticArea.Form, DiagnosticSeverity.Information, "ISO 32000-2 §12.7.8.3.1, §12.7.8.3.3",
         "An FDF file carries template pages (Pages), ECMAScript (JavaScript) or embedded FDF files. This is recorded only; they need template instantiation or script execution, which are out of scope, and are not applied.");
 
+    /// <summary>Gets the <c>FormScriptNotRecognized</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API</remarks>
+    public static DiagnosticCode FormScriptNotRecognized { get; } = new(nameof(FormScriptNotRecognized), DiagnosticArea.Form, DiagnosticSeverity.Information, "ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API",
+        "A field's calculate or format script is not one recognized call (AFSimple_Calculate, AFNumber_Format, AFPercent_Format, AFDate_FormatEx or AFSpecial_Format with literal arguments), or a calculate script is on a field that is not a text field. This is recorded only; the script is preserved and not run, because JavaScript is not executed.");
+
+    /// <summary>Gets the <c>FormScriptOperandMissing</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API</remarks>
+    public static DiagnosticCode FormScriptOperandMissing { get; } = new(nameof(FormScriptOperandMissing), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API",
+        "A recognized calculation names a field the form does not have; the operand counts as empty, that is 0.");
+
+    /// <summary>Gets the <c>FormScriptResultNotStored</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.7.5.3 Table 232; Acrobat JavaScript API</remarks>
+    public static DiagnosticCode FormScriptResultNotStored { get; } = new(nameof(FormScriptResultNotStored), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.7.5.3 Table 232; Acrobat JavaScript API",
+        "A recognized calculation produced a value longer than the field's MaxLen; the field keeps its value.");
+
     internal static DiagnosticCode[] Codes { get; } =
     [
         AcroFormInvalid,
@@ -279,5 +294,8 @@ public static class FormDiagnostics
         FormDataValueInvalid,
         FormDataAnnotationSkipped,
         FormDataNotApplied,
+        FormScriptNotRecognized,
+        FormScriptOperandMissing,
+        FormScriptResultNotStored,
     ];
 }

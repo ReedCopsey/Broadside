@@ -1,0 +1,65 @@
+%PDF-2.0
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm 4 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << /Font << /F1 5 0 R >> >> /Annots [10 0 R 11 0 R 12 0 R 13 0 R 14 0 R] >>
+endobj
+4 0 obj
+<< /Fields [10 0 R 11 0 R 12 0 R 13 0 R 14 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >> /CO [12 0 R 14 0 R] >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<<  /Length 123 >>
+stream
+BT /F1 12 Tf 50 705 Td (Quantity) Tj 0 -30 Td (Price) Tj 0 -30 Td (Amount) Tj 0 -30 Td (Shipping) Tj 0 -30 Td (Total) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 5 0 R >> >> /Length 11 >>
+stream
+/Tx BMC EMC
+endstream
+endobj
+10 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [150 700 300 720] /P 3 0 R /F 4 /AP << /N 7 0 R >> /FT /Tx /T (qty) /V (3) /DA (/Helv 12 Tf 0 g) /Q 2 /AA << /F << /S /JavaScript /JS (AFNumber_Format\(0, 0, 0, 0, "", true\);) >> >> >>
+endobj
+11 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [150 670 300 690] /P 3 0 R /F 4 /AP << /N 7 0 R >> /FT /Tx /T (price) /V (12.5) /DA (/Helv 12 Tf 0 g) /Q 2 /AA << /F << /S /JavaScript /JS (AFNumber_Format\(2, 0, 0, 0, "$", true\);) >> >> >>
+endobj
+12 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [150 640 300 660] /P 3 0 R /F 4 /AP << /N 7 0 R >> /FT /Tx /T (amount) /Ff 1 /V (0) /DA (/Helv 12 Tf 0 g) /Q 2 /AA << /C << /S /JavaScript /JS (AFSimple_Calculate\("PRD", new Array\("qty", "price"\)\);) >> /F << /S /JavaScript /JS (AFNumber_Format\(2, 0, 0, 0, "$", true\);) >> >> >>
+endobj
+13 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [150 610 300 630] /P 3 0 R /F 4 /AP << /N 7 0 R >> /FT /Tx /T (shipping) /V (4.25) /DA (/Helv 12 Tf 0 g) /Q 2 /AA << /F << /S /JavaScript /JS (AFNumber_Format\(2, 0, 0, 0, "$", true\);) >> >> >>
+endobj
+14 0 obj
+<< /Type /Annot /Subtype /Widget /Rect [150 580 300 600] /P 3 0 R /F 4 /AP << /N 7 0 R >> /FT /Tx /T (total) /Ff 1 /V (0) /DA (/Helv 12 Tf 0 g) /Q 2 /AA << /C << /S /JavaScript /JS (AFSimple_Calculate\("SUM", new Array\("amount", "shipping"\)\);) >> /F << /S /JavaScript /JS (AFNumber_Format\(2, 0, 0, 0, "$", true\);) >> >> >>
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000074 00000 n 
+0000000131 00000 n 
+0000000302 00000 n 
+0000000443 00000 n 
+0000000540 00000 n 
+0000000715 00000 n 
+0000000000 00000 f 
+0000000000 00000 f 
+0000000866 00000 n 
+0000001107 00000 n 
+0000001354 00000 n 
+0000001693 00000 n 
+0000001943 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R /ID [<b3c33935c3643cea7915e666b4382184> <b3c33935c3643cea7915e666b4382184>] >>
+startxref
+2287
+%%EOF

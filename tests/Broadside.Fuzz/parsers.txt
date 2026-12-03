@@ -37,6 +37,8 @@ Broadside.Forms.FormData.XfdfReader                     xfdf-import
 Broadside.Text.HocrReader                               hocr
 Broadside.Text.AltoReader                               alto
 Broadside.Forms.PdfDefaultAppearance                    default-appearance form-fill
+Broadside.Forms.FormScript                              form-script-recognizer
+Broadside.Forms.FormScript+Reader                       form-script-recognizer
 
 # Filters and image codecs
 Broadside.Filters.StreamDecoder                         filter-sliced filter-predictor document

@@ -1181,3 +1181,5 @@ Broadside.Viewer.ReflowSpan.Action.init -> void
 Broadside.Viewer.ReflowSpan.Annotation.get -> Broadside.Annotations.PdfLinkAnnotation?
 Broadside.Viewer.ReflowSpan.Annotation.init -> void
 Broadside.Viewer.ViewerActionEventArgs.ViewerActionEventArgs(Broadside.Annotations.PdfAnnotation? annotation, Broadside.PdfAction? action, Broadside.PdfExplicitDestination? destination) -> void
+Broadside.Viewer.FormFilling.RecalculatesOnCommit.get -> bool
+Broadside.Viewer.FormFilling.RecalculatesOnCommit.set -> void

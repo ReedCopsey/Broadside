@@ -71,6 +71,28 @@ internal sealed class DiagnosticSink(bool strict, Action<Diagnostic>? observer =
         Publish(diagnostic, added);
     }
 
+    /// <summary>
+    /// Records a finding that is not a deviation of the file, such as a form script that is not recognized, unless an equal one is
+    /// already recorded; never throws, in strict mode either.
+    /// </summary>
+    /// <param name="code">The diagnostic code, from the catalog (<see cref="DiagnosticCatalog"/>).</param>
+    /// <param name="severity">How much the finding matters.</param>
+    /// <param name="message">What was found and what was done.</param>
+    /// <param name="objectReference">The object it is about, when known.</param>
+    public void Note(DiagnosticCode code, DiagnosticSeverity severity, string message, CosReference? objectReference = null)
+    {
+        var diagnostic = new Diagnostic(code, severity, message, null, objectReference);
+        bool added;
+        lock (_gate)
+        {
+            added = Record(diagnostic, perObject: false);
+        }
+
+        if (added)
+        {
+            observer?.Invoke(diagnostic);
+        }
+    }
 
     /// <summary>
     /// Records a deviation unless one with the same code is already recorded for <paramref name="objectReference"/>; in strict mode,

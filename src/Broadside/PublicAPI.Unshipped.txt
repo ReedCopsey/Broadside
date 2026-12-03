@@ -1158,3 +1158,61 @@ Broadside.Forms.PdfXfaForm.Data.get -> Broadside.Forms.PdfXfaData?
 Broadside.Forms.PdfXfaForm.RemoveFromDocument() -> void
 static Broadside.Diagnostics.FormDiagnostics.XfaDataNotSynchronized.get -> Broadside.Diagnostics.DiagnosticCode!
 static Broadside.Diagnostics.FormDiagnostics.XfaDatasetsInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.PdfDocument.ExtractData(Broadside.Text.ExtractionTemplate! template, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Broadside.Text.ExtractionResult!
+Broadside.Text.ExtractedField
+Broadside.Text.ExtractedField.Bounds.get -> Broadside.Graphics.Quad?
+Broadside.Text.ExtractedField.Bounds.init -> void
+Broadside.Text.ExtractedField.Confidence.get -> double
+Broadside.Text.ExtractedField.Confidence.init -> void
+Broadside.Text.ExtractedField.ExtractedField(string! Name, string? Value, int PageIndex, Broadside.Graphics.Quad? Bounds, double Confidence) -> void
+Broadside.Text.ExtractedField.Name.get -> string!
+Broadside.Text.ExtractedField.Name.init -> void
+Broadside.Text.ExtractedField.PageIndex.get -> int
+Broadside.Text.ExtractedField.PageIndex.init -> void
+Broadside.Text.ExtractedField.Value.get -> string?
+Broadside.Text.ExtractedField.Value.init -> void
+Broadside.Text.ExtractedTable
+Broadside.Text.ExtractedTable.ExtractedTable(string! Name, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>! Rows) -> void
+Broadside.Text.ExtractedTable.Name.get -> string!
+Broadside.Text.ExtractedTable.Name.init -> void
+Broadside.Text.ExtractedTable.Rows.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
+Broadside.Text.ExtractedTable.Rows.init -> void
+Broadside.Text.ExtractionResult
+Broadside.Text.ExtractionResult.Fields.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.ExtractedField!>!
+Broadside.Text.ExtractionResult.SaveJson(System.IO.Stream! stream) -> void
+Broadside.Text.ExtractionResult.Tables.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.ExtractedTable!>!
+Broadside.Text.ExtractionResult.this[string! name].get -> string?
+Broadside.Text.ExtractionRule
+Broadside.Text.ExtractionRule.Name.get -> string!
+Broadside.Text.ExtractionTemplate
+Broadside.Text.ExtractionTemplate.ExtractionTemplate(string! name, System.Collections.Generic.IReadOnlyList<Broadside.Text.ExtractionRule!>! rules) -> void
+Broadside.Text.ExtractionTemplate.Name.get -> string!
+Broadside.Text.ExtractionTemplate.Rules.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.ExtractionRule!>!
+Broadside.Text.ExtractionTemplate.Save(System.IO.Stream! json) -> void
+Broadside.Text.LabelRule
+Broadside.Text.LabelRule.Direction.get -> Broadside.Text.ValueDirection
+Broadside.Text.LabelRule.Direction.init -> void
+Broadside.Text.LabelRule.Label.get -> string?
+Broadside.Text.LabelRule.LabelPattern.get -> System.Text.RegularExpressions.Regex?
+Broadside.Text.LabelRule.LabelRule(string! name, string! label) -> void
+Broadside.Text.LabelRule.LabelRule(string! name, System.Text.RegularExpressions.Regex! label) -> void
+Broadside.Text.LabelRule.MaxDistance.get -> double
+Broadside.Text.LabelRule.MaxDistance.init -> void
+Broadside.Text.LabelRule.ValuePattern.get -> System.Text.RegularExpressions.Regex?
+Broadside.Text.LabelRule.ValuePattern.init -> void
+Broadside.Text.RegionRule
+Broadside.Text.RegionRule.AnchorText.get -> string?
+Broadside.Text.RegionRule.AnchorText.init -> void
+Broadside.Text.RegionRule.PageIndex.get -> int
+Broadside.Text.RegionRule.Region.get -> Broadside.PdfRectangle
+Broadside.Text.RegionRule.RegionRule(string! name, Broadside.PdfRectangle region, int pageIndex = 0) -> void
+Broadside.Text.TableRule
+Broadside.Text.TableRule.Headers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Text.TableRule.TableRule(string! name, System.Collections.Generic.IReadOnlyList<string!>! headers) -> void
+Broadside.Text.ValueDirection
+Broadside.Text.ValueDirection.Below = 1 -> Broadside.Text.ValueDirection
+Broadside.Text.ValueDirection.Right = 0 -> Broadside.Text.ValueDirection
+Broadside.Text.ValueDirection.RightOrBelow = 2 -> Broadside.Text.ValueDirection
+override Broadside.Text.ExtractionRule.ToString() -> string!
+override Broadside.Text.ExtractionTemplate.ToString() -> string!
+static Broadside.Text.ExtractionTemplate.Open(System.IO.Stream! json) -> Broadside.Text.ExtractionTemplate!

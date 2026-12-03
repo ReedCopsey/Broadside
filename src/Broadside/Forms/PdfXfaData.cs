@@ -17,7 +17,7 @@ namespace Broadside.Forms;
 /// same name: <c>form1.customer.name</c>, <c>form1.item[2].price</c>.
 /// </para>
 /// <para>
-/// The XML is a parsed copy, because it is not COS (the exception ADR 0004 allows for it); every <see cref="SetValue"/> commits to
+/// The XML is a parsed copy, not a live view, because it is not a PDF object; every <see cref="SetValue"/> commits to
 /// the packet's stream at once, so the stream stays the truth. Only the bytes of the changed values are rewritten: the rest of the
 /// packet (the <c>dataDescription</c>, comments, white-space, attribute order, namespace declarations, and in a single-stream XFA
 /// entry every other packet) keeps its bytes, and the stream keeps its object number and filters. The XML is read with Broadside's

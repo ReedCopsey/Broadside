@@ -1282,6 +1282,8 @@ const Broadside.Viewer.DigitalIdDialogModel.MinimumPasswordLength = 8 -> int
 static Broadside.Viewer.DigitalIdDialogModel.IsSupported.get -> bool
 static Broadside.Viewer.DigitalIdDialogModel.KeyTypeText(Broadside.Signatures.PdfDigitalIdKeyType keyType) -> string!
 static Broadside.Viewer.DigitalIdDialogModel.KeyTypes.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfDigitalIdKeyType>!
+Broadside.Viewer.FormFilling.RecalculatesOnCommit.get -> bool
+Broadside.Viewer.FormFilling.RecalculatesOnCommit.set -> void
 Broadside.Viewer.IDocumentViewer.TryGetPagePoint(double x, double y, out Broadside.Viewer.PagePoint point) -> bool
 Broadside.Viewer.IDocumentViewer.TryGetPageTransform(int pageIndex, out Broadside.Graphics.Matrix transform) -> bool
 Broadside.Viewer.IDocumentViewer.ViewportChanged -> System.EventHandler?

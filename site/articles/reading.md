@@ -216,6 +216,84 @@ catch (PdfCertificateException ex)
 
 A file encrypted in a way the library cannot decrypt throws `PdfEncryptionNotSupportedException`, whose `Reason` says why.
 
+## Custom security handlers
+
+A file's encryption dictionary names the security handler that opens it (`Filter`, ISO 32000-2 §7.6.2). Broadside ships the standard (password) and public-key (certificate) handlers. A file protected by another system, such as Microsoft Purview Information Protection (formerly Azure RMS, handler `MicrosoftIRMServices`), opens through a handler the application supplies: a class that implements `ISecurityHandler`, registered with `PdfOptions.UseSecurityHandler`. Without one, opening the file throws `PdfEncryptionNotSupportedException` with `Reason` `Handler`.
+
+A handler only authenticates. It reads what it needs from `SecurityHandlerContext` (the encryption dictionary, the file identifier, the credentials the caller passed) and returns a `SecurityHandlerResult`: the file encryption key, the access level and the permissions. The engine then decrypts every string and stream itself, with the algorithms and crypt filters (§7.6.6) the dictionary declares. A crypt filter whose key is not the file key gets its own key through `CryptFilterKeys`; an empty key there leaves that filter's data encrypted.
+
+The rules a handler follows:
+
+- **Deny with the usual exception.** When the caller's identity or credentials do not open the file, throw `PdfPasswordException` (or `PdfCertificateException` for certificates), as the built-in handlers do, so callers handle every protected file the same way.
+- **Report, do not repair silently.** Something odd in the dictionary is recorded with `context.Report`, using a code of the handler's own made with `DiagnosticCode.Create`. In strict mode, reporting throws.
+- **Keep no state.** One handler serves every document its engine opens, from any thread. `Authenticate` runs once per document, while it opens.
+- **Leave writing to the engine.** A document is saved with the key it was opened with, so it keeps its encryption and the handler's entries; only the same handler opens it again. `PdfSaveOptions.WithRemoveEncryption(true)` saves it unprotected, where the rights allow that.
+
+The guide sample `samples/guides/ReadingEncrypted` has a handler for Microsoft's rights management. It reads the publishing license from the encryption dictionary, hands it to an `IIrmLicenseDecryptor` (the application's calls into Microsoft's MIP SDK), and maps the rights the user holds (VIEW, PRINT, EXTRACT, EDIT, OWNER and the rest) to `PdfPermissions`:
+
+<!-- snippet: samples/guides/ReadingEncrypted/MicrosoftIrmSecurityHandler.cs#irm-authenticate -->
+```csharp
+/// <inheritdoc/>
+public SecurityHandlerResult Authenticate(SecurityHandlerContext context)
+{
+    ArgumentNullException.ThrowIfNull(context);
+    if (ReadLicense(context) is not { } license)
+    {
+        string entries = string.Join(", ", context.EncryptionDictionary.Select(entry => "/" + entry.Key.Value));
+        context.Report(LicenseNotFound, DiagnosticSeverity.Error, $"No publishing license under {string.Join(" or ", _licenseEntries.Select(name => "/" + name.Value))}; the encryption dictionary has {entries}.");
+        throw new PdfEncryptionNotSupportedException(PdfEncryptionNotSupportedReason.Handler, "The rights-management license of this file has a layout this handler does not read.");
+    }
+
+    IrmLicense granted = _decryptor.Decrypt(license);
+    bool owner = granted.Has(IrmRights.Owner);
+    if (!owner && !granted.Has(IrmRights.View))
+    {
+        // The same exception a wrong password raises: the caller's credentials (here, the signed-in identity) do not open the file.
+        throw new PdfPasswordException("The rights-management license does not grant this user the right to view the document.");
+    }
+
+    PdfPermissions permissions = owner ? PdfPermissions.All : Permissions(granted);
+    return new SecurityHandlerResult(granted.ContentKey.Span, owner ? PdfAccessLevel.Owner : PdfAccessLevel.User, permissions, RawPermissions(permissions))
+    {
+        CryptFilterKeys = granted.CryptFilterKeys?.ToDictionary(entry => new CosName(entry.Key), entry => entry.Value),
+    };
+}
+```
+<!-- endsnippet -->
+
+The application registers it like any handler:
+
+<!-- snippet: samples/guides/ReadingEncrypted/Program.cs#custom-handler -->
+```csharp
+// The application's MIP SDK calls go behind IIrmLicenseDecryptor; the fake one stands in for them here.
+IIrmLicenseDecryptor decryptor = new FakeIrmLicenseDecryptor();
+PdfOptions options = new PdfOptions().UseSecurityHandler(new MicrosoftIrmSecurityHandler(decryptor));
+
+using PdfDocument document = PdfDocument.Open("encrypted-custom-handler.pdf", options);
+Console.WriteLine($"{document.Security?.Handler.Value}: {document.Properties.Title}, {document.Permissions}");
+```
+<!-- endsnippet -->
+
+The sample is not a package, and Broadside does not depend on the MIP SDK, which has native components. To use it, copy the handler and implement `IIrmLicenseDecryptor` with the MIP SDK: the protection engine consumes the license (`CreateProtectionHandlerForConsumption`) and reports the user's rights. Two things to check against real files from your tenant first, because Microsoft does not publish the layout:
+
+- **Where the license is.** The handler looks under the entry names it is given (`PublishingLicense` by default), as a string or a stream. When it finds none, it reports `LicenseNotFound` with the entries the dictionary does have and throws `PdfEncryptionNotSupportedException`. Running the sample with `BROADSIDE_IRM_FILE` set to a protected file prints its encryption dictionary; a file in the PDF 2.0 format may be an unencrypted wrapper (§7.6.7) whose `EncryptedPayload` holds the protected document, which the sample opens too.
+- **How you get the content key.** The handler needs the key the file is encrypted with. When your version of the SDK only decrypts whole files, decrypt the file with the SDK and open the result with Broadside instead of writing a handler.
+
+The sample's tests run without a tenant: `FakeIrmLicenseDecryptor` reads the placeholder license of the corpus file `encrypted-custom-handler.pdf`, whose keys are fixed. Saving works as for any encrypted document:
+
+<!-- snippet: samples/guides/ReadingEncrypted/Program.cs#custom-handler-save -->
+```csharp
+// Saved as it is, the file keeps its encryption and its license: only the same handler opens it again.
+document.Save("rights-managed-copy.pdf");
+
+// Where the license allows extracting the content, the application may save a copy without protection.
+if (document.Permissions.HasFlag(PdfPermissions.Extract))
+{
+    document.Save("rights-removed.pdf", new PdfSaveOptions().WithRemoveEncryption(true));
+}
+```
+<!-- endsnippet -->
+
 ## The objects under the model
 
 Every type that starts with `Pdf` is a view over the file's objects, which are the `Cos` types in `Broadside.Objects`: dictionaries, arrays, names, numbers, strings, streams and references. When the document model does not cover something, read the objects directly. `Catalog` and `Trailer` are the roots, every page has its `Dictionary`, and `Resolve` follows a reference to the object it points to:

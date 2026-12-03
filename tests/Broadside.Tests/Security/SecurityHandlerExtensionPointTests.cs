@@ -146,6 +146,72 @@ public sealed class SecurityHandlerExtensionPointTests
         Assert.Equal(PdfPermissions.None, StandardSecurityHandler.UserPermissions(unchecked((int)0xFFFFF8C0) & ~(1 << 11), 6));
     }
 
+    [Fact]
+    public void A_handler_with_a_nonstandard_filter_opens_a_file_whose_crypt_filters_have_their_own_keys()
+    {
+        var handler = new CustomHandlerCorpusHandler();
+
+        using PdfDocument document = PdfDocument.Open(Corpus.Path(CustomHandlerCorpus.FileName), new PdfOptions().UseSecurityHandler(handler));
+
+        Assert.Equal(["BT /F1 24 Tf 72 700 Td (Custom security handler) Tj ET", "BT /F1 24 Tf 72 660 Td (Second crypt filter) Tj ET"], ContentTexts(document));
+        Assert.Equal("Rights-managed", EncryptedCorpusTests.InfoTitle(document));
+        Assert.Equal(CustomHandlerCorpus.Filter, document.Security!.Handler);
+        Assert.Null(document.Security.Revision);
+        Assert.Equal(5, document.Security.Version);
+        Assert.Equal(1, handler.Calls);
+        Assert.Empty(document.Diagnostics);
+    }
+
+    [Fact]
+    public void A_custom_handler_maps_the_rights_its_license_grants_to_permissions()
+    {
+        using PdfDocument document = PdfDocument.Open(Corpus.Path(CustomHandlerCorpus.FileName), CustomHandlerCorpus.Options);
+
+        Assert.Equal(PdfAccessLevel.User, document.Security!.Access);
+        Assert.Equal(PdfPermissions.Print | PdfPermissions.PrintHighQuality | PdfPermissions.Extract, document.Permissions);
+    }
+
+    [Fact]
+    public void A_custom_handler_that_denies_view_raises_the_usual_credentials_exception()
+    {
+        // The license is a hexadecimal string in the encryption dictionary: replacing VIEW keeps every offset.
+        string text = Encoding.Latin1.GetString(Corpus.Bytes(CustomHandlerCorpus.FileName));
+        string view = Convert.ToHexStringLower("VIEW"u8);
+        Assert.Contains(view, text, StringComparison.Ordinal);
+        byte[] denied = Encoding.Latin1.GetBytes(text.Replace(view, Convert.ToHexStringLower("NONE"u8), StringComparison.Ordinal));
+
+        var exception = Assert.Throws<PdfPasswordException>(() => PdfDocument.Open(denied, CustomHandlerCorpus.Options));
+
+        Assert.Equal(PdfPasswordFailure.Incorrect, exception.Failure);
+    }
+
+    [Fact]
+    public void A_custom_handler_that_withholds_a_crypt_filter_key_leaves_that_data_encrypted()
+    {
+        var handler = new CustomHandlerCorpusHandler { SuppliesAttachmentKey = false };
+
+        using PdfDocument document = PdfDocument.Open(Corpus.Path(CustomHandlerCorpus.FileName), new PdfOptions().UseSecurityHandler(handler));
+        string[] texts = ContentTexts(document);
+
+        Assert.Equal("BT /F1 24 Tf 72 700 Td (Custom security handler) Tj ET", texts[0]);
+        Assert.NotEqual("BT /F1 24 Tf 72 660 Td (Second crypt filter) Tj ET", texts[1]);
+        Assert.Contains(document.Diagnostics, diagnostic => diagnostic.Kind == SecurityDiagnostics.CryptFilterNotAuthorized);
+    }
+
+    [Fact]
+    public void A_file_for_a_custom_handler_is_not_supported_without_it()
+    {
+        var exception = Assert.Throws<PdfEncryptionNotSupportedException>(() => PdfDocument.Open(Corpus.Path(CustomHandlerCorpus.FileName)));
+
+        Assert.Equal(PdfEncryptionNotSupportedReason.Handler, exception.Reason);
+    }
+
+    private static string[] ContentTexts(PdfDocument document)
+    {
+        var contents = (CosArray)document.Pages[0].Dictionary[new CosName("Contents")];
+        return [.. contents.Select(reference => Encoding.Latin1.GetString(document.DecodeStream((CosStream)document.Resolve(reference)).Span))];
+    }
+
     /// <summary>Replaces the encryption dictionary (object 6) through an incremental update: its strings are never encrypted.</summary>
     private static byte[] WithEncryption(string fileName, string find, string replace)
     {

@@ -214,7 +214,7 @@ public sealed partial class PdfDocument
     }
 
     /// <summary>A new document (as <see cref="CreateNew"/> makes it) without its blank page, for pages to be appended to.</summary>
-    private static PdfDocument CreateEmpty(EngineConfiguration configuration)
+    internal static PdfDocument CreateEmpty(EngineConfiguration configuration)
     {
         PdfDocument document = CreateNew(configuration);
         document.Pages.RemoveAt(0);

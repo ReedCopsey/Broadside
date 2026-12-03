@@ -210,6 +210,119 @@ foreach (TextMatch match in document.Pages[0].FindText(query))
 
 To search the same pages many times, keep `SearchableText.Create(page)` for each page instead of the `TextPage`: it holds only what search needs.
 
+## Extracting fields with templates
+
+`PdfDocument.ExtractData` pulls named fields and tables out of documents that share a layout, such as one supplier's invoices, with an `ExtractionTemplate`: a list of rules, each with a name. The rules are deterministic and work on the same words, positions and search as above; there is no machine learning and no guessing.
+
+- `LabelRule` finds a label with text search (case and diacritics ignored, whole words; or a `Regex`) and takes the value beside it. `ValueDirection.Right`, the default, takes the words on the label's line after it, up to a gap wider than three characters or another label of the template; `Below` takes the nearest line under the label that overlaps it; `RightOrBelow` tries right, then below. `MaxDistance` (200 points) limits how far the value may start, and `ValuePattern` keeps the part of the value it matches and skips candidates it does not match.
+- `RegionRule` takes the words whose centers lie in a rectangle. A fixed region is in the page's user space; with `AnchorText`, the rectangle is offsets from the anchor's top-left corner, so the rule still works when the block moves.
+- `TableRule` finds a table of the layout tree (see Tables above) by its header cells, ignoring case and runs of white space, and returns the header row and the rows after it, cut to the columns you named.
+
+Right and below are as the page is displayed, its rotation applied. Each match of a label or anchor in reading order is a candidate: `ExtractionResult.Fields` lists them all, the indexer returns the first, and `Confidence` is 1 for a single candidate and 1/n for n of them. A field the document does not have has a `null` value, and a page without text (a scan without OCR) gives an empty result; nothing throws for absent data.
+
+<!-- snippet: samples/guides/ExtractingText/Program.cs#data-extraction -->
+```csharp
+// Layout A puts each value to the right of its label; layout B puts it under the label. Each layout gets its own template.
+var layoutA = new ExtractionTemplate("Invoice layout A",
+[
+    new LabelRule("invoiceNumber", "Invoice No.:"),
+    new LabelRule("dueDate", "Due Date:"),
+    new LabelRule("total", "Total Due") { ValuePattern = new Regex(@"\d[\d,]*\.\d{2}") },
+    new RegionRule("billTo", new PdfRectangle(0, -60, 250, -10)) { AnchorText = "Bill To" }, // offsets from the anchor's top-left
+    new TableRule("lines", ["Description", "Qty", "Amount"]),
+]);
+var layoutB = new ExtractionTemplate("Invoice layout B",
+[
+    new LabelRule("invoiceNumber", "Invoice Number") { Direction = ValueDirection.Below },
+    new LabelRule("total", "Balance Due") { ValuePattern = new Regex(@"\d[\d,]*\.\d{2}") },
+    new TableRule("lines", ["Item", "Quantity", "Total"]),
+]);
+
+using PdfDocument invoiceA = PdfDocument.Open("invoice-a.pdf");
+using PdfDocument invoiceB = PdfDocument.Open("invoice-b.pdf");
+ExtractionResult a = invoiceA.ExtractData(layoutA);
+ExtractionResult b = invoiceB.ExtractData(layoutB);
+Console.WriteLine($"A: {a["invoiceNumber"]} due {a["dueDate"]}, total {a["total"]}, {a.Tables[0].Rows.Count - 1} line items");
+Console.WriteLine($"B: {b["invoiceNumber"]}, total {b["total"]}, {b.Tables[0].Rows.Count - 1} line items");
+foreach (ExtractedField field in a.Fields)
+{
+    // Confidence is 1 for a single candidate and lower when a label matched several times; Value is null when nothing matched.
+    Console.WriteLine($"{field.Name} = {field.Value ?? "(missing)"} (page {field.PageIndex + 1}, confidence {field.Confidence})");
+}
+
+// Keep the template as JSON beside your code and load it back; the result saves as JSON too.
+using (FileStream file = File.Create("invoice-layout-a.json"))
+{
+    layoutA.Save(file);
+}
+
+using (FileStream file = File.OpenRead("invoice-layout-a.json"))
+{
+    layoutA = ExtractionTemplate.Open(file);
+}
+
+using (FileStream file = File.Create("invoice-a.data.json"))
+{
+    invoiceA.ExtractData(layoutA).SaveJson(file);
+}
+```
+<!-- endsnippet -->
+
+Templates save as JSON (`Save`, `Open`) so you can keep them with your code and version them:
+
+```json
+{
+  "version": 1,
+  "name": "Invoice layout A",
+  "rules": [
+    { "kind": "label", "name": "invoiceNumber", "label": "Invoice No.:", "direction": "right", "maxDistance": 200 },
+    { "kind": "label", "name": "total", "label": "Total Due", "direction": "right", "maxDistance": 200, "valuePattern": "\\d[\\d,]*\\.\\d{2}" },
+    { "kind": "region", "name": "billTo", "region": [0, -60, 250, -10], "pageIndex": 0, "anchorText": "Bill To" },
+    { "kind": "table", "name": "lines", "headers": ["Description", "Qty", "Amount"] }
+  ]
+}
+```
+
+A label rule has `label` or `labelPattern`; a region is `[left, bottom, right, top]`. Only a pattern's text is stored: a loaded template compiles patterns with `RegexOptions.NonBacktracking`, so a template from an untrusted source cannot hang the extraction (back-references and lookarounds are refused); label patterns ignore case and value patterns do not (write `(?i)` for that). Invalid JSON, an unknown member or rule kind, or a pattern that cannot run without backtracking throws `FormatException`. `ExtractionResult.SaveJson` writes the result as `{"fields": [...], "tables": [...]}`, each field with its `value`, `pageIndex`, `bounds` (`[left, bottom, right, top]`) and `confidence`.
+
+A template describes one layout. In the example, layout A's rules read nothing from layout B, whose values sit under their labels and whose table has other headers: a document whose layout differs beyond what the rules allow needs a template of its own. Pick the template by the sender, or try each and keep the result with the most fields.
+
+## Feeding a search index
+
+Broadside does not ship a search index; it gives an index what it needs to search thousands of documents and jump to a hit on the right page. `PdfDocument.ExtractIndexText` yields a `PageIndexText` per page, lazily: it extracts one page at a time and keeps nothing once the next is read, so a 5,000-page file is indexed in one page of memory. `PdfPage.ExtractIndexText` does the same for one page. Each `PageIndexText` has the page's normalized `Text`, its `Tokens` (each an `IndexToken` with the word, the page, and its start and length in `Text`) and `GetQuads(start, length)`, which turns a stored hit back into the quads to highlight: one per line, the same quads `FindText` returns for the same text.
+
+<!-- snippet: samples/guides/ExtractingText/Program.cs#search-index -->
+```csharp
+// Indexing: one page at a time; store each token with its page, start and length.
+var postings = new List<(string Term, int Page, int Start, int Length)>();
+using (PdfDocument document = PdfDocument.Open("text-lines-rotated.pdf"))
+{
+    foreach (PageIndexText page in document.ExtractIndexText())
+    {
+        foreach (IndexToken token in page.Tokens)
+        {
+            postings.Add((token.Text, token.PageIndex, token.Start, token.Length));
+        }
+    }
+}
+
+// Searching: normalize the query as the text was, look it up, and map each stored hit back to the quads to highlight.
+string term = PageIndexText.Normalize("DEGREES");
+using PdfDocument reopened = PdfDocument.Open("text-lines-rotated.pdf");
+foreach (var hit in postings.Where(posting => posting.Term == term))
+{
+    PageIndexText page = reopened.Pages[hit.Page].ExtractIndexText();
+    Console.WriteLine($"Page {hit.Page + 1}: {page.GetQuads(hit.Start, hit.Length)[0].Bounds}");
+}
+```
+<!-- endsnippet -->
+
+The text is normalized exactly as a literal `TextQuery` folds text: compatibility characters fold to what they stand for ("ﬁ" to "fi"), and case and diacritics fold unless `IndexOptions.WithFoldCase(false)` or `WithFoldDiacritics(false)`. A word hyphenated at a line end ("exam-" then "ple" on the next line) is joined into one token, whose quads cover both lines; `WithJoinHyphenation(false)` keeps the parts. Normalize queries with `PageIndexText.Normalize` or `PageIndexText.Tokenize` and the same options, so they compare equal to what was indexed.
+
+Tokens follow the Unicode word boundary rules (UAX #29): "don't", "3,141.5" and "snake_case" are one token each, and "x-ray" is two. Each Han ideograph and Hiragana character is a token of its own, as there is no dictionary segmentation for Chinese, Japanese or Thai; an index that matches CJK phrases as token sequences finds them. Artifacts such as running heads and page numbers are left out unless `WithArtifacts`, hidden content is left out, and invisible text, such as an OCR layer over a scanned page, is indexed. Text in form fields and annotations is not part of the page's content and is not indexed. Embedded files are not indexed either; open each with `PdfDocument.Open` to index it on its own.
+
+`samples/Broadside.FullTextSearchSample` indexes files with SQLite FTS5 and with Lucene.NET, runs a query on each, and maps the hits back to quads. Those packages are the sample's only; the library itself references neither.
+
 ## Comparing documents
 
 `PdfDocument.CompareText` compares this document's words, as the old version, with another's, as the new one. Each document's pages are extracted in reading order and flattened into one sequence of words, so text that only moves to the next page is not a change, and the shortest edit script between the two sequences is found with Myers' diff. A run of deleted words next to a run of inserted words is one `Changed`; a change whose words are on more than one page is split per page. Each `TextChange` has its `Kind` (`Inserted`, `Deleted` or `Changed`) and, for each side, the page, the text and one quad per line, with -1, an empty text and no quads on a side that has no words.

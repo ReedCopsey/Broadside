@@ -17,6 +17,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj" />
+    <Project Path="samples/Broadside.FullTextSearchSample/Broadside.FullTextSearchSample.csproj" />
     <Project Path="samples/Broadside.Viewer.Avalonia.Sample/Broadside.Viewer.Avalonia.Sample.csproj" />
     <Project Path="samples/Broadside.Viewer.Blazor.Sample/Broadside.Viewer.Blazor.Sample.csproj" />
     <Project Path="samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj" />
@@ -27,6 +28,7 @@
     <Project Path="samples/guides/Editing/Editing.csproj" />
     <Project Path="samples/guides/ExtractingText/ExtractingText.csproj" />
     <Project Path="samples/guides/GettingStarted/GettingStarted.csproj" />
+    <Project Path="samples/guides/MailMerge/MailMerge.csproj" />
     <Project Path="samples/guides/ReadingConcurrency/ReadingConcurrency.csproj" />
     <Project Path="samples/guides/ReadingCos/ReadingCos.csproj" />
     <Project Path="samples/guides/ReadingDiagnostics/ReadingDiagnostics.csproj" />

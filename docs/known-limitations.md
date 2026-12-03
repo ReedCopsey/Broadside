@@ -46,10 +46,14 @@ What v1 leaves out on purpose is not listed as a limitation: JavaScript executio
 The viewer packages (`Broadside.Viewer` and its Blazor, MAUI, Avalonia, Uno, WinUI and WPF controls) are part of 1.0; the Windows Forms control is new in 1.1. What they do not do:
 
 - **Actions.** A viewer never performs an action itself: links and form widgets raise `ActionRequested` for the app to act on, and JavaScript actions are reported but never run. An annotation's additional actions (`AA`: the pointer entering, leaving, pressing or releasing it, or the field gaining or losing focus) are not raised.
-- **XFA forms.** A form that carries XFA shows and fills only its AcroForm fields; the viewer raises an event so the app can explain why.
+- **XFA forms.** A form that carries XFA shows and fills only its AcroForm fields; the viewer raises an event so the app can explain why. The XFA data can be read and written without rendering: `PdfXfaForm.Data` sets values in the `datasets` packet, and `PdfAcroForm.SynchronizeXfaData` copies AcroForm values into it for fields bound by name or by a simple `dataRef` path (other bindings, rich text values and multi-value list boxes are skipped with a diagnostic). `PdfXfaForm.RemoveFromDocument` removes XFA from a hybrid form on request. XFA layout, scripts and template changes are not supported.
 - **WebGL 2 in the browser.** The WebGL backend is opt-in, and pages or regions its GPU path does not draw (and every tile in smart dark mode) fall back to the software rasterizer, tile by tile, with a diagnostic.
 - **SkiaSharp next to Avalonia and Uno.** Avalonia and Uno bring SkiaSharp 3.x, and `Broadside.Rendering.Skia` is built on SkiaSharp 4.x, so an app that uses one of those frameworks' Skia renderers cannot also use the Skia backend: an app loads one `SkiaSharp.dll`. The Avalonia viewer draws its tiles with the software rasterizer for this reason.
 - **Signatures in the browser.** The Blazor viewer lists signatures without validating them (see Signatures above).
+
+## Conversion
+
+- **Other formats.** Broadside converts PDF to and from the formats listed in the roadmap's [formats section](https://michaelstonis.github.io/Broadside/articles/roadmap/#formats), which also says what to use for the formats it does not convert (PostScript, PCL, Excel and PowerPoint to PDF, CAD, DICOM and others). HTML, Word and EPUB conversions are planned there; XPS is a candidate if users ask for it. [#842](https://github.com/michaelstonis/Broadside/issues/842)
 
 ## Packaging
 

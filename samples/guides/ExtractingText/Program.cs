@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Broadside;
 using Broadside.Layout;
 using Broadside.Samples;
@@ -15,7 +16,9 @@ WriteMarkdownAndJson();
 WriteHtml();
 SearchText();
 SearchWithARegularExpression();
+FeedASearchIndex();
 CompareDocuments();
+ExtractFieldsWithTemplates();
 Sample.Finish();
 
 static void ExtractPlainText()
@@ -176,6 +179,37 @@ static void SearchWithARegularExpression()
     Sample.Expect(words.SequenceEqual(["Ninety", "Thirty"]), $"the words ending in \"ty\" (found {string.Join(", ", words)})");
 }
 
+static void FeedASearchIndex()
+{
+    #region search-index
+    // Indexing: one page at a time; store each token with its page, start and length.
+    var postings = new List<(string Term, int Page, int Start, int Length)>();
+    using (PdfDocument document = PdfDocument.Open("text-lines-rotated.pdf"))
+    {
+        foreach (PageIndexText page in document.ExtractIndexText())
+        {
+            foreach (IndexToken token in page.Tokens)
+            {
+                postings.Add((token.Text, token.PageIndex, token.Start, token.Length));
+            }
+        }
+    }
+
+    // Searching: normalize the query as the text was, look it up, and map each stored hit back to the quads to highlight.
+    string term = PageIndexText.Normalize("DEGREES");
+    using PdfDocument reopened = PdfDocument.Open("text-lines-rotated.pdf");
+    foreach (var hit in postings.Where(posting => posting.Term == term))
+    {
+        PageIndexText page = reopened.Pages[hit.Page].ExtractIndexText();
+        Console.WriteLine($"Page {hit.Page + 1}: {page.GetQuads(hit.Start, hit.Length)[0].Bounds}");
+    }
+    #endregion
+
+    int hits = postings.Count(posting => posting.Term == term);
+    int matches = reopened.FindText(new TextQuery("degrees").WithWholeWord()).Count();
+    Sample.Expect(hits > 0 && hits == matches, $"every indexed \"degrees\" is a search match ({hits} postings, {matches} matches)");
+}
+
 static void CompareDocuments()
 {
     #region compare
@@ -210,4 +244,57 @@ static void WriteHtml()
     #endregion
 
     Sample.Expect(html.Contains("<table>", StringComparison.Ordinal) && html.Contains("<figure>", StringComparison.Ordinal), "a table and a figure written");
+}
+
+static void ExtractFieldsWithTemplates()
+{
+    #region data-extraction
+    // Layout A puts each value to the right of its label; layout B puts it under the label. Each layout gets its own template.
+    var layoutA = new ExtractionTemplate("Invoice layout A",
+    [
+        new LabelRule("invoiceNumber", "Invoice No.:"),
+        new LabelRule("dueDate", "Due Date:"),
+        new LabelRule("total", "Total Due") { ValuePattern = new Regex(@"\d[\d,]*\.\d{2}") },
+        new RegionRule("billTo", new PdfRectangle(0, -60, 250, -10)) { AnchorText = "Bill To" }, // offsets from the anchor's top-left
+        new TableRule("lines", ["Description", "Qty", "Amount"]),
+    ]);
+    var layoutB = new ExtractionTemplate("Invoice layout B",
+    [
+        new LabelRule("invoiceNumber", "Invoice Number") { Direction = ValueDirection.Below },
+        new LabelRule("total", "Balance Due") { ValuePattern = new Regex(@"\d[\d,]*\.\d{2}") },
+        new TableRule("lines", ["Item", "Quantity", "Total"]),
+    ]);
+
+    using PdfDocument invoiceA = PdfDocument.Open("invoice-a.pdf");
+    using PdfDocument invoiceB = PdfDocument.Open("invoice-b.pdf");
+    ExtractionResult a = invoiceA.ExtractData(layoutA);
+    ExtractionResult b = invoiceB.ExtractData(layoutB);
+    Console.WriteLine($"A: {a["invoiceNumber"]} due {a["dueDate"]}, total {a["total"]}, {a.Tables[0].Rows.Count - 1} line items");
+    Console.WriteLine($"B: {b["invoiceNumber"]}, total {b["total"]}, {b.Tables[0].Rows.Count - 1} line items");
+    foreach (ExtractedField field in a.Fields)
+    {
+        // Confidence is 1 for a single candidate and lower when a label matched several times; Value is null when nothing matched.
+        Console.WriteLine($"{field.Name} = {field.Value ?? "(missing)"} (page {field.PageIndex + 1}, confidence {field.Confidence})");
+    }
+
+    // Keep the template as JSON beside your code and load it back; the result saves as JSON too.
+    using (FileStream file = File.Create("invoice-layout-a.json"))
+    {
+        layoutA.Save(file);
+    }
+
+    using (FileStream file = File.OpenRead("invoice-layout-a.json"))
+    {
+        layoutA = ExtractionTemplate.Open(file);
+    }
+
+    using (FileStream file = File.Create("invoice-a.data.json"))
+    {
+        invoiceA.ExtractData(layoutA).SaveJson(file);
+    }
+    #endregion
+
+    Sample.Expect(
+        a["invoiceNumber"] == "INV-2026-0042" && a["total"] == "270.81" && b["invoiceNumber"] == "B-77810" && b["total"] == "1,234.50",
+        $"the fields of both layouts (found {a["invoiceNumber"]}, {a["total"]}, {b["invoiceNumber"]}, {b["total"]})");
 }

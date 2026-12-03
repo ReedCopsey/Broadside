@@ -553,6 +553,8 @@ Form	XfaFormPresent	Information	ISO 32000-2 §12.7.3 Table 224, Annex K
 Form	XfaFormDynamic	Information	ISO 32000-2 §12.7.3 Table 224, Annex K
 Form	XfaPacketsInvalid	Warning	ISO 32000-2 §12.7.3 Table 224, Annex K
 Form	XfaDataNotUpdated	Information	ISO 32000-2 §12.7.3 Table 224, Annex K
+Form	XfaDatasetsInvalid	Warning	ISO 32000-2 §12.7.3 Table 224, Annex K
+Form	XfaDataNotSynchronized	Information	ISO 32000-2 §12.7.3 Table 224, Annex K
 Form	FlattenInvalidatesSignatures	Warning	ISO 32000-2 §12.5.5
 Form	FieldReferenceInvalid	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
 Form	FieldNotIndirect	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
@@ -591,6 +593,9 @@ Form	FormDataInvalid	Warning	ISO 32000-2 §12.7.8; Adobe XFDF 3.0
 Form	FormDataValueInvalid	Warning	ISO 32000-2 §12.7.8.3.2, §12.7.5
 Form	FormDataAnnotationSkipped	Warning	ISO 32000-2 §12.7.8.3.4, §12.5
 Form	FormDataNotApplied	Information	ISO 32000-2 §12.7.8.3.1, §12.7.8.3.3
+Form	FormScriptNotRecognized	Information	ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API
+Form	FormScriptOperandMissing	Warning	ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API
+Form	FormScriptResultNotStored	Warning	ISO 32000-2 §12.7.5.3 Table 232; Acrobat JavaScript API
 Structure	MarkInfoInvalid	Warning	ISO 32000-2 §14.6 to §14.8
 Structure	StructTreeRootInvalid	Warning	ISO 32000-2 §14.6 to §14.8
 Structure	StructElemInvalid	Warning	ISO 32000-2 §14.6 to §14.8

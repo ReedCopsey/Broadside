@@ -1138,3 +1138,124 @@ Broadside.Signatures.PdfCscSigner.SignDigest(System.ReadOnlySpan<byte> digest, S
 Broadside.Signatures.PdfCscSigner.SignDigestAsync(System.ReadOnlyMemory<byte> digest, System.Security.Cryptography.HashAlgorithmName digestAlgorithm, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<byte[]!>
 static Broadside.Signatures.PdfCscAuthorization.FromAccessToken(string! bearerToken) -> Broadside.Signatures.PdfCscAuthorization!
 static Broadside.Signatures.PdfCscSigner.CreateAsync(System.Net.Http.HttpClient! httpClient, System.Uri! serviceUri, string! credentialId, Broadside.Signatures.PdfCscAuthorization! authorization, System.Security.Cryptography.RSASignaturePadding? rsaSignaturePadding = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Signatures.PdfCscSigner!>!
+Broadside.Forms.PdfFormMerge
+Broadside.Forms.PdfFormMergeOptions
+Broadside.Forms.PdfFormMergeOptions.Flatten.get -> bool
+Broadside.Forms.PdfFormMergeOptions.Flatten.set -> void
+Broadside.Forms.PdfFormMergeOptions.PdfFormMergeOptions() -> void
+Broadside.Forms.PdfFormMergeOptions.RenameFields.get -> bool
+Broadside.Forms.PdfFormMergeOptions.RenameFields.set -> void
+Broadside.Forms.PdfFormMergeOptions.WithFlatten(bool flatten) -> Broadside.Forms.PdfFormMergeOptions!
+Broadside.Forms.PdfFormMergeOptions.WithRenameFields(bool rename) -> Broadside.Forms.PdfFormMergeOptions!
+static Broadside.Forms.PdfFormMerge.Fill(Broadside.PdfDocument! template, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>! records, Broadside.Forms.PdfFormMergeOptions? options = null) -> System.Collections.Generic.IEnumerable<Broadside.PdfDocument!>!
+static Broadside.Forms.PdfFormMerge.Merge(Broadside.PdfDocument! template, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>! records, Broadside.Forms.PdfFormMergeOptions? options = null) -> Broadside.PdfDocument!
+Broadside.Forms.PdfAcroForm.SynchronizeXfaData() -> int
+Broadside.Forms.PdfXfaData
+Broadside.Forms.PdfXfaData.GetValue(string! path) -> string?
+Broadside.Forms.PdfXfaData.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Forms.PdfXfaData.SetValue(string! path, string? value) -> void
+Broadside.Forms.PdfXfaForm.Data.get -> Broadside.Forms.PdfXfaData?
+Broadside.Forms.PdfXfaForm.RemoveFromDocument() -> void
+static Broadside.Diagnostics.FormDiagnostics.XfaDataNotSynchronized.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FormDiagnostics.XfaDatasetsInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.PdfDocument.ExtractData(Broadside.Text.ExtractionTemplate! template, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Broadside.Text.ExtractionResult!
+Broadside.Text.ExtractedField
+Broadside.Text.ExtractedField.Bounds.get -> Broadside.Graphics.Quad?
+Broadside.Text.ExtractedField.Bounds.init -> void
+Broadside.Text.ExtractedField.Confidence.get -> double
+Broadside.Text.ExtractedField.Confidence.init -> void
+Broadside.Text.ExtractedField.ExtractedField(string! Name, string? Value, int PageIndex, Broadside.Graphics.Quad? Bounds, double Confidence) -> void
+Broadside.Text.ExtractedField.Name.get -> string!
+Broadside.Text.ExtractedField.Name.init -> void
+Broadside.Text.ExtractedField.PageIndex.get -> int
+Broadside.Text.ExtractedField.PageIndex.init -> void
+Broadside.Text.ExtractedField.Value.get -> string?
+Broadside.Text.ExtractedField.Value.init -> void
+Broadside.Text.ExtractedTable
+Broadside.Text.ExtractedTable.ExtractedTable(string! Name, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>! Rows) -> void
+Broadside.Text.ExtractedTable.Name.get -> string!
+Broadside.Text.ExtractedTable.Name.init -> void
+Broadside.Text.ExtractedTable.Rows.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
+Broadside.Text.ExtractedTable.Rows.init -> void
+Broadside.Text.ExtractionResult
+Broadside.Text.ExtractionResult.Fields.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.ExtractedField!>!
+Broadside.Text.ExtractionResult.SaveJson(System.IO.Stream! stream) -> void
+Broadside.Text.ExtractionResult.Tables.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.ExtractedTable!>!
+Broadside.Text.ExtractionResult.this[string! name].get -> string?
+Broadside.Text.ExtractionRule
+Broadside.Text.ExtractionRule.Name.get -> string!
+Broadside.Text.ExtractionTemplate
+Broadside.Text.ExtractionTemplate.ExtractionTemplate(string! name, System.Collections.Generic.IReadOnlyList<Broadside.Text.ExtractionRule!>! rules) -> void
+Broadside.Text.ExtractionTemplate.Name.get -> string!
+Broadside.Text.ExtractionTemplate.Rules.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.ExtractionRule!>!
+Broadside.Text.ExtractionTemplate.Save(System.IO.Stream! json) -> void
+Broadside.Text.LabelRule
+Broadside.Text.LabelRule.Direction.get -> Broadside.Text.ValueDirection
+Broadside.Text.LabelRule.Direction.init -> void
+Broadside.Text.LabelRule.Label.get -> string?
+Broadside.Text.LabelRule.LabelPattern.get -> System.Text.RegularExpressions.Regex?
+Broadside.Text.LabelRule.LabelRule(string! name, string! label) -> void
+Broadside.Text.LabelRule.LabelRule(string! name, System.Text.RegularExpressions.Regex! label) -> void
+Broadside.Text.LabelRule.MaxDistance.get -> double
+Broadside.Text.LabelRule.MaxDistance.init -> void
+Broadside.Text.LabelRule.ValuePattern.get -> System.Text.RegularExpressions.Regex?
+Broadside.Text.LabelRule.ValuePattern.init -> void
+Broadside.Text.RegionRule
+Broadside.Text.RegionRule.AnchorText.get -> string?
+Broadside.Text.RegionRule.AnchorText.init -> void
+Broadside.Text.RegionRule.PageIndex.get -> int
+Broadside.Text.RegionRule.Region.get -> Broadside.PdfRectangle
+Broadside.Text.RegionRule.RegionRule(string! name, Broadside.PdfRectangle region, int pageIndex = 0) -> void
+Broadside.Text.TableRule
+Broadside.Text.TableRule.Headers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Text.TableRule.TableRule(string! name, System.Collections.Generic.IReadOnlyList<string!>! headers) -> void
+Broadside.Text.ValueDirection
+Broadside.Text.ValueDirection.Below = 1 -> Broadside.Text.ValueDirection
+Broadside.Text.ValueDirection.Right = 0 -> Broadside.Text.ValueDirection
+Broadside.Text.ValueDirection.RightOrBelow = 2 -> Broadside.Text.ValueDirection
+override Broadside.Text.ExtractionRule.ToString() -> string!
+override Broadside.Text.ExtractionTemplate.ToString() -> string!
+static Broadside.Text.ExtractionTemplate.Open(System.IO.Stream! json) -> Broadside.Text.ExtractionTemplate!
+Broadside.PdfDocument.ExtractIndexText(Broadside.Text.IndexOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<Broadside.Text.PageIndexText!>!
+Broadside.PdfPage.ExtractIndexText(Broadside.Text.IndexOptions? options = null) -> Broadside.Text.PageIndexText!
+Broadside.Text.IndexOptions
+Broadside.Text.IndexOptions.FoldCase.get -> bool
+Broadside.Text.IndexOptions.FoldCase.set -> void
+Broadside.Text.IndexOptions.FoldDiacritics.get -> bool
+Broadside.Text.IndexOptions.FoldDiacritics.set -> void
+Broadside.Text.IndexOptions.IncludeArtifacts.get -> bool
+Broadside.Text.IndexOptions.IncludeArtifacts.set -> void
+Broadside.Text.IndexOptions.IndexOptions() -> void
+Broadside.Text.IndexOptions.JoinHyphenation.get -> bool
+Broadside.Text.IndexOptions.JoinHyphenation.set -> void
+Broadside.Text.IndexOptions.WithArtifacts(bool include = true) -> Broadside.Text.IndexOptions!
+Broadside.Text.IndexOptions.WithFoldCase(bool fold = true) -> Broadside.Text.IndexOptions!
+Broadside.Text.IndexOptions.WithFoldDiacritics(bool fold = true) -> Broadside.Text.IndexOptions!
+Broadside.Text.IndexOptions.WithJoinHyphenation(bool join = true) -> Broadside.Text.IndexOptions!
+Broadside.Text.IndexToken
+Broadside.Text.IndexToken.IndexToken() -> void
+Broadside.Text.IndexToken.IndexToken(string! Text, int PageIndex, int Start, int Length) -> void
+Broadside.Text.IndexToken.Length.get -> int
+Broadside.Text.IndexToken.Length.init -> void
+Broadside.Text.IndexToken.PageIndex.get -> int
+Broadside.Text.IndexToken.PageIndex.init -> void
+Broadside.Text.IndexToken.Start.get -> int
+Broadside.Text.IndexToken.Start.init -> void
+Broadside.Text.IndexToken.Text.get -> string!
+Broadside.Text.IndexToken.Text.init -> void
+Broadside.Text.PageIndexText
+Broadside.Text.PageIndexText.GetQuads(int start, int length) -> System.Collections.Generic.IReadOnlyList<Broadside.Graphics.Quad>!
+Broadside.Text.PageIndexText.PageIndex.get -> int
+Broadside.Text.PageIndexText.Text.get -> string!
+Broadside.Text.PageIndexText.Tokens.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.IndexToken>!
+static Broadside.Text.PageIndexText.Normalize(string! text, Broadside.Text.IndexOptions? options = null) -> string!
+static Broadside.Text.PageIndexText.Tokenize(string! text, Broadside.Text.IndexOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.IndexToken>!
+Broadside.Forms.PdfAcroForm.Recalculate() -> Broadside.Forms.PdfFormCalculation!
+Broadside.Forms.PdfFormCalculation
+Broadside.Forms.PdfFormCalculation.Calculated.get -> System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfField!>!
+Broadside.Forms.PdfFormCalculation.Formatted.get -> System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfField!>!
+Broadside.Forms.PdfFormCalculation.Unrecognized.get -> System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfField!>!
+Broadside.Forms.PdfTextField.FormattedValue.get -> string?
+static Broadside.Diagnostics.FormDiagnostics.FormScriptNotRecognized.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FormDiagnostics.FormScriptOperandMissing.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FormDiagnostics.FormScriptResultNotStored.get -> Broadside.Diagnostics.DiagnosticCode!

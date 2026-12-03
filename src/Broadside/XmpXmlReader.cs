@@ -39,6 +39,18 @@ internal class XmpXmlElement(string namespaceName, string localName, List<XmpXml
     /// <summary>Gets or sets where the element's content ends (its end tag's <c>&lt;</c>) in <see cref="Source"/>.</summary>
     internal int ContentEnd { get; set; }
 
+    /// <summary>Gets or sets where the element's start tag (its <c>&lt;</c>) starts in <see cref="Source"/>.</summary>
+    internal int TagStart { get; set; }
+
+    /// <summary>Gets or sets where the element's start tag ends (just past its <c>&gt;</c>) in <see cref="Source"/>.</summary>
+    internal int StartTagEnd { get; set; }
+
+    /// <summary>Gets or sets where the element ends (just past its end tag, or its empty-element tag) in <see cref="Source"/>.</summary>
+    internal int End { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the element was written as an empty-element tag (<c>&lt;a/&gt;</c>).</summary>
+    internal bool IsEmptyElementTag { get; set; }
+
     /// <summary>Returns the first attribute with the given expanded name.</summary>
     public XmpXmlAttribute? Attribute(string namespaceName, string localName)
     {
@@ -426,6 +438,7 @@ internal sealed class XmpXmlReader
                     current.Source = _text;
                     current.ContentEnd = _position;
                     ReadEndTag();
+                    current.End = _position;
                     _ = elements.Pop();
                     if (_open.Count < depth)
                     {
@@ -787,6 +800,7 @@ internal sealed class XmpXmlReader
     /// <summary>Reads a start tag or empty-element tag, resolving names against the namespaces in scope (Namespaces in XML 1.0 §5, §6).</summary>
     private (XmpXmlElement Element, bool Empty) ReadStartTag()
     {
+        int tagStart = _position;
         _position++;
         (string? prefix, string localName) = ReadQualifiedName("an element name");
         string qualifiedName = prefix is null ? localName : $"{prefix}:{localName}";
@@ -890,7 +904,17 @@ internal sealed class XmpXmlReader
 
         _open.Add((qualifiedName, bindings));
         string elementNamespace = Resolve(prefix ?? string.Empty);
-        return (_keepTextRuns ? new XmpXmlTextRunElement(elementNamespace, localName, attributes) : new XmpXmlElement(elementNamespace, localName, attributes), empty);
+        XmpXmlElement element = _keepTextRuns ? new XmpXmlTextRunElement(elementNamespace, localName, attributes) : new XmpXmlElement(elementNamespace, localName, attributes);
+        element.Source = _text;
+        element.TagStart = tagStart;
+        element.StartTagEnd = _position;
+        element.IsEmptyElementTag = empty;
+        if (empty)
+        {
+            element.End = _position;
+        }
+
+        return (element, empty);
     }
 
     private void Declare(string prefix, string namespaceName)

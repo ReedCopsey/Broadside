@@ -1,8 +1,8 @@
-﻿PDF/A-2B: 206 files, 199 validated by both, 821 failed rules compared, 120 disagree
+﻿PDF/A-2B: 209 files, 202 validated by both, 837 failed rules compared, 123 disagree
 PDF/A-3B: 1 files, 1 validated by both, 1 failed rules compared, 0 disagree
-PDF/A-4: 206 files, 199 validated by both, 973 failed rules compared, 129 disagree
-PDF/UA-1: 206 files, 199 validated by both, 1667 failed rules compared, 982 disagree
-PDF/UA-2: 206 files, 199 validated by both, 1638 failed rules compared, 768 disagree
+PDF/A-4: 209 files, 202 validated by both, 985 failed rules compared, 130 disagree
+PDF/UA-1: 209 files, 202 validated by both, 1699 failed rules compared, 1001 disagree
+PDF/UA-2: 209 files, 202 validated by both, 1666 failed rules compared, 780 disagree
 PDF/A-2B | 6.1.7.1-1 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf | #823
 PDF/A-2B | 6.1.7.1-2 | veraPDF fail, Broadside pass | linearized-flate-hints.pdf | #823
 PDF/A-2B | 6.1.7.1-2 | veraPDF fail, Broadside pass | linearized-xref-stream.pdf | #823
@@ -55,6 +55,7 @@ PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-rc4-40.pdf | #82
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-wrapper.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | filter-chain.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | flate-stream.pdf | #823
+PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | form-calculated.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | form-xobject-nested.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | inline-image-ei-in-data.pdf | #823
 PDF/A-2B | 6.2.4.3-4 | veraPDF fail, Broadside pass | inline-image.pdf | #823
@@ -121,7 +122,9 @@ PDF/A-2B | 6.2.4.3-4 | veraPDF pass, Broadside fail | transparency-soft-masks.pd
 PDF/A-2B | 6.2.4.4-1 | veraPDF fail, Broadside pass | overprint.pdf | #823
 PDF/A-2B | 6.4.1-2 | veraPDF fail, Broadside pass | acroform-fields.pdf | #823
 PDF/A-2B | 6.4.1-2 | veraPDF fail, Broadside pass | actions-all.pdf | #823
+PDF/A-2B | 6.4.1-2 | veraPDF fail, Broadside pass | form-calculated.pdf | #823
 PDF/A-2B | 6.5.1-1 | veraPDF fail, Broadside pass | acroform-fields.pdf | #823
+PDF/A-2B | 6.5.1-1 | veraPDF fail, Broadside pass | form-calculated.pdf | #823
 PDF/A-2B | 6.6.2.1-4 | veraPDF fail, Broadside pass | encrypted-crypt-filters.pdf | #823
 PDF/A-2B | veraPDF could not validate | broken-xref-offsets.pdf
 PDF/A-2B | veraPDF could not validate | encrypted-embedded-file-open.pdf
@@ -186,6 +189,7 @@ PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-rc4-40.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | encrypted-wrapper.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | filter-chain.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | flate-stream.pdf | #823
+PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | form-calculated.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | form-xobject-nested.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | inline-image-ei-in-data.pdf | #823
 PDF/A-4 | 6.2.4.3-4 | veraPDF fail, Broadside pass | inline-image.pdf | #823
@@ -324,6 +328,7 @@ PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | encrypted-wrapper.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | extgstate-params.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | filter-chain.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | flate-stream.pdf | #821
+PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | form-calculated.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | form-xobject-nested.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | functions.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | hybrid-xref.pdf | #821
@@ -455,6 +460,8 @@ PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | transparency-groups.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | transparency-soft-masks.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | viewer-preferences.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | wrong-stream-length.pdf | #821
+PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | xfa-hybrid.pdf | #821
+PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | xfa-single-stream.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | xref-comment.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | xref-entry-beyond-size.pdf | #821
 PDF/UA-1 | 5-1 | veraPDF pass, Broadside fail | xref-stream.pdf | #821
@@ -518,6 +525,7 @@ PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | extgstate-params.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | factur-x-minimal.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | filter-chain.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | flate-stream.pdf | #821
+PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | form-calculated.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | form-xobject-nested.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | functions.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | hybrid-xref.pdf | #821
@@ -645,6 +653,8 @@ PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | transparency-groups.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | transparency-soft-masks.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | viewer-preferences.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | wrong-stream-length.pdf | #821
+PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | xfa-hybrid.pdf | #821
+PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | xfa-single-stream.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | xref-comment.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | xref-entry-beyond-size.pdf | #821
 PDF/UA-1 | 6.2-1 | veraPDF fail, Broadside pass | xref-stream.pdf | #821
@@ -691,6 +701,7 @@ PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | encrypted-wrapper.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | extgstate-params.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | filter-chain.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | flate-stream.pdf | #821
+PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | form-calculated.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | form-xobject-nested.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | functions.pdf | #821
 PDF/UA-1 | 7.1-3 | veraPDF fail, Broadside pass | icc-lut.pdf | #821
@@ -861,6 +872,7 @@ PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | encrypted-wrapper.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | extgstate-params.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | filter-chain.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | flate-stream.pdf | #821
+PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | form-calculated.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | form-xobject-nested.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | functions.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | hybrid-xref.pdf | #821
@@ -992,6 +1004,8 @@ PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | transparency-groups.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | transparency-soft-masks.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | viewer-preferences.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | wrong-stream-length.pdf | #821
+PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | xfa-hybrid.pdf | #821
+PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | xfa-single-stream.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | xref-comment.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | xref-entry-beyond-size.pdf | #821
 PDF/UA-1 | 7.1-9 | veraPDF pass, Broadside fail | xref-stream.pdf | #821
@@ -1022,11 +1036,17 @@ PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | acroform-fields.pdf | #821
 PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | acroform-filling.pdf | #821
 PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | acroform-xfa.pdf | #821
 PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | annotations-subtypes.pdf | #821
+PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | form-calculated.pdf | #821
+PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | xfa-hybrid.pdf | #821
+PDF/UA-1 | 7.18.1-3 | veraPDF fail, Broadside pass | xfa-single-stream.pdf | #821
 PDF/UA-1 | 7.18.2-1 | veraPDF fail, Broadside pass | annotations-subtypes.pdf | #821
 PDF/UA-1 | 7.18.4-1 | veraPDF fail, Broadside pass | acroform-fields.pdf | #821
 PDF/UA-1 | 7.18.4-1 | veraPDF fail, Broadside pass | acroform-filling.pdf | #821
 PDF/UA-1 | 7.18.4-1 | veraPDF fail, Broadside pass | acroform-xfa.pdf | #821
 PDF/UA-1 | 7.18.4-1 | veraPDF fail, Broadside pass | annotations-subtypes.pdf | #821
+PDF/UA-1 | 7.18.4-1 | veraPDF fail, Broadside pass | form-calculated.pdf | #821
+PDF/UA-1 | 7.18.4-1 | veraPDF fail, Broadside pass | xfa-hybrid.pdf | #821
+PDF/UA-1 | 7.18.4-1 | veraPDF fail, Broadside pass | xfa-single-stream.pdf | #821
 PDF/UA-1 | 7.18.5-1 | veraPDF fail, Broadside pass | actions-preserved.pdf | #821
 PDF/UA-1 | 7.18.5-1 | veraPDF fail, Broadside pass | annotations-link.pdf | #821
 PDF/UA-1 | 7.18.5-1 | veraPDF fail, Broadside pass | annotations-malformed.pdf | #821
@@ -1096,6 +1116,7 @@ PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | extgstate-params.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | factur-x-minimal.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | filter-chain.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | flate-stream.pdf | #821
+PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | form-calculated.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | form-xobject-nested.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | functions.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | hybrid-xref.pdf | #821
@@ -1222,6 +1243,8 @@ PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | transparency-groups.pdf | #82
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | transparency-soft-masks.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | viewer-preferences.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | wrong-stream-length.pdf | #821
+PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | xfa-hybrid.pdf | #821
+PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | xfa-single-stream.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | xref-comment.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | xref-entry-beyond-size.pdf | #821
 PDF/UA-1 | 7.2-33 | veraPDF pass, Broadside fail | xref-stream.pdf | #821
@@ -1313,6 +1336,7 @@ PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | encrypted-wrapper.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | extgstate-params.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | filter-chain.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | flate-stream.pdf | #821
+PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | form-calculated.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | form-xobject-nested.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | functions.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | hybrid-xref.pdf | #821
@@ -1444,6 +1468,8 @@ PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | transparency-groups.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | transparency-soft-masks.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | viewer-preferences.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | wrong-stream-length.pdf | #821
+PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | xfa-hybrid.pdf | #821
+PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | xfa-single-stream.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | xref-comment.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | xref-entry-beyond-size.pdf | #821
 PDF/UA-2 | 5-1 | veraPDF pass, Broadside fail | xref-stream.pdf | #821
@@ -1509,6 +1535,7 @@ PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | extgstate-params.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | factur-x-minimal.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | filter-chain.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | flate-stream.pdf | #821
+PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | form-calculated.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | form-xobject-nested.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | functions.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | hybrid-xref.pdf | #821
@@ -1636,11 +1663,15 @@ PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | transparency-groups.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | transparency-soft-masks.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | viewer-preferences.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | wrong-stream-length.pdf | #821
+PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | xfa-hybrid.pdf | #821
+PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | xfa-single-stream.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | xref-comment.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | xref-entry-beyond-size.pdf | #821
 PDF/UA-2 | 6.2-1 | veraPDF fail, Broadside pass | xref-stream.pdf | #821
 PDF/UA-2 | 8.10.1-1 | veraPDF pass, Broadside fail | actions-all.pdf | #821
 PDF/UA-2 | 8.10.1-3 | veraPDF fail, Broadside pass | acroform-xfa.pdf | #821
+PDF/UA-2 | 8.10.1-3 | veraPDF fail, Broadside pass | xfa-hybrid.pdf | #821
+PDF/UA-2 | 8.10.1-3 | veraPDF fail, Broadside pass | xfa-single-stream.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF fail, Broadside pass | encrypted-crypt-filters.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | acroform-fields.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | acroform-filling.pdf | #821
@@ -1700,6 +1731,7 @@ PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | encrypted-wrapper.pdf | #82
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | extgstate-params.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | filter-chain.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | flate-stream.pdf | #821
+PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | form-calculated.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | form-xobject-nested.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | functions.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | hybrid-xref.pdf | #821
@@ -1831,6 +1863,8 @@ PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | transparency-groups.pdf | #
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | transparency-soft-masks.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | viewer-preferences.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | wrong-stream-length.pdf | #821
+PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | xfa-hybrid.pdf | #821
+PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | xfa-single-stream.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | xref-comment.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | xref-entry-beyond-size.pdf | #821
 PDF/UA-2 | 8.11.1-1 | veraPDF pass, Broadside fail | xref-stream.pdf | #821
@@ -1877,6 +1911,7 @@ PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | encrypted-wrapper.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | extgstate-params.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | filter-chain.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | flate-stream.pdf | #821
+PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | form-calculated.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | form-xobject-nested.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | functions.pdf | #821
 PDF/UA-2 | 8.2.2-1 | veraPDF fail, Broadside pass | icc-lut.pdf | #821

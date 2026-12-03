@@ -97,7 +97,32 @@ public sealed class PdfTextField : PdfTerminalField
     /// <c>XfaDataNotUpdated</c> information diagnostic is recorded: the XFA datasets keep the old value.
     /// </para>
     /// </remarks>
-    public void SetValue(string? value)
+    public void SetValue(string? value) => StoreValue(value, value);
+
+    /// <summary>Gets the string the field's recognized format script shows for its value, or the raw <see cref="Value"/> without one.</summary>
+    /// <remarks>
+    /// ISO 32000-2 §12.6.3, Table 199 (the format trigger <c>F</c>). The format script is recognized only when it is one call to
+    /// <c>AFNumber_Format</c>, <c>AFPercent_Format</c>, <c>AFDate_FormatEx</c> or <c>AFSpecial_Format</c> with literal arguments,
+    /// evaluated in C# with culture-invariant rules (<see cref="PdfAcroForm.Recalculate"/> lists them); any other script is not run
+    /// and the raw value is returned. A date without a year takes the current year of the engine's clock. Nothing is written.
+    /// </remarks>
+    public string? FormattedValue
+    {
+        get
+        {
+            string? value = Value;
+            if (PdfAcroForm.Recognize(AdditionalActions?.Format) is not { } format
+                || format is NumberFormat { IsKeystroke: true } or SimpleCalculation)
+            {
+                return value;
+            }
+
+            return FormValueFormatter.Format(format, value, Document.TimeProvider.GetLocalNow().Year);
+        }
+    }
+
+    /// <summary>Stores <paramref name="value"/> as <see cref="SetValue(string?)"/> does, with appearances that show <paramref name="display"/>.</summary>
+    internal void StoreValue(string? value, string? display)
     {
         if (value is not null && MaxLength is int maxLength && maxLength >= 0)
         {
@@ -113,7 +138,7 @@ public sealed class PdfTextField : PdfTerminalField
             }
         }
 
-        TextFieldAppearance appearances = TextFieldAppearance.Build(this, value);
+        TextFieldAppearance appearances = TextFieldAppearance.Build(this, display);
         if (value is null || IsPassword)
         {
             Dictionary.Remove(FormNames.V);

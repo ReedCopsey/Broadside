@@ -41,6 +41,16 @@ public static class FormDiagnostics
     public static DiagnosticCode XfaDataNotUpdated { get; } = new(nameof(XfaDataNotUpdated), DiagnosticArea.Form, DiagnosticSeverity.Information, "ISO 32000-2 §12.7.3 Table 224, Annex K",
         "A field was filled through the AcroForm only. This is recorded only; the XFA resource is kept unchanged, so its datasets still hold the old value.");
 
+    /// <summary>Gets the <c>XfaDatasetsInvalid</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.7.3 Table 224, Annex K</remarks>
+    public static DiagnosticCode XfaDatasetsInvalid { get; } = new(nameof(XfaDatasetsInvalid), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.7.3 Table 224, Annex K",
+        "The XFA datasets packet is not well-formed UTF-8 XML; it is kept unchanged and its data is not read or written.");
+
+    /// <summary>Gets the <c>XfaDataNotSynchronized</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.7.3 Table 224, Annex K</remarks>
+    public static DiagnosticCode XfaDataNotSynchronized { get; } = new(nameof(XfaDataNotSynchronized), DiagnosticArea.Form, DiagnosticSeverity.Information, "ISO 32000-2 §12.7.3 Table 224, Annex K",
+        "Fields were not copied into the XFA datasets: the form is dynamic, or a field's template binding is not a name match or a simple data reference, its data group is missing, or its value is rich text or several values. This is recorded only; those values keep their old XFA data.");
+
     /// <summary>Gets the <c>FlattenInvalidatesSignatures</c> code.</summary>
     /// <remarks>ISO 32000-2 §12.5.5</remarks>
     public static DiagnosticCode FlattenInvalidatesSignatures { get; } = new(nameof(FlattenInvalidatesSignatures), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.5.5",
@@ -232,6 +242,21 @@ public static class FormDiagnostics
     public static DiagnosticCode FormDataNotApplied { get; } = new(nameof(FormDataNotApplied), DiagnosticArea.Form, DiagnosticSeverity.Information, "ISO 32000-2 §12.7.8.3.1, §12.7.8.3.3",
         "An FDF file carries template pages (Pages), ECMAScript (JavaScript) or embedded FDF files. This is recorded only; they need template instantiation or script execution, which are out of scope, and are not applied.");
 
+    /// <summary>Gets the <c>FormScriptNotRecognized</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API</remarks>
+    public static DiagnosticCode FormScriptNotRecognized { get; } = new(nameof(FormScriptNotRecognized), DiagnosticArea.Form, DiagnosticSeverity.Information, "ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API",
+        "A field's calculate or format script is not one recognized call (AFSimple_Calculate, AFNumber_Format, AFPercent_Format, AFDate_FormatEx or AFSpecial_Format with literal arguments), or a calculate script is on a field that is not a text field. This is recorded only; the script is preserved and not run, because JavaScript is not executed.");
+
+    /// <summary>Gets the <c>FormScriptOperandMissing</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API</remarks>
+    public static DiagnosticCode FormScriptOperandMissing { get; } = new(nameof(FormScriptOperandMissing), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.6.3 Table 199, §12.7.3; Acrobat JavaScript API",
+        "A recognized calculation names a field the form does not have; the operand counts as empty, that is 0.");
+
+    /// <summary>Gets the <c>FormScriptResultNotStored</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.7.5.3 Table 232; Acrobat JavaScript API</remarks>
+    public static DiagnosticCode FormScriptResultNotStored { get; } = new(nameof(FormScriptResultNotStored), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.7.5.3 Table 232; Acrobat JavaScript API",
+        "A recognized calculation produced a value longer than the field's MaxLen; the field keeps its value.");
+
     internal static DiagnosticCode[] Codes { get; } =
     [
         AcroFormInvalid,
@@ -241,6 +266,8 @@ public static class FormDiagnostics
         XfaFormDynamic,
         XfaPacketsInvalid,
         XfaDataNotUpdated,
+        XfaDatasetsInvalid,
+        XfaDataNotSynchronized,
         FlattenInvalidatesSignatures,
         FieldReferenceInvalid,
         FieldNotIndirect,
@@ -279,5 +306,8 @@ public static class FormDiagnostics
         FormDataValueInvalid,
         FormDataAnnotationSkipped,
         FormDataNotApplied,
+        FormScriptNotRecognized,
+        FormScriptOperandMissing,
+        FormScriptResultNotStored,
     ];
 }

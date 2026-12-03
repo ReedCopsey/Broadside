@@ -93,6 +93,7 @@ public sealed partial class PdfView : UserControl, IViewerHost, IDocumentViewer
     {
         _controller = new ViewerController(this);
         InitializeSigning();
+        InitializeContentEditing();
         PasswordPrompt = new DialogPrompt(this);
         _root.Background = _background;
         _root.Children.Add(_frameView.Root);

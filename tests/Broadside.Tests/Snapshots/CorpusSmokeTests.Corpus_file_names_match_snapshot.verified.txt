@@ -108,6 +108,7 @@
   linearized.pdf,
   lzw-stream.pdf,
   marked-content.pdf,
+  measure-viewport.pdf,
   metadata-xmp-forms.pdf,
   metadata-xmp.pdf,
   missing-endobj.pdf,

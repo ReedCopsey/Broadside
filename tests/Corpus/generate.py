@@ -2621,6 +2621,35 @@ def gen_pdfa4e_3d() -> bytes:
     ], version="2.0", trailer_extra=b" /ID [<%s> <%s>]" % (id0, id0))
 
 
+def gen_measure_viewport() -> bytes:
+    """A plan drawn at 1 in = 10 ft with a measured dimension line (12.9.1 Tables 265 to 268; 12.5.6.7 Table 178; issues #531, #667).
+    The page's VP holds one viewport, BBox [36 36 576 756], named Plan, whose rectilinear measure (Subtype RL, R (1 in = 10 ft))
+    converts x by C 0.1388889 (10/72) into ft, distances into ft (two decimal places) and areas into sq ft. The content strokes a
+    288 x 216 room (40 ft by 30 ft) at [72 120 360 336] and labels it in Helvetica. Line annotation 6 runs along the room's top edge
+    from (72 400) to (360 400): IT LineDimension, Cap true, Contents (40 ft), the same measure (object 5), and a normal appearance
+    that draws the caption inline in a gap of the line, as Broadside's generator does."""
+    content = (b"0 0 0 RG 1 w 72 120 288 216 re S"
+               b" BT /F1 10 Tf 160 220 Td (ROOM 40 x 30 ft) Tj ET"
+               b" BT /F1 8 Tf 72 60 Td (PLAN 1 in = 10 ft) Tj ET")
+    appearance = (b"1 0 0 RG 1 w 72 400 m 205.25 400 l S 226.75 400 m 360 400 l S"
+                  b" 1 0 0 rg BT /F1 9 Tf 207.243 396.769 Td (40 ft) Tj ET")
+    measure = (b"<< /Type /Measure /Subtype /RL /R (1 in = 10 ft)"
+               b" /X [<< /Type /NumberFormat /U (ft) /C 0.1388889 /D 100 >>]"
+               b" /D [<< /Type /NumberFormat /U (ft) /C 1 /D 100 >>]"
+               b" /A [<< /Type /NumberFormat /U (sq ft) /C 1 /D 100 >>] >>")
+    return simple_file([
+        (1, catalog()),
+        (2, pages()),
+        (3, page(contents=4, font=8, extra=b" /Annots [6 0 R] /VP [<< /Type /Viewport /BBox [36 36 576 756] /Name (Plan) /Measure 5 0 R >>]")),
+        (4, stream(b"", content)),
+        (5, measure),
+        (6, b"<< /Type /Annot /Subtype /Line /Rect [60 388 372 412] /P 3 0 R /F 4 /C [1 0 0] /L [72 400 360 400]"
+            b" /IT /LineDimension /Cap true /Contents (40 ft) /Measure 5 0 R /AP << /N 7 0 R >> >>"),
+        (7, stream(b"/Type /XObject /Subtype /Form /BBox [60 388 372 412] /Resources << /Font << /F1 8 0 R >> >>", appearance)),
+        (8, HELVETICA),
+    ])
+
+
 def gen_annotations_link() -> bytes:
     return simple_file([
         (1, catalog()),
@@ -8683,6 +8712,7 @@ FILES = {
     "redact-mixed.pdf": gen_redact_mixed,
     "text-replace.pdf": gen_text_replace,
     "pdfa4e-3d.pdf": gen_pdfa4e_3d,
+    "measure-viewport.pdf": gen_measure_viewport,
 }
 
 

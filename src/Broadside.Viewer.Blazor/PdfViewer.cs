@@ -340,6 +340,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     {
         _controller = new ViewerController(this);
         InitializeSigning(_controller);
+        InitializeContentEditing(_controller);
         _overlayPrompt = new OverlayPrompt(this);
     }
 
@@ -468,6 +469,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
         RenderDataInput(builder); // issue #663
         RenderPasswordPrompt(builder);
         RenderRedactionConfirmation(builder);
+        RenderSignedWarning(builder); // issue #807
         builder.CloseElement();
     }
 

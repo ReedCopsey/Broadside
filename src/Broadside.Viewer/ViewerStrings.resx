@@ -377,6 +377,18 @@
   <data name="contentEditing.fontSubstituted" xml:space="preserve">
     <value>Some characters are shown in a substitute font: the original font has no glyphs for them.</value>
   </data>
+  <data name="contentEditing.repaired" xml:space="preserve">
+    <value>This page had errors that were repaired when it was read. Saving an edit keeps the repaired content.</value>
+  </data>
+  <data name="contentEditing.signed.confirm" xml:space="preserve">
+    <value>Edit anyway</value>
+  </data>
+  <data name="contentEditing.signed.message" xml:space="preserve">
+    <value>This document is signed. Changing its content invalidates the signatures.</value>
+  </data>
+  <data name="contentEditing.signed.title" xml:space="preserve">
+    <value>Edit a signed document?</value>
+  </data>
   <data name="design.alignment" xml:space="preserve">
     <value>Alignment</value>
   </data>
@@ -1000,6 +1012,10 @@
   </data>
   <data name="reflow.figure" xml:space="preserve">
     <value>Figure</value>
+  </data>
+  <data name="reflow.link" xml:space="preserve">
+    <value>Open {0}</value>
+    <comment>Tooltip of a link in the reading mode; {0} is the address it opens.</comment>
   </data>
   <data name="reflow.loading" xml:space="preserve">
     <value>Reading page {0}…</value>

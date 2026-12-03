@@ -132,6 +132,7 @@
 
   private PdfViewer? _viewer;
   private AnnotationLayer? _layer;
+  private EditHistory? _history;
   private Panel _panel;
   private PageLayoutOptions _layout = new();
   private bool _showAnnotations = true;
@@ -258,6 +259,16 @@
       _layer = layer;
       _layer?.Invalidated += OnLayerInvalidated;
     }
+
+    // Every recorded edit, and its undo and redo, marks the document edited (#810): a drawn shape, a placed signature or a
+    // redaction mark shows in the Annotate panel and goes into the download.
+    EditHistory? history = layer?.History;
+    if (!ReferenceEquals(history, _history))
+    {
+      _history?.Changed -= OnHistoryChanged;
+      _history = history;
+      _history?.Changed += OnHistoryChanged;
+    }
   }
 
   public void Dispose()
@@ -266,7 +277,15 @@
     _compareRevised?.Dispose();
     Demo.Changed -= OnDemoChanged;
     _layer?.Invalidated -= OnLayerInvalidated;
+    _history?.Changed -= OnHistoryChanged;
   }
+
+  // The history records a step as it happens: the panels reload once the edit that raised it has finished.
+  private void OnHistoryChanged(object? sender, EventArgs e) => _ = InvokeAsync(async () =>
+  {
+    await Task.Yield();
+    Demo.MarkEdited();
+  });
 
   // Fields are filled in place, in the viewer's own field editor (#218); a field value written through the form API marks the
   // document edited, so the Form panel and the download follow.

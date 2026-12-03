@@ -412,6 +412,22 @@
     <value>Some characters are shown in a substitute font: the original font has no glyphs for them.</value>
     <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
+  <data name="contentEditing.repaired" xml:space="preserve">
+    <value>This page had errors that were repaired when it was read. Saving an edit keeps the repaired content.</value>
+    <comment>English placeholder (#807): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="contentEditing.signed.confirm" xml:space="preserve">
+    <value>Edit anyway</value>
+    <comment>English placeholder (#807): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="contentEditing.signed.message" xml:space="preserve">
+    <value>This document is signed. Changing its content invalidates the signatures.</value>
+    <comment>English placeholder (#807): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="contentEditing.signed.title" xml:space="preserve">
+    <value>Edit a signed document?</value>
+    <comment>English placeholder (#807): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="design.alignment" xml:space="preserve">
     <value>Alignment</value>
     <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
@@ -1100,6 +1116,10 @@
   <data name="reflow.figure" xml:space="preserve">
     <value>Figure</value>
     <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.link" xml:space="preserve">
+    <value>Open {0}</value>
+    <comment>English placeholder (#808): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="reflow.loading" xml:space="preserve">
     <value>Reading page {0}…</value>

@@ -7,7 +7,8 @@ namespace Broadside.Benchmarks;
 
 /// <summary>
 /// One pointer move in the viewers' content-editing mode (issue #679): the hit test over a page's items (text blocks first, then the
-/// topmost image or path) and a drag of the selected image, each followed by the screen rectangle the shell draws. A shell runs this on
+/// topmost image or path), a drag of the selected image, and a drag of one of its resize handles (issue #807), each followed by the
+/// screen rectangle the shell draws (and, for the resize, the eight handles). A shell runs this on
 /// every pointer move, so each must read <c>-</c> in <c>Allocated</c>; <c>Broadside.Viewer.Tests.ContentEditingTests</c> fails the build
 /// if the hit test regresses.
 /// </summary>
@@ -19,6 +20,8 @@ public class ContentEditingHitTestBenchmarks
     private DocumentSession? _session;
     private ContentEditing? _hover;
     private ContentEditing? _drag;
+    private ContentEditing? _resize;
+    private readonly LayoutRectangle[] _handles = new LayoutRectangle[ContentEditing.HandleCount];
     private PageLayout? _layout;
     private bool _flip;
 
@@ -32,6 +35,10 @@ public class ContentEditingHitTestBenchmarks
         _drag = new ContentEditing(new AnnotationLayer(_session)) { IsEditing = true };
         _drag.ReadPageAsync(0).AsTask().GetAwaiter().GetResult();
         _drag.PointerDown(new PagePoint(0, 105, 25));
+        _resize = new ContentEditing(new AnnotationLayer(_session)) { IsEditing = true };
+        _resize.ReadPageAsync(0).AsTask().GetAwaiter().GetResult();
+        _resize.PointerDown(new PagePoint(0, 120, 40)); // selects the rectangle at (100, 20, 140, 60)
+        _resize.PointerDown(new PagePoint(0, 140, 60)); // presses its top-right handle
     }
 
     [GlobalCleanup]
@@ -52,6 +59,16 @@ public class ContentEditingHitTestBenchmarks
         _flip = !_flip;
         _drag!.PointerMove(new PagePoint(0, _flip ? 110 : 120, 40));
         return _drag.GetScreenRectangle(_drag.Selected!, _layout!, _viewport).X;
+    }
+
+    [Benchmark]
+    public double Resize()
+    {
+        _flip = !_flip;
+        _resize!.PointerMove(new PagePoint(0, _flip ? 150 : 160, 70));
+        ContentItem item = _resize.Selected!;
+        int handles = _resize.GetHandles(item, _layout!, _viewport, _handles);
+        return _resize.GetScreenRectangle(item, _layout!, _viewport).Width + handles;
     }
 
     /// <summary>A page of 40 lines of text and a grid of 40 filled rectangles.</summary>

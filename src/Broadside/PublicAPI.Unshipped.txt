@@ -1037,3 +1037,80 @@ Broadside.Signatures.PdfTrustServiceIdentity.PdfTrustServiceIdentity(System.Read
 Broadside.Signatures.PdfTrustServiceIdentity.SubjectKeyIdentifier.get -> System.ReadOnlyMemory<byte>
 Broadside.Signatures.PdfTrustServiceIdentity.SubjectName.get -> string?
 override Broadside.Signatures.PdfTrustServiceIdentity.ToString() -> string!
+Broadside.Annotations.PdfLineAnnotation.HasCaption.set -> void
+Broadside.Annotations.PdfLineAnnotation.ReadMeasure() -> Broadside.PdfMeasure?
+Broadside.Annotations.PdfLineAnnotation.SetMeasure(Broadside.PdfMeasure? measure) -> void
+Broadside.Annotations.PdfMarkupAnnotation.Intent.set -> void
+Broadside.Annotations.PdfPolygonAnnotation.ReadMeasure() -> Broadside.PdfMeasure?
+Broadside.Annotations.PdfPolygonAnnotation.SetMeasure(Broadside.PdfMeasure? measure) -> void
+Broadside.Annotations.PdfPolyLineAnnotation.ReadMeasure() -> Broadside.PdfMeasure?
+Broadside.Annotations.PdfPolyLineAnnotation.SetMeasure(Broadside.PdfMeasure? measure) -> void
+Broadside.PdfFractionStyle
+Broadside.PdfFractionStyle.DecimalPlaces = 0 -> Broadside.PdfFractionStyle
+Broadside.PdfFractionStyle.Fraction = 1 -> Broadside.PdfFractionStyle
+Broadside.PdfFractionStyle.Round = 2 -> Broadside.PdfFractionStyle
+Broadside.PdfFractionStyle.Truncate = 3 -> Broadside.PdfFractionStyle
+Broadside.PdfMeasure
+Broadside.PdfMeasure.AngleFormats.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>!
+Broadside.PdfMeasure.AreaFormats.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>!
+Broadside.PdfMeasure.AreaUnit.get -> string!
+Broadside.PdfMeasure.CanMeasure.get -> bool
+Broadside.PdfMeasure.CoordinateSystem.get -> Broadside.PdfMeasureCoordinateSystem
+Broadside.PdfMeasure.Dictionary.get -> Broadside.Objects.CosDictionary!
+Broadside.PdfMeasure.DistanceFormats.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>!
+Broadside.PdfMeasure.DistanceUnit.get -> string!
+Broadside.PdfMeasure.FormatArea(double area) -> string!
+Broadside.PdfMeasure.FormatDistance(double distance) -> string!
+Broadside.PdfMeasure.GetArea(System.ReadOnlySpan<Broadside.Graphics.PathPoint> points) -> double
+Broadside.PdfMeasure.GetDistance(System.ReadOnlySpan<Broadside.Graphics.PathPoint> points) -> double
+Broadside.PdfMeasure.Origin.get -> Broadside.Graphics.PathPoint?
+Broadside.PdfMeasure.ScaleRatio.get -> string?
+Broadside.PdfMeasure.SlopeFormats.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>!
+Broadside.PdfMeasure.TryFormatArea(double area, System.Span<char> destination, out int charsWritten) -> bool
+Broadside.PdfMeasure.TryFormatDistance(double distance, System.Span<char> destination, out int charsWritten) -> bool
+Broadside.PdfMeasure.XFormats.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>!
+Broadside.PdfMeasure.YFormats.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>!
+Broadside.PdfMeasure.YToXFactor.get -> double?
+Broadside.PdfMeasureCoordinateSystem
+Broadside.PdfMeasureCoordinateSystem.Geospatial = 1 -> Broadside.PdfMeasureCoordinateSystem
+Broadside.PdfMeasureCoordinateSystem.Other = 2 -> Broadside.PdfMeasureCoordinateSystem
+Broadside.PdfMeasureCoordinateSystem.Rectilinear = 0 -> Broadside.PdfMeasureCoordinateSystem
+Broadside.PdfNumberFormat
+Broadside.PdfNumberFormat.ConversionFactor.get -> double
+Broadside.PdfNumberFormat.ConversionFactor.init -> void
+Broadside.PdfNumberFormat.DecimalSeparator.get -> string!
+Broadside.PdfNumberFormat.DecimalSeparator.init -> void
+Broadside.PdfNumberFormat.Denominator.get -> int?
+Broadside.PdfNumberFormat.Denominator.init -> void
+Broadside.PdfNumberFormat.FractionStyle.get -> Broadside.PdfFractionStyle
+Broadside.PdfNumberFormat.FractionStyle.init -> void
+Broadside.PdfNumberFormat.KeepsPrecision.get -> bool
+Broadside.PdfNumberFormat.KeepsPrecision.init -> void
+Broadside.PdfNumberFormat.LabelPosition.get -> Broadside.PdfUnitLabelPosition
+Broadside.PdfNumberFormat.LabelPosition.init -> void
+Broadside.PdfNumberFormat.LabelPrefix.get -> string!
+Broadside.PdfNumberFormat.LabelPrefix.init -> void
+Broadside.PdfNumberFormat.LabelSuffix.get -> string!
+Broadside.PdfNumberFormat.LabelSuffix.init -> void
+Broadside.PdfNumberFormat.PdfNumberFormat(string! Unit, double ConversionFactor) -> void
+Broadside.PdfNumberFormat.ThousandsSeparator.get -> string!
+Broadside.PdfNumberFormat.ThousandsSeparator.init -> void
+Broadside.PdfNumberFormat.Unit.get -> string!
+Broadside.PdfNumberFormat.Unit.init -> void
+Broadside.PdfPage.AddViewport(Broadside.PdfRectangle boundingBox, Broadside.PdfMeasure? measure, string? name = null) -> Broadside.PdfViewport!
+Broadside.PdfPage.FindViewport(double x, double y) -> Broadside.PdfViewport?
+Broadside.PdfPage.Viewports.get -> System.Collections.Generic.IReadOnlyList<Broadside.PdfViewport!>!
+Broadside.PdfUnitLabelPosition
+Broadside.PdfUnitLabelPosition.Prefix = 1 -> Broadside.PdfUnitLabelPosition
+Broadside.PdfUnitLabelPosition.Suffix = 0 -> Broadside.PdfUnitLabelPosition
+Broadside.PdfViewport
+Broadside.PdfViewport.BoundingBox.get -> Broadside.PdfRectangle
+Broadside.PdfViewport.Contains(double x, double y) -> bool
+Broadside.PdfViewport.Dictionary.get -> Broadside.Objects.CosDictionary!
+Broadside.PdfViewport.Measure.get -> Broadside.PdfMeasure?
+Broadside.PdfViewport.Name.get -> string?
+static Broadside.Diagnostics.PageDiagnostics.MeasureInvalid.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.PdfMeasure.CreateRectilinear(string! scaleRatio, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! x, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! distance, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! area, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>? y = null, double? yToX = null) -> Broadside.PdfMeasure!
+static Broadside.PdfMeasure.CreateUniform(double pointsPerUnit, string! unit, int precision = 2) -> Broadside.PdfMeasure!
+static Broadside.PdfNumberFormat.Format(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats) -> string!
+static Broadside.PdfNumberFormat.TryFormat(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats, System.Span<char> destination, out int charsWritten) -> bool

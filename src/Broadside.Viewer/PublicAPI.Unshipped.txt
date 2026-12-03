@@ -109,7 +109,7 @@ Broadside.Viewer.ContentEditing.Select(Broadside.Viewer.ContentItem? item) -> vo
 Broadside.Viewer.ContentEditing.Selected.get -> Broadside.Viewer.ContentItem?
 Broadside.Viewer.ContentEditing.Session.get -> Broadside.Viewer.DocumentSession!
 Broadside.Viewer.ContentEditing.SetEditText(string! text) -> bool
-Broadside.Viewer.ContentEditing.SignedDocumentEditing -> System.EventHandler<System.ComponentModel.CancelEventArgs!>?
+Broadside.Viewer.ContentEditing.SignedDocumentEditing -> System.EventHandler<Broadside.Viewer.SignedDocumentEditingEventArgs!>?
 Broadside.Viewer.ContentItem
 Broadside.Viewer.ContentItem.Bounds.get -> Broadside.PdfRectangle
 Broadside.Viewer.ContentItem.Bounds.init -> void
@@ -1155,3 +1155,29 @@ Broadside.Viewer.PageOpenRequestedEventArgs.File.get -> System.Threading.Tasks.T
 Broadside.Viewer.PageOpenRequestedEventArgs.File.set -> void
 Broadside.Viewer.PageOpenRequestedEventArgs.InsertIndex.get -> int
 Broadside.Viewer.PageOpenRequestedEventArgs.PageOpenRequestedEventArgs(int insertIndex) -> void
+const Broadside.Viewer.ContentEditing.HandleCount = 8 -> int
+const Broadside.Viewer.ContentEditing.HandleSize = 8 -> double
+Broadside.Viewer.ContentEditing.Constrain.get -> bool
+Broadside.Viewer.ContentEditing.Constrain.set -> void
+Broadside.Viewer.ContentEditing.GetHandles(Broadside.Viewer.ContentItem! item, Broadside.Viewer.PageLayout! layout, in Broadside.Viewer.Viewport viewport, System.Span<Broadside.Viewer.LayoutRectangle> destination) -> int
+Broadside.Viewer.ContentEditing.IsResizing.get -> bool
+Broadside.Viewer.ContentEditing.RepairsFound -> System.EventHandler<Broadside.Viewer.ContentRepairsEventArgs!>?
+Broadside.Viewer.ContentEditing.Zoom.get -> double
+Broadside.Viewer.ContentEditing.Zoom.set -> void
+Broadside.Viewer.ContentItem.CanResize.get -> bool
+Broadside.Viewer.ContentRepairsEventArgs
+Broadside.Viewer.ContentRepairsEventArgs.ContentRepairsEventArgs(int pageIndex, System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>! diagnostics) -> void
+Broadside.Viewer.ContentRepairsEventArgs.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Broadside.Diagnostics.Diagnostic!>!
+Broadside.Viewer.ContentRepairsEventArgs.PageIndex.get -> int
+Broadside.Viewer.SignedDocumentEditingEventArgs
+Broadside.Viewer.SignedDocumentEditingEventArgs.ConfirmText.get -> string!
+Broadside.Viewer.SignedDocumentEditingEventArgs.Message.get -> string!
+Broadside.Viewer.SignedDocumentEditingEventArgs.PendingConfirmation.get -> System.Threading.Tasks.Task<bool>?
+Broadside.Viewer.SignedDocumentEditingEventArgs.PendingConfirmation.set -> void
+Broadside.Viewer.SignedDocumentEditingEventArgs.SignedDocumentEditingEventArgs(string! title, string! message, string! confirmText) -> void
+Broadside.Viewer.SignedDocumentEditingEventArgs.Title.get -> string!
+Broadside.Viewer.ReflowSpan.Action.get -> Broadside.PdfAction?
+Broadside.Viewer.ReflowSpan.Action.init -> void
+Broadside.Viewer.ReflowSpan.Annotation.get -> Broadside.Annotations.PdfLinkAnnotation?
+Broadside.Viewer.ReflowSpan.Annotation.init -> void
+Broadside.Viewer.ViewerActionEventArgs.ViewerActionEventArgs(Broadside.Annotations.PdfAnnotation? annotation, Broadside.PdfAction? action, Broadside.PdfExplicitDestination? destination) -> void

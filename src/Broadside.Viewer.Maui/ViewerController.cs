@@ -72,6 +72,7 @@ internal sealed class ViewerController : IDisposable
     private FormDesigner? _designer;
     private long _designPointer = -1;
     private ContentEditing? _content;
+    private readonly LayoutRectangle[] _contentHandles = new LayoutRectangle[ContentEditing.HandleCount];
     private long _toolPointer = -1;
     private SigningFlow? _signing;
     private long? _placementPointer;
@@ -164,6 +165,9 @@ internal sealed class ViewerController : IDisposable
 
     /// <summary>Raised when the user activates an unsigned signature field: the view opens its signature dialog (#639).</summary>
     public event EventHandler<SignaturePlacementEventArgs>? SignatureFieldRequested;
+
+    /// <summary>Raised before the first change to a signed document's content (#807): the view asks the user, or its app does.</summary>
+    public event EventHandler<SignedDocumentEditingEventArgs>? SignedDocumentEditing;
 
     /// <summary>Raised when a placement the signature dialog started ends on a page (#639).</summary>
     public event EventHandler<SignaturePlacementEventArgs>? SignaturePlaced;
@@ -277,6 +281,7 @@ internal sealed class ViewerController : IDisposable
         _content = new ContentEditing(_annotations); // the content-editing mode (#679)
         _content.Changed += (_, _) => Wake();
         _content.EditingChanged += OnToolsEditingChanged; // a text block edited in place opens the field editor over it
+        _content.SignedDocumentEditing += (_, e) => SignedDocumentEditing?.Invoke(this, e); // the view shows the warning (#807)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
         _designer = new FormDesigner(_annotations, _tools);
         _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
@@ -640,7 +645,10 @@ internal sealed class ViewerController : IDisposable
 
         if (_content is { IsEditing: true } content && TryGetPagePoint(x, y, out PagePoint contentPoint))
         {
-            // The content-editing mode takes presses on pages before the annotation tools and the text selection (#679).
+            // The content-editing mode takes presses on pages before the annotation tools and the text selection (#679); a press on
+            // a handle of the selected image or path resizes it, keeping its aspect ratio while Shift is held (#807).
+            content.Zoom = _input.Viewport.Zoom;
+            content.Constrain = (modifiers & InputModifiers.Shift) != 0;
             content.PointerDown(contentPoint, clicks);
             _toolPointer = pointerId;
             _mode = PointerMode.Content;
@@ -1749,6 +1757,18 @@ internal sealed class ViewerController : IDisposable
             ViewerFrame.ItemKind.Chrome,
             new SKRect((float)box.X - inset, (float)box.Y - inset, (float)box.Right + inset, (float)box.Bottom + inset),
             A: new SKPoint((float)(2 * _ratio), 0)));
+
+        // The resize handles of an image or a path (#807): squares in the frame's color (an outline as wide as half the square fills
+        // it), where a press resizes the item.
+        int handles = Math.Min(content.GetHandles(item, layout, viewport, _contentHandles), _contentHandles.Length);
+        foreach (LayoutRectangle handle in _contentHandles.AsSpan(0, handles))
+        {
+            double quarter = handle.Width / 4;
+            frame.Add(new ViewerFrame.Item(
+                ViewerFrame.ItemKind.Chrome,
+                new SKRect((float)(handle.X + quarter), (float)(handle.Y + quarter), (float)(handle.Right - quarter), (float)(handle.Bottom - quarter)),
+                A: new SKPoint((float)(2 * quarter), 0)));
+        }
     }
 
     private void AddToolPreview(ViewerFrame frame, PageLayout layout, in Viewport viewport)

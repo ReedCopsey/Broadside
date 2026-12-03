@@ -130,6 +130,10 @@ internal static partial class EnglishStrings
         "compare.status.comparing\u001FComparing… {0} changes so far\u001E" +
         "compare.status.done\u001F{0} changes\u001E" +
         "contentEditing.fontSubstituted\u001FSome characters are shown in a substitute font: the original font has no glyphs for them.\u001E" +
+        "contentEditing.repaired\u001FThis page had errors that were repaired when it was read. Saving an edit keeps the repaired content.\u001E" +
+        "contentEditing.signed.confirm\u001FEdit anyway\u001E" +
+        "contentEditing.signed.message\u001FThis document is signed. Changing its content invalidates the signatures.\u001E" +
+        "contentEditing.signed.title\u001FEdit a signed document?\u001E" +
         "design.alignment\u001FAlignment\u001E" +
         "design.alignment.center\u001FCenter\u001E" +
         "design.alignment.left\u001FLeft\u001E" +
@@ -338,6 +342,7 @@ internal static partial class EnglishStrings
         "redaction.summary.other\u001F{0} pages redacted\u001E" +
         "reflow.error\u001FThis page could not be reflowed, so it is shown as an image: {0}\u001E" +
         "reflow.figure\u001FFigure\u001E" +
+        "reflow.link\u001FOpen {0}\u001E" +
         "reflow.loading\u001FReading page {0}…\u001E" +
         "reflow.name\u001FReading mode\u001E" +
         "reflow.noText\u001FThis page has no text to reflow, so it is shown as an image.\u001E" +

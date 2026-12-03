@@ -91,7 +91,7 @@ public static partial class ReleaseNotesGenerator
                 (string title, string? pullRequest) = MergeTitle(commit);
                 ConventionalTitle? parsed = ConventionalTitle.TryParse(title);
                 string[] branchExclude = [commit.Parents[0], .. exclude];
-                if (parsed is null || ContainerTypes.Contains(parsed.Type))
+                if (parsed is null || IsReleaseTitle(parsed))
                 {
                     foreach (string parent in commit.Parents.Skip(1))
                     {
@@ -130,7 +130,7 @@ public static partial class ReleaseNotesGenerator
                 continue;
             }
 
-            if (ContainerTypes.Contains(conventional.Type) || (conventional.Type == "chore" && conventional.Scope == "release"))
+            if (IsReleaseTitle(conventional))
             {
                 continue;
             }
@@ -139,6 +139,13 @@ public static partial class ReleaseNotesGenerator
             entries.Add(new ReleaseNoteEntry(conventional.Type, conventional.Scope, conventional.Description, note, commit.Sha));
         }
     }
+
+    /// <summary>
+    /// A title that only carries other changes: <c>merge:</c>, <c>release:</c> and <c>chore(release):</c>. A commit with one is left
+    /// out; a merge with one (a release or integration pull request) is replaced by the changes it brought in.
+    /// </summary>
+    private static bool IsReleaseTitle(ConventionalTitle title) =>
+        ContainerTypes.Contains(title.Type) || (title.Type == "chore" && title.Scope == "release");
 
     /// <summary>
     /// One entry per change: the same type, scope and description (ignoring trailing <c>(#N)</c> references) on two commits, as when a

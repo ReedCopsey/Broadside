@@ -47,6 +47,30 @@ public sealed class ReflowViewTests
         Assert.Equal(0, view.State.PageIndex);
     });
 
+    [Fact]
+    public void A_click_on_a_reading_mode_link_raises_ActionRequested_with_its_address() => Sta.Run(async () =>
+    {
+        await using DocumentSession session = DocumentSession.Open(Shell.CorpusFile("layout-tagged.pdf"), Shell.Options());
+        using PdfView view = await PdfViewTests.ShowAsync(session);
+        var raised = new List<ViewerActionEventArgs>();
+        view.ActionRequested += (_, e) => raised.Add(e);
+
+        view.ViewMode = ViewMode.Reflow;
+        await WaitForAsync(() => view.ReflowItems.Any(item => item.Block is not null));
+
+        ReflowItem row = view.ReflowItems.First(item => item.Block?.Spans.Any(span => span.Link is not null) == true);
+        var text = (TextBlock)view.BuildReflowRow(row);
+        Hyperlink link = Assert.Single(text.Inlines.OfType<Hyperlink>());
+        Assert.Equal("report", new TextRange(link.ContentStart, link.ContentEnd).Text);
+        Assert.Equal("Open https://example.com/report", link.ToolTip);
+
+        link.RaiseEvent(new System.Windows.RoutedEventArgs(Hyperlink.ClickEvent, link));
+
+        ViewerActionEventArgs action = Assert.Single(raised);
+        Assert.Equal(new Uri("https://example.com/report"), action.Uri);
+        Assert.Equal(PdfActionKind.Uri, action.Kind);
+    });
+
     private static async Task WaitForAsync(Func<bool> condition)
     {
         for (int i = 0; i < 3000 && !condition(); i++)

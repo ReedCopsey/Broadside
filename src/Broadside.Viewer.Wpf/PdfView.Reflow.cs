@@ -132,6 +132,17 @@ public sealed partial class PdfView : IReflowViewer
                 link.Click += (_, _) => ReflowGoToPage(target.PageIndex);
                 inline = link;
             }
+            else if (ReflowFlow.LinkAction(span) is { } action)
+            {
+                // An address: raised as ActionRequested, as the page view raises the same link (issue #808); the app opens it.
+                var link = new Hyperlink(inline)
+                {
+                    Foreground = brushes.Accent,
+                    ToolTip = ReflowFlow.LinkTip(span, ((IDocumentViewer)this).Strings, ((IDocumentViewer)this).Culture),
+                };
+                link.Click += (_, _) => ActionRequested?.Invoke(this, action);
+                inline = link;
+            }
             else if (span.Link is not null)
             {
                 inline = new Underline(inline) { Foreground = brushes.Accent };

@@ -126,10 +126,23 @@ public sealed partial class PdfView : IReflowViewer
             text.Inlines!.Add(inline);
         }
 
-        if (block.Spans.FirstOrDefault(static span => span.Target is not null)?.Target is { } target)
+        if (block.Spans.Any(static span => span.Target is not null || span.Link is not null))
         {
-            // A link inside the document: a tap on the block goes to its page.
-            text.Tapped += (_, _) => ReflowGoToPage(target.PageIndex);
+            // Avalonia's inlines take no input: a tap on the block is hit-tested to the run under it (the runs are the block's text in order).
+            text.Tapped += (_, e) =>
+            {
+                TextHitTestResult hit = text.TextLayout.HitTestPoint(e.GetPosition(text));
+                if (hit.IsInside)
+                {
+                    FollowReflowLink(block, hit.TextPosition);
+                }
+            };
+        }
+
+        if (block.Spans.Where(static span => span.Link is not null).Select(static span => span.Link).Distinct().Count() == 1)
+        {
+            // One address in the block: its tooltip names it, as the other shells' link runs do.
+            ToolTip.SetTip(text, ReflowFlow.LinkTip(block.Spans.First(static span => span.Link is not null), TextTable, TextCulture));
         }
 
         if (block.Kind == ReflowBlockKind.Heading)
@@ -138,6 +151,30 @@ public sealed partial class PdfView : IReflowViewer
         }
 
         return text;
+    }
+
+    /// <summary>
+    /// Follows the link at a position of a block's text: a place in the document goes to its page; an address is raised as
+    /// <see cref="ActionRequested"/>, as the page view raises the same link (issue #808), and the app opens it.
+    /// </summary>
+    /// <param name="block">The block.</param>
+    /// <param name="position">The position in <see cref="ReflowBlock.Text"/>.</param>
+    /// <returns>Whether the position was on a link.</returns>
+    internal bool FollowReflowLink(ReflowBlock block, int position)
+    {
+        ReflowSpan? span = block.Spans.FirstOrDefault(span => position >= span.Start && position < span.Start + span.Length);
+        if (span?.Target is { } target)
+        {
+            return ReflowGoToPage(target.PageIndex);
+        }
+
+        if (span is not null && ReflowFlow.LinkAction(span) is { } action)
+        {
+            ActionRequested?.Invoke(this, action);
+            return true;
+        }
+
+        return false;
     }
 
     private static ScrollViewer BuildTable(ReflowBlock block, double size, IBrush foreground)

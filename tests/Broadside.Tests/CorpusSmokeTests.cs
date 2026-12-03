@@ -31,7 +31,7 @@ public sealed class CorpusSmokeTests
     public void File_lists_match_the_corpus_directory()
     {
         string[] onDisk = Directory.GetFiles(Corpus.Directory, "*.pdf").Select(Path.GetFileName).Order(StringComparer.Ordinal).ToArray()!;
-        string[] listed = Corpus.AllFileNames.Order(StringComparer.Ordinal).ToArray();
+        string[] listed = Corpus.AllFileNames.Concat(Corpus.CustomHandlerFileNames).Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(onDisk, listed);
         Assert.Empty(Corpus.WellFormedFileNames.Intersect(Corpus.MalformedFileNames, StringComparer.Ordinal));

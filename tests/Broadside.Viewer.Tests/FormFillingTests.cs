@@ -293,6 +293,32 @@ public sealed class FormFillingTests
     }
 
     [Fact]
+    public async Task A_commit_recalculates_the_form_when_asked_in_one_undo_step()
+    {
+        await using DocumentSession session = Open("form-calculated.pdf");
+        var history = new EditHistory(session);
+        var layer = new AnnotationLayer(session) { History = history };
+        await LoadAllAsync(layer);
+        var filling = new FormFilling(layer);
+        PdfAcroForm form = session.Document.AcroForm!;
+
+        Click(layer, Widget(layer, "shipping"));
+        Assert.True(filling.SetText("10"));
+        Assert.True(filling.Commit());
+        Assert.Equal("0", ((PdfTextField)form.FindField("total")!).Value); // off by default: nothing recalculated
+
+        filling.RecalculatesOnCommit = true;
+        Click(layer, Widget(layer, "qty"));
+        Assert.True(filling.SetText("4"));
+        Assert.True(filling.Commit());
+        Assert.Equal(("50", "60"), (((PdfTextField)form.FindField("amount")!).Value, ((PdfTextField)form.FindField("total")!).Value));
+        Assert.Equal("$60.00", ((PdfTextField)form.FindField("total")!).FormattedValue);
+
+        Assert.True(history.Undo()); // the edit and its recalculation are one step
+        Assert.Equal(("3", "0", "0"), (((PdfTextField)form.FindField("qty")!).Value, ((PdfTextField)form.FindField("amount")!).Value, ((PdfTextField)form.FindField("total")!).Value));
+    }
+
+    [Fact]
     public async Task A_reset_form_action_resets_every_descendant_of_the_named_non_terminal_field()
     {
         await using DocumentSession session = Open("acroform-fields.pdf");

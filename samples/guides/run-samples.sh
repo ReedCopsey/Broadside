@@ -2,7 +2,7 @@
 # Builds and runs the guide samples: every project under samples/guides/, each a console app whose code the site's guides include by
 # region (tools/DocSnippets). A sample exits with 1 when a result is not what its guide says, and this script fails when any does.
 # Every PDF file a sample writes is collected (Shared/Sample.cs, Sample.Finish) and checked:
-#   - qpdf --check, every file but those encrypted for certificates, which qpdf cannot decrypt. Required on CI (the CI variable is set) except with --verapdf, whose job has no qpdf (build-test
+#   - qpdf --check, every file but those encrypted for certificates or for a custom security handler, which qpdf cannot decrypt. Required on CI (the CI variable is set) except with --verapdf, whose job has no qpdf (build-test
 #     runs the qpdf check); elsewhere skipped with a warning when qpdf is not installed.
 #   - poppler's pdfsig, every file with signatures: each signature pdfsig can verify must be valid (it does not verify document
 #     timestamps, sub-filter ETSI.RFC3161, which it lists as type "unknown"). Skipped with a warning when pdfsig is not installed.
@@ -69,10 +69,10 @@ if [ "${run}" = true ]; then
         checked=0
         for file in "${output}"/*/*.pdf; do
             [ -f "${file}" ] || continue
-            # qpdf has no public-key security handler (Adobe.PubSec): such a file cannot be checked, only skipped.
+            # qpdf has no public-key security handler (Adobe.PubSec) and no custom ones: such a file cannot be checked, only skipped.
             report="$(qpdf --check "${file}" 2>&1 || true)"
             if grep -q 'unsupported encryption filter' <<< "${report}"; then
-                echo "run-samples: qpdf cannot decrypt ${file#"${output}/"} (public-key encryption), not checked"
+                echo "run-samples: qpdf cannot decrypt ${file#"${output}/"} (an encryption filter it does not implement), not checked"
                 continue
             fi
             checked=$((checked + 1))

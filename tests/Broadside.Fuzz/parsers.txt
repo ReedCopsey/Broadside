@@ -31,12 +31,15 @@ Broadside.AssociatedFileReader                          document
 Broadside.Structure.KidReader                           structure-tree
 Broadside.Structure.AttributeReader                     structure-tree
 Broadside.XmpPacketReader                               xmp
-Broadside.XmpXmlReader                                  xmp-xml xmp xfdf-import svg
+Broadside.XmpXmlReader                                  xmp-xml xmp xfdf-import svg xfa-datasets
 Broadside.Forms.FormData.FdfReader                      fdf-import
 Broadside.Forms.FormData.XfdfReader                     xfdf-import
+Broadside.Forms.PdfXfaData                              xfa-datasets
 Broadside.Text.HocrReader                               hocr
 Broadside.Text.AltoReader                               alto
 Broadside.Forms.PdfDefaultAppearance                    default-appearance form-fill
+Broadside.Forms.FormScript                              form-script-recognizer
+Broadside.Forms.FormScript+Reader                       form-script-recognizer
 
 # Filters and image codecs
 Broadside.Filters.StreamDecoder                         filter-sliced filter-predictor document

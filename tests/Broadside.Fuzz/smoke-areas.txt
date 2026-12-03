@@ -42,6 +42,7 @@ xmp                         ^src/Broadside/(Structure|Objects)/|^src/Broadside/[
 xmp-xml                     ^src/Broadside/(Structure|Objects)/|^src/Broadside/[^/]*Xmp[^/]*\.cs$
 fdf-import                  ^src/Broadside/Forms/|^src/Broadside/Parsing/|^src/Broadside/PdfDocument\.FormData\.cs$
 xfdf-import                 ^src/Broadside/Forms/|^src/Broadside/[^/]*Xmp[^/]*\.cs$|^src/Broadside/PdfDocument\.FormData\.cs$
+xfa-datasets                ^src/Broadside/Forms/(PdfXfa[^/]*|PdfAcroForm\.Xfa)\.cs$|^src/Broadside/XmpXml[^/]*\.cs$
 hocr                        ^src/Broadside/Text/(Hocr|Ocr|TextLayer|Glyphless)|^src/Broadside/PdfPage\.TextLayer\.cs$
 alto                        ^src/Broadside/Text/(Alto|Ocr|TextLayer|Glyphless)|^src/Broadside/PdfPage\.TextLayer\.cs$
 pdf-date                    ^src/Broadside/(Objects|Structure)/|^src/Broadside/[^/]*Date[^/]*\.cs$
@@ -68,6 +69,7 @@ content-objects             ^src/Broadside/Content/
 text-extraction             ^src/Broadside/(Text|Content|Fonts)/
 shading-mesh                ^src/Broadside/(Graphics|Rendering)/|^src/Broadside\.Rendering/
 default-appearance          ^src/Broadside/(Forms|Annotations)/
+form-script-recognizer      ^src/Broadside/Forms/(FormScript|FormValueFormatter|PdfAcroForm\.Calculation)\.cs$
 form-fill                   ^src/Broadside/(Forms|Annotations|Writing)/
 flatten                     ^src/Broadside/(Forms|Annotations|Content|Writing)/
 display-list                ^src/Broadside/(Rendering|Graphics|Content)/

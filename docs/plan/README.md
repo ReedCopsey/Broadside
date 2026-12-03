@@ -142,6 +142,14 @@ Shared viewer core: document session, page layout modes (single, continuous, fac
 - **7B Deferred hardening**: what the Phase 1–2 review deferred: a public typed diagnostic-code catalogue (expand, migrate by area, contract), API tidy before the freeze (async overloads, images, annotation subtypes, associated files), DCT decoder split, performance (JPEG 2000 tier-1, CMap caching, graphics-state copies) and the remaining partial features (linearized file with a missing page tree, JPEG 2000 fragment tables). JBIG2 extended templates are earmarked post-v1.
 - **7C Release engineering**: API review guards and the v1 API freeze, the published diagnostic catalogue, versioning and the 1.x support policy, package validation and trusted publishing (first preview after Phase 3 renders real-world pages), the v1 documentation site and guides (the migration guides from PdfSharp, iText and PdfPig moved to Post-v1, #271), trimming/AOT/WASM verification, threat model and resource limits, a fuzzing and security review, a performance comparison with PDFium and pdf.js, and the v1.0 release-candidate gate. v1.0 is the library, the backends and the viewers: every package ships as 1.0.0.
 
+### Feature parity: conversion scope
+
+The Feature parity milestone (epic #701) settled which formats Broadside converts; the user-facing list, with what to use instead for the rest, is the formats section of [`site/articles/roadmap.md`](../../site/articles/roadmap.md).
+
+- **Planned, each in its own package outside the core, managed only:** HTML and CSS print subset to PDF in `Broadside.Html` over `Broadside.Layout` (#635; no browser adapter package); DOCX to PDF in `Broadside.Office.Docx` (#655); semantic PDF to DOCX and XLSX export in `Broadside.Office` (#674); EPUB to PDF over the HTML engine (#841, blocked by #635).
+- **Candidate, demand-driven:** XPS and OpenXPS to PDF (#842, no milestone).
+- **Non-goals (recipe only):** XLSX, PPTX, RTF and legacy Office to PDF; fixed-layout DOCX and PPTX export; PostScript and EPS; PCL; OFD; CAD; DICOM; TeX, CGM, DjVu, MHT, CDR and Mobipocket (#699); visual designers and template formats (#698: code is the template, plus a form-merge helper).
+
 ## Dependency graph
 
 ```

@@ -731,21 +731,17 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <param name="value">The text, or <see langword="null"/> to clear it.</param>
     /// <returns>Whether the widget belongs to a writable text field (nothing changes otherwise).</returns>
     /// <remarks>ISO 32000-2 §12.7.5.3, through <see cref="PdfTextField.SetValue"/>; spec #33 viewer capability 12.</remarks>
-    public bool SetFieldText(AnnotationTarget target, string? value)
+    public bool SetFieldText(AnnotationTarget target, string? value) => SetFieldText(target, value, recalculate: false);
+
+    /// <summary>Sets a text field's value as <see cref="SetFieldText(AnnotationTarget, string?)"/> does, then recalculates the form when asked, in one undo step.</summary>
+    internal bool SetFieldText(AnnotationTarget target, string? value, bool recalculate)
     {
         if (FieldOf(target) is not PdfTextField { IsReadOnly: false } field)
         {
             return false;
         }
 
-        using (Session.BeginEdit())
-        {
-            CosSnapshot? before = CaptureFields(field);
-            field.SetValue(value);
-            RecordFields(Session.Text(FieldEditName), before, [field], mergeKey: field.Dictionary);
-        }
-
-        InvalidateField(field);
+        EditField(field, () => field.SetValue(value), recalculate);
         return true;
     }
 
@@ -760,21 +756,17 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <param name="value">An option's export value or text, any text in an editable combo box, or <see langword="null"/> to select nothing.</param>
     /// <returns>Whether the widget belongs to a writable choice field.</returns>
     /// <remarks>ISO 32000-2 §12.7.5.4, through <see cref="PdfChoiceField.SetValue"/>; spec #33 viewer capability 12.</remarks>
-    public bool SetFieldChoice(AnnotationTarget target, string? value)
+    public bool SetFieldChoice(AnnotationTarget target, string? value) => SetFieldChoice(target, value, recalculate: false);
+
+    /// <summary>Sets a choice field's value as <see cref="SetFieldChoice(AnnotationTarget, string?)"/> does, then recalculates the form when asked, in one undo step.</summary>
+    internal bool SetFieldChoice(AnnotationTarget target, string? value, bool recalculate)
     {
         if (FieldOf(target) is not PdfChoiceField { IsReadOnly: false } field)
         {
             return false;
         }
 
-        using (Session.BeginEdit())
-        {
-            CosSnapshot? before = CaptureFields(field);
-            field.SetValue(value);
-            RecordFields(Session.Text(FieldEditName), before, [field], mergeKey: field.Dictionary);
-        }
-
-        InvalidateField(field);
+        EditField(field, () => field.SetValue(value), recalculate);
         return true;
     }
 
@@ -789,7 +781,10 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <param name="indices">The option indices (several in a multi-select list box).</param>
     /// <returns>Whether the widget belongs to a writable choice field.</returns>
     /// <remarks>ISO 32000-2 §12.7.5.4, through <see cref="PdfChoiceField.SetSelectedIndices"/>; spec #33 viewer capability 12.</remarks>
-    public bool SetFieldSelection(AnnotationTarget target, IEnumerable<int> indices)
+    public bool SetFieldSelection(AnnotationTarget target, IEnumerable<int> indices) => SetFieldSelection(target, indices, recalculate: false);
+
+    /// <summary>Selects options as <see cref="SetFieldSelection(AnnotationTarget, IEnumerable{int})"/> does, then recalculates the form when asked, in one undo step.</summary>
+    internal bool SetFieldSelection(AnnotationTarget target, IEnumerable<int> indices, bool recalculate)
     {
         ArgumentNullException.ThrowIfNull(indices);
         if (FieldOf(target) is not PdfChoiceField { IsReadOnly: false } field)
@@ -797,15 +792,62 @@ public sealed class AnnotationLayer : IAccessibleElementSource
             return false;
         }
 
+        EditField(field, () => field.SetSelectedIndices(indices), recalculate);
+        return true;
+    }
+
+    /// <summary>
+    /// Edits one field through the form API in one undo step; with <paramref name="recalculate"/>, then runs
+    /// <see cref="PdfAcroForm.Recalculate"/> in the same step and redraws every field it calculated or formatted.
+    /// </summary>
+    private void EditField(PdfTerminalField field, Action edit, bool recalculate)
+    {
+        PdfTerminalField[] captured = recalculate ? [field, .. RecalculatedFields(field.Form, field)] : [field];
+        PdfFormCalculation? calculation = null;
         using (Session.BeginEdit())
         {
-            CosSnapshot? before = CaptureFields(field);
-            field.SetSelectedIndices(indices);
-            RecordFields(Session.Text(FieldEditName), before, [field], mergeKey: field.Dictionary);
+            CosSnapshot? before = CaptureFields(captured);
+            edit();
+            if (recalculate)
+            {
+                calculation = field.Form.Recalculate();
+            }
+
+            RecordFields(Session.Text(FieldEditName), before, captured, mergeKey: field.Dictionary);
         }
 
         InvalidateField(field);
-        return true;
+        if (calculation is not null)
+        {
+            foreach (PdfField changed in calculation.Calculated.Concat(calculation.Formatted).Distinct())
+            {
+                if (changed is PdfTerminalField terminal && !ReferenceEquals(terminal, field))
+                {
+                    InvalidateField(terminal);
+                }
+            }
+        }
+    }
+
+    /// <summary>The fields a recalculation may write: those in the calculation order and the text fields with a format action.</summary>
+    private static IEnumerable<PdfTerminalField> RecalculatedFields(PdfAcroForm form, PdfTerminalField edited)
+    {
+        var seen = new HashSet<PdfTerminalField>(ReferenceEqualityComparer.Instance) { edited };
+        foreach (PdfField field in form.CalculationOrder)
+        {
+            if (field is PdfTerminalField terminal && seen.Add(terminal))
+            {
+                yield return terminal;
+            }
+        }
+
+        foreach (PdfTerminalField field in form.TerminalFields)
+        {
+            if (field is PdfTextField { AdditionalActions.Format: not null } && seen.Add(field))
+            {
+                yield return field;
+            }
+        }
     }
 
     /// <summary>Toggles the focused check box, or turns on the focused radio button (Space).</summary>

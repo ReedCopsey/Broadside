@@ -2426,6 +2426,44 @@ def gen_encrypted_crypt_filters(name: str = "encrypted-crypt-filters") -> bytes:
     return f.finish_classic(b"<< /Size 11 /Root 1 0 R /Info 9 0 R /Encrypt 6 0 R /ID [<%s> <%s>] >>" % ((id0.hex().encode(),) * 2))
 
 
+CUSTOM_HANDLER_LICENSE = b"BroadsideTestLicense;rights=VIEW,PRINT,EXTRACT"
+
+
+def gen_encrypted_custom_handler(name: str = "encrypted-custom-handler") -> bytes:
+    """7.6.2 custom security handler: /Filter /MicrosoftIRMServices (the name Microsoft's
+    rights-management handler uses, which no standard reader implements), no /R, a /PublishingLicense string standing in for the rights-management
+    license a real handler decrypts (the layout Microsoft uses is not public; this is a placeholder, plain text, so
+    test handlers can read the granted rights from it). /V 5 with two crypt filters (7.6.6, Table 25): /IrmCF (StmF
+    and StrF, AESV3 with the file encryption key) and /AttachmentCF (AESV3 with a key of its own, which the handler
+    supplies), selected by the second content stream through /Filter /Crypt (7.4.10). The handler's keys are
+    fixed_bytes(name + ":file-key", 32) and fixed_bytes(name + ":attachment-key", 32)."""
+    id0 = file_id(name)
+    key = fixed_bytes(name + ":file-key", 32)
+    attachment_key = fixed_bytes(name + ":attachment-key", 32)
+
+    def encrypt(k: bytes, num: int, label: str, data: bytes) -> bytes:  # 7.6.3.3 Algorithm 1.A
+        iv = fixed_bytes("%s:iv:%d:%s" % (name, num, label), 16)
+        return iv + aes_cbc_encrypt(k, iv, data, pad=True)
+
+    def text(y: int, label: bytes) -> bytes:
+        return b"BT /F1 24 Tf 72 %d Td (%s) Tj ET" % (y, label)
+
+    f = File("2.0", binary=True)
+    f.add(1, catalog())
+    f.add(2, pages())
+    f.add(3, page(contents=None, font=5, extra=b" /Contents [4 0 R 7 0 R]"))
+    f.add(4, stream(b"", encrypt(key, 4, "stream", text(700, b"Custom security handler"))))
+    f.add(5, HELVETICA)
+    f.add(6, b"<< /Filter /MicrosoftIRMServices /V 5 /Length 256 /PublishingLicense %s"
+             b" /CF << /IrmCF << /Type /CryptFilter /CFM /AESV3 /Length 32 >>"
+             b" /AttachmentCF << /Type /CryptFilter /CFM /AESV3 /Length 32 >> >> /StmF /IrmCF /StrF /IrmCF >>"
+             % hex_string(CUSTOM_HANDLER_LICENSE))
+    f.add(7, stream(b"/Filter /Crypt /DecodeParms << /Type /CryptFilterDecodeParms /Name /AttachmentCF >>",
+                    encrypt(attachment_key, 7, "stream", text(660, b"Second crypt filter"))))
+    f.add(8, b"<< /Title %s >>" % hex_string(encrypt(key, 8, "title", b"Rights-managed")))
+    return f.finish_classic(b"<< /Size 9 /Root 1 0 R /Info 8 0 R /Encrypt 6 0 R /ID [<%s> <%s>] >>" % ((id0.hex().encode(),) * 2))
+
+
 MAC_TAMPER_TARGET = b"% Integrity check target: original\n"
 
 
@@ -3319,6 +3357,141 @@ def gen_acroform_xfa() -> bytes:
         (14, stream(b"", b"</xdp:xdp>")),
     ]
     return simple_file(objects)
+
+
+XFA_HYBRID_TEMPLATE = (
+    b'<template xmlns="http://www.xfa.org/schema/xfa-template/3.3/"><subform name="form1">'
+    b'<field name="name"/>'
+    b'<field name="city"><bind match="dataRef" ref="$record.address.city"/></field>'
+    b'<field name="agree"><items><integer>1</integer><integer>0</integer></items></field>'
+    b'<field name="notes"><bind match="none"/></field>'
+    b'<subform><field name="phone"/></subform>'
+    b'</subform></template>')
+
+
+def xfa_hybrid_fields() -> list[tuple[int, bytes]]:
+    """The AcroForm half of the hybrid XFA corpus files: non-terminal 10 form1[0] with kids name[0] (Ada), city[0] (Paris),
+    agree[0] (check box, on state /1, checked), notes[0] (Draft) and the unnamed-subform container 15 #subform[0] with
+    phone[0] (empty). Every terminal field is merged with its widget; text widgets share an empty appearance 6."""
+    def text(num: int, parent: int, name: bytes, rect: bytes, value: bytes | None) -> tuple[int, bytes]:
+        v = b"" if value is None else b" /V (" + value + b")"
+        return (num, b"<< /Type /Annot /Subtype /Widget /Rect [" + rect + b"] /P 3 0 R /F 4 /AP << /N 6 0 R >>"
+                     b" /Parent %d 0 R /FT /Tx /T (" % parent + name + b")" + v + b" >>")
+    return [
+        (5, HELVETICA),
+        (6, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 200 20]", b"/Tx BMC EMC")),
+        (7, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 20 20]", b"0 g 4 4 12 12 re f")),
+        (8, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 20 20]", b"")),
+        (10, b"<< /T (form1[0]) /Kids [11 0 R 12 0 R 13 0 R 14 0 R 15 0 R] >>"),
+        text(11, 10, b"name[0]", b"50 700 250 720", b"Ada"),
+        text(12, 10, b"city[0]", b"50 670 250 690", b"Paris"),
+        (13, b"<< /Type /Annot /Subtype /Widget /Rect [50 640 70 660] /P 3 0 R /F 4 /AP << /N << /1 7 0 R /Off 8 0 R >> >>"
+             b" /AS /1 /Parent 10 0 R /FT /Btn /T (agree[0]) /V /1 >>"),
+        text(14, 10, b"notes[0]", b"50 610 250 630", b"Draft"),
+        (15, b"<< /T (#subform[0]) /Parent 10 0 R /Kids [16 0 R] >>"),
+        text(16, 15, b"phone[0]", b"50 580 250 600", None),
+    ]
+
+
+def gen_xfa_hybrid() -> bytes:
+    """Annex K hybrid XFA form (12.7.3 Table 224 XFA; XFA 3.3 data binding): the AcroForm fields of xfa_hybrid_fields and an
+    XFA array of packets [(xdp:xdp) 20 (template) 21 (datasets) 22 (</xdp:xdp>) 23]. The template binds name by name, city
+    through bind match="dataRef" ref="$record.address.city", agree with items 1/0, notes with match="none", and phone in an
+    unnamed subform. The datasets packet 22 is Flate-encoded and holds the same values as the AcroForm, an empty-element
+    phone, an xfa:dataNode="dataGroup" attribute and a dd:dataDescription. No NeedsRendering: a static form. PDF 1.7."""
+    datasets = (
+        b'<xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/">\n'
+        b'  <xfa:data>\n'
+        b'    <form1>\n'
+        b'      <name>Ada</name>\n'
+        b'      <address xfa:dataNode="dataGroup"><city>Paris</city></address>\n'
+        b'      <agree>1</agree>\n'
+        b'      <notes>Draft</notes>\n'
+        b'      <phone/>\n'
+        b'    </form1>\n'
+        b'  </xfa:data>\n'
+        b'  <dd:dataDescription xmlns:dd="http://ns.adobe.com/data-description/" dd:name="form1">'
+        b'<form1><name/><address><city/></address></form1></dd:dataDescription>\n'
+        b'</xfa:datasets>\n')
+    objects: list[tuple[int, bytes]] = [
+        (1, catalog(b" /AcroForm 4 0 R")),
+        (2, pages()),
+        (3, page(extra=b" /Annots [11 0 R 12 0 R 13 0 R 14 0 R 16 0 R]")),
+        (4, b"<< /Fields [10 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >>"
+            b" /XFA [(xdp:xdp) 20 0 R (template) 21 0 R (datasets) 22 0 R (</xdp:xdp>) 23 0 R] >>"),
+        *xfa_hybrid_fields(),
+        (20, stream(b"", b'<xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/">')),
+        (21, stream(b"", XFA_HYBRID_TEMPLATE)),
+        (22, stream(b"/Filter /FlateDecode", flate(datasets))),
+        (23, stream(b"", b"</xdp:xdp>")),
+    ]
+    return simple_file(objects)
+
+
+def gen_xfa_single_stream() -> bytes:
+    """Annex K hybrid XFA form whose XFA entry is one Flate-encoded stream 20 holding the whole XDP document (12.7.3 Table 224
+    XFA): an XML declaration, a config packet, the template of xfa-hybrid.pdf, the datasets packet and a trailing comment,
+    with CR LF line ends throughout. The AcroForm fields are those of xfa-hybrid.pdf; the datasets packet holds the same
+    values. No NeedsRendering: a static form. PDF 1.7."""
+    xdp = (
+        b'<?xml version="1.0" encoding="UTF-8"?>\r\n'
+        b'<xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/">\r\n'
+        b'<config xmlns="http://www.xfa.org/schema/xci/3.1/"><present><pdf><version>1.7</version></pdf></present></config>\r\n'
+        + XFA_HYBRID_TEMPLATE + b'\r\n'
+        b'<xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/">\r\n'
+        b'<xfa:data>\r\n'
+        b'<form1><name>Ada</name><address><city>Paris</city></address><agree>1</agree><notes>Draft</notes><phone/></form1>\r\n'
+        b'</xfa:data>\r\n'
+        b'</xfa:datasets>\r\n'
+        b'<!-- localeSet, connectionSet and other packets would follow -->\r\n'
+        b'</xdp:xdp>\r\n')
+    objects: list[tuple[int, bytes]] = [
+        (1, catalog(b" /AcroForm 4 0 R")),
+        (2, pages()),
+        (3, page(extra=b" /Annots [11 0 R 12 0 R 13 0 R 14 0 R 16 0 R]")),
+        (4, b"<< /Fields [10 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >> /XFA 20 0 R >>"),
+        *xfa_hybrid_fields(),
+        (20, stream(b"/Filter /FlateDecode", flate(xdp))),
+    ]
+    return simple_file(objects)
+
+
+def gen_form_calculated() -> bytes:
+    """12.6.3 Table 199 field triggers and 12.7.3 Table 224 CO: an order line whose calculated fields hold stale values, as a
+    form filled without running its scripts leaves them. PDF 2.0, one page, every field a text field (12.7.5.3) merged with
+    its widget, each with a stale appearance 7. AcroForm 4: Fields, DA, DR (Helv 5), CO [12 0 R 14 0 R]. 10 `qty` (V (3),
+    format AFNumber_Format(0, 0, 0, 0, "", true)); 11 `price` (V (12.5), format AFNumber_Format(2, 0, 0, 0, "$", true));
+    12 `amount` (Ff 1 ReadOnly, V (0), calculate AFSimple_Calculate("PRD", new Array("qty", "price")), the $ format);
+    13 `shipping` (V (4.25), the $ format); 14 `total` (Ff 1, V (0), calculate AFSimple_Calculate("SUM", new Array("amount",
+    "shipping")), the $ format). The calculate and format actions are ECMAScript actions (12.6.4.17) of the Acrobat AF
+    functions; the correct values are amount 37.5 and total 41.75."""
+    money = b"/F << /S /JavaScript /JS (AFNumber_Format\\(2, 0, 0, 0, \"$\", true\\);) >>"
+
+    def field(num: int, y: int, name: bytes, extra: bytes, actions: bytes) -> tuple[int, bytes]:
+        return (num, b"<< /Type /Annot /Subtype /Widget /Rect [150 %d 300 %d] /P 3 0 R /F 4 /AP << /N 7 0 R >>"
+                     b" /FT /Tx /T (%s)%s /DA (/Helv 12 Tf 0 g) /Q 2 /AA << %s >> >>" % (y, y + 20, name, extra, actions))
+
+    objects: list[tuple[int, bytes]] = [
+        (1, catalog(b" /AcroForm 4 0 R")),
+        (2, pages()),
+        (3, page(contents=6, font=5, extra=b" /Annots [10 0 R 11 0 R 12 0 R 13 0 R 14 0 R]")),
+        (4, b"<< /Fields [10 0 R 11 0 R 12 0 R 13 0 R 14 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >>"
+            b" /CO [12 0 R 14 0 R] >>"),
+        (5, HELVETICA),
+        (6, stream(b"", b"BT /F1 12 Tf 50 705 Td (Quantity) Tj 0 -30 Td (Price) Tj 0 -30 Td (Amount) Tj"
+                        b" 0 -30 Td (Shipping) Tj 0 -30 Td (Total) Tj ET")),
+        (7, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 5 0 R >> >>",
+                   b"/Tx BMC EMC")),
+        field(10, 700, b"qty", b" /V (3)", b"/F << /S /JavaScript /JS (AFNumber_Format\\(0, 0, 0, 0, \"\", true\\);) >>"),
+        field(11, 670, b"price", b" /V (12.5)", money),
+        field(12, 640, b"amount", b" /Ff 1 /V (0)",
+              b"/C << /S /JavaScript /JS (AFSimple_Calculate\\(\"PRD\", new Array\\(\"qty\", \"price\"\\)\\);) >> " + money),
+        field(13, 610, b"shipping", b" /V (4.25)", money),
+        field(14, 580, b"total", b" /Ff 1 /V (0)",
+              b"/C << /S /JavaScript /JS (AFSimple_Calculate\\(\"SUM\", new Array\\(\"amount\", \"shipping\"\\)\\);) >> " + money),
+    ]
+    id0 = file_id("form-calculated").hex().encode()
+    return simple_file(objects, version="2.0", trailer_extra=b" /ID [<%s> <%s>]" % (id0, id0))
 
 
 def fdf_file(objects: list[tuple[int, bytes]], xref: bool = False) -> bytes:
@@ -5049,6 +5222,127 @@ def borderless_files() -> dict:
         files["borderless-tables/%s.pdf" % name] = (lambda g=gen: g()[0])
         files["borderless-tables/%s.csv" % name] = (lambda g=gen: g()[1])
     return files
+
+
+def extraction_file(items: list[tuple], rules: list[tuple[int, int, int, int]] = ()) -> bytes:
+    """An untagged Letter page in Helvetica (F1) and Helvetica-Bold (F2) for data extraction (issue #683). ``items`` are
+    (font, size, x, y, text, align): align "r" puts the text's right edge at x (9.6.2.2 AFM widths). ``rules`` are lines
+    (x1, y1, x2, y2) stroked 0.5 wide (8.5.2, 8.5.3.2)."""
+    content = []
+    for font, size, x, y, text, align in items:
+        left = x - helvetica_width(text, size) if align == "r" else x
+        content.append(b"BT /F%d %d Tf %.2f %d Td (%s) Tj ET" % (font, size, left, y, pdf_literal(text)))
+    if rules:
+        content.append(b"0.5 w")
+        content += [b"%d %d m %d %d l S" % rule for rule in rules]
+    return simple_file([
+        (1, catalog()),
+        (2, pages()),
+        (3, page(contents=4, resources=False, extra=b" /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >>")),
+        (4, stream(b"", b"\n".join(content))),
+        (5, HELVETICA),
+        (6, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"),
+    ])
+
+
+def gen_extraction_invoice_a() -> bytes:
+    """Invoice layout A: labels with their values to the right ("Invoice No.:", "Date:", "Due Date:" top right; "Subtotal",
+    "Tax (8%)", "Total Due" under the table, amounts right-aligned), a "Bill To" block below its heading, and a ruled line-item
+    table (Description, Qty, Unit Price, Amount). 9.6.2.2; 8.5.2; 14.8.4.8.3 (what table detection recovers)."""
+    items = [
+        (2, 16, 72, 730, "Acme Supplies Ltd.", "l"),
+        (1, 10, 72, 714, "400 Industrial Way, Springfield", "l"),
+        (2, 20, 72, 680, "INVOICE", "l"),
+        (2, 10, 360, 730, "Invoice No.:", "l"), (1, 10, 440, 730, "INV-2026-0042", "l"),
+        (2, 10, 360, 716, "Date:", "l"), (1, 10, 440, 716, "2026-03-14", "l"),
+        (2, 10, 360, 702, "Due Date:", "l"), (1, 10, 440, 702, "2026-04-13", "l"),
+        (2, 10, 72, 650, "Bill To", "l"),
+        (1, 10, 72, 636, "Northwind Traders", "l"),
+        (1, 10, 72, 622, "12 Harbor Road", "l"),
+        (1, 10, 72, 608, "Portsmouth, NH 03801", "l"),
+    ]
+    rows = [("Description", "Qty", "Unit Price", "Amount"), ("Copy paper, A4, box", "4", "21.50", "86.00"),
+            ("Toner cartridge", "2", "64.00", "128.00"), ("Desk organizer", "3", "12.25", "36.75")]
+    top, pitch, xs = 570, 18, (72, 300, 360, 450, 540)
+    rules = []
+    for index in range(len(rows) + 1):
+        rules.append((xs[0], top - pitch * index, xs[-1], top - pitch * index))
+    for x in xs:
+        rules.append((x, top, x, top - pitch * len(rows)))
+    for index, cells in enumerate(rows):
+        font, y = (2 if index == 0 else 1), top - pitch * index - 13
+        items.append((font, 10, xs[0] + 5, y, cells[0], "l"))
+        for column in (1, 2, 3):
+            items.append((font, 10, xs[column + 1] - 5, y, cells[column], "r"))
+    y = top - pitch * len(rows) - 24
+    for label, amount in (("Subtotal", "250.75"), ("Tax (8%)", "20.06"), ("Total Due", "USD 270.81")):
+        items += [(2, 10, 360, y, label, "l"), (1, 10, 535, y, amount, "r")]
+        y -= 14
+    items.append((1, 9, 72, 380, "Payment is due within 30 days. Thank you for your business.", "l"))
+    return extraction_file(items, rules)
+
+
+def gen_extraction_invoice_b() -> bytes:
+    """Invoice layout B, the same kind of data placed differently: labels above their values in a band ("Invoice Number",
+    "Invoice Date", "Amount Due"), the customer under "Customer", an unruled line-item table whose columns are Item, Quantity,
+    Price and Total, and the total as "Balance Due" to the right of its label. 9.6.2.2; 14.8.4.8.3."""
+    items = [
+        (2, 18, 72, 730, "Globex Corporation", "l"),
+        (1, 9, 72, 716, "Invoice", "l"),
+        (2, 9, 72, 680, "Invoice Number", "l"), (1, 11, 72, 666, "B-77810", "l"),
+        (2, 9, 230, 680, "Invoice Date", "l"), (1, 11, 230, 666, "March 14, 2026", "l"),
+        (2, 9, 400, 680, "Amount Due", "l"), (1, 11, 400, 666, "$1,234.50", "l"),
+        (2, 9, 72, 630, "Customer", "l"),
+        (1, 10, 72, 616, "Initech LLC", "l"),
+        (1, 10, 72, 602, "4120 Freidrich Lane, Austin, TX", "l"),
+    ]
+    rows = [("Item", "Quantity", "Price", "Total"), ("Consulting hours", "10", "95.00", "950.00"),
+            ("Travel expenses", "1", "184.50", "184.50"), ("Report binding", "4", "25.00", "100.00")]
+    for index, cells in enumerate(rows):
+        font, y = (2 if index == 0 else 1), 560 - 16 * index
+        items.append((font, 10, 72, y, cells[0], "l"))
+        for x, cell in zip((330, 420, 520), cells[1:]):
+            items.append((font, 10, x, y, cell, "r"))
+    items += [(2, 10, 360, 480, "Balance Due", "l"), (1, 10, 520, 480, "$1,234.50", "r"),
+              (1, 9, 72, 440, "Please quote the invoice number with your payment.", "l")]
+    return extraction_file(items)
+
+
+def gen_extraction_statement() -> bytes:
+    """An account statement: "Account Number" and "Statement Period" with values to the right, opening and closing balances, and
+    an unruled transaction table (Date, Description, Debit, Credit, Balance) with empty debit or credit cells. 9.6.2.2;
+    14.8.4.8.3."""
+    items = [
+        (2, 16, 72, 730, "First Example Bank", "l"),
+        (2, 12, 72, 706, "Account Statement", "l"),
+        (2, 10, 72, 680, "Account Number:", "l"), (1, 10, 200, 680, "0012-3456-7890", "l"),
+        (2, 10, 72, 666, "Statement Period:", "l"), (1, 10, 200, 666, "2026-02-01 to 2026-02-28", "l"),
+        (2, 10, 360, 680, "Opening Balance", "l"), (1, 10, 540, 680, "1,000.00", "r"),
+        (2, 10, 360, 666, "Closing Balance", "l"), (1, 10, 540, 666, "1,245.10", "r"),
+    ]
+    rows = [("Date", "Description", "Debit", "Credit", "Balance"),
+            ("2026-02-03", "Salary deposit", "", "2,400.00", "3,400.00"),
+            ("2026-02-05", "Rent payment", "1,850.00", "", "1,550.00"),
+            ("2026-02-11", "Grocery store", "212.40", "", "1,337.60"),
+            ("2026-02-19", "Electric utility", "96.50", "", "1,241.10"),
+            ("2026-02-27", "Interest earned", "", "4.00", "1,245.10")]
+    for index, cells in enumerate(rows):
+        font, y = (2 if index == 0 else 1), 620 - 16 * index
+        items += [(font, 10, 72, y, cells[0], "l"), (font, 10, 150, y, cells[1], "l")]
+        for x, cell in zip((380, 460, 540), cells[2:]):
+            if cell:
+                items.append((font, 10, x, y, cell, "r"))
+    items.append((1, 9, 72, 500, "Report any discrepancy within 60 days of the statement date.", "l"))
+    return extraction_file(items)
+
+
+def data_extraction_files() -> dict:
+    """The data-extraction corpus (issue #683) in tests/Corpus/data-extraction/: two invoice layouts and a statement."""
+    return {
+        "data-extraction/invoice-a.pdf": gen_extraction_invoice_a,
+        "data-extraction/invoice-b.pdf": gen_extraction_invoice_b,
+        "data-extraction/statement.pdf": gen_extraction_statement,
+    }
 
 
 def gen_functions() -> bytes:
@@ -8555,6 +8849,7 @@ FILES = {
         "encrypted-mac-sha3", b"Integrity MAC SHA3-256 (R6)", OID_SHA3_256, hashlib.sha3_256),
     "encrypted-empty-owner-password.pdf": gen_encrypted_empty_owner_password,
     "encrypted-embedded-file-open.pdf": gen_encrypted_embedded_file_open,
+    "encrypted-custom-handler.pdf": gen_encrypted_custom_handler,
     "encrypted-user-password.pdf": gen_encrypted_user_password,
     "encrypted-rc4-user-password.pdf": gen_encrypted_rc4_user_password,
     "encrypted-mac-tampered.pdf": gen_encrypted_mac_tampered,
@@ -8603,6 +8898,7 @@ FILES = {
     "layout-figures.pdf": gen_layout_figures,
     "layout-type3-shows.pdf": gen_layout_type3_shows,
     **borderless_files(),
+    **data_extraction_files(),
     "destinations-all.pdf": gen_destinations_all,
     "outline-full.pdf": gen_outline_full,
     "outline-broken.pdf": gen_outline_broken,
@@ -8624,6 +8920,9 @@ FILES = {
     "acroform-fields.pdf": gen_acroform_fields,
     "acroform-filling.pdf": gen_acroform_filling,
     "acroform-xfa.pdf": gen_acroform_xfa,
+    "xfa-hybrid.pdf": gen_xfa_hybrid,
+    "xfa-single-stream.pdf": gen_xfa_single_stream,
+    "form-calculated.pdf": gen_form_calculated,
     "form-data.fdf": gen_form_data_fdf,
     "form-data.xfdf": gen_form_data_xfdf,
     "ocr-page.hocr": gen_ocr_page_hocr,

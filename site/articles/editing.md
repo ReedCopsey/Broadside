@@ -303,7 +303,14 @@ document.Save("application-flattened.pdf");
 ```
 <!-- endsnippet -->
 
-`CreateAcroForm` and its `Add*` methods add text fields, check boxes, radio buttons, combo and list boxes, push buttons and signature fields. Forms that carry XFA are read and preserved, not rendered.
+`CreateAcroForm` and its `Add*` methods add text fields, check boxes, radio buttons, combo and list boxes, push buttons and signature fields. Forms that carry XFA are read and preserved, not rendered. For a hybrid form (AcroForm plus XFA), fill the AcroForm fields and then copy the values into the XFA data, so viewers that prefer XFA show the same values; the XFA layout is never touched:
+
+```csharp
+((PdfTextField)form.FindField("form1[0].name[0]")!).SetValue("Grace");
+int copied = form.SynchronizeXfaData();          // fields bound by name or a simple dataRef path
+form.Xfa?.Data?.SetValue("form1.notes", "Final"); // or set a data value by path
+// form.Xfa?.RemoveFromDocument();               // or drop XFA so every viewer uses the AcroForm
+```
 
 Field values move in and out of a form as FDF (ISO 32000-2 §12.7.8) or XFDF (the XML format of ISO 19444-1), for pre-filling a form from a server, collecting submissions or archiving the data apart from the file. `SaveFormData` writes every field value, XFDF by default; `ImportFormData` matches each entry by its fully qualified name, sets it through the same setters as above, so appearances are regenerated, and reports the names it found no field for. A value of the wrong type for its field, or an option the field does not have, is skipped with a diagnostic in the result, or throws in strict mode:
 
@@ -357,6 +364,20 @@ document.Save("invoice-scripted.pdf");
 <!-- endsnippet -->
 
 Broadside writes these scripts but never runs them. It has no script engine, does not check a script's syntax, and its viewers report a JavaScript action through `ActionRequested` without running it. The `AF*` functions are a convention of the viewers that run form scripts, not part of ISO 32000. Field actions need PDF 1.3, document triggers PDF 1.4, and a save raises the version to match. `Sanitize` and a PDF/A-2 or PDF/A-3 conversion remove every script written this way.
+
+### Recalculating a filled form
+
+A form filled on a server keeps stale totals and unformatted values until a viewer runs its scripts. `form.Recalculate()` brings them up to date without running JavaScript: it recognizes a closed list of the `AF*` calls and computes them in C#, culture-invariant. This is pattern matching of fixed calls, not a script engine. It walks the calculation order (`CO`) once, stores each result through `SetValue`, and writes every formatted field's appearance from its display string while `V` keeps the raw value; `PdfTextField.FormattedValue` returns the same display string. The result lists the fields `Calculated`, `Formatted` and `Unrecognized`.
+
+A script is recognized only when it is exactly one call, with literal arguments and an optional semicolon, to:
+
+- `AFSimple_Calculate` with `SUM`, `PRD`, `AVG`, `MIN` or `MAX`, over the named fields (a non-terminal name counts every field under it; an empty or non-numeric value counts as 0);
+- `AFNumber_Format` (decimals, the five separator styles, the four negative styles, a currency symbol before or after), and `AFNumber_Keystroke` only to read a field's value by its separators and currency;
+- `AFPercent_Format`;
+- `AFDate_FormatEx`, in Acrobat's date letters (`mm/dd/yyyy`, `mmmm d, yyyy`, `h:MM tt`), with English month and day names;
+- `AFSpecial_Format` 0 to 3: zip code, zip+4, phone number, social security number.
+
+Anything else (a comment, a second statement, an `event.value` assignment, another function) is left alone and recorded as a `FormScriptNotRecognized` information diagnostic with the field's name and the start of the script. A calculation that names a missing field warns with `FormScriptOperandMissing` and counts it as 0. Keystroke and validate scripts are not evaluated, and the red text of the negative number styles is not applied. The viewers' `FormFilling.RecalculatesOnCommit` runs `Recalculate` after each committed edit, so totals update as the user types.
 
 Conformance: [ISO 32000-2 §12.7 (forms)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 

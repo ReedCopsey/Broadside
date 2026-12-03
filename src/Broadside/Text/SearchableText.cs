@@ -323,13 +323,7 @@ public sealed class SearchableText
             return;
         }
 
-        int firstGlyph = _glyphOf[first], lastGlyph = _glyphOf[last];
-        while (lastGlyph + 1 < _continues.Length && _continues[lastGlyph + 1])
-        {
-            // §14.9.4: the replacement on a sequence's first glyph stands for all of its glyphs.
-            lastGlyph++;
-        }
-
+        (int firstGlyph, int lastGlyph) = GlyphsOf(first, last);
         Quad[] quads = GetQuads(firstGlyph, lastGlyph);
         PdfRectangle bounds = quads[0].Bounds;
         for (int i = 1; i < quads.Length; i++)
@@ -341,6 +335,123 @@ public sealed class SearchableText
 
         matches ??= [];
         matches.Add(new TextMatch(pageIndex, _text[first..(last + 1)], first, firstGlyph, lastGlyph - firstGlyph + 1, quads, bounds));
+    }
+
+    /// <summary>
+    /// The glyphs of text characters <paramref name="first"/> to <paramref name="last"/>, both showing a glyph: through the last glyph a
+    /// replacement on the last stands for (§14.9.4).
+    /// </summary>
+    private (int First, int Last) GlyphsOf(int first, int last)
+    {
+        int firstGlyph = _glyphOf[first], lastGlyph = _glyphOf[last];
+        while (lastGlyph + 1 < _continues.Length && _continues[lastGlyph + 1])
+        {
+            // §14.9.4: the replacement on a sequence's first glyph stands for all of its glyphs.
+            lastGlyph++;
+        }
+
+        return (firstGlyph, lastGlyph);
+    }
+
+    /// <summary>
+    /// The quads of text characters <paramref name="first"/> to <paramref name="last"/>, as a match of exactly those characters has them
+    /// (<see cref="TextMatch.Quads"/>): trimmed to the characters glyphs show, one quad per line segment. Empty when no glyph shows them.
+    /// </summary>
+    internal Quad[] GetTextQuads(int first, int last)
+    {
+        while (first <= last && _glyphOf[first] < 0)
+        {
+            first++;
+        }
+
+        while (last >= first && _glyphOf[last] < 0)
+        {
+            last--;
+        }
+
+        if (first > last)
+        {
+            return [];
+        }
+
+        (int firstGlyph, int lastGlyph) = GlyphsOf(first, last);
+        return GetQuads(firstGlyph, lastGlyph);
+    }
+
+    /// <summary>
+    /// Folds the text as a literal query folds it, optionally leaving out the hyphen and line break between the two parts of a word
+    /// hyphenated at a line end, and gives for each folded character the character of <see cref="Text"/> it comes from.
+    /// </summary>
+    /// <param name="matchCase">Whether case is kept.</param>
+    /// <param name="matchDiacritics">Whether combining marks are kept.</param>
+    /// <param name="lineBreaks">
+    /// The page's plain text (<see cref="TextPage.PlainText"/>), whose line feeds mark the spaces of <see cref="Text"/> that break
+    /// lines; <see langword="null"/> to join no hyphenation.
+    /// </param>
+    internal (string Text, int[] Source) FoldForIndex(bool matchCase, bool matchDiacritics, string? lineBreaks)
+    {
+        var text = new CharBuffer(_text.Length);
+        var source = new List<int>(_text.Length);
+        try
+        {
+            for (int i = 0; i < _text.Length; i++)
+            {
+                if (lineBreaks is not null && JoinsHyphenation(lineBreaks, i))
+                {
+                    i++; // the hyphen and the line break after it
+                    continue;
+                }
+
+                int before = text.Length;
+                Fold(_text[i], matchCase, matchDiacritics, ref text);
+                for (int added = before; added < text.Length; added++)
+                {
+                    source.Add(i);
+                }
+            }
+
+            return (new string(text.Span), [.. source]);
+        }
+        finally
+        {
+            text.Dispose();
+        }
+    }
+
+    /// <summary>Folds a query as a literal query is folded: as the text, runs of white space collapsed to single spaces and trimmed.</summary>
+    internal static string FoldText(string value, bool matchCase, bool matchDiacritics)
+    {
+        var folded = new CharBuffer(value.Length * 2);
+        try
+        {
+            FoldQuery(value, matchCase, matchDiacritics, ref folded);
+            return new string(folded.Span);
+        }
+        finally
+        {
+            folded.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Whether the character at <paramref name="hyphen"/> is a hyphen that ends a line after a letter, with a lower-case letter
+    /// starting the next line, so the two parts are one word. A soft hyphen (U+00AD) marks such a break with any letter after it.
+    /// </summary>
+    private bool JoinsHyphenation(string lineBreaks, int hyphen)
+    {
+        if (hyphen == 0 || hyphen + 2 >= _text.Length || lineBreaks[hyphen + 1] != '\n')
+        {
+            return false;
+        }
+
+        char c = _text[hyphen];
+        if (c is not ('-' or '\u00AD' or '\u2010') || !char.IsLetter(_text[hyphen - 1]))
+        {
+            return false;
+        }
+
+        char next = _text[hyphen + 2];
+        return c == '\u00AD' ? char.IsLetter(next) : char.IsLower(next);
     }
 
     /// <summary>The quads of glyphs <paramref name="first"/> to <paramref name="last"/>, one per line segment; glyphs in no word are skipped.</summary>

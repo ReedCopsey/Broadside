@@ -6,6 +6,7 @@
       "samples/guides/Editing/Editing.csproj",
       "samples/guides/ExtractingText/ExtractingText.csproj",
       "samples/guides/GettingStarted/GettingStarted.csproj",
+      "samples/guides/MailMerge/MailMerge.csproj",
       "samples/guides/ReadingConcurrency/ReadingConcurrency.csproj",
       "samples/guides/ReadingCos/ReadingCos.csproj",
       "samples/guides/ReadingDiagnostics/ReadingDiagnostics.csproj",

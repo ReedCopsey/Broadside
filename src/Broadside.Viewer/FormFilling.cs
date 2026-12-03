@@ -70,6 +70,17 @@ public sealed class FormFilling
         set => _layer.History = value;
     }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether each <see cref="Commit"/> that changes a field also runs
+    /// <see cref="PdfAcroForm.Recalculate"/>, so calculated totals and formatted values update as the user fills the form; off by
+    /// default. The edit and the recalculation are one undo step.
+    /// </summary>
+    /// <remarks>
+    /// ISO 32000-2 §12.7.3, Table 224 (<c>CO</c>), and §12.6.3, Table 199: only the recognized Acrobat calls are evaluated, in C#
+    /// with no interpreter; no JavaScript runs. Toggling a check box or radio button does not recalculate.
+    /// </remarks>
+    public bool RecalculatesOnCommit { get; set; }
+
     /// <summary>Gets the focused widget when it belongs to a form field, or <see langword="null"/>.</summary>
     public AnnotationTarget? Target { get; private set; }
 
@@ -295,15 +306,15 @@ public sealed class FormFilling
         bool changed;
         if (Kind == FieldEditKind.Text)
         {
-            changed = _layer.SetFieldText(target, _text);
+            changed = _layer.SetFieldText(target, _text, RecalculatesOnCommit);
         }
         else if (IsEditableCombo && _selected.Count == 0)
         {
-            changed = _layer.SetFieldChoice(target, _text.Length == 0 ? null : _text);
+            changed = _layer.SetFieldChoice(target, _text.Length == 0 ? null : _text, RecalculatesOnCommit);
         }
         else
         {
-            changed = _layer.SetFieldSelection(target, _selected);
+            changed = _layer.SetFieldSelection(target, _selected, RecalculatesOnCommit);
         }
 
         Begin(target, keepCaret: true);

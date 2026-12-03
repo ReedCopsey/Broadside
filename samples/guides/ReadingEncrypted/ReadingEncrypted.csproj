@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The reading guide (site/articles/reading.md): opening encrypted files with a password or a certificate. -->
+  <!-- The reading guide (site/articles/reading.md): opening encrypted files with a password, a certificate or a custom security handler. -->
   <PropertyGroup>
     <AssemblyName>Broadside.Samples.ReadingEncrypted</AssemblyName>
   </PropertyGroup>
@@ -12,6 +12,7 @@
   <ItemGroup>
     <None Include="$(CorpusDirectory)encrypted-user-password.pdf" Link="encrypted-user-password.pdf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="$(CorpusDirectory)encrypted-aes-128.pdf" Link="encrypted-aes-128.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(CorpusDirectory)encrypted-custom-handler.pdf" Link="encrypted-custom-handler.pdf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

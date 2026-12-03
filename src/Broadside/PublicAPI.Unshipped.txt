@@ -1114,3 +1114,12 @@ static Broadside.PdfMeasure.CreateRectilinear(string! scaleRatio, System.Collect
 static Broadside.PdfMeasure.CreateUniform(double pointsPerUnit, string! unit, int precision = 2) -> Broadside.PdfMeasure!
 static Broadside.PdfNumberFormat.Format(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats) -> string!
 static Broadside.PdfNumberFormat.TryFormat(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats, System.Span<char> destination, out int charsWritten) -> bool
+Broadside.Forms.PdfAcroForm.SynchronizeXfaData() -> int
+Broadside.Forms.PdfXfaData
+Broadside.Forms.PdfXfaData.GetValue(string! path) -> string?
+Broadside.Forms.PdfXfaData.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Forms.PdfXfaData.SetValue(string! path, string? value) -> void
+Broadside.Forms.PdfXfaForm.Data.get -> Broadside.Forms.PdfXfaData?
+Broadside.Forms.PdfXfaForm.RemoveFromDocument() -> void
+static Broadside.Diagnostics.FormDiagnostics.XfaDataNotSynchronized.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FormDiagnostics.XfaDatasetsInvalid.get -> Broadside.Diagnostics.DiagnosticCode!

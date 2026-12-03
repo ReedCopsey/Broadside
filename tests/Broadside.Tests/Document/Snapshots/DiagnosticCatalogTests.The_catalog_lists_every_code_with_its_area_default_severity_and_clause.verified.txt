@@ -552,6 +552,8 @@ Form	XfaFormPresent	Information	ISO 32000-2 §12.7.3 Table 224, Annex K
 Form	XfaFormDynamic	Information	ISO 32000-2 §12.7.3 Table 224, Annex K
 Form	XfaPacketsInvalid	Warning	ISO 32000-2 §12.7.3 Table 224, Annex K
 Form	XfaDataNotUpdated	Information	ISO 32000-2 §12.7.3 Table 224, Annex K
+Form	XfaDatasetsInvalid	Warning	ISO 32000-2 §12.7.3 Table 224, Annex K
+Form	XfaDataNotSynchronized	Information	ISO 32000-2 §12.7.3 Table 224, Annex K
 Form	FlattenInvalidatesSignatures	Warning	ISO 32000-2 §12.5.5
 Form	FieldReferenceInvalid	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2
 Form	FieldNotIndirect	Warning	ISO 32000-2 §12.7.2, §12.7.4.1, §12.7.4.2

@@ -101,6 +101,7 @@ internal static class FuzzTargets
         ["svg-css"] = SvgTargets.Css,
         ["fdf-import"] = FormDataTarget.Fdf,
         ["xfdf-import"] = FormDataTarget.Xfdf,
+        ["xfa-datasets"] = XfaDatasetsTarget.Target,
         ["hocr"] = OcrTarget.Hocr,
         ["alto"] = OcrTarget.Alto,
         ["pdf-date"] = PdfDateTarget,

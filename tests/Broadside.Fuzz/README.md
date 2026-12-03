@@ -76,6 +76,8 @@ mkdir -p artifacts/fuzz/seeds-xref-stream artifacts/fuzz/seeds-object-stream
 
 For the `filter-*` targets whole files are weak seeds too (a whole PDF as a stream body); for real fuzzing extract stream bodies, for example `qpdf --show-object=4 --raw-stream-data tests/Corpus/lzw-stream.pdf > artifacts/fuzz/seeds/lzw.bin`.
 
+`xfa-datasets` (#692) takes an XFA packet (UTF-8 XML holding `xfa:datasets`): of the corpus files only `acroform-xfa.pdf` carries one unencoded. Real seeds: `qpdf --show-object=22 --filtered-stream-data tests/Corpus/xfa-hybrid.pdf > artifacts/fuzz/seeds/xfa-datasets.xml` and `qpdf --show-object=20 --filtered-stream-data tests/Corpus/xfa-single-stream.pdf > artifacts/fuzz/seeds/xfa-xdp.xml`.
+
 Smoke mode is a regression net, not a fuzzer: it has no coverage feedback and finds only shallow bugs. Use a real fuzzer for anything that parses.
 
 ## Real fuzzing

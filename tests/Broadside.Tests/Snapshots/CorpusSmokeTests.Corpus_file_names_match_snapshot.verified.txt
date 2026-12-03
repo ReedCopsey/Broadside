@@ -202,6 +202,8 @@
   transparency-soft-masks.pdf,
   viewer-preferences.pdf,
   wrong-stream-length.pdf,
+  xfa-hybrid.pdf,
+  xfa-single-stream.pdf,
   xref-comment.pdf,
   xref-entry-beyond-size.pdf,
   xref-line-malformed.pdf,

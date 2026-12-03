@@ -500,6 +500,72 @@
   <data name="design.warning.locked" xml:space="preserve">
     <value>A signature locks this field: changing it invalidates that signature.</value>
   </data>
+  <data name="digitalId.confirm" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="digitalId.create" xml:space="preserve">
+    <value>Create and save...</value>
+  </data>
+  <data name="digitalId.creating" xml:space="preserve">
+    <value>Creating the digital ID...</value>
+  </data>
+  <data name="digitalId.email" xml:space="preserve">
+    <value>Email address (optional)</value>
+  </data>
+  <data name="digitalId.error" xml:space="preserve">
+    <value>The digital ID could not be created: {0}</value>
+  </data>
+  <data name="digitalId.files" xml:space="preserve">
+    <value>Digital ID files</value>
+  </data>
+  <data name="digitalId.filter" xml:space="preserve">
+    <value>Digital ID files (*.pfx)|*.pfx</value>
+  </data>
+  <data name="digitalId.hint" xml:space="preserve">
+    <value>A self-signed digital ID: only people who choose to trust it trust its signatures. It is saved to a password-protected file you choose; keep the file and its password safe.</value>
+  </data>
+  <data name="digitalId.keyType" xml:space="preserve">
+    <value>Key type</value>
+  </data>
+  <data name="digitalId.keyType.EcdsaP256" xml:space="preserve">
+    <value>ECDSA P-256 (PDF 2.0 readers)</value>
+  </data>
+  <data name="digitalId.keyType.EcdsaP384" xml:space="preserve">
+    <value>ECDSA P-384 (PDF 2.0 readers)</value>
+  </data>
+  <data name="digitalId.keyType.Rsa2048" xml:space="preserve">
+    <value>RSA, 2048 bits</value>
+  </data>
+  <data name="digitalId.keyType.Rsa3072" xml:space="preserve">
+    <value>RSA, 3072 bits (recommended)</value>
+  </data>
+  <data name="digitalId.keyType.Rsa4096" xml:space="preserve">
+    <value>RSA, 4096 bits</value>
+  </data>
+  <data name="digitalId.name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="digitalId.password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="digitalId.problem.email" xml:space="preserve">
+    <value>Enter an email address such as name@example.com, or leave it empty.</value>
+  </data>
+  <data name="digitalId.problem.mismatch" xml:space="preserve">
+    <value>The passwords do not match.</value>
+  </data>
+  <data name="digitalId.problem.name" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="digitalId.problem.password" xml:space="preserve">
+    <value>Enter a password of at least {0} characters.</value>
+  </data>
+  <data name="digitalId.saveTitle" xml:space="preserve">
+    <value>Save the digital ID</value>
+  </data>
+  <data name="digitalId.title" xml:space="preserve">
+    <value>Create a digital ID</value>
+  </data>
   <data name="files.dataFilter" xml:space="preserve">
     <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>
   </data>
@@ -1344,8 +1410,14 @@
   <data name="signing.chooseImage.title" xml:space="preserve">
     <value>Choose a signature image</value>
   </data>
+  <data name="signing.createId" xml:space="preserve">
+    <value>Create digital ID...</value>
+  </data>
   <data name="signing.digital" xml:space="preserve">
     <value>Sign with certificate</value>
+  </data>
+  <data name="signing.digitalId" xml:space="preserve">
+    <value>Digital ID: {0}</value>
   </data>
   <data name="signing.electronic" xml:space="preserve">
     <value>Add signature image</value>

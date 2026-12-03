@@ -41,12 +41,12 @@ internal sealed class MainWindow : Window
         Height = 800;
         AutomationProperties.SetAutomationId(this, "MainWindow");
 
-        _view.Options = new ViewerOptions().WithDocumentOptions(new PdfOptions().UseStandard14Fonts().UsePredefinedCMaps());
+        _view.Options = new ViewerOptions().WithDocumentOptions(new PdfOptions().UseStandard14Fonts().UsePredefinedCMaps()).WithDigitalIdCreation(true);
         AutomationProperties.SetAutomationId(_view, "Viewer");
         AutomationProperties.SetName(_view, "Document");
         _view.StateChanged += (_, e) => ShowState(e.State);
         _view.Error += (_, e) => _message.Text = "Error: " + e.Exception.Message;
-        _view.CertificateRequested += (_, e) => e.Signer = PickSigner(); // the view never reads a certificate store (#639)
+        _view.CertificateRequested += (_, e) => e.Signer ??= PickSigner(); // a digital ID created in the dialog signs as is (#811); the view never reads a certificate store (#639)
         _view.ActionRequested += (_, e) =>
         {
             // A link to a web page or another file is shown, never followed by the view; the user can open it from here.

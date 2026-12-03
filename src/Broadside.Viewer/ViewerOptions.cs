@@ -272,6 +272,26 @@ public sealed class ViewerOptions
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether a shell's signature dialog offers to create a self-signed digital ID (name, email
+    /// address, key type and password) to sign with, saved as a password-protected PKCS #12 file the user picks;
+    /// <see langword="false"/> by default. The browser cannot create certificates, so the Blazor viewer never offers it.
+    /// </summary>
+    /// <remarks>
+    /// ISO 32000-2 §12.8.3.3; see <see cref="Signatures.PdfDigitalId"/> and <see cref="SignatureDialogModel.CanCreateDigitalId"/>. A
+    /// self-signed ID is trusted by no one until they choose to trust it: enable this where that is what the app's users need.
+    /// </remarks>
+    public bool DigitalIdCreation { get; set; }
+
+    /// <summary>Sets <see cref="DigitalIdCreation"/>.</summary>
+    /// <param name="enabled">Whether the signature dialog offers to create a digital ID.</param>
+    /// <returns>These options.</returns>
+    public ViewerOptions WithDigitalIdCreation(bool enabled)
+    {
+        DigitalIdCreation = enabled;
+        return this;
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether form-field widgets that lack an appearance (and, when the form's <c>NeedAppearances</c>
     /// is set, text and choice fields' widgets) are drawn with a transient one built from the field's value; <see langword="true"/> by
     /// default. Transient appearances are never written to the document: saving keeps the file as it was until a field is filled.

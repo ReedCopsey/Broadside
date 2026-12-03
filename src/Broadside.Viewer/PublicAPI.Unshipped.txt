@@ -1181,3 +1181,35 @@ Broadside.Viewer.ReflowSpan.Action.init -> void
 Broadside.Viewer.ReflowSpan.Annotation.get -> Broadside.Annotations.PdfLinkAnnotation?
 Broadside.Viewer.ReflowSpan.Annotation.init -> void
 Broadside.Viewer.ViewerActionEventArgs.ViewerActionEventArgs(Broadside.Annotations.PdfAnnotation? annotation, Broadside.PdfAction? action, Broadside.PdfExplicitDestination? destination) -> void
+Broadside.Viewer.DigitalIdDialogModel
+Broadside.Viewer.DigitalIdDialogModel.CanCreate.get -> bool
+Broadside.Viewer.DigitalIdDialogModel.Changed -> System.EventHandler?
+Broadside.Viewer.DigitalIdDialogModel.ClearPasswords() -> void
+Broadside.Viewer.DigitalIdDialogModel.CreateAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Broadside.Viewer.DigitalIdDialogModel.DigitalIdDialogModel() -> void
+Broadside.Viewer.DigitalIdDialogModel.Email.get -> string!
+Broadside.Viewer.DigitalIdDialogModel.Email.set -> void
+Broadside.Viewer.DigitalIdDialogModel.IsCreating.get -> bool
+Broadside.Viewer.DigitalIdDialogModel.KeyType.get -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Viewer.DigitalIdDialogModel.KeyType.set -> void
+Broadside.Viewer.DigitalIdDialogModel.Name.get -> string!
+Broadside.Viewer.DigitalIdDialogModel.Name.set -> void
+Broadside.Viewer.DigitalIdDialogModel.Problem.get -> string?
+Broadside.Viewer.DigitalIdDialogModel.SetConfirmation(string? confirmation) -> void
+Broadside.Viewer.DigitalIdDialogModel.SetPassword(string? password) -> void
+Broadside.Viewer.DigitalIdDialogModel.SuggestedFileName.get -> string!
+Broadside.Viewer.SignatureDialogModel.CanCreateDigitalId.get -> bool
+Broadside.Viewer.SignatureDialogModel.CanCreateDigitalId.set -> void
+Broadside.Viewer.SignatureDialogModel.CreateCertificateRequest() -> Broadside.Viewer.CertificateRequestedEventArgs!
+Broadside.Viewer.SignatureDialogModel.CreateDigitalIdAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Broadside.Viewer.SignatureDialogModel.DigitalId.get -> System.Security.Cryptography.X509Certificates.X509Certificate2?
+Broadside.Viewer.SignatureDialogModel.DigitalIdForm.get -> Broadside.Viewer.DigitalIdDialogModel!
+Broadside.Viewer.SignatureDialogModel.ReleaseDigitalId() -> void
+Broadside.Viewer.ViewerOptions.DigitalIdCreation.get -> bool
+Broadside.Viewer.ViewerOptions.DigitalIdCreation.set -> void
+Broadside.Viewer.ViewerOptions.WithDigitalIdCreation(bool enabled) -> Broadside.Viewer.ViewerOptions!
+const Broadside.Viewer.DigitalIdDialogModel.FileExtension = ".pfx" -> string!
+const Broadside.Viewer.DigitalIdDialogModel.MinimumPasswordLength = 8 -> int
+static Broadside.Viewer.DigitalIdDialogModel.IsSupported.get -> bool
+static Broadside.Viewer.DigitalIdDialogModel.KeyTypeText(Broadside.Signatures.PdfDigitalIdKeyType keyType) -> string!
+static Broadside.Viewer.DigitalIdDialogModel.KeyTypes.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfDigitalIdKeyType>!

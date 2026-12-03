@@ -360,7 +360,7 @@ Broadside writes these scripts but never runs them. It has no script engine, doe
 
 ### Recalculating a filled form
 
-A form filled on a server keeps stale totals and unformatted values until a viewer runs its scripts. `form.Recalculate()` brings them up to date without running JavaScript: it recognizes a closed list of the `AF*` calls and computes them in C#, culture-invariant (ADR 0016). It walks the calculation order (`CO`) once, stores each result through `SetValue`, and writes every formatted field's appearance from its display string while `V` keeps the raw value; `PdfTextField.FormattedValue` returns the same display string. The result lists the fields `Calculated`, `Formatted` and `Unrecognized`.
+A form filled on a server keeps stale totals and unformatted values until a viewer runs its scripts. `form.Recalculate()` brings them up to date without running JavaScript: it recognizes a closed list of the `AF*` calls and computes them in C#, culture-invariant. This is pattern matching of fixed calls, not a script engine. It walks the calculation order (`CO`) once, stores each result through `SetValue`, and writes every formatted field's appearance from its display string while `V` keeps the raw value; `PdfTextField.FormattedValue` returns the same display string. The result lists the fields `Calculated`, `Formatted` and `Unrecognized`.
 
 A script is recognized only when it is exactly one call, with literal arguments and an optional semicolon, to:
 

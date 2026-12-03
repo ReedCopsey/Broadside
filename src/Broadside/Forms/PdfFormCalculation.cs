@@ -3,7 +3,7 @@ namespace Broadside.Forms;
 /// <summary>What <see cref="PdfAcroForm.Recalculate"/> did: the fields it calculated, the fields it formatted, and the fields whose scripts it did not run.</summary>
 /// <remarks>
 /// ISO 32000-2 §12.6.3, Table 199 (calculate <c>C</c> and format <c>F</c> triggers), and §12.7.3, Table 224 (<c>CO</c>). Only the
-/// recognized Acrobat calls are evaluated, in C#; no JavaScript is executed (ADR 0016).
+/// recognized Acrobat calls are evaluated, in C#; no JavaScript is executed: recognizing a fixed call is not running a script.
 /// </remarks>
 public sealed class PdfFormCalculation
 {

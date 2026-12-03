@@ -77,7 +77,7 @@ public sealed class FormFilling
     /// </summary>
     /// <remarks>
     /// ISO 32000-2 §12.7.3, Table 224 (<c>CO</c>), and §12.6.3, Table 199: only the recognized Acrobat calls are evaluated, in C#
-    /// (ADR 0016); no JavaScript runs. Toggling a check box or radio button does not recalculate.
+    /// with no interpreter; no JavaScript runs. Toggling a check box or radio button does not recalculate.
     /// </remarks>
     public bool RecalculatesOnCommit { get; set; }
 

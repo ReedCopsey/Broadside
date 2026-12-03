@@ -6,7 +6,7 @@ namespace Broadside.Forms;
 
 /// <summary>
 /// One recognized form script: a single call to an Acrobat <c>AF</c> function with literal arguments. Nothing else is recognized,
-/// and nothing is ever run as JavaScript (ADR 0016).
+/// and nothing is ever run as JavaScript: there is no interpreter.
 /// </summary>
 /// <remarks>Acrobat JavaScript API, <c>AFSimple_Calculate</c>, <c>AFNumber_Format</c>, <c>AFNumber_Keystroke</c>, <c>AFPercent_Format</c>, <c>AFDate_FormatEx</c> and <c>AFSpecial_Format</c>; the triggers are ISO 32000-2 §12.6.3, Table 199.</remarks>
 internal abstract record FormScript

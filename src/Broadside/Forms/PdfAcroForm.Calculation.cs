@@ -20,7 +20,7 @@ public sealed partial class PdfAcroForm
     /// <remarks>
     /// <para>
     /// ISO 32000-2 §12.7.3, Table 224 (<c>CO</c>), §12.6.3, Table 199 (the calculate <c>C</c> and format <c>F</c> triggers) and
-    /// §12.7.4.3 (variable text). No JavaScript is executed (ADR 0016): a script is recognized only when it is exactly one call, with
+    /// §12.7.4.3 (variable text). No JavaScript is executed: a script is recognized only when it is exactly one call, with
     /// literal arguments and an optional semicolon, to <c>AFSimple_Calculate</c> (<c>SUM</c>, <c>PRD</c>, <c>AVG</c>, <c>MIN</c>,
     /// <c>MAX</c>) for a calculation, or to <c>AFNumber_Format</c>, <c>AFPercent_Format</c>, <c>AFDate_FormatEx</c> or
     /// <c>AFSpecial_Format</c> (zip code, zip+4, phone, social security number) for a format. Those functions of the Acrobat JavaScript

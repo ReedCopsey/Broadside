@@ -269,7 +269,7 @@ foreach (PdfSignatureValidation signature in document.ValidateSignatures(options
 
 ### EU trusted lists
 
-Whether an EU signature is qualified depends on its certification authority being listed, with the status granted, in its member state's trusted list (ETSI TS 119 612), which the European Commission's list of trusted lists points to. The `Broadside.Signatures.TrustedLists` package reads them; it is separate from the core because XML signatures need `System.Security.Cryptography.Xml`. `PdfTrustedLists.OpenEuAsync` fetches the list of trusted lists through the `HttpClient` you pass, verifies its XML signature with the certificates the Official Journal publishes (you pin them, as certificates with `WithLotlSigningCertificates` or as the SHA-256 digests the Journal prints with `WithLotlSigningCertificateDigests`: none are built in, because the Commission replaces them), then fetches and verifies each territory's list with the certificates the list of trusted lists gives for it. A certificate pinned by digest is taken from the list's `KeyInfo`; other certificates there are never trusted. The list's XAdES signing-certificate property must name the certificate that verifies it, and a list with more than one signature, a signature outside its root or a reference to anything but the list and its signed properties is refused. `PdfTrustedLists.OpenSigned` reads one list offline. Lists signed with RSA or ECDSA verify. Nothing is fetched unless you call `OpenEuAsync`.
+Whether an EU signature is qualified depends on its certification authority being listed, with the status granted, in its member state's trusted list (ETSI TS 119 612), which the European Commission's list of trusted lists points to. The `Broadside.Signatures.TrustedLists` package reads them; it is separate from the core because XML signatures need `System.Security.Cryptography.Xml`. `PdfTrustedLists.OpenEuAsync` fetches the list of trusted lists through the `HttpClient` you pass, verifies its XML signature with the certificates the Official Journal publishes (you pin them, as certificates with `WithLotlSigningCertificates` or as the SHA-256 digests the Journal prints with `WithLotlSigningCertificateDigests`; the core package builds none in, because the Commission replaces them, and the `Broadside.Signatures.EuTrust` package below carries the published digests), then fetches and verifies each territory's list with the certificates the list of trusted lists gives for it. A certificate pinned by digest is taken from the list's `KeyInfo`; other certificates there are never trusted. The list's XAdES signing-certificate property must name the certificate that verifies it, and a list with more than one signature, a signature outside its root or a reference to anything but the list and its signed properties is refused. `PdfTrustedLists.OpenSigned` reads one list offline. Lists signed with RSA or ECDSA verify. Nothing is fetched unless you call `OpenEuAsync`.
 
 <!-- snippet: samples/guides/Signatures/Program.cs#trusted-lists -->
 ```csharp
@@ -294,6 +294,19 @@ foreach (PdfSignatureValidation signature in await document.ValidateSignaturesAs
 }
 ```
 <!-- endsnippet -->
+
+The `Broadside.Signatures.EuTrust` package carries those digests so you don't have to copy them: `UseEuLotlAnchors()` adds the SHA-256 digests the Official Journal of the European Union publishes for the list of trusted lists' signers to `LotlSigningCertificateDigests`, keeping any you pinned before it. `PdfEuLotlAnchors` names the notice they come from (`NoticeReference`, `NoticeDate`, `NoticeLocation`; now C/2026/1944 of 15 April 2026), and the package's version is that notice's date, independent of the core's.
+
+<!-- snippet: samples/guides/Signatures/Program.cs#eu-lotl-anchors -->
+```csharp
+using var http = new HttpClient();
+PdfTrustedList trustedList = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+    .UseEuLotlAnchors()
+    .WithTerritories("BE", "DE", "FR"));
+```
+<!-- endsnippet -->
+
+The package is only as current as its latest release. When the Commission publishes a new notice, a release with the new digests follows (a weekly job compares the package with the notice the live list names); until you upgrade, a list of trusted lists signed by a certificate only the new notice names is refused, so validation fails closed, and a certificate the Commission withdraws stays trusted on older versions. The Commission can also change the certificates between notices with a "pivot" list of trusted lists, which the package does not follow; pin the new digest yourself with `WithLotlSigningCertificateDigests` before `UseEuLotlAnchors()` until a release carries it.
 
 With `WithTrustedList`, the certificates of the list's qualified certification authorities (`CA/QC`) are trust anchors beside `TrustAnchors`, but only at times their status was granted: the time of a valid signature time-stamp, or the validation time when there is none. A signature made after the authority's status was withdrawn is not trusted unless a time-stamp shows it existed before. `TrustService` names the service the path reached, and `IsQualified` is true when the signature is valid, the service is granted, and the signer's certificate is qualified for electronic signatures with its key in a qualified device, by its QC statements (ETSI EN 319 412-5) or the service's qualifiers (`QCStatement`, `QCForESig`, `QCWithQSCD`); a `NotQualified` or `QCForESeal` qualifier rules it out, and the qualifications' criteria lists are not evaluated.
 

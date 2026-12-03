@@ -175,6 +175,7 @@ The built-in renderer draws the same pixels on every platform, so a page looks i
 | `Broadside.Layout` | The document builder |
 | `Broadside.Layout.Hyphenation` | Hyphenation patterns for 59 languages, for the document builder |
 | `Broadside.Signatures.TrustedLists` | EU trusted lists (ETSI TS 119 612) for signature validation |
+| `Broadside.Signatures.EuTrust` | The EU list of trusted lists' signing-certificate digests from the Official Journal, for `Broadside.Signatures.TrustedLists` |
 | `Broadside.Viewer` | The shared engine behind every viewer control |
 | `Broadside.Viewer.*` | The viewer controls listed above |
 

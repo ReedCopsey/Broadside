@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/Broadside/Broadside.csproj" />
     <ProjectReference Include="../../../src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
+    <ProjectReference Include="../../../src/Broadside.Signatures.EuTrust/Broadside.Signatures.EuTrust.csproj" />
   </ItemGroup>
 
   <ItemGroup Label="The external signer samples (ExternalSigners/): each SDK is the sample's only, never the core's (ADR 0001)">

@@ -30,6 +30,12 @@ if (Environment.GetEnvironmentVariable("BROADSIDE_LOTL_CERTIFICATES") is { Lengt
     await ValidateWithEuTrustedLists(lotlCertificates);
 }
 
+if (Environment.GetEnvironmentVariable("BROADSIDE_LIVE_LOTL") == "1")
+{
+    // Opt-in as well: the same lists, verified with the digests Broadside.Signatures.EuTrust carries.
+    await ValidateWithBundledEuAnchors();
+}
+
 RemoveSignatures();
 Sample.Finish();
 
@@ -346,6 +352,18 @@ static async Task ValidateWithEuTrustedLists(string lotlCertificatesPem)
     #endregion
 
     Sample.Expect(trustedList.Services.Count > 0, "the territories' lists were read");
+}
+
+static async Task ValidateWithBundledEuAnchors()
+{
+    #region eu-lotl-anchors
+    using var http = new HttpClient();
+    PdfTrustedList trustedList = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+        .UseEuLotlAnchors()
+        .WithTerritories("BE", "DE", "FR"));
+    #endregion
+
+    Sample.Expect(trustedList.Services.Count > 0, "the territories' lists were read with the bundled anchors");
 }
 
 static void RemoveSignatures()

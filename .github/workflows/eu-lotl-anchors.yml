@@ -1,0 +1,109 @@
+# Freshness of Broadside.Signatures.EuTrust (issue #815): weekly and on demand, compares the package's EU list of trusted lists (LOTL)
+# signing-certificate digests with the Official Journal notice the live LOTL names, and checks that they verify the live LOTL.
+#
+#   - Up to date: the live LOTL verifies with the package's anchors (the opt-in live test) and the job is green.
+#   - A new notice: tools/EuLotlAnchors records it (digests, notice, version, the recorded LOTL the tests verify) on a new branch
+#     eu-lotl-anchors/<notice> and opens a pull request against the default branch for review. The job never pushes to an existing
+#     branch, so it cannot write to a protected one; if a pull request for that notice is already open it only reports it.
+#   - Anything a person must decide (a pivot LOTL changed the certificates after the latest notice, #816; the LOTL's signer is in no
+#     published set; a source could not be read): the job fails with an error annotation.
+#
+# Pull requests opened with the workflow's token do not start other workflows: close and reopen the pull request (or push to it) to run
+# CI on it. The repository must allow GitHub Actions to create pull requests (Settings -> Actions -> General); if it does not, the job
+# fails at that step. See .github/workflows/README.md.
+name: EU LOTL anchors
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eu-lotl-anchors
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DiffEngine_Disabled: true
+
+jobs:
+  freshness:
+    name: check the EU LOTL anchors
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # push the eu-lotl-anchors/<notice> branch (never an existing one)
+      pull-requests: write # open the pull request
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Compare with the live LOTL and the Official Journal
+        id: refresh
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -I tools/EuLotlAnchors/refresh_eu_lotl_anchors.py --write | tee "${RUNNER_TEMP}/refresh.log"
+          if git diff --quiet; then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+          else
+            notice="$(grep -o 'Reference = "[^"]*"' src/Broadside.Signatures.EuTrust/PdfEuLotlAnchors.Notice.g.cs | cut -d'"' -f2)"
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+            echo "notice=${notice}" >> "${GITHUB_OUTPUT}"
+            echo "branch=eu-lotl-anchors/${notice//\//-}" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Build
+        run: dotnet build tests/Broadside.Tests -c Release -warnaserror
+
+      - name: Verify the recorded and the live LOTL with the anchors
+        env:
+          BROADSIDE_LIVE_LOTL: '1'
+        run: dotnet test --project tests/Broadside.Tests -c Release --no-build -- --filter-class "Broadside.Tests.Signatures.EuLotlAnchorsTests"
+
+      - name: Open a pull request for the new notice
+        if: steps.refresh.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTICE: ${{ steps.refresh.outputs.notice }}
+          BRANCH: ${{ steps.refresh.outputs.branch }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          case "${BRANCH}" in
+            eu-lotl-anchors/C-*) ;;
+            *) echo "::error::refusing to push to '${BRANCH}'"; exit 1 ;;
+          esac
+          if git ls-remote --exit-code --heads origin "${BRANCH}" > /dev/null; then
+            echo "::warning title=EU LOTL anchors::Notice ${NOTICE} is new, and ${BRANCH} already exists: review its pull request."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "${BRANCH}"
+          git add -A src/Broadside.Signatures.EuTrust tests/Broadside.Tests/Signatures/Data/eu-lotl.xml
+          git commit -m "feat(signatures): EU LOTL anchors from Official Journal notice ${NOTICE}"
+          # A new branch only: the push fails rather than move a branch that exists.
+          git push origin "HEAD:refs/heads/${BRANCH}"
+          {
+            echo "The live EU list of trusted lists names Official Journal notice ${NOTICE}, newer than the one Broadside.Signatures.EuTrust carries."
+            echo
+            echo "\`tools/EuLotlAnchors/refresh_eu_lotl_anchors.py --write\` recorded the notice's SHA-256 digests (each checked against its annex certificate), the notice, the package version and the recorded LOTL. The live LOTL verified with the new digests in the scheduled run."
+            echo
+            echo "Before merging: compare the digests with the notice on EUR-Lex (https://eur-lex.europa.eu/eli/${NOTICE}/oj), and close and reopen this pull request so CI runs."
+            echo
+            echo '```'
+            cat "${RUNNER_TEMP}/refresh.log"
+            echo '```'
+          } > "${RUNNER_TEMP}/body.md"
+          gh pr create --base "${BASE}" --head "${BRANCH}" --title "feat(signatures): EU LOTL anchors from Official Journal notice ${NOTICE}" --body-file "${RUNNER_TEMP}/body.md"

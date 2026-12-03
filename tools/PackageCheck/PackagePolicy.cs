@@ -7,7 +7,11 @@ namespace Broadside.Tools.PackageCheck;
 /// <param name="Dependencies">Package IDs the package may depend on, besides other Broadside packages at its own version.</param>
 /// <param name="License">An SPDX expression, or <c>file:&lt;path&gt;</c> for a licence file inside the package.</param>
 /// <param name="Files">Paths (forward slashes, relative to the package root) that must be in the package.</param>
-public sealed record PackageRule(IReadOnlySet<string> Dependencies, string License, IReadOnlyList<string> Files);
+/// <param name="IndependentVersion">
+/// True for a package versioned on its own rather than with the core (issue #815: the EU trust anchors carry the date of the notice they
+/// come from): it may depend on other Broadside packages at any version.
+/// </param>
+public sealed record PackageRule(IReadOnlySet<string> Dependencies, string License, IReadOnlyList<string> Files, bool IndependentVersion = false);
 
 /// <summary>
 /// <c>package-policy.json</c>: the repository and SourceLink locations every package must point at, a default rule, and per-package
@@ -100,7 +104,7 @@ public sealed class PackagePolicy
             dependencies = expanded;
         }
 
-        return new PackageRule(dependencies, rule.License ?? fallback?.License ?? string.Empty, rule.Files ?? fallback?.Files ?? []);
+        return new PackageRule(dependencies, rule.License ?? fallback?.License ?? string.Empty, rule.Files ?? fallback?.Files ?? [], rule.IndependentVersion ?? false);
     }
 
     internal sealed class PolicyDocument
@@ -123,6 +127,8 @@ public sealed class PackagePolicy
         public string? License { get; set; }
 
         public IReadOnlyList<string>? Files { get; set; }
+
+        public bool? IndependentVersion { get; set; }
     }
 }
 

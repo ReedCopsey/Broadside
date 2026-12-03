@@ -54,6 +54,7 @@
     <Project Path="src/Broadside.Layout/Broadside.Layout.csproj" />
     <Project Path="src/Broadside.Layout.Hyphenation/Broadside.Layout.Hyphenation.csproj" />
     <Project Path="src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
+    <Project Path="src/Broadside.Signatures.EuTrust/Broadside.Signatures.EuTrust.csproj" />
     <Project Path="src/Broadside.Rendering.Android/Broadside.Rendering.Android.csproj" />
     <Project Path="src/Broadside.Rendering.CoreGraphics/Broadside.Rendering.CoreGraphics.csproj" />
     <Project Path="src/Broadside.Rendering.Direct2D/Broadside.Rendering.Direct2D.csproj" />

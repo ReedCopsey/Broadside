@@ -20,6 +20,7 @@ The [API reference](../api/readme.md) is generated from the XML documentation of
 | `Broadside.Layout` | `net10.0` | The whole public API. |
 | `Broadside.Layout.Hyphenation` | `net10.0` | The whole public API. |
 | `Broadside.Signatures.TrustedLists` | `net10.0` | The whole public API. |
+| `Broadside.Signatures.EuTrust` | `net10.0` | The whole public API. Versioned on its own: the version is the date of the Official Journal notice it carries. |
 | `Broadside.Viewer` | `net10.0` | The whole public API. |
 | `Broadside.Viewer.Avalonia` | `net10.0` | The whole public API. It depends on Avalonia 12.1.4 and runs on Windows, macOS and Linux desktops. |
 | `Broadside.Viewer.Blazor` | `net10.0` | The whole public API. It runs in the browser only. |

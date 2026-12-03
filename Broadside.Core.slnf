@@ -12,6 +12,7 @@
       "src/Broadside.Layout/Broadside.Layout.csproj",
       "src/Broadside.Layout.Hyphenation/Broadside.Layout.Hyphenation.csproj",
       "src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj",
+      "src/Broadside.Signatures.EuTrust/Broadside.Signatures.EuTrust.csproj",
       "src/Broadside.Viewer/Broadside.Viewer.csproj",
       "src/Broadside.Viewer.Avalonia/Broadside.Viewer.Avalonia.csproj",
       "src/Broadside.Viewer.Blazor/Broadside.Viewer.Blazor.csproj",

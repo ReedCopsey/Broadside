@@ -156,7 +156,54 @@ await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter
 ```
 <!-- endsnippet -->
 
-For an RSA key, `RsaSignaturePadding` chooses PKCS #1 v1.5 (the default) or PSS; an ECDSA signer returns the DER-encoded signature value.
+For an RSA key, `RsaSignaturePadding` chooses PKCS #1 v1.5 (the default) or PSS; an ECDSA signer returns the DER-encoded signature value, or `r` and `s` concatenated (what PKCS #11 tokens and Azure Key Vault return).
+
+### Remote signing services (CSC API)
+
+`PdfCscSigner` is a ready-made signer for remote signing services that implement the [Cloud Signature Consortium API](https://cloudsignatureconsortium.org/wp-content/uploads/2023/04/csc-api-v2.0.0.2.pdf) v2, the interface of eIDAS remote qualified signature creation devices. It uses only the `HttpClient` you give it. `CreateAsync` reads the credential's certificate chain and key algorithms (`credentials/info`). Each digest is then signed by `signatures/signHash`, RSA PKCS #1 v1.5, RSASSA-PSS or ECDSA, after `credentials/authorize` when the credential needs Signature Activation Data:
+
+<!-- snippet: samples/guides/Signatures/Program.cs#csc -->
+```csharp
+// A remote signing service that speaks the Cloud Signature Consortium API v2 (eIDAS remote qualified signatures). Your app
+// obtains the OAuth access token; the signer reads the credential's certificates and signs each digest through the service.
+PdfCscAuthorization authorization = PdfCscAuthorization.FromAccessToken(InProcessServices.CscAccessToken)
+    .WithAuthenticationData((hash, cancellationToken) =>
+        // Called once per hash: ask the user for the PIN (and the one-time password, if the credential needs one).
+        ValueTask.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string> { ["PIN"] = InProcessServices.CscPin }));
+PdfCscSigner signer = await PdfCscSigner.CreateAsync(
+    http, InProcessServices.CscAddress, InProcessServices.CscCredentialId, authorization);
+
+using PdfDocument document = await PdfDocument.OpenAsync("text-standard14.pdf");
+await using FileStream output = File.Create("signed-csc.pdf");
+await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter(PdfSignatureSubFilter.EtsiCadesDetached));
+```
+<!-- endsnippet -->
+
+- Your app obtains the OAuth access token; the library runs no OAuth flow.
+- A credential with explicit authorization gets one `credentials/authorize` per hash. `WithAuthenticationData` supplies the PIN or one-time password for that request. When your app obtains the SAD another way (a push to the user's phone, a credential-scoped OAuth code flow), return it from `WithCredentialAuthorization` instead. Either callback is called once per hash, which is what a SCAL 2 credential requires.
+- Every signature value the service returns is checked against the certificate for the digest and algorithm sent. A value made over another digest or with another hash algorithm is refused.
+- Errors, including an access token that expires mid-sign (HTTP 401), surface as `PdfCscException` with the service's `error` and `error_description`. Nothing is retried, and nothing is written.
+- The signer is asynchronous only: sign with `SignAsync`.
+
+### Cloud keys and hardware tokens
+
+The Azure Key Vault, AWS KMS and PKCS #11 signers need their vendors' SDKs. The core package depends only on the .NET libraries, so these signers are maintained samples to copy into your app rather than packages. Each signs a precomputed digest. The signatures sample runs each one only when its environment variables name a real key:
+
+- [`AzureKeyVaultSigner`](https://github.com/michaelstonis/Broadside/blob/main/samples/guides/Signatures/ExternalSigners/AzureKeyVaultSigner.cs) calls `CryptographyClient.SignAsync` with RS256 to RS512, PS256 to PS512, or ES256 to ES512 (`BROADSIDE_AZURE_KEY_ID`, `BROADSIDE_AZURE_CERTIFICATES`).
+- [`AwsKmsSigner`](https://github.com/michaelstonis/Broadside/blob/main/samples/guides/Signatures/ExternalSigners/AwsKmsSigner.cs) calls `SignAsync` with `MessageType.DIGEST` (`BROADSIDE_AWS_KMS_KEY_ID`, `BROADSIDE_AWS_KMS_CERTIFICATES`).
+- [`Pkcs11Signer`](https://github.com/michaelstonis/Broadside/blob/main/samples/guides/Signatures/ExternalSigners/Pkcs11Signer.cs) calls `C_Sign` through Pkcs11Interop. It uses `CKM_RSA_PKCS` over the digest's `DigestInfo`, or `CKM_ECDSA` (`BROADSIDE_PKCS11_MODULE`, `BROADSIDE_PKCS11_PIN`, `BROADSIDE_PKCS11_LABEL`).
+
+<!-- snippet: samples/guides/Signatures/Program.cs#azure-key-vault -->
+```csharp
+var key = new CryptographyClient(new Uri(azureKey), new DefaultAzureCredential());
+var signer = new AzureKeyVaultSigner(key, certificate, chain);
+using PdfDocument document = await PdfDocument.OpenAsync("text-standard14.pdf");
+await using (FileStream output = File.Create("signed-azure-key-vault.pdf"))
+{
+    await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter(PdfSignatureSubFilter.EtsiCadesDetached));
+}
+```
+<!-- endsnippet -->
 
 ## Deferred signing
 

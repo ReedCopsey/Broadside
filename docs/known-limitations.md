@@ -51,6 +51,10 @@ The viewer packages (`Broadside.Viewer` and its Blazor, MAUI, Avalonia, Uno, Win
 - **SkiaSharp next to Avalonia and Uno.** Avalonia and Uno bring SkiaSharp 3.x, and `Broadside.Rendering.Skia` is built on SkiaSharp 4.x, so an app that uses one of those frameworks' Skia renderers cannot also use the Skia backend: an app loads one `SkiaSharp.dll`. The Avalonia viewer draws its tiles with the software rasterizer for this reason.
 - **Signatures in the browser.** The Blazor viewer lists signatures without validating them (see Signatures above).
 
+## Conversion
+
+- **Other formats.** Broadside converts PDF to and from the formats listed in the roadmap's [formats section](https://michaelstonis.github.io/Broadside/articles/roadmap/#formats), which also says what to use for the formats it does not convert (PostScript, PCL, Excel and PowerPoint to PDF, CAD, DICOM and others). HTML, Word and EPUB conversions are planned there; XPS is a candidate if users ask for it. [#842](https://github.com/michaelstonis/Broadside/issues/842)
+
 ## Packaging
 
 - **Reproducible builds.** Every package is byte-for-byte reproducible from its commit except `Broadside.Viewer.WinUI`: the CsWinRT source generator orders its output differently from build to build. [#618](https://github.com/michaelstonis/Broadside/issues/618)

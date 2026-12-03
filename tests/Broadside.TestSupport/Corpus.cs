@@ -229,6 +229,11 @@ public static class Corpus
         ("encrypted-rc4-user-password.pdf", "caf\u00e9"),
     ];
 
+    private static readonly string[] CustomHandler =
+    [
+        "encrypted-custom-handler.pdf",
+    ];
+
     /// <summary>The absolute path of <c>tests/Corpus/</c>, found by walking up from the running assembly to the directory that holds <c>Broadside.slnx</c>.</summary>
     public static string Directory => CorpusLocator.CorpusDirectory;
 
@@ -240,6 +245,12 @@ public static class Corpus
 
     /// <summary>Names of the files in the "Password-protected files" table: well-formed, but they open only with a password.</summary>
     public static IReadOnlyList<string> PasswordProtectedFileNames { get; } = [.. PasswordProtected.Select(file => file.FileName)];
+
+    /// <summary>
+    /// Names of the files in the "Files for a custom security handler" table: well-formed, but they open only through a security handler
+    /// a test registers (<see cref="CustomHandlerCorpus"/>), so <see cref="AllFileNames"/> leaves them out.
+    /// </summary>
+    public static IReadOnlyList<string> CustomHandlerFileNames => CustomHandler;
 
     /// <summary>Names of every file in the corpus, well-formed first.</summary>
     public static IReadOnlyList<string> AllFileNames { get; } = [.. WellFormed, .. Malformed, .. PasswordProtected.Select(file => file.FileName)];

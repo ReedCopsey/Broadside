@@ -28,6 +28,8 @@
     <Compile Include="../../tests/Broadside.TestSupport/WebPSamples.cs" Link="WebPSamples.cs" />
     <Compile Include="../../tests/Broadside.TestSupport/ManyPagesDocument.cs" Link="ManyPagesDocument.cs" />
     <Compile Include="../../tests/Broadside.TestSupport/DocumentWalker.cs" Link="DocumentWalker.cs" />
+    <Compile Include="../../tests/Broadside.TestSupport/CustomHandlerCorpus.cs" Link="CustomHandlerCorpus.cs" />
+    <Compile Include="../../tests/Broadside.TestSupport/CustomHandlerCorpusHandler.cs" Link="CustomHandlerCorpusHandler.cs" />
     <Compile Include="../../tests/Broadside.TestSupport/AnnotationWalker.cs" Link="AnnotationWalker.cs" />
     <Compile Include="../../tests/Broadside.TestSupport/ActionWalker.cs" Link="ActionWalker.cs" />
     <Compile Include="../../tests/Broadside.TestSupport/FormWalker.cs" Link="FormWalker.cs" />

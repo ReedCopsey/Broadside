@@ -49,6 +49,7 @@
   encrypted-aes-256.pdf,
   encrypted-aes-gcm.pdf,
   encrypted-crypt-filters.pdf,
+  encrypted-custom-handler.pdf,
   encrypted-embedded-file-open.pdf,
   encrypted-empty-owner-password.pdf,
   encrypted-mac-sha3.pdf,

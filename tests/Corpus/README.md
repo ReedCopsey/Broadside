@@ -262,6 +262,14 @@ Well-formed encrypted files with a non-empty user password: they open only with 
 | `encrypted-user-password.pdf` | R6 (`/V 5`, AES-256) with a non-ASCII user password and restricted permissions: `/P -3372` grants printing (bit 3) and copying (bit 5) only. Encrypted `/Info /Title`. `%PDF-2.0`. | `pässwort` (UTF-8; SASLprep leaves it unchanged, and maps its decomposed form to it) | 7.6.4.1, 7.6.4.2 Table 22, 7.6.4.3.3, 7.6.4.4.10-7.6.4.4.12 | `qpdf --password=pässwort --check`, `pdfinfo -upw`, `pdftotext -upw` | clean; pdftotext prints `User password (R6)`; pdfinfo `Title: Protected`, `print:yes copy:yes change:no addNotes:no` |
 | `encrypted-rc4-user-password.pdf` | R3 (`/V 2 /Length 128`, RC4) with a user password outside ASCII, in PDFDocEncoding. Encrypted `/Info /Title`. | `café` (PDFDocEncoding `63 61 66 E9`) | 7.6.4.3.2 step a, 7.6.4.4.4-7.6.4.4.6 Algorithms 5-7 | `qpdf --password=owner --show-encryption` | clean; qpdf recovers the user password (`caf` and the byte `E9`) from `O` with the owner password |
 
+## Files for a custom security handler
+
+Well-formed encrypted files whose `Filter` names a handler Broadside does not ship: they open only through the handler a test registers (`CustomHandlerCorpus` in `Broadside.TestSupport`), so the theories over the other tables leave them out (`Corpus.CustomHandlerFileNames`, not in `AllFileNames`).
+
+| File | Feature | Clauses | How to verify | Result |
+|---|---|---|---|---|
+| `encrypted-custom-handler.pdf` | `/Filter /MicrosoftIRMServices` with no `/R`, a plain-text `/PublishingLicense` string (`BroadsideTestLicense;rights=VIEW,PRINT,EXTRACT`, a placeholder: Microsoft's license layout is not public), `/V 5` with two crypt filters: `/IrmCF` (`StmF`, `StrF`; `AESV3` with the file encryption key `fixed_bytes("encrypted-custom-handler:file-key", 32)`) and `/AttachmentCF` (`AESV3` with its own key, `fixed_bytes("encrypted-custom-handler:attachment-key", 32)`), selected by the second content stream through `/Filter /Crypt`. Page `/Contents [4 0 R 7 0 R]`, encrypted `/Info /Title`. `%PDF-2.0`. | 7.4.10, 7.6.2, 7.6.3.3 Algorithm 1.A, 7.6.6 Tables 25-26 | `qpdf --check`, `pdfinfo`; Broadside with `CustomHandlerCorpus.Options` (`SecurityHandlerExtensionPointTests`) | qpdf 12.4.2: `unsupported encryption filter`; poppler: `Couldn't find the 'MicrosoftIRMServices' security handler`. Verified by Broadside's reader only: `Custom security handler`, `Second crypt filter`, title `Rights-managed` |
+
 ## Forms data files
 
 Field values and annotations exchanged apart from a PDF file (issue #626), for `FdfImportTests`, `XfdfImportTests` and `XfdfAnnotationTests` and as the seeds of the `fdf-import` and `xfdf-import` fuzz targets. They are not PDF files, so `Corpus.cs` and the PDF theories leave them out (they list `*.pdf` only); `generate.py` writes them with the rest. Both fit the form `FormDataFixture` creates in the tests.

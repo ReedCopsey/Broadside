@@ -24,6 +24,7 @@ public class OpenAndWalkBenchmarks
     };
 
     private readonly PdfEngine _engine = new();
+    private PdfEngine? _customHandlerEngine;
     private byte[] _bytes = [];
     private PdfPassword? _password;
 
@@ -45,12 +46,16 @@ public class OpenAndWalkBenchmarks
             ? RealWorldSubset.Read(File)
             : System.IO.File.ReadAllBytes(Path.Combine(CorpusLocator.CorpusDirectory, File));
         _password = Passwords.TryGetValue(File, out string? password) ? new PdfPassword(password) : null;
+
+        // The corpus file for a custom security handler (tests/Corpus/README.md) opens only through the handler its tests register.
+        _customHandlerEngine = File == CustomHandlerCorpus.FileName ? new PdfEngine(CustomHandlerCorpus.Options) : null;
     }
 
     [Benchmark]
     public long OpenAndWalk()
     {
-        using PdfDocument document = _password is null ? _engine.Open(_bytes) : _engine.Open(_bytes, _password);
+        PdfEngine engine = _customHandlerEngine ?? _engine;
+        using PdfDocument document = _password is null ? engine.Open(_bytes) : engine.Open(_bytes, _password);
         DocumentWalkResult walk = DocumentWalker.Walk(document);
         return walk.Objects + walk.DecodedBytes;
     }

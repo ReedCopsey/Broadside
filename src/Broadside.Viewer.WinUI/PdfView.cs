@@ -79,6 +79,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
         _controller = new ViewerController(new Host(this), new WriteableTileImageFactory());
         _controller.CalibrationPrompt = AskForCalibrationAsync;
         InitializeSigning();
+        InitializeContentEditing();
         PasswordPrompt = new DialogPrompt(this);
         _surface.Background = new SolidColorBrush(ThemeBrushes.ToColor(ViewerTheme.Light.Background));
         _surface.Clip = _clip;

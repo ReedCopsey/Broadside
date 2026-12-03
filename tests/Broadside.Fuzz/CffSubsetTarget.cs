@@ -55,7 +55,97 @@ internal static class CffSubsetTarget
             Check(cff, subset, glyphs);
         }
 
+        Merge(cff, glyphs);
         Embed(bytes);
+    }
+
+    /// <summary>
+    /// Issue #731: merges the program with itself, as two subsets that show every other glyph of <paramref name="glyphs"/> each
+    /// (CID-keyed by CID, name-keyed by name). Merging never throws, and a merged program re-parses and draws every glyph it was
+    /// given that the original draws with the same outline (CID-keyed: through the charset of the CID; name-keyed: by name).
+    /// </summary>
+    private static void Merge(ReadOnlyMemory<byte> cff, List<int> glyphs)
+    {
+        if (CffSubsetMerger.Open(cff, out _) is not { } source)
+        {
+            return;
+        }
+
+        CffFont font = source.Font;
+        int[] kept = [.. glyphs.Where(glyph => glyph > 0 && glyph < font.GlyphCount).Distinct()];
+        CffSubsetMerger merger;
+        var cids = new Dictionary<int, int>();
+        if (font.IsCidKeyed)
+        {
+            merger = CffSubsetMerger.CidKeyed();
+            foreach (int glyph in kept)
+            {
+                int cid = glyph < font.Charset.Length ? font.Charset[glyph] : 0;
+                if (cid > 0)
+                {
+                    _ = cids.TryAdd(cid, glyph);
+                }
+            }
+
+            Dictionary<int, int> even = cids.Where((_, index) => index % 2 == 0).ToDictionary();
+            Dictionary<int, int> odd = cids.Where((_, index) => index % 2 == 1).ToDictionary();
+            if (!merger.TryAdd(source, even, out _) || !merger.TryAdd(source, odd, out _))
+            {
+                return;
+            }
+        }
+        else
+        {
+            merger = CffSubsetMerger.NameKeyed();
+            if (!merger.TryAdd(source, kept.Where((_, index) => index % 2 == 0), out _) || !merger.TryAdd(source, kept.Where((_, index) => index % 2 == 1), out _))
+            {
+                return;
+            }
+        }
+
+        if (merger.Build() is not { } built)
+        {
+            return;
+        }
+
+        var parser = new CffFontProgramParser();
+        FontProgram original = parser.Parse(cff, new FontProgramContext())!;
+        if (parser.Parse(built, new FontProgramContext()) is not CffFontProgram { Font: var mergedFont } program)
+        {
+            throw new InvalidOperationException("The merged program does not re-parse.");
+        }
+
+        var before = new GlyphOutline();
+        var after = new GlyphOutline();
+        foreach (int glyph in kept)
+        {
+            int target;
+            if (font.IsCidKeyed)
+            {
+                int cid = glyph < font.Charset.Length ? font.Charset[glyph] : 0;
+                if (!cids.TryGetValue(cid, out int first) || first != glyph || !mergedFont.TryGetGlyphForCid(cid, out target))
+                {
+                    continue;
+                }
+            }
+            else if (font.GetGlyphName(glyph) is not { } name || !mergedFont.TryGetGlyphId(name, out target) || font.TryGetGlyphId(name, out int byName) && byName != glyph)
+            {
+                continue;
+            }
+
+            before.Clear();
+            after.Clear();
+            if (original.GetOutline(glyph, before) != GlyphOutlineStatus.Complete || AdvanceTilts(original, glyph))
+            {
+                continue;
+            }
+
+            _ = program.GetOutline(target, after);
+            if (!Same(before, original.FontMatrix, after, program.FontMatrix))
+            {
+                throw new InvalidOperationException($"Glyph {glyph} draws differently in the merged program as glyph {target}.");
+            }
+        }
     }
 
     private static void Check(ReadOnlyMemory<byte> cff, SubsetProgram subset, List<int> glyphs)

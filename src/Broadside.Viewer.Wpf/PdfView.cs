@@ -82,6 +82,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
         Controller.CalibrationPrompt = AskForCalibrationAsync;
         _reflowHost = new ReflowList(this);
         InitializeSigning();
+        InitializeContentEditing();
         PasswordPrompt = new DialogPrompt(this);
         Focusable = true;
         FocusVisualStyle = null;

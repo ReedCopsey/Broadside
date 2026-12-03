@@ -50,5 +50,57 @@ public sealed class ContentEditingViewTests
         Assert.Contains("Paid in full", shell.Controller.Session!.Document.Pages[0].ExtractText().Text, StringComparison.Ordinal);
     });
 
+    [Fact]
+    public void A_drag_of_a_handle_resizes_the_selected_image_in_one_step() => UiThread.Run(async () =>
+    {
+        using Shell shell = await Shell.OpenAsync(ContentEditingSamples.Page());
+        ContentEditing editing = shell.Controller.ContentEditing!;
+        editing.IsEditing = true;
+        PdfRectangle image = ContentEditingSamples.ImageArea;
+
+        // A click selects the image: its frame and its eight resize handles are drawn over the tiles (#807).
+        (double x0, double y0) = shell.ToView(0, 350, 625);
+        shell.Controller.PointerDown(1, PointerKind.Mouse, x0, y0, 1, InputModifiers.None);
+        shell.Controller.PointerUp(1, x0, y0);
+
+        // The top-right handle dragged out by (50, 25) resizes the image; Ctrl+Z puts it back.
+        (double hx, double hy) = shell.ToView(0, image.Right, image.Top);
+        (double tx, double ty) = shell.ToView(0, image.Right + 50, image.Top + 25);
+        shell.Controller.PointerDown(2, PointerKind.Mouse, hx, hy, 1, InputModifiers.None);
+        shell.Controller.PointerMove(2, tx, ty);
+        Assert.True(editing.IsResizing);
+        shell.Controller.PointerUp(2, tx, ty);
+        Assert.Equal(450, Image(editing).Bounds.Right, 0);
+        Assert.Equal(675, Image(editing).Bounds.Top, 0);
+        Assert.Equal(image.Left, Image(editing).Bounds.Left, 0);
+        Assert.True(shell.Controller.KeyDown("z", InputModifiers.Control));
+        Assert.Equal(image.Right, Image(editing).Bounds.Right, 0);
+    });
+
+    [Fact]
+    public void The_first_change_to_a_signed_document_asks_the_view_first() => UiThread.Run(async () =>
+    {
+        using Shell shell = await Shell.OpenAsync(ContentEditingSamples.SignedPage());
+        ContentEditing editing = shell.Controller.ContentEditing!;
+        editing.IsEditing = true;
+        var asked = new List<SignedDocumentEditingEventArgs>();
+        shell.Controller.SignedDocumentEditing += (_, e) =>
+        {
+            asked.Add(e);
+            e.Cancel = true;
+        };
+
+        // A drag of the image asks (#807); refused, the image stays where it was.
+        (double x0, double y0) = shell.ToView(0, 350, 625);
+        (double x1, double y1) = shell.ToView(0, 370, 605);
+        shell.Controller.PointerDown(1, PointerKind.Mouse, x0, y0, 1, InputModifiers.None);
+        shell.Controller.PointerMove(1, x1, y1);
+        shell.Controller.PointerUp(1, x1, y1);
+        SignedDocumentEditingEventArgs warning = Assert.Single(asked);
+        Assert.False(string.IsNullOrEmpty(warning.Message));
+        Assert.Equal(ContentEditingSamples.ImageArea.Left, Image(editing).Bounds.Left, 0);
+        await shell.SettleAsync();
+    });
+
     private static ContentItem Image(ContentEditing editing) => Assert.Single(editing.GetItems(0), item => item.Kind == ContentItemKind.Image);
 }

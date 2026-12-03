@@ -1,8 +1,10 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
+using Broadside.Diagnostics;
 using Broadside.Filters;
 using Broadside.Fonts;
+using Broadside.Fonts.Cff;
 using Broadside.Fonts.TrueType;
 using Broadside.Objects;
 
@@ -16,44 +18,62 @@ namespace Broadside.Writing;
 /// <para>
 /// ISO 32000-2 §9.9.2: a subset font's name is its font's name after a six-letter tag and a plus sign, and different subsets of one
 /// font carry different tags. Merged and stamped documents carry one subset per source, each holding a few glyphs of the same
-/// program. The fonts merged are Type 0 fonts (§9.7.6) whose descendant is a CIDFontType2 with an embedded TrueType program
-/// (<c>FontFile2</c>, §9.9) and whose <c>ToUnicode</c> is a CMap stream (§9.10.3). They merge by CID: the codes the content streams
-/// show (§9.7.5) are not changed, so every font of a set must use the same encoding.
+/// program. Fonts merge only with fonts of the same kind, and the codes the content streams show are never changed: a set of fonts
+/// merges only when every code means the same glyph, width and text in every font that shows it. When two subsets give a code
+/// different glyphs (their encodings collide), they stay separate: telling them apart would mean rewriting content streams.
 /// </para>
 /// <para>
-/// A font shows a CID when its <c>CIDToGIDMap</c> stream maps it to a glyph other than 0 (§9.7.4.2), or, with an <c>Identity</c>
-/// map, when the glyph that id names has an outline; and in both cases when its <c>W</c> array (§9.7.4.3) or its ToUnicode CMap lists
-/// the CID. Two fonts merge only when every CID both show has the same outline (<see cref="TrueTypeSubsetMerger"/>), the same width
-/// and the same ToUnicode text in both, so the merged font draws, advances and extracts every CID as each font did. A font that
-/// cannot merge is left alone and named in a <c>FontSubsetNotMerged</c> diagnostic: a simple font (§9.6), a Type 3 font (§9.6.4), a
-/// CIDFontType0 font (CFF outlines), one without a ToUnicode stream, one with an embedded CMap, one whose objects are shared with
-/// another font, or one whose program or CIDs conflict.
+/// Type 0 fonts (§9.7.6) merge by CID: their descendant is a CIDFontType2 with an embedded TrueType program (<c>FontFile2</c>, §9.9)
+/// or a CIDFontType0 with an embedded CFF program (<c>FontFile3</c> <c>CIDFontType0C</c> or <c>OpenType</c>), and their
+/// <c>ToUnicode</c> is a CMap stream (§9.10.3). A font shows a CID when its <c>CIDToGIDMap</c> stream maps it to a glyph other than
+/// 0 (§9.7.4.2), or, with an <c>Identity</c> map or a CFF program, when the glyph it selects has an outline; and in all cases when its
+/// <c>W</c> array (§9.7.4.3) or its ToUnicode CMap lists the CID. Every font of a set uses the same CMap. With an Identity CMap
+/// each shown CID's text is read through the font view (§9.10.2, fallbacks past the ToUnicode CMap included); with another, every
+/// shown CID must have ToUnicode text. A content stream that shows a CID or code its own font does not show (a damaged font) may get
+/// another font's glyph after a merge: content streams are not scanned.
+/// </para>
+/// <para>
+/// Simple TrueType and Type 1 fonts (§9.6.2, §9.6.3) merge by one-byte code (<see cref="SimpleMember"/>): each code's glyph, width
+/// and text are read through the document's own font views, the merged font selects the same glyph for each code, and its ToUnicode
+/// CMap gives each code the text it had.
+/// </para>
+/// <para>
+/// Two fonts merge only when every CID or code both show has the same outline (<see cref="TrueTypeSubsetMerger"/>,
+/// <see cref="CffSubsetMerger"/>), the same width and the same text in both, so the merged font draws, advances and extracts each as
+/// each font did. A font that cannot merge is left alone and named in a <c>FontSubsetNotMerged</c> diagnostic: a Type 3 font
+/// (§9.6.4), a multiple master font, a font without an embedded program, a Type 0 font without a ToUnicode stream or with an embedded
+/// CMap, one whose objects are shared with another font, or one whose program, codes or CIDs conflict.
 /// </para>
 /// <para>
 /// The font with the lowest object number of a set is kept: its program, ToUnicode CMap, <c>CIDToGIDMap</c> and <c>CIDSet</c> streams
-/// are written with the merged data under their own numbers, its descendant gets the merged <c>W</c> array, and every reference to
+/// are written with the merged data under their own numbers, its widths and encoding are the merged ones, and every reference to
 /// another font of the set is written as one to it. The objects only the other fonts used are not written. The document itself does
 /// not change: only what is written does.
 /// </para>
 /// </remarks>
-internal static class FontSubsetMerge
+internal static partial class FontSubsetMerge
 {
     private static readonly CosName Type0 = FontNames.Type0;
     private static readonly CosName Filter = new("Filter");
     private static readonly CosName DecodeParms = new("DecodeParms");
     private static readonly CosName DL = new("DL");
+    private static readonly CosName OpenType = new("OpenType");
+    private static readonly CosName CidFontType0C = new("CIDFontType0C");
+    private static readonly CosName Type1C = new("Type1C");
 
     /// <summary>Merges the font subsets among <paramref name="kept"/> that can be merged.</summary>
     /// <param name="kept">The objects the save writes; the merged fonts' values are replaced and the objects left out removed.</param>
     /// <param name="trailer">The trailer the save writes, whose references keep objects.</param>
     /// <param name="excluded">Whether an object must keep its own definition: a stream whose data could not be decrypted.</param>
     /// <param name="streams">Decodes a stream's data through its filters.</param>
+    /// <param name="document">The document saved, whose font views give a simple font's glyph, width and text for each code.</param>
     /// <returns>What was merged and what was left alone.</returns>
     public static FontSubsetMergeResult Apply(
         List<(CosReference Reference, CosObject Value)> kept,
         CosDictionary trailer,
         Func<CosObject, bool> excluded,
-        StreamDecoder streams)
+        StreamDecoder streams,
+        PdfDocument document)
     {
         var objects = new Dictionary<CosReference, int>(kept.Count);
         for (int index = 0; index < kept.Count; index++)
@@ -61,7 +81,7 @@ internal static class FontSubsetMerge
             objects[kept[index].Reference] = index;
         }
 
-        var context = new Context(kept, objects, excluded, streams);
+        var context = new Context(kept, objects, excluded, streams, document);
 
         // The fonts with a subset tag, by their name without it.
         var groups = new SortedDictionary<string, List<(CosReference Reference, CosDictionary Font)>>(StringComparer.Ordinal);
@@ -92,10 +112,10 @@ internal static class FontSubsetMerge
                 continue;
             }
 
-            var members = new List<Member>();
+            var members = new List<Candidate>();
             foreach ((CosReference reference, CosDictionary font) in group)
             {
-                Member? member = context.Analyze(reference, font, out string? reason);
+                Candidate? member = context.Analyze(reference, font, out string? reason);
                 if (member is null)
                 {
                     refusals.Add(new FontSubsetRefusal(reference, name, reason!));
@@ -109,12 +129,12 @@ internal static class FontSubsetMerge
             ShareCheck(context, trailer, members, refusals, name);
 
             // Each font joins the first set that takes it, in ascending object number; one no set takes starts its own.
-            var clusters = new List<Cluster>();
-            var firstRefusal = new Dictionary<Member, string>();
-            foreach (Member member in members)
+            var clusters = new List<MergeSet>();
+            var firstRefusal = new Dictionary<Candidate, string>();
+            foreach (Candidate member in members)
             {
-                Cluster? joined = null;
-                foreach (Cluster cluster in clusters)
+                MergeSet? joined = null;
+                foreach (MergeSet cluster in clusters)
                 {
                     if (cluster.TryAdd(member, out string? reason))
                     {
@@ -127,7 +147,7 @@ internal static class FontSubsetMerge
 
                 if (joined is null)
                 {
-                    var cluster = new Cluster();
+                    MergeSet cluster = member.CreateSet();
                     if (cluster.TryAdd(member, out string? reason))
                     {
                         clusters.Add(cluster);
@@ -139,11 +159,11 @@ internal static class FontSubsetMerge
                 }
             }
 
-            foreach (Cluster cluster in clusters)
+            foreach (MergeSet cluster in clusters)
             {
                 if (cluster.Members.Count < 2)
                 {
-                    foreach (Member member in cluster.Members)
+                    foreach (Candidate member in cluster.Members)
                     {
                         if (firstRefusal.TryGetValue(member, out string? reason))
                         {
@@ -154,11 +174,11 @@ internal static class FontSubsetMerge
                     continue;
                 }
 
-                if (Write(context, cluster) is not { } written)
+                if (cluster.Write(context) is not { } written)
                 {
-                    foreach (Member member in cluster.Members)
+                    foreach (Candidate member in cluster.Members)
                     {
-                        refusals.Add(new FontSubsetRefusal(member.Reference, name, "the merged program would hold more than 65535 glyphs"));
+                        refusals.Add(new FontSubsetRefusal(member.Reference, name, "the merged program could not be written: it would hold more than 65535 glyphs or more than 255 Font DICTs"));
                     }
 
                     continue;
@@ -167,7 +187,7 @@ internal static class FontSubsetMerge
                 sets++;
                 before += written.Before;
                 after += written.After;
-                Member keeper = cluster.Members[0];
+                Candidate keeper = cluster.Members[0];
                 foreach ((CosReference reference, CosObject value) in written.Replacements)
                 {
                     kept[objects[reference]] = (reference, value);
@@ -176,7 +196,7 @@ internal static class FontSubsetMerge
 
                 // The objects only the other fonts and the keeper's old values used are left out.
                 HashSet<CosReference> reachable = context.Reachable(keeper.Reference);
-                foreach (Member member in cluster.Members)
+                foreach (Candidate member in cluster.Members)
                 {
                     if (member != keeper)
                     {
@@ -237,16 +257,16 @@ internal static class FontSubsetMerge
     /// Leaves out the fonts whose objects something else refers to: the merged values replace the keeper's objects, and the other
     /// fonts' objects are not written, so each font's objects (but the font dictionary itself) must be referred to only from within it.
     /// </summary>
-    private static void ShareCheck(Context context, CosDictionary trailer, List<Member> members, List<FontSubsetRefusal> refusals, string name)
+    private static void ShareCheck(Context context, CosDictionary trailer, List<Candidate> members, List<FontSubsetRefusal> refusals, string name)
     {
         if (members.Count < 2)
         {
             return;
         }
 
-        var owners = new Dictionary<CosReference, Member>();
-        var shared = new HashSet<Member>();
-        foreach (Member member in members)
+        var owners = new Dictionary<CosReference, Candidate>();
+        var shared = new HashSet<Candidate>();
+        foreach (Candidate member in members)
         {
             foreach (CosReference own in member.Own)
             {
@@ -260,14 +280,14 @@ internal static class FontSubsetMerge
 
         foreach ((CosReference? referrer, CosReference target) in context.References(trailer))
         {
-            if (owners.TryGetValue(target, out Member? owner) && !target.Equals(owner.Reference)
+            if (owners.TryGetValue(target, out Candidate? owner) && !target.Equals(owner.Reference)
                 && (referrer is null || !owner.Own.Contains(referrer)))
             {
                 shared.Add(owner);
             }
         }
 
-        foreach (Member member in shared)
+        foreach (Candidate member in shared)
         {
             refusals.Add(new FontSubsetRefusal(member.Reference, name, "its objects are shared with other objects"));
         }
@@ -276,49 +296,71 @@ internal static class FontSubsetMerge
     }
 
     /// <summary>The merged objects of a set: the keeper's program, ToUnicode, <c>CIDToGIDMap</c> and <c>CIDSet</c> streams and its fonts.</summary>
-    private static Written? Write(Context context, Cluster cluster)
+    private static Written? WriteComposite(Context context, CompositeSet cluster)
     {
-        Member keeper = cluster.Members[0];
-        CosReference? map = keeper.CidToGidMap ?? cluster.Members.Select(member => member.CidToGidMap).FirstOrDefault(reference => reference is not null);
-        if (cluster.Merger.Build(identity: map is null) is not { } built)
-        {
-            return null;
-        }
-
+        var keeper = (CompositeMember)cluster.Members[0];
         var replacements = new List<(CosReference, CosObject)>();
-
-        // The program: the keeper's stream, its filters dropped (the save compresses it as a changed stream).
         var programStream = (CosStream)context.Value(keeper.Program)!;
-        var programDictionary = Copy(programStream.Dictionary, Filter, DecodeParms, KnownNames.Length, DL);
-        programDictionary[FontNames.Length1] = new CosInteger(built.Program.Length);
-        replacements.Add((keeper.Program, new CosStream(programDictionary, built.Program)));
+        CosReference? map = null;
+        byte[] program;
+        int[] cids;
+        if (cluster.TrueType is { } trueType)
+        {
+            map = keeper.CidToGidMap ?? cluster.Members.Cast<CompositeMember>().Select(member => member.CidToGidMap).FirstOrDefault(reference => reference is not null);
+            if (trueType.Build(identity: map is null) is not { } built)
+            {
+                return null;
+            }
+
+            // The program: the keeper's stream, its filters dropped (the save compresses it as a changed stream).
+            program = built.Program;
+            cids = [.. trueType.Cids];
+            var programDictionary = Copy(programStream.Dictionary, Filter, DecodeParms, KnownNames.Length, DL);
+            programDictionary[FontNames.Length1] = new CosInteger(program.Length);
+            replacements.Add((keeper.Program, new CosStream(programDictionary, program)));
+
+            // CIDToGIDMap: two bytes per CID up to the largest shown (§9.7.4.2, Table 115); Identity when no font of the set had a stream.
+            if (map is not null)
+            {
+                var mapStream = (CosStream)context.Value(map)!;
+                int last = trueType.Cids.LastOrDefault();
+                byte[] data = new byte[(last + 1) * 2];
+                foreach ((int cid, int glyph) in built.Glyphs)
+                {
+                    BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(cid * 2), (ushort)glyph);
+                }
+
+                replacements.Add((map, new CosStream(Copy(mapStream.Dictionary, Filter, DecodeParms, KnownNames.Length, DL), data)));
+            }
+        }
+        else
+        {
+            // A bare CID-keyed CFF program (§9.9, Table 124: FontFile3 CIDFontType0C), whatever the keeper's program was.
+            CffSubsetMerger cff = cluster.Cff!;
+            if (cff.Build() is not { } built)
+            {
+                return null;
+            }
+
+            program = built;
+            cids = [.. cff.Cids];
+            var programDictionary = Copy(programStream.Dictionary, Filter, DecodeParms, KnownNames.Length, DL, FontNames.Length1, FontNames.Length2, FontNames.Length3);
+            programDictionary[FontNames.Subtype] = CidFontType0C;
+            replacements.Add((keeper.Program, new CosStream(programDictionary, program)));
+        }
 
         // ToUnicode: one bfchar entry per CID with text.
         var toUnicodeStream = (CosStream)context.Value(keeper.ToUnicode)!;
-        replacements.Add((keeper.ToUnicode, new CosStream(Copy(toUnicodeStream.Dictionary, Filter, DecodeParms, KnownNames.Length, DL), ToUnicodeCMap(cluster.Texts))));
-
-        // CIDToGIDMap: two bytes per CID up to the largest shown (§9.7.4.2, Table 115); Identity when no font of the set had a stream.
-        if (map is not null)
-        {
-            var mapStream = (CosStream)context.Value(map)!;
-            int last = cluster.Merger.Cids.LastOrDefault();
-            byte[] data = new byte[(last + 1) * 2];
-            foreach ((int cid, int glyph) in built.Glyphs)
-            {
-                BinaryPrimitives.WriteUInt16BigEndian(data.AsSpan(cid * 2), (ushort)glyph);
-            }
-
-            replacements.Add((map, new CosStream(Copy(mapStream.Dictionary, Filter, DecodeParms, KnownNames.Length, DL), data)));
-        }
+        replacements.Add((keeper.ToUnicode, new CosStream(Copy(toUnicodeStream.Dictionary, Filter, DecodeParms, KnownNames.Length, DL), ToUnicodeCMap(cluster.Texts, 2))));
 
         // CIDSet (§9.8.3, Table 122): one bit per CID the program holds, high bit first.
         if (keeper.CidSet is { } cidSet)
         {
             var setStream = (CosStream)context.Value(cidSet)!;
-            int last = cluster.Merger.Cids.LastOrDefault();
+            int last = cids.LastOrDefault();
             byte[] bits = new byte[(last / 8) + 1];
             bits[0] |= 0x80;
-            foreach (int cid in cluster.Merger.Cids)
+            foreach (int cid in cids)
             {
                 bits[cid / 8] |= (byte)(0x80 >> (cid % 8));
             }
@@ -326,10 +368,13 @@ internal static class FontSubsetMerge
             replacements.Add((cidSet, new CosStream(Copy(setStream.Dictionary, Filter, DecodeParms, KnownNames.Length, DL), bits)));
         }
 
-        // The descendant: the merged W array, direct, and the map.
+        // The descendant: the merged W array, direct, and the map of a CIDFontType2.
         CosDictionary descendant = Copy(keeper.Descendant);
         descendant[CompositeFontNames.W] = WidthArray(cluster.Widths, keeper.DefaultWidth);
-        descendant[CompositeFontNames.CidToGidMap] = map is null ? CompositeFontNames.Identity : map;
+        if (cluster.TrueType is not null)
+        {
+            descendant[CompositeFontNames.CidToGidMap] = map is null ? CompositeFontNames.Identity : map;
+        }
         if (keeper.DescendantReference is { } descendantReference)
         {
             replacements.Add((descendantReference, descendant));
@@ -343,7 +388,7 @@ internal static class FontSubsetMerge
         }
 
         long before = cluster.Members.Sum(member => (long)member.ProgramLength);
-        return new Written(replacements, before, built.Program.Length);
+        return new Written(replacements, before, program.Length);
     }
 
     /// <summary>A copy of a dictionary's entries, but <paramref name="without"/>.</summary>
@@ -391,14 +436,15 @@ internal static class FontSubsetMerge
     private static CosNumber Number(double value) =>
         value == Math.Floor(value) && Math.Abs(value) < int.MaxValue ? new CosInteger((long)value) : new CosReal(value);
 
-    /// <summary>A ToUnicode CMap (§9.10.3, Adobe TN 5411) mapping each two-byte CID to its text.</summary>
-    private static byte[] ToUnicodeCMap(SortedDictionary<int, string> texts)
+    /// <summary>A ToUnicode CMap (§9.10.3, Adobe TN 5411) mapping each code of <paramref name="bytes"/> bytes (a CID, or a simple font's code) to its text.</summary>
+    private static byte[] ToUnicodeCMap(SortedDictionary<int, string> texts, int bytes)
     {
+        string format = bytes == 1 ? "X2" : "X4";
         var cmap = new StringBuilder();
         cmap.Append("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n");
         cmap.Append("/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n");
         cmap.Append("/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n");
-        cmap.Append("1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n");
+        cmap.Append(bytes == 1 ? "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n" : "1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n");
         KeyValuePair<int, string>[] entries = [.. texts];
         for (int start = 0; start < entries.Length; start += 100)
         {
@@ -406,7 +452,7 @@ internal static class FontSubsetMerge
             cmap.Append(CultureInfo.InvariantCulture, $"{count} beginbfchar\n");
             for (int index = start; index < start + count; index++)
             {
-                cmap.Append(CultureInfo.InvariantCulture, $"<{entries[index].Key:X4}> <");
+                cmap.Append('<').Append(entries[index].Key.ToString(format, CultureInfo.InvariantCulture)).Append("> <");
                 foreach (char unit in entries[index].Value)
                 {
                     cmap.Append(CultureInfo.InvariantCulture, $"{(int)unit:X4}");
@@ -423,13 +469,23 @@ internal static class FontSubsetMerge
     }
 
     /// <summary>The objects a save writes, looked up by reference, and the services the analysis needs.</summary>
-    private sealed class Context(
+    private sealed partial class Context(
         List<(CosReference Reference, CosObject Value)> kept,
         Dictionary<CosReference, int> objects,
         Func<CosObject, bool> excluded,
-        StreamDecoder streams)
+        StreamDecoder streams,
+        PdfDocument document)
     {
         private List<(CosReference? Referrer, CosReference Target)>? _references;
+
+        /// <summary>Gets the document saved.</summary>
+        public PdfDocument Document => document;
+
+        /// <summary>Gets the decoder of stream data.</summary>
+        public StreamDecoder Streams => streams;
+
+        /// <summary>Whether an object must keep its own definition: a stream whose data could not be decrypted.</summary>
+        public bool Excluded(CosObject value) => excluded(value);
 
         /// <summary>The value the save writes for a reference, or <see langword="null"/> when it writes none.</summary>
         public CosObject? Value(CosReference reference) => objects.TryGetValue(reference, out int index) ? kept[index].Value : null;
@@ -497,16 +553,42 @@ internal static class FontSubsetMerge
             return reached;
         }
 
-        /// <summary>Reads a Type 0 font of the save, or says why it cannot be merged.</summary>
-        public Member? Analyze(CosReference reference, CosDictionary font, out string? reason)
+        /// <summary>Reads a font of the save, or says why it cannot be merged.</summary>
+        public Candidate? Analyze(CosReference reference, CosDictionary font, out string? reason)
         {
-            reason = Refusal(font);
-            if (reason is not null)
+            CosObject? subtype = Resolve(font.GetValueOrDefault(FontNames.Subtype));
+            if (FontNames.Type3.Equals(subtype))
             {
+                reason = "it is a Type 3 font, whose glyphs are content streams";
                 return null;
             }
 
-            if (Resolve(font[FontNames.Encoding]) is not CosName encoding)
+            if (FontNames.TrueType.Equals(subtype) || FontNames.Type1.Equals(subtype))
+            {
+                return AnalyzeSimple(reference, font, out reason);
+            }
+
+            if (!Type0.Equals(subtype))
+            {
+                reason = string.Create(CultureInfo.InvariantCulture, $"it is a /{(subtype as CosName)?.Value} font, which is not merged");
+                return null;
+            }
+
+            try
+            {
+                return AnalyzeComposite(reference, font, out reason);
+            }
+            catch (DiagnosticException exception)
+            {
+                reason = $"reading it raised a diagnostic in strict mode ({exception.Diagnostic.Code})";
+                return null;
+            }
+        }
+
+        /// <summary>Reads a Type 0 font of the save, or says why it cannot be merged.</summary>
+        private CompositeMember? AnalyzeComposite(CosReference reference, CosDictionary font, out string? reason)
+        {
+            if (Resolve(font.GetValueOrDefault(FontNames.Encoding)) is not CosName encoding)
             {
                 reason = "its encoding is an embedded CMap";
                 return null;
@@ -520,17 +602,19 @@ internal static class FontSubsetMerge
                 return null;
             }
 
-            if (!descendant.TryGetValue(FontNames.Subtype, out CosObject? subtype) || !CompositeFontNames.CidFontType2.Equals(subtype))
+            CosObject? subtype = Resolve(descendant.GetValueOrDefault(FontNames.Subtype));
+            bool cff = CompositeFontNames.CidFontType0.Equals(subtype);
+            if (!cff && !CompositeFontNames.CidFontType2.Equals(subtype))
             {
-                reason = "its descendant is not a CIDFontType2 font: only TrueType outlines are merged";
+                reason = "its descendant is neither a CIDFontType0 nor a CIDFontType2 font";
                 return null;
             }
 
             if (!descendant.TryGetValue(FontNames.FontDescriptor, out CosObject? descriptorValue) || Resolve(descriptorValue) is not CosDictionary descriptor
-                || !descriptor.TryGetValue(FontNames.FontFile2, out CosObject? programValue) || programValue is not CosReference program
+                || !descriptor.TryGetValue(cff ? FontNames.FontFile3 : FontNames.FontFile2, out CosObject? programValue) || programValue is not CosReference program
                 || Value(program) is not CosStream programStream || excluded(programStream))
             {
-                reason = "it has no embedded TrueType program the save can read";
+                reason = cff ? "it has no embedded CFF program (FontFile3) the save can read" : "it has no embedded TrueType program the save can read";
                 return null;
             }
 
@@ -544,7 +628,7 @@ internal static class FontSubsetMerge
 
             CosReference? map = null;
             CosStream? mapStream = null;
-            if (descendant.TryGetValue(CompositeFontNames.CidToGidMap, out CosObject? mapValue))
+            if (!cff && descendant.TryGetValue(CompositeFontNames.CidToGidMap, out CosObject? mapValue))
             {
                 if (mapValue is CosReference mapReference && Value(mapReference) is CosStream stream && !excluded(stream))
                 {
@@ -570,7 +654,16 @@ internal static class FontSubsetMerge
             }
 
             ReadOnlyMemory<byte> data = streams.Decode(programStream);
-            if (SfntFile.Open(data, new FontProgramContext()) is not { } sfnt || TrueTypeGlyphTable.Open(sfnt) is not { } table)
+            TrueTypeGlyphTable? table = null;
+            CffMergeSource? cffSource = null;
+            if (cff)
+            {
+                if ((cffSource = OpenCff(programStream, data, out reason)) is null)
+                {
+                    return null;
+                }
+            }
+            else if (SfntFile.Open(data, new FontProgramContext()) is not { } sfnt || (table = TrueTypeGlyphTable.Open(sfnt)) is null)
             {
                 reason = "its program is not a usable TrueType program";
                 return null;
@@ -582,7 +675,19 @@ internal static class FontSubsetMerge
 
             // The CIDs the font shows, and the glyph of each.
             var glyphs = new Dictionary<int, int>();
-            if (mapStream is not null)
+            if (cffSource is { Font: var cffFont })
+            {
+                // §9.7.4.2: through the charset of a CID-keyed program; a program without CIDFont operators takes the CID as the glyph index.
+                for (int glyph = 1; glyph < cffFont.GlyphCount; glyph++)
+                {
+                    int cid = cffFont.IsCidKeyed ? (glyph < cffFont.Charset.Length ? cffFont.Charset[glyph] : 0) : glyph;
+                    if (cid > 0 && !CffSubsetMerger.IsBlank(cffSource, glyph) && (!cffFont.IsCidKeyed || (cffFont.TryGetGlyphForCid(cid, out int first) && first == glyph)))
+                    {
+                        glyphs[cid] = glyph;
+                    }
+                }
+            }
+            else if (mapStream is not null)
             {
                 ReadOnlySpan<byte> entries = streams.Decode(mapStream).Span;
                 for (int cid = 1; (cid * 2) + 2 <= entries.Length; cid++)
@@ -596,16 +701,16 @@ internal static class FontSubsetMerge
             }
             else
             {
-                for (int glyph = 1; glyph < table.Count; glyph++)
+                for (int glyph = 1; glyph < table!.Value.Count; glyph++)
                 {
-                    if (!table.Data(glyph).IsEmpty)
+                    if (!table.Value.Data(glyph).IsEmpty)
                     {
                         glyphs[glyph] = glyph;
                     }
                 }
             }
 
-            Span<char> buffer = stackalloc char[64];
+            Span<char> buffer = stackalloc char[FontUnicode.MaxLength];
             var texts = new Dictionary<int, string>();
             foreach (uint code in unicode.ListCodes(ushort.MaxValue))
             {
@@ -620,25 +725,44 @@ internal static class FontSubsetMerge
             {
                 if (cid > 0 && !glyphs.ContainsKey(cid))
                 {
-                    glyphs[cid] = mapStream is null && cid < table.Count ? cid : 0;
+                    glyphs[cid] = cffSource is { Font: var listed }
+                        ? (listed.IsCidKeyed ? (listed.TryGetGlyphForCid(cid, out int glyph) ? glyph : 0) : (cid < listed.GlyphCount ? cid : 0))
+                        : mapStream is null && cid < table!.Value.Count ? cid : 0;
                 }
             }
 
+            // Each shown CID's text as extraction reads it (§9.10.2): with an Identity CMap the code is the CID, so the font view gives
+            // it, a fallback past the ToUnicode CMap included (the program's own cmap, say), which the merged ToUnicode CMap then
+            // carries. With another CMap only the ToUnicode CMap is read, so a shown CID it does not map cannot be carried over.
+            PdfType0Font? view = encoding.Value is "Identity-H" or "Identity-V" ? PdfFont.Create(Document, font, reference) as PdfType0Font : null;
             var shown = new Dictionary<int, (double Width, string? Text)>(glyphs.Count);
             foreach (int cid in glyphs.Keys)
             {
-                shown[cid] = (widths.TryGetValue(cid, out double width) ? width : defaultWidth, texts.GetValueOrDefault(cid));
+                string? text = texts.GetValueOrDefault(cid);
+                if (view is not null)
+                {
+                    int written = view.GetUnicode(new CharacterCode((uint)cid, 2, IsValid: true), buffer, out _);
+                    text = new string(buffer[..written]);
+                }
+                else if (text is null)
+                {
+                    reason = string.Create(CultureInfo.InvariantCulture, $"CID {cid} has no ToUnicode text and its CMap is not Identity");
+                    return null;
+                }
+
+                shown[cid] = (widths.TryGetValue(cid, out double width) ? width : defaultWidth, text);
             }
 
             CosObject vertical = new CosArray([
                 Resolve(descendant.GetValueOrDefault(CompositeFontNames.W2)) ?? CosNull.Instance,
                 Resolve(descendant.GetValueOrDefault(CompositeFontNames.DW2)) ?? CosNull.Instance,
                 Resolve(descendant.GetValueOrDefault(CompositeFontNames.CidSystemInfo)) ?? CosNull.Instance,
+                new CosReal(defaultWidth),
             ]);
 
             HashSet<CosReference> own = Reachable(reference);
             reason = null;
-            return new Member(
+            return new CompositeMember(
                 reference,
                 font,
                 descendant,
@@ -652,26 +776,30 @@ internal static class FontSubsetMerge
                 cidSet,
                 defaultWidth,
                 table,
+                cffSource,
                 glyphs,
                 shown,
                 own);
         }
 
-        /// <summary>Why a font is not a Type 0 font this pass merges, before its objects are read; or <see langword="null"/>.</summary>
-        private static string? Refusal(CosDictionary font)
+        /// <summary>
+        /// Opens a <c>FontFile3</c> program as a bare CFF program: a <c>CIDFontType0C</c> or <c>Type1C</c> stream as it is, an
+        /// <c>OpenType</c> stream's <c>CFF </c> table (§9.9, Table 124).
+        /// </summary>
+        private static CffMergeSource? OpenCff(CosStream stream, ReadOnlyMemory<byte> data, out string? reason)
         {
-            CosObject subtype = font[FontNames.Subtype];
-            if (FontNames.Type3.Equals(subtype))
+            if (stream.Dictionary.TryGetValue(FontNames.Subtype, out CosObject? kind) && OpenType.Equals(kind))
             {
-                return "it is a Type 3 font, whose glyphs are content streams";
+                if (SfntFile.Open(data, new FontProgramContext()) is not { } sfnt || !sfnt.TryGetTable(SfntFile.Tag("CFF "), out ReadOnlyMemory<byte> table))
+                {
+                    reason = "its OpenType program has no CFF table";
+                    return null;
+                }
+
+                data = table;
             }
 
-            if (!Type0.Equals(subtype))
-            {
-                return string.Create(CultureInfo.InvariantCulture, $"it is a simple font (/{((CosName)subtype).Value}): only Type 0 fonts are merged");
-            }
-
-            return null;
+            return CffSubsetMerger.Open(data, out reason);
         }
 
         /// <summary>The widths a <c>W</c> array (§9.7.4.3) lists: <c>c [w1 w2 …]</c> and <c>cfirst clast w</c>.</summary>
@@ -750,8 +878,33 @@ internal static class FontSubsetMerge
         }
     }
 
+    /// <summary>A font that can be merged: its reference, the objects only it reaches and its program's length.</summary>
+    private abstract class Candidate(CosReference reference, HashSet<CosReference> own, int programLength)
+    {
+        public CosReference Reference { get; } = reference;
+
+        public HashSet<CosReference> Own { get; } = own;
+
+        public int ProgramLength { get; } = programLength;
+
+        /// <summary>A set of fonts of this kind, empty.</summary>
+        public abstract MergeSet CreateSet();
+    }
+
+    /// <summary>A set of fonts that merge into one.</summary>
+    private abstract class MergeSet
+    {
+        public List<Candidate> Members { get; } = [];
+
+        /// <summary>Adds a font, unless it conflicts with the set's; says why not.</summary>
+        public abstract bool TryAdd(Candidate member, out string? reason);
+
+        /// <summary>The values that replace the keeper's objects, or <see langword="null"/> when the merged program cannot be written.</summary>
+        public abstract Written? Write(Context context);
+    }
+
     /// <summary>A Type 0 font that can be merged: its objects and what it shows.</summary>
-    private sealed class Member(
+    private sealed class CompositeMember(
         CosReference reference,
         CosDictionary font,
         CosDictionary descendant,
@@ -764,13 +917,12 @@ internal static class FontSubsetMerge
         CosReference? cidToGidMap,
         CosReference? cidSet,
         double defaultWidth,
-        TrueTypeGlyphTable table,
+        TrueTypeGlyphTable? table,
+        CffMergeSource? cff,
         Dictionary<int, int> glyphs,
         Dictionary<int, (double Width, string? Text)> shown,
-        HashSet<CosReference> own)
+        HashSet<CosReference> own) : Candidate(reference, own, programLength)
     {
-        public CosReference Reference { get; } = reference;
-
         public CosDictionary Font { get; } = font;
 
         public CosDictionary Descendant { get; } = descendant;
@@ -783,8 +935,6 @@ internal static class FontSubsetMerge
 
         public CosReference Program { get; } = program;
 
-        public int ProgramLength { get; } = programLength;
-
         public CosReference ToUnicode { get; } = toUnicode;
 
         public CosReference? CidToGidMap { get; } = cidToGidMap;
@@ -793,34 +943,50 @@ internal static class FontSubsetMerge
 
         public double DefaultWidth { get; } = defaultWidth;
 
-        public TrueTypeGlyphTable Table { get; } = table;
+        public TrueTypeGlyphTable? Table { get; } = table;
+
+        public CffMergeSource? Cff { get; } = cff;
 
         public Dictionary<int, int> Glyphs { get; } = glyphs;
 
         public Dictionary<int, (double Width, string? Text)> Shown { get; } = shown;
 
-        public HashSet<CosReference> Own { get; } = own;
+        public override MergeSet CreateSet() => new CompositeSet(Cff is not null);
     }
 
-    /// <summary>A set of fonts that merge: the merged program, widths and texts so far.</summary>
-    private sealed class Cluster
+    /// <summary>A set of Type 0 fonts that merge: the merged program, widths and texts so far.</summary>
+    private sealed class CompositeSet(bool cff) : MergeSet
     {
         private readonly HashSet<int> _shown = [];
 
-        public List<Member> Members { get; } = [];
+        public TrueTypeSubsetMerger? TrueType { get; } = cff ? null : new();
 
-        public TrueTypeSubsetMerger Merger { get; } = new();
+        public CffSubsetMerger? Cff { get; } = cff ? CffSubsetMerger.CidKeyed() : null;
 
         public SortedDictionary<int, double> Widths { get; } = [];
 
         public SortedDictionary<int, string> Texts { get; } = [];
 
-        /// <summary>Adds a font, unless its encoding, vertical metrics, CID system, widths, texts or outlines conflict with the set's.</summary>
-        public bool TryAdd(Member member, out string? reason)
+        public override Written? Write(Context context) => WriteComposite(context, this);
+
+        /// <summary>Adds a font, unless its kind, encoding, vertical metrics, CID system, widths, texts or outlines conflict with the set's.</summary>
+        public override bool TryAdd(Candidate candidate, out string? reason)
         {
+            if (candidate is not CompositeMember member)
+            {
+                reason = "it is a simple font and the others are Type 0 fonts";
+                return false;
+            }
+
+            if ((member.Cff is not null) != cff)
+            {
+                reason = cff ? "its outlines are TrueType and the others' are CFF" : "its outlines are CFF and the others' are TrueType";
+                return false;
+            }
+
             if (Members.Count > 0)
             {
-                Member first = Members[0];
+                var first = (CompositeMember)Members[0];
                 if (!first.Encoding.Equals(member.Encoding))
                 {
                     reason = $"its encoding /{member.Encoding.Value} is not /{first.Encoding.Value}";
@@ -829,7 +995,7 @@ internal static class FontSubsetMerge
 
                 if (!CosObject.DeepEquals(first.Compared, member.Compared))
                 {
-                    reason = "its CIDSystemInfo, W2 or DW2 differs";
+                    reason = "its CIDSystemInfo, DW, W2 or DW2 differs";
                     return false;
                 }
 
@@ -854,7 +1020,7 @@ internal static class FontSubsetMerge
                 }
             }
 
-            if (!Merger.TryAdd(member.Table, member.Glyphs, out reason))
+            if (TrueType is not null ? !TrueType.TryAdd(member.Table!.Value, member.Glyphs, out reason) : !Cff!.TryAdd(member.Cff!, member.Glyphs, out reason))
             {
                 return false;
             }
@@ -885,12 +1051,14 @@ internal static class FontSubsetMerge
 /// <param name="trailer">The trailer the save writes.</param>
 /// <param name="excluded">Whether an object must keep its own definition.</param>
 /// <param name="streams">Decodes a stream's data through its filters.</param>
+/// <param name="document">The document saved.</param>
 /// <returns>What was merged and what was left alone.</returns>
 internal delegate FontSubsetMergeResult FontSubsetMerger(
     List<(CosReference Reference, CosObject Value)> kept,
     CosDictionary trailer,
     Func<CosObject, bool> excluded,
-    StreamDecoder streams);
+    StreamDecoder streams,
+    PdfDocument document);
 
 /// <summary>A font <see cref="FontSubsetMerge"/> left alone, and why.</summary>
 /// <param name="Font">The font dictionary.</param>

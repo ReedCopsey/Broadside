@@ -37,6 +37,13 @@ public sealed record ContentItem(int PageIndex, ContentItemKind Kind, PdfRectang
     /// </summary>
     public bool CanMove { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the item can be resized (<see cref="ContentEditing.Resize"/>): an image or a path that can be
+    /// moved. A shell shows resize handles around such an item when it is selected (<see cref="ContentEditing.GetHandles"/>).
+    /// </summary>
+    /// <remarks>ISO 32000-2 §8.3.4 and §8.9.4.</remarks>
+    public bool CanResize => CanMove && !IsLocked && Kind is (ContentItemKind.Image or ContentItemKind.Path);
+
     internal ContentSegment[] Segments { get; init; } = [];
 
     internal int TextStart { get; init; } = -1;

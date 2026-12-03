@@ -23,7 +23,8 @@ internal sealed class ReflowBuilder
     private readonly ReflowOptions _options;
     private readonly List<ReflowBlock> _blocks = [];
     private readonly Dictionary<PdfFont, (bool Bold, bool Italic)> _fonts = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<LayoutNode, (Uri? Uri, ViewTarget? Target)> _links = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<LayoutNode, Link?> _links = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<PdfPage, List<(PdfRectangle Area, Link Link)>> _areas = new(ReferenceEqualityComparer.Instance);
     private readonly StringBuilder _text = new();
     private readonly List<ReflowSpan> _spans = [];
     private readonly List<LayoutNode> _pendingNotes = [];
@@ -40,9 +41,7 @@ internal sealed class ReflowBuilder
     private int _spanStart;
     private bool _bold;
     private bool _italic;
-    private LayoutNode? _link;
-    private Uri? _uri;
-    private ViewTarget? _target;
+    private Link? _link;
 
     // Where the last word ended, to tell a word break from a word cut by a child's edge.
     private LayoutPage? _lastPage;
@@ -327,7 +326,7 @@ internal sealed class ReflowBuilder
             case LayoutNodeKind.Heading:
                 int level = node is LayoutHeading heading ? Math.Clamp(heading.Level, 1, 6) : 1;
                 Begin(ReflowBlockKind.Heading, level, node.Language);
-                Inline(Items(node), 0, -1, null, null, null, bold: false);
+                Inline(Items(node), 0, -1, null, bold: false);
                 Flush();
                 break;
             case LayoutNodeKind.List:
@@ -387,7 +386,7 @@ internal sealed class ReflowBuilder
             if (run >= 0)
             {
                 Begin(kind, level, node.Language);
-                Inline(items, run, index, null, null, null, bold: false);
+                Inline(items, run, index, null, bold: false);
                 Flush();
                 run = -1;
             }
@@ -409,7 +408,7 @@ internal sealed class ReflowBuilder
             LayoutNode? child = items[index].Child;
             if (child is null || IsInline(child) || child.Kind == LayoutNodeKind.Label)
             {
-                Inline(items, index, index + 1, null, null, null, bold: false);
+                Inline(items, index, index + 1, null, bold: false);
                 continue;
             }
 
@@ -435,7 +434,7 @@ internal sealed class ReflowBuilder
             LayoutNode? child = items[index].Child;
             if (child is null || IsInline(child) || child.Kind == LayoutNodeKind.Label)
             {
-                Inline(items, index, index + 1, null, null, null, bold: false);
+                Inline(items, index, index + 1, null, bold: false);
                 continue;
             }
 
@@ -513,7 +512,7 @@ internal sealed class ReflowBuilder
     private string CellText(LayoutTableCell cell)
     {
         Begin(ReflowBlockKind.Paragraph, 0, cell.Language);
-        Inline(Items(cell), 0, -1, null, null, null, bold: false);
+        Inline(Items(cell), 0, -1, null, bold: false);
         string text = _text.ToString();
         Reset();
         return text;
@@ -626,8 +625,7 @@ internal sealed class ReflowBuilder
 
     /// <summary>Walks items <paramref name="start"/> to <paramref name="end"/> (exclusive; -1 for the rest) of a node's content as inline text.</summary>
     private void Inline(
-        List<(LayoutNode? Child, LayoutPage? Page, int GlyphStart, int GlyphCount)> items, int start, int end, LayoutNode? link, Uri? uri,
-        ViewTarget? target, bool bold)
+        List<(LayoutNode? Child, LayoutPage? Page, int GlyphStart, int GlyphCount)> items, int start, int end, Link? link, bool bold)
     {
         if (end < 0)
         {
@@ -639,7 +637,7 @@ internal sealed class ReflowBuilder
             var item = items[index];
             if (item.Child is not { } child)
             {
-                Words(item.Page!, item.GlyphStart, item.GlyphCount, link, uri, target, bold);
+                Words(item.Page!, item.GlyphStart, item.GlyphCount, link, bold);
                 continue;
             }
 
@@ -660,8 +658,9 @@ internal sealed class ReflowBuilder
 
                     break;
                 case LayoutNodeKind.Link:
-                    (Uri? childUri, ViewTarget? childTarget) = LinkOf(child);
-                    Inline(Items(child), 0, -1, child, childUri ?? uri, childTarget ?? target, bold);
+                    // A link node that leads nowhere it can name keeps the link it stands in, as its own run.
+                    Link? found = LinkOf(child) ?? (link is null ? null : link with { Key = child });
+                    Inline(Items(child), 0, -1, found, bold);
                     break;
                 case LayoutNodeKind.Figure:
                     _pendingFigures.Add(child);
@@ -669,7 +668,7 @@ internal sealed class ReflowBuilder
                 case LayoutNodeKind.Span when child.Text.Length == 0 && IsField(child):
                     break; // a form field's widgets: reflowing fields is out of scope
                 default:
-                    Inline(Items(child), 0, -1, link, uri, target, bold || child.Kind == LayoutNodeKind.Heading);
+                    Inline(Items(child), 0, -1, link, bold || child.Kind == LayoutNodeKind.Heading);
                     break;
             }
         }
@@ -677,41 +676,119 @@ internal sealed class ReflowBuilder
 
     /// <summary>Gets where a link node goes: the URI action or destination of its first link annotation that has one.</summary>
     /// <remarks>ISO 32000-2 §12.5.6.5 (link annotations), §12.6.4.2 (GoTo actions), §12.6.4.8 (URI actions) and §12.3.2 (destinations).</remarks>
-    private (Uri? Uri, ViewTarget? Target) LinkOf(LayoutNode link)
+    private Link? LinkOf(LayoutNode node)
     {
-        if (_links.TryGetValue(link, out (Uri?, ViewTarget?) known))
+        if (_links.TryGetValue(node, out Link? known))
         {
             return known;
         }
 
-        (Uri? Uri, ViewTarget? Target) found = (null, null);
-        foreach (PdfAnnotation annotation in link.Annotations)
+        Link? found = null;
+        foreach (PdfAnnotation annotation in node.Annotations)
         {
-            if (annotation is not PdfLinkAnnotation linkAnnotation)
+            if (annotation is PdfLinkAnnotation link && Resolve(node, link) is { } resolved)
             {
-                continue;
-            }
-
-            if (linkAnnotation.Action is PdfUriAction { Uri: { Length: > 0 } address } && Uri.TryCreate(address, UriKind.Absolute, out Uri? parsed))
-            {
-                found = (parsed, null);
-                break;
-            }
-
-            PdfDestination? destination = linkAnnotation.Destination ?? (linkAnnotation.Action as PdfGoToAction)?.Destination;
-            if (ViewTarget.Resolve(destination) is { } resolved)
-            {
-                found = (null, resolved);
+                found = resolved;
                 break;
             }
         }
 
-        _links[link] = found;
+        _links[node] = found;
         return found;
     }
 
+    /// <summary>Gets where a link annotation goes: its URI action's absolute address, or its destination or go-to action's target.</summary>
+    /// <param name="key">What the run the link starts is told apart by: its <c>Link</c> node, or the annotation on an untagged page.</param>
+    /// <param name="annotation">The link annotation.</param>
+    /// <returns>The link, or <see langword="null"/> when it leads nowhere the reading mode can name.</returns>
+    /// <remarks>ISO 32000-2 §12.5.6.5 (link annotations), §12.6.4.2 (GoTo actions), §12.6.4.8 (URI actions) and §12.3.2 (destinations).</remarks>
+    private static Link? Resolve(object key, PdfLinkAnnotation annotation)
+    {
+        if (annotation.Action is PdfUriAction { Uri: { Length: > 0 } address } uriAction && Uri.TryCreate(address, UriKind.Absolute, out Uri? parsed))
+        {
+            return new Link(key, parsed, null, annotation, uriAction);
+        }
+
+        PdfAction? action = annotation.Action;
+        PdfDestination? destination = annotation.Destination ?? (action as PdfGoToAction)?.Destination;
+        return ViewTarget.Resolve(destination) is { } target ? new Link(key, null, target, annotation, action) : null;
+    }
+
+    /// <summary>Whether a word's glyphs all lie under the same link annotation, or none: the word is then one run.</summary>
+    private bool OneLink(PdfPage page, IReadOnlyList<TextGlyph> glyphs, int first, int last, out Link? link)
+    {
+        link = LinkAt(page, glyphs[first].Quad.Bounds);
+        for (int glyph = first + 1; glyph < last; glyph++)
+        {
+            if (!ReferenceEquals(LinkAt(page, glyphs[glyph].Quad.Bounds), link))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the link a glyph lies in by geometry: the first link annotation of the page whose area (its <c>QuadPoints</c>, else its
+    /// <c>Rect</c>) holds the glyph's center. Untagged pages have no <c>Link</c> nodes, so this is how their links are found (issue #808).
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="glyph">The glyph's bounds in default user space.</param>
+    /// <returns>The link, or <see langword="null"/>.</returns>
+    /// <remarks>
+    /// ISO 32000-2 §12.5.2 (Table 166, <c>Rect</c>), §12.5.3 (the <c>Hidden</c> flag) and §12.5.6.5 (Table 176, <c>QuadPoints</c>: the
+    /// regions the link is activated in; <c>Rect</c> when it is absent). Annotation areas and glyph boxes are both in default user space.
+    /// </remarks>
+    private Link? LinkAt(PdfPage page, PdfRectangle glyph)
+    {
+        if (!_areas.TryGetValue(page, out var areas))
+        {
+            areas = [];
+            foreach (PdfAnnotation annotation in page.Annotations)
+            {
+                if (annotation is not PdfLinkAnnotation link || (link.Flags & PdfAnnotationFlags.Hidden) != 0 || Resolve(link, link) is not { } resolved)
+                {
+                    continue;
+                }
+
+                IReadOnlyList<PdfQuadrilateral> quads = link.QuadPoints;
+                if (quads.Count > 0)
+                {
+                    foreach (PdfQuadrilateral quad in quads)
+                    {
+                        areas.Add((quad.Bounds, resolved));
+                    }
+                }
+                else if (link.Rect is { Width: > 0, Height: > 0 } rect)
+                {
+                    areas.Add((rect, resolved));
+                }
+            }
+
+            _areas.Add(page, areas);
+        }
+
+        if (areas.Count == 0)
+        {
+            return null;
+        }
+
+        double x = (glyph.Left + glyph.Right) / 2;
+        double y = (glyph.Bottom + glyph.Top) / 2;
+        foreach ((PdfRectangle area, Link link) in areas)
+        {
+            if (x >= area.Left && x <= area.Right && y >= area.Bottom && y <= area.Top)
+            {
+                return link;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Writes the words of a range of a page's glyphs, each cut to the range.</summary>
-    private void Words(LayoutPage page, int start, int count, LayoutNode? link, Uri? uri, ViewTarget? target, bool bold)
+    private void Words(LayoutPage page, int start, int count, Link? link, bool bold)
     {
         TextPage text = page.Text;
         IReadOnlyList<TextWord> words = text.Words;
@@ -765,11 +842,44 @@ internal sealed class ReflowBuilder
             }
 
             (bool isBold, bool isItalic) = Emphasis(glyphs, first, last);
-            Append(shown, isBold || bold, isItalic, link, uri, target, space);
+            PdfRectangle? wordBounds = null;
             for (int glyph = first; glyph < last; glyph++)
             {
-                _bounds = Union(_bounds, glyphs[glyph].Quad.Bounds);
+                wordBounds = Union(wordBounds, glyphs[glyph].Quad.Bounds);
             }
+
+            Link? wordLink = link;
+            if (wordLink is not null || OneLink(page.Page, glyphs, first, last, out wordLink))
+            {
+                Append(shown, isBold || bold, isItalic, wordLink, space);
+            }
+            else
+            {
+                // Text outside any Link node (all of an untagged page's) takes the link annotation each glyph lies under, so a link
+                // that ends inside a word ("report" of "report.") ends there too.
+                bool pieceSpace = space;
+                for (int from = first; from < last;)
+                {
+                    Link? pieceLink = LinkAt(page.Page, glyphs[from].Quad.Bounds);
+                    int to = from + 1;
+                    while (to < last && ReferenceEquals(LinkAt(page.Page, glyphs[to].Quad.Bounds), pieceLink))
+                    {
+                        to++;
+                    }
+
+                    ReadOnlySpan<char> piece = Piece(text, glyphs, from, to);
+                    if (to == last && _joined && piece.Length > 0 && piece[^1] == '-')
+                    {
+                        piece = piece[..^1];
+                    }
+
+                    Append(piece, isBold || bold, isItalic, pieceLink, pieceSpace);
+                    pieceSpace = false;
+                    from = to;
+                }
+            }
+
+            _bounds = Union(_bounds, wordBounds);
 
             _lastPage = page;
             _lastGlyph = last - 1;
@@ -841,14 +951,14 @@ internal sealed class ReflowBuilder
         return (bold * 2 > count, italic * 2 > count);
     }
 
-    private void Append(ReadOnlySpan<char> word, bool bold, bool italic, LayoutNode? link, Uri? uri, ViewTarget? target, bool space)
+    private void Append(ReadOnlySpan<char> word, bool bold, bool italic, Link? link, bool space)
     {
         if (space && _text.Length > 0)
         {
             _text.Append(' '); // the space belongs to the run before it
         }
 
-        if (!_spanOpen || bold != _bold || italic != _italic || !ReferenceEquals(link, _link))
+        if (!_spanOpen || bold != _bold || italic != _italic || !ReferenceEquals(link?.Key, _link?.Key))
         {
             CloseSpan();
             _spanOpen = true;
@@ -856,8 +966,6 @@ internal sealed class ReflowBuilder
             _bold = bold;
             _italic = italic;
             _link = link;
-            _uri = uri;
-            _target = target;
         }
 
         _text.Append(word);
@@ -867,9 +975,21 @@ internal sealed class ReflowBuilder
     {
         if (_spanOpen && _text.Length > _spanStart)
         {
-            _spans.Add(new ReflowSpan(_spanStart, _text.Length - _spanStart, _bold, _italic, _uri, _target));
+            _spans.Add(new ReflowSpan(_spanStart, _text.Length - _spanStart, _bold, _italic, _link?.Uri, _link?.Target)
+            {
+                Annotation = _link?.Annotation,
+                Action = _link?.Action,
+            });
         }
 
         _spanOpen = false;
     }
+
+    /// <summary>Where a run of text links to.</summary>
+    /// <param name="Key">What tells the run apart from the next: its <c>Link</c> node, or the annotation found by geometry.</param>
+    /// <param name="Uri">The URI action's address, or <see langword="null"/>.</param>
+    /// <param name="Target">The destination in the document, or <see langword="null"/>.</param>
+    /// <param name="Annotation">The link annotation.</param>
+    /// <param name="Action">The annotation's action that leads there, or <see langword="null"/> for a destination.</param>
+    private sealed record Link(object Key, Uri? Uri, ViewTarget? Target, PdfLinkAnnotation Annotation, PdfAction? Action);
 }

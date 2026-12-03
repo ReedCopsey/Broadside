@@ -349,6 +349,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
         _controller = new ViewerController(this);
         _controller.CalibrationPrompt = AskForCalibrationAsync;
         InitializeSigning(_controller);
+        InitializeContentEditing(_controller);
         _overlayPrompt = new OverlayPrompt(this);
     }
 
@@ -478,6 +479,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
         RenderPasswordPrompt(builder);
         RenderRedactionConfirmation(builder);
         RenderCalibrationPrompt(builder); // issue #667
+        RenderSignedWarning(builder); // issue #807
         builder.CloseElement();
     }
 

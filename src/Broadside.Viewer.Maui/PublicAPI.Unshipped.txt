@@ -141,3 +141,4 @@ Broadside.Viewer.Maui.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Maui.PdfVi
 Broadside.Viewer.Maui.PdfPageOrganizer.Viewer.set -> void
 static readonly Broadside.Viewer.Maui.PdfPageOrganizer.ViewerProperty -> Microsoft.Maui.Controls.BindableProperty!
 Broadside.Viewer.Maui.PdfView.MeasureTools.get -> Broadside.Viewer.MeasureTools?
+Broadside.Viewer.Maui.PdfView.SignedDocumentEditing -> System.EventHandler<Broadside.Viewer.SignedDocumentEditingEventArgs!>?

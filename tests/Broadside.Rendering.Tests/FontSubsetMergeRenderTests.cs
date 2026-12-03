@@ -4,15 +4,18 @@ namespace Broadside.Rendering.Tests;
 
 /// <summary>
 /// Issue #731: a file saved with font subsets merged renders every page pixel for pixel as the original through the software
-/// rasterizer. ISO 32000-2 §9.9.2 (the merged subset holds every glyph each page shows, by CID, with its outline and width).
+/// rasterizer. ISO 32000-2 §9.9.2 (the merged subset holds every glyph each page shows, by CID or code, with its outline and width),
+/// §9.6.5 (a merged simple font selects the same glyph for every code).
 /// </summary>
 [Collection(HeavyTestCollection.Name)]
 public sealed class FontSubsetMergeRenderTests
 {
-    [Fact]
-    public void Merged_font_subsets_render_every_page_as_before()
+    [Theory]
+    [InlineData("duplicate-font-subsets.pdf")]
+    [InlineData("duplicate-simple-font-subsets.pdf")]
+    public void Merged_font_subsets_render_every_page_as_before(string file)
     {
-        byte[] original = File.ReadAllBytes(Corpus.Path("duplicate-font-subsets.pdf"));
+        byte[] original = File.ReadAllBytes(Corpus.Path(file));
         byte[] merged;
         using (PdfDocument document = PdfDocument.Open(original))
         using (var stream = new MemoryStream())

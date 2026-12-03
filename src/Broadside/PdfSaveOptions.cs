@@ -120,15 +120,20 @@ public sealed class PdfSaveOptions
     /// <remarks>
     /// <para>
     /// ISO 32000-2 §9.9.2. Merged and stamped documents often carry one subset of the same font per source document, each with its
-    /// own subset tag (<c>ABCDEF+Name</c>). The fonts merged are Type 0 fonts (§9.7.6) over a CIDFontType2 with an embedded TrueType
-    /// program (<c>FontFile2</c>) and a ToUnicode CMap stream, with the same name after the tag and the same encoding. Their glyphs
-    /// are joined by CID and subset once, and the font kept gets the merged program, <c>CIDToGIDMap</c>, <c>W</c> widths,
-    /// ToUnicode CMap and <c>CIDSet</c>; content streams are not changed.
+    /// own subset tag (<c>ABCDEF+Name</c>). Fonts merge with fonts of the same kind and the same name after the tag, and content
+    /// streams are not changed. Type 0 fonts (§9.7.6) over a CIDFontType2 (embedded TrueType, <c>FontFile2</c>) or a CIDFontType0
+    /// (embedded CFF, <c>FontFile3</c>) with a ToUnicode CMap stream and the same encoding are joined by CID and subset once; the
+    /// font kept gets the merged program, <c>CIDToGIDMap</c>, <c>W</c> widths, ToUnicode CMap and <c>CIDSet</c>. Simple TrueType and
+    /// Type 1 fonts (§9.6.2, §9.6.3) with embedded programs are joined by one-byte code: a merged TrueType font is written symbolic
+    /// with a program whose <c>cmap</c> maps each code, a merged Type 1 font with a <c>Differences</c> encoding and a <c>Type1C</c>
+    /// program (a Type 1 program is converted to CFF, its hints dropped), and both with merged <c>Widths</c> and a ToUnicode CMap.
     /// </para>
     /// <para>
-    /// Fonts merge only when every CID two of them show has the same outline, width and ToUnicode text in both, so every page draws
-    /// and extracts as before. A font left alone although another has its name (a simple or Type 3 font, CFF outlines, an embedded
-    /// CMap, shared objects, or a conflict) is named in a <c>FontSubsetNotMerged</c> diagnostic (Information) with the reason; a save
+    /// Fonts merge only when every CID or code two of them show has the same glyph, width and text in both, so every page draws,
+    /// advances and extracts as before; subsets whose codes collide (the same code for different glyphs) stay separate, since telling
+    /// them apart would mean rewriting content streams. A font left alone although another has its name (a Type 3, multiple master or
+    /// non-embedded font, an embedded CMap, shared objects, incompatible programs or a conflict) is named in a
+    /// <c>FontSubsetNotMerged</c> diagnostic (Information) with the reason; a save
     /// that merged anything records one <c>FontSubsetsMerged</c> diagnostic (Information) with the counts. The document itself does
     /// not change: only what is written does. With <see cref="MergeDuplicateObjects"/> as well, subsets merge first.
     /// </para>

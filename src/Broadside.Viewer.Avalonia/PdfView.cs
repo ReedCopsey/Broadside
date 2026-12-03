@@ -91,6 +91,7 @@ public sealed partial class PdfView : Control, IDocumentViewer, IDisposable
         Controller = new ViewerController(new Host(this), time);
         Controller.CalibrationPrompt = AskForCalibrationAsync;
         InitializeSigning();
+        InitializeContentEditing();
         PasswordPrompt = new DialogPrompt(this);
         AddHandler(PointerTouchPadGestureMagnifyEvent, OnMagnify, RoutingStrategies.Bubble);
         ApplyTheme();

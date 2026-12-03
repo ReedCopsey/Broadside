@@ -42,29 +42,29 @@ namespace Broadside.Fonts.Cff;
 /// </remarks>
 internal static class CffSubsetter
 {
-    private const int OpCharset = 15;
-    private const int OpEncoding = 16;
-    private const int OpCharStrings = 17;
-    private const int OpPrivate = 18;
+    internal const int OpCharset = 15;
+    internal const int OpEncoding = 16;
+    internal const int OpCharStrings = 17;
+    internal const int OpPrivate = 18;
     private const int OpSubrs = 19;
     private const int OpUniqueId = 13;
     private const int OpXuid = 14;
     private const int OpCharstringType = 0x0C06;
-    private const int OpFontMatrix = 0x0C07;
+    internal const int OpFontMatrix = 0x0C07;
     private const int OpSyntheticBase = 0x0C14;
     private const int OpRos = 0x0C1E;
     private const int OpCidCount = 0x0C22;
     private const int OpUidBase = 0x0C23;
-    private const int OpFdArray = 0x0C24;
+    internal const int OpFdArray = 0x0C24;
     private const int OpFdSelect = 0x0C25;
 
     /// <summary>Charstring bytes walked per glyph, subroutines included, before the walk gives up and keeps every subroutine.</summary>
     private const int Budget = 1 << 20;
 
-    private static readonly int[] TopDropped = [OpCharset, OpEncoding, OpCharStrings, OpPrivate, OpUniqueId, OpXuid, OpCharstringType, OpSyntheticBase, OpRos, OpCidCount, OpUidBase, OpFdArray, OpFdSelect];
+    internal static readonly int[] TopDropped = [OpCharset, OpEncoding, OpCharStrings, OpPrivate, OpUniqueId, OpXuid, OpCharstringType, OpSyntheticBase, OpRos, OpCidCount, OpUidBase, OpFdArray, OpFdSelect];
 
     /// <summary>The Top DICT entries a CID-keyed subset keeps: FontBBox, isFixedPitch, ItalicAngle, UnderlinePosition, UnderlineThickness, PaintType, StrokeWidth and the CIDFont version, revision and type (5176 Tables 9 and 10).</summary>
-    private static readonly int[] TopKept = [5, 0x0C01, 0x0C02, 0x0C03, 0x0C04, 0x0C05, 0x0C08, 0x0C1F, 0x0C20, 0x0C21];
+    internal static readonly int[] TopKept = [5, 0x0C01, 0x0C02, 0x0C03, 0x0C04, 0x0C05, 0x0C08, 0x0C1F, 0x0C20, 0x0C21];
 
     /// <summary>Writes the subset of a bare CFF program that draws <paramref name="glyphs"/>, glyph 0 and their accent components.</summary>
     /// <param name="program">The CFF program (Type 2 charstrings).</param>
@@ -385,7 +385,7 @@ internal static class CffSubsetter
     /// Whether the objects of an INDEX add up to more bytes than the program holds: their offsets overlap (5176 §5 has them
     /// increase), so copying each object would turn a small damaged program into a subset many times its size (issue #620).
     /// </summary>
-    private static bool Overlaps(CffIndex index, ReadOnlySpan<byte> data)
+    internal static bool Overlaps(CffIndex index, ReadOnlySpan<byte> data)
     {
         long total = 0;
         for (int item = 0; item < index.Count; item++)
@@ -401,7 +401,7 @@ internal static class CffSubsetter
     }
 
     /// <summary>A format 2 charset (5176 §13): each new glyph's CID (its original glyph id, or the CID it is keyed by), as ranges of consecutive ids.</summary>
-    private static byte[] Charset(int[] order)
+    internal static byte[] Charset(int[] order)
     {
         var charset = new List<byte> { 2 };
         for (int index = 1; index < order.Length;)
@@ -473,7 +473,7 @@ internal static class CffSubsetter
     /// last entry wins, so a damaged original gives its glyphs the same widths), then <c>Subrs</c> pointing just past the DICT when it
     /// has subroutines.
     /// </summary>
-    private static byte[] PrivateDict(ReadOnlySpan<byte> original, CffPrivate values, bool subrs)
+    internal static byte[] PrivateDict(ReadOnlySpan<byte> original, CffPrivate values, bool subrs)
     {
         var dict = new List<byte>(Raw(original, ReadDict(original).Where(entry => entry.Operator != OpSubrs)));
         foreach ((double value, byte op) in (ReadOnlySpan<(double, byte)>)[(values.DefaultWidthX, 20), (values.NominalWidthX, 21)])
@@ -497,7 +497,7 @@ internal static class CffSubsetter
     /// The bytes of the Private DICT a Top DICT or Font DICT points at (its last Private entry), as the parser reads them: empty
     /// when the pointer leaves the program, the part present when the DICT runs past its end.
     /// </summary>
-    private static ReadOnlySpan<byte> PrivateBytes(ReadOnlySpan<byte> data, List<Entry> dict)
+    internal static ReadOnlySpan<byte> PrivateBytes(ReadOnlySpan<byte> data, List<Entry> dict)
     {
         if (dict.LastOrDefault(entry => entry.Operator == OpPrivate) is { End: > 0 } entry)
         {
@@ -513,11 +513,11 @@ internal static class CffSubsetter
         return [];
     }
 
-    private static int Value(List<Entry> dict, int op, int index) =>
+    internal static int Value(List<Entry> dict, int op, int index) =>
         dict.LastOrDefault(entry => entry.Operator == op) is { End: > 0 } entry ? (index < entry.Operands.Length ? entry.Operands[index] : 0) : -1;
 
     /// <summary>The bytes of <paramref name="entries"/> (operands and operator) as they are in <paramref name="dict"/>.</summary>
-    private static byte[] Raw(ReadOnlySpan<byte> dict, IEnumerable<Entry> entries)
+    internal static byte[] Raw(ReadOnlySpan<byte> dict, IEnumerable<Entry> entries)
     {
         var bytes = new List<byte>();
         foreach (Entry entry in entries)
@@ -532,7 +532,7 @@ internal static class CffSubsetter
     /// Splits a DICT (5176 §4) into its entries as the parser reads them (<see cref="CffDictReader"/>, so a damaged DICT means the
     /// same when its entries are copied): each operator with the byte range of its operands and its operands as integers.
     /// </summary>
-    private static List<Entry> ReadDict(ReadOnlySpan<byte> dict)
+    internal static List<Entry> ReadDict(ReadOnlySpan<byte> dict)
     {
         var entries = new List<Entry>();
         var reader = new CffDictReader(dict);
@@ -644,20 +644,20 @@ internal static class CffSubsetter
         }
     }
 
-    private static void Card16(List<byte> bytes, int value)
+    internal static void Card16(List<byte> bytes, int value)
     {
         bytes.Add((byte)(value >> 8));
         bytes.Add((byte)value);
     }
 
     /// <summary>A DICT entry: its operator (escaped ones as 0x0C00 | second byte), the byte range of operands and operator, and its integer operands.</summary>
-    private readonly record struct Entry(int Operator, int Start, int End, int[] Operands);
+    internal readonly record struct Entry(int Operator, int Start, int End, int[] Operands);
 
     /// <summary>
     /// Which subroutines the kept glyphs reach, and their charstrings with them inlined: a walk of each charstring that follows <c>callsubr</c> and <c>callgsubr</c> with the
     /// operand stack and stem count the interpreter has at that point (5177 §4.3, §4.7).
     /// </summary>
-    private sealed class Reach(CffFont font)
+    internal sealed class Reach(CffFont font)
     {
         /// <summary>The longest charstring (Adobe Technical Note #5177, Appendix B).</summary>
         private const int MaxCharString = 65535;

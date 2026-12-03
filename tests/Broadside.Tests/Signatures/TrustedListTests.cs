@@ -182,15 +182,143 @@ public sealed class TrustedListTests
     }
 
     [Fact]
-    public void An_ecdsa_signed_list_is_refused_as_unsupported()
+    public void An_ecdsa_signed_list_verifies_and_a_tampered_one_is_refused()
     {
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         using X509Certificate2 signer = new CertificateRequest("CN=Broadside test ECDSA scheme operator", key, HashAlgorithmName.SHA256)
             .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(1));
+        using var otherKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using X509Certificate2 other = new CertificateRequest("CN=Broadside test ECDSA scheme operator", otherKey, HashAlgorithmName.SHA256)
+            .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(1));
+        using X509Certificate2 authority = ValidationCertificates.Authority("CN=Broadside test qualified CA");
+        XmlDocument document = Sign(Xml("BE", [new TestService(PdfTrustService.QualifiedCertificateAuthorityType, authority, [(Withdrawn, Year2020)])]), signer);
 
-        // SignedXml has no ECDSA signature method; until one is added the list is refused with a reason, never trusted.
-        CryptographicException refused = Assert.Throws<CryptographicException>(() => PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(Sign(Xml("BE", []), signer))), [signer]));
-        Assert.Contains("ECDSA", refused.Message, StringComparison.Ordinal);
+        // ETSI TS 119 612 B.1.2 allows ECDSA (RFC 4051 ecdsa-sha256 here).
+        PdfTrustedList list = PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(document)), [signer]);
+        Assert.Equal("BE", list.TerritoryCode);
+        Assert.Single(list.Services);
+
+        // Another ECDSA key does not verify it.
+        Assert.Throws<CryptographicException>(() => PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(document)), [other]));
+
+        // A changed list: SignedInfo still verifies, but the reference digest does not.
+        ((XmlElement)document.GetElementsByTagName("ServiceStatus", "http://uri.etsi.org/02231/v2#")[0]!).InnerText = Granted;
+        Assert.Throws<CryptographicException>(() => PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(document)), [signer]));
+    }
+
+    [Fact]
+    public void The_xades_signing_certificate_must_name_the_certificate_that_verifies_the_list()
+    {
+        using X509Certificate2 signer = ListSigner("CN=Broadside test BE scheme operator");
+        using X509Certificate2 other = ListSigner("CN=Broadside test BE scheme operator");
+        string xml = Xml("BE", []);
+
+        // ETSI TS 119 612 §5.7.1 asks for XAdES-B-B, and B.1.1 secures the scheme operator's identity with SigningCertificateV2.
+        CryptographicException unsigned = Assert.Throws<CryptographicException>(() => PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(Sign(xml, signer, xades: false))), [signer]));
+        Assert.Contains("XAdES", unsigned.Message, StringComparison.Ordinal);
+        CryptographicException mismatch = Assert.Throws<CryptographicException>(() => PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(Sign(xml, signer, signingCertificate: other))), [signer]));
+        Assert.Contains("signing certificate", mismatch.Message, StringComparison.Ordinal);
+
+        // The property is signed: changing the digest it holds breaks the signature.
+        XmlDocument document = Sign(xml, signer);
+        XmlElement digest = (XmlElement)document.GetElementsByTagName("DigestValue", SignedXml.XmlDsigNamespaceUrl).OfType<XmlElement>().Single(static element => element.ParentNode!.LocalName == "CertDigest");
+        digest.InnerText = Convert.ToBase64String(SHA256.HashData(other.RawData));
+        Assert.Throws<CryptographicException>(() => PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(document)), [signer, other]));
+
+        Assert.Equal("BE", PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(Sign(xml, signer))), [signer]).TerritoryCode);
+    }
+
+    [Fact]
+    public async Task The_lotl_signer_can_be_pinned_by_the_digest_of_its_certificate()
+    {
+        using X509Certificate2 lotlSigner = ListSigner("CN=Broadside test LOTL signer");
+        using X509Certificate2 impostor = ListSigner("CN=Broadside test LOTL signer");
+        using X509Certificate2 beSigner = ListSigner("CN=Broadside test BE scheme operator");
+        using X509Certificate2 authority = ValidationCertificates.Authority("CN=Broadside test qualified CA");
+        using var server = new TestListServer();
+        server.Documents["https://lists.broadside.test/be.xml"] = Bytes(Sign(Xml("BE", [new TestService(PdfTrustService.QualifiedCertificateAuthorityType, authority, [(Granted, Year2020)])]), beSigner));
+        string lotl = Xml("EU", [], pointers: [new TestPointer("https://lists.broadside.test/be.xml", "BE", [beSigner])], type: LotlType);
+        server.Documents["https://lotl.broadside.test/eu-lotl.xml"] = Bytes(Sign(lotl, lotlSigner));
+        server.Documents["https://lotl.broadside.test/forged.xml"] = Bytes(Sign(lotl, impostor));
+        using var http = new HttpClient(server, disposeHandler: false);
+
+        // As the Official Journal prints it: hexadecimal, grouped.
+        string pinned = string.Join(' ', Convert.ToHexString(SHA256.HashData(lotlSigner.RawData)).Chunk(4).Select(static group => new string(group)));
+        PdfTrustedListOptions Options(string location) => new PdfTrustedListOptions()
+            .WithLotlLocation(new Uri("https://lotl.broadside.test/" + location))
+            .WithLotlSigningCertificateDigests(pinned);
+
+        PdfTrustedList list = await PdfTrustedLists.OpenEuAsync(http, Options("eu-lotl.xml"), TestContext.Current.CancellationToken);
+        Assert.Empty(list.Problems);
+        Assert.Equal("BE", Assert.Single(list.Services).TerritoryCode);
+
+        // A list of trusted lists signed by a certificate whose digest is not pinned is refused, whatever its KeyInfo offers.
+        await Assert.ThrowsAsync<CryptographicException>(() => PdfTrustedLists.OpenEuAsync(http, Options("forged.xml"), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<ArgumentException>(() => PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions().WithLotlSigningCertificateDigests("not hex"), TestContext.Current.CancellationToken));
+
+        // Offline, with the same pins.
+        Assert.Equal("EU", PdfTrustedLists.OpenSigned(new MemoryStream(server.Documents["https://lotl.broadside.test/eu-lotl.xml"]), [], [pinned]).TerritoryCode);
+        Assert.Throws<CryptographicException>(() => PdfTrustedLists.OpenSigned(new MemoryStream(server.Documents["https://lotl.broadside.test/forged.xml"]), [], [pinned]));
+    }
+
+    [Fact]
+    public async Task A_territory_list_must_be_signed_by_a_certificate_its_pointer_names()
+    {
+        using X509Certificate2 lotlSigner = ListSigner("CN=Broadside test LOTL signer");
+        using X509Certificate2 beSigner = ListSigner("CN=Broadside test BE scheme operator");
+        using X509Certificate2 authority = ValidationCertificates.Authority("CN=Broadside test qualified CA");
+        using var server = new TestListServer();
+
+        // Signed by the LOTL's own signer: trusted for the LOTL, but not named by the pointer to BE (ETSI TS 119 612 §5.3.13).
+        server.Documents["https://lists.broadside.test/be.xml"] = Bytes(Sign(Xml("BE", [new TestService(PdfTrustService.QualifiedCertificateAuthorityType, authority, [(Granted, Year2020)])]), lotlSigner));
+        server.Documents["https://lotl.broadside.test/eu-lotl.xml"] = Bytes(Sign(Xml("EU", [], pointers: [new TestPointer("https://lists.broadside.test/be.xml", "BE", [beSigner])], type: LotlType), lotlSigner));
+        using var http = new HttpClient(server, disposeHandler: false);
+
+        PdfTrustedList list = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+            .WithLotlLocation(new Uri("https://lotl.broadside.test/eu-lotl.xml"))
+            .WithLotlSigningCertificates(lotlSigner), TestContext.Current.CancellationToken);
+
+        Assert.Empty(list.Services);
+        Assert.Equal("BE", Assert.Single(list.Problems).TerritoryCode);
+    }
+
+    [Fact]
+    public void Service_identities_given_by_subject_key_identifier_and_name_are_kept()
+    {
+        using X509Certificate2 signer = ListSigner("CN=Broadside test BE scheme operator");
+        using X509Certificate2 authority = ValidationCertificates.Authority("CN=Broadside test qualified CA");
+        using X509Certificate2 tsa = ValidationCertificates.Authority("CN=Broadside test qualified TSA");
+        const string nameOnly = """<tsl:TSPService><tsl:ServiceInformation><tsl:ServiceTypeIdentifier>http://uri.etsi.org/TrstSvc/Svctype/CA/QC</tsl:ServiceTypeIdentifier><tsl:ServiceName><tsl:Name xml:lang="en">Named only</tsl:Name></tsl:ServiceName><tsl:ServiceDigitalIdentity><tsl:DigitalId><tsl:X509SubjectName>CN=Somebody</tsl:X509SubjectName></tsl:DigitalId></tsl:ServiceDigitalIdentity><tsl:ServiceStatus>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/granted</tsl:ServiceStatus><tsl:StatusStartingTime>2020-01-01T00:00:00Z</tsl:StatusStartingTime></tsl:ServiceInformation></tsl:TSPService>""";
+        string xml = Xml("BE", [
+            new TestService(PdfTrustService.QualifiedCertificateAuthorityType, authority, [(Granted, Year2020)], Name: "By key identifier", KeyIdentifierOnly: true),
+            new TestService(PdfTrustService.QualifiedTimestampAuthorityType, tsa, [(Withdrawn, Year2020.AddYears(2)), (Granted, Year2020)], Name: "With history"),
+        ], extraServiceXml: nameOnly);
+
+        PdfTrustedList list = PdfTrustedLists.OpenSigned(new MemoryStream(Bytes(Sign(xml, signer))), [signer]);
+
+        PdfTrustService byKey = list.Services[0];
+        Assert.Empty(byKey.Certificates);
+        PdfTrustServiceIdentity identity = Assert.Single(byKey.KeyIdentities);
+        Assert.Equal(KeyIdentifier(authority), identity.SubjectKeyIdentifier.ToArray());
+        Assert.Equal(authority.Subject, identity.SubjectName);
+
+        // The history instance names the same key as the certificate (§5.6.3): nothing to add.
+        PdfTrustService withHistory = list.Services[1];
+        Assert.Single(withHistory.Certificates);
+        Assert.Empty(withHistory.KeyIdentities);
+
+        // A subject name alone names no key (§5.5.3): kept, and reported as anchoring nothing.
+        PdfTrustService named = list.Services[2];
+        Assert.Equal("CN=Somebody", Assert.Single(named.KeyIdentities).SubjectName);
+        Assert.Contains(list.Problems, static problem => problem.Message.Contains("Named only", StringComparison.Ordinal));
+
+        // The snapshot keeps them.
+        using var cache = new MemoryStream();
+        list.Save(cache);
+        cache.Position = 0;
+        PdfTrustedList reopened = PdfTrustedList.OpenSnapshot(cache);
+        Assert.Equal(KeyIdentifier(authority), Assert.Single(reopened.Services[0].KeyIdentities).SubjectKeyIdentifier.ToArray());
+        Assert.Equal("CN=Somebody", Assert.Single(reopened.Services[2].KeyIdentities).SubjectName);
     }
 
     public static TheoryData<string> WrappingAttacks => ["second signature", "signature not under the root", "reference to a copy", "duplicate identifier", "xpath transform"];

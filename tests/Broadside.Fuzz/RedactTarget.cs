@@ -8,8 +8,10 @@ namespace Broadside.Fuzz;
 
 /// <summary>
 /// The <c>redact</c> target (issue #624): the input is a page's decoded content, with Helvetica as <c>/F1</c>; two areas chosen from
-/// the input's bytes are redacted. Invariant: the page, read again, shows no glyph, image or painted path segment inside either area
-/// (shrunk by half a point, so content cut exactly at an area's edge does not count), and the redaction never throws.
+/// the input's bytes are redacted. Invariant: the page, read again, shows no glyph or painted path segment inside either area
+/// (shrunk by half a point, so content cut exactly at an area's edge does not count), every image that meets an area decodes and has
+/// one value in all its samples that lie wholly inside the areas (they were blanked to the same white), and the redaction never
+/// throws.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -184,10 +186,76 @@ internal static class RedactTarget
 
         public override void PaintImage(in ImageEvent image, ContentContext context)
         {
-            if (context.Depth == 0 && Meets(Quad.FromRectangle(image.Ctm, 0, 0, 1, 1)))
+            if (context.Depth != 0 || !Meets(Quad.FromRectangle(image.Ctm, 0, 0, 1, 1)))
             {
-                Found ??= "an image";
+                return;
             }
+
+            // A partly covered image stays with its covered samples blanked (§8.9.4: sample (i, j) fills [i/W, (i+1)/W] x
+            // [1 - (j+1)/H, 1 - j/H] of the unit square); every sample wholly inside an area holds the same value.
+            using Images.DecodedImage? decoded = image.Image?.Decode();
+            if (decoded is null)
+            {
+                Found ??= "an image that cannot be decoded";
+                return;
+            }
+
+            int width = decoded.Geometry.Width, height = decoded.Geometry.Height, components = decoded.Geometry.Components, bits = decoded.StorageBits;
+            if ((long)width * height > 1 << 20)
+            {
+                return;
+            }
+
+            long? first = null;
+            for (int row = 0; row < height; row++)
+            {
+                ReadOnlySpan<byte> line = decoded.GetRow(row);
+                for (int column = 0; column < width; column++)
+                {
+                    Quad sample = Quad.FromRectangle(image.Ctm, (double)column / width, 1 - ((double)(row + 1) / height), (double)(column + 1) / width, 1 - ((double)row / height));
+                    if (!Inside(sample))
+                    {
+                        continue;
+                    }
+
+                    long value = 0;
+                    for (int component = 0; component < components; component++)
+                    {
+                        value = (value << bits) | Read(line, (column * components) + component, bits);
+                    }
+
+                    first ??= value;
+                    if (value != first)
+                    {
+                        Found ??= $"an image sample ({column}, {row}) that was not blanked";
+                        return;
+                    }
+                }
+            }
+        }
+
+        private static long Read(ReadOnlySpan<byte> line, int index, int bits)
+        {
+            if (bits == 16)
+            {
+                return (line[2 * index] << 8) | line[(2 * index) + 1];
+            }
+
+            int bit = index * bits;
+            return (line[bit / 8] >> (8 - bits - (bit % 8))) & ((1 << bits) - 1);
+        }
+
+        private bool Inside(Quad quad)
+        {
+            foreach (Quad area in areas)
+            {
+                if (RedactionGeometry.Contains(area, quad))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public override void PaintPath(in PathEvent path, ContentContext context)

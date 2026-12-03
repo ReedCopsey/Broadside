@@ -24,7 +24,7 @@ The first-parent history from `--to`, leaving out everything `--from` reaches:
 
 - A commit with a Conventional title (`type(scope)!: summary`) is one entry. `chore(release)`, `release:` and `merge:` commits are left out.
 - A merge commit whose pull request title (GitHub writes it as the merge commit's body, under `Merge pull request #N from ...`) is Conventional is one entry, linked to the pull request. It is breaking if the title has `!` or any commit of the merged branch has `!` or a `BREAKING CHANGE:` footer.
-- Any other merge (`merge: #N ...`, a `release:` pull request, `Merge main into ...`) is replaced by the commits it brought in, read the same way, so a release pull request into `main` lists the pull requests merged into the integration branch.
+- Any other merge (`merge: #N ...`, a `release:` or `chore(release):` pull request such as an integration batch, `Merge main into ...`) is replaced by the commits it brought in, read the same way, so a release pull request into `main` lists the pull requests merged into the integration branch.
 - A commit whose title is not Conventional goes under "Other changes".
 
 Entries are grouped by type (Features, Fixes, Performance, Refactoring, Documentation, Tests, Benchmarks, Build and CI, Reverts, Chores, Other changes), then sorted by scope, oldest first within a scope. Breaking changes are listed first, with the footer's text when there is one. `#N` references become links.

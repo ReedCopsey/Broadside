@@ -96,22 +96,31 @@ public sealed partial class PdfDocument
                 laidOut = true;
             }
         }
+        else if (before >= Pdf20 && written < Pdf20 && Metadata is { Packet: not null })
+        {
+            // Issue #687: a full save under PdfSaveOptions.MaximumVersion lowers a PDF 2.0 document, a new one or one read. Its
+            // metadata takes the layout of the version written, as a PDF/A-2 save's does: the Info dictionary gets back the entries
+            // the 2.0 layout keeps only in the XMP packet (§14.3.3). No packet is added, so no versioned feature is.
+            new DocumentMetadataWriter(this).Commit(Now(), createPacket: false, layout: written);
+            laidOut = true;
+        }
 
         FormatDatesFor(written);
         return laidOut;
     }
 
     /// <summary>
-    /// Once the version plan has decided the version <paramref name="written"/> the save writes: when it is PDF 2.0 or later, writes the
-    /// dates written since the last save (by <see cref="DateModification"/> or through <see cref="PdfDocumentProperties"/>, in the form
-    /// of the version the document had then) again in the 2.0 form, without the terminating apostrophe (ISO 32000-2 §7.9.4 NOTE 2). The
+    /// Once the version plan has decided the version <paramref name="written"/> the save writes: writes the dates written since the last
+    /// save (by <see cref="DateModification"/> or through <see cref="PdfDocumentProperties"/>, in the form of the version the document
+    /// had then) again in the form of <paramref name="written"/>: without the terminating apostrophe for PDF 2.0 or later (ISO 32000-2
+    /// §7.9.4 NOTE 2), with it for a 2.0 document a save lowers under <see cref="PdfSaveOptions.MaximumVersion"/> (issue #687). The
     /// Info dictionary they are in changed, so the plan already writes it; the writer serializes it as it is when it writes.
     /// </summary>
     private void FormatDatesFor(PdfVersion written)
     {
-        if (written >= Pdf20 && _writtenDates.Count > 0)
+        if (_writtenDates.Count > 0)
         {
-            new DocumentMetadataWriter(this).FormatDatesForPdf20(_writtenDates);
+            new DocumentMetadataWriter(this).FormatDatesFor(_writtenDates, written);
         }
 
         _writtenDates.Clear();

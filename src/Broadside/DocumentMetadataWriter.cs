@@ -225,12 +225,14 @@ internal sealed class DocumentMetadataWriter
     }
 
     /// <summary>
-    /// Writes the Info dictionary's <paramref name="entries"/> dates again in the PDF 2.0 form, without the terminating apostrophe of
-    /// PDF 1.7 and earlier (ISO 32000-2 §7.9.4 NOTE 2): for a save that raises the document to 2.0 after they were written in the
-    /// form of its version then. A date already in that form, or one the Info dictionary does not hold, is left as it is.
+    /// Writes the Info dictionary's <paramref name="entries"/> dates again in the form of <paramref name="written"/>: without the
+    /// terminating apostrophe of PDF 1.7 and earlier for PDF 2.0 (ISO 32000-2 §7.9.4 NOTE 2), with it before: for a save that raises
+    /// the document to 2.0, or lowers it below 2.0 under <see cref="PdfSaveOptions.MaximumVersion"/> (issue #687), after they were
+    /// written in the form of its version then. A date already in that form, or one the Info dictionary does not hold, is left as it is.
     /// </summary>
-    public void FormatDatesForPdf20(IEnumerable<MetadataEntry> entries)
+    public void FormatDatesFor(IEnumerable<MetadataEntry> entries, PdfVersion written)
     {
+        bool terminatingApostrophe = written < Pdf20;
         (CosDictionary? info, CosReference? reference) = ReadInfo();
         foreach (MetadataEntry entry in entries)
         {
@@ -239,7 +241,7 @@ internal sealed class DocumentMetadataWriter
                 continue;
             }
 
-            var text = new CosString(Encoding.ASCII.GetBytes(date.ToPdfDate(terminatingApostrophe: false)));
+            var text = new CosString(Encoding.ASCII.GetBytes(date.ToPdfDate(terminatingApostrophe)));
             CosName key = InfoKeyOf(entry);
             if (!text.Equals(_document.Resolve(info.GetValueOrDefault(key))))
             {

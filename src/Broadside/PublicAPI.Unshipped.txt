@@ -1114,3 +1114,7 @@ static Broadside.PdfMeasure.CreateRectilinear(string! scaleRatio, System.Collect
 static Broadside.PdfMeasure.CreateUniform(double pointsPerUnit, string! unit, int precision = 2) -> Broadside.PdfMeasure!
 static Broadside.PdfNumberFormat.Format(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats) -> string!
 static Broadside.PdfNumberFormat.TryFormat(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats, System.Span<char> destination, out int charsWritten) -> bool
+Broadside.PdfSaveOptions.MaximumVersion.get -> Broadside.PdfVersion?
+Broadside.PdfSaveOptions.MaximumVersion.set -> void
+Broadside.PdfSaveOptions.WithMaximumVersion(Broadside.PdfVersion? version) -> Broadside.PdfSaveOptions!
+static Broadside.Diagnostics.SavingDiagnostics.VersionCeilingExceeded.get -> Broadside.Diagnostics.DiagnosticCode!

@@ -303,7 +303,14 @@ document.Save("application-flattened.pdf");
 ```
 <!-- endsnippet -->
 
-`CreateAcroForm` and its `Add*` methods add text fields, check boxes, radio buttons, combo and list boxes, push buttons and signature fields. Forms that carry XFA are read and preserved, not rendered.
+`CreateAcroForm` and its `Add*` methods add text fields, check boxes, radio buttons, combo and list boxes, push buttons and signature fields. Forms that carry XFA are read and preserved, not rendered. For a hybrid form (AcroForm plus XFA), fill the AcroForm fields and then copy the values into the XFA data, so viewers that prefer XFA show the same values; the XFA layout is never touched:
+
+```csharp
+((PdfTextField)form.FindField("form1[0].name[0]")!).SetValue("Grace");
+int copied = form.SynchronizeXfaData();          // fields bound by name or a simple dataRef path
+form.Xfa?.Data?.SetValue("form1.notes", "Final"); // or set a data value by path
+// form.Xfa?.RemoveFromDocument();               // or drop XFA so every viewer uses the AcroForm
+```
 
 Field values move in and out of a form as FDF (ISO 32000-2 §12.7.8) or XFDF (the XML format of ISO 19444-1), for pre-filling a form from a server, collecting submissions or archiving the data apart from the file. `SaveFormData` writes every field value, XFDF by default; `ImportFormData` matches each entry by its fully qualified name, sets it through the same setters as above, so appearances are regenerated, and reports the names it found no field for. A value of the wrong type for its field, or an option the field does not have, is skipped with a diagnostic in the result, or throws in strict mode:
 

@@ -13,6 +13,8 @@ namespace Broadside.Forms;
 public sealed class PdfXfaForm
 {
     private readonly PdfAcroForm _form;
+    private PdfXfaData? _data;
+    private bool _dataRead;
 
     internal PdfXfaForm(PdfAcroForm form, CosObject value)
     {
@@ -70,6 +72,69 @@ public sealed class PdfXfaForm
                 default:
                     return [];
             }
+        }
+    }
+
+    /// <summary>
+    /// Gets the form's data, the <c>xfa:data</c> element of its <c>datasets</c> packet, to read and set values without rendering XFA;
+    /// <see langword="null"/> when there is no such packet or element, or the packet is not well-formed.
+    /// </summary>
+    /// <exception cref="DiagnosticException">In strict mode, when the packet is not well-formed UTF-8 XML.</exception>
+    /// <remarks>
+    /// ISO 32000-2 Annex K; XFA 3.3 (Adobe), "Data Model". In the array form the packet is the one named <c>datasets</c>; when the
+    /// entry is one stream, the <c>xfa:datasets</c> element is found in the whole XDP document, and a change rewrites only its bytes.
+    /// A packet that is not well-formed is kept unchanged, with an <c>XfaDatasetsInvalid</c> warning. Read once per instance of this
+    /// class: see <see cref="PdfXfaData"/>.
+    /// </remarks>
+    public PdfXfaData? Data
+    {
+        get
+        {
+            if (!_dataRead)
+            {
+                _data = PdfXfaData.Read(_form, this);
+                _dataRead = true;
+            }
+
+            return _data;
+        }
+    }
+
+    /// <summary>
+    /// Removes the XFA resource from the interactive form, and the catalog's <c>NeedsRendering</c>, so every processor uses the
+    /// AcroForm fields: the explicit choice for a hybrid form whose XFA data should not be kept.
+    /// </summary>
+    /// <remarks>
+    /// ISO 32000-2 §12.7.3, Table 224 (<c>XFA</c>) and §7.7.2, Table 29 (<c>NeedsRendering</c>), both deprecated in PDF 2.0. This is
+    /// destructive: a dynamic form (<see cref="IsDynamic"/>) has no AcroForm fields to fall back to, so its pages show their
+    /// placeholder content. The packet streams are no longer referenced; a full rewrite that removes unreachable objects drops them.
+    /// The document is changed; this instance and <see cref="Data"/> are then detached from it.
+    /// </remarks>
+    public void RemoveFromDocument()
+    {
+        _ = _form.Dictionary.Remove(FormNames.XFA);
+        _ = _form.Document.Catalog.Remove(FormNames.NeedsRendering);
+    }
+
+    /// <summary>Reads the <c>template</c> packet (any XFA template version), or <see langword="null"/> when there is none or it is not well-formed.</summary>
+    internal XmpXmlElement? ReadTemplate()
+    {
+        IReadOnlyList<PdfXfaPacket> packets = Packets;
+        PdfXfaPacket? packet = Value is CosStream ? (packets.Count > 0 ? packets[0] : null) : packets.FirstOrDefault(candidate => candidate.Name == "template");
+        if (packet is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            string text = new System.Text.UTF8Encoding(false, true).GetString(_form.Document.DecodeStream(packet.Stream).Span);
+            XmpXmlElement? template = XmpXmlReader.ReadElement(text, text.Length, null, "template", out _);
+            return template is not null && template.NamespaceName.StartsWith("http://www.xfa.org/schema/xfa-template/", StringComparison.Ordinal) ? template : null;
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            return null;
         }
     }
 

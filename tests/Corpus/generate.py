@@ -3321,6 +3321,103 @@ def gen_acroform_xfa() -> bytes:
     return simple_file(objects)
 
 
+XFA_HYBRID_TEMPLATE = (
+    b'<template xmlns="http://www.xfa.org/schema/xfa-template/3.3/"><subform name="form1">'
+    b'<field name="name"/>'
+    b'<field name="city"><bind match="dataRef" ref="$record.address.city"/></field>'
+    b'<field name="agree"><items><integer>1</integer><integer>0</integer></items></field>'
+    b'<field name="notes"><bind match="none"/></field>'
+    b'<subform><field name="phone"/></subform>'
+    b'</subform></template>')
+
+
+def xfa_hybrid_fields() -> list[tuple[int, bytes]]:
+    """The AcroForm half of the hybrid XFA corpus files: non-terminal 10 form1[0] with kids name[0] (Ada), city[0] (Paris),
+    agree[0] (check box, on state /1, checked), notes[0] (Draft) and the unnamed-subform container 15 #subform[0] with
+    phone[0] (empty). Every terminal field is merged with its widget; text widgets share an empty appearance 6."""
+    def text(num: int, parent: int, name: bytes, rect: bytes, value: bytes | None) -> tuple[int, bytes]:
+        v = b"" if value is None else b" /V (" + value + b")"
+        return (num, b"<< /Type /Annot /Subtype /Widget /Rect [" + rect + b"] /P 3 0 R /F 4 /AP << /N 6 0 R >>"
+                     b" /Parent %d 0 R /FT /Tx /T (" % parent + name + b")" + v + b" >>")
+    return [
+        (5, HELVETICA),
+        (6, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 200 20]", b"/Tx BMC EMC")),
+        (7, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 20 20]", b"0 g 4 4 12 12 re f")),
+        (8, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 20 20]", b"")),
+        (10, b"<< /T (form1[0]) /Kids [11 0 R 12 0 R 13 0 R 14 0 R 15 0 R] >>"),
+        text(11, 10, b"name[0]", b"50 700 250 720", b"Ada"),
+        text(12, 10, b"city[0]", b"50 670 250 690", b"Paris"),
+        (13, b"<< /Type /Annot /Subtype /Widget /Rect [50 640 70 660] /P 3 0 R /F 4 /AP << /N << /1 7 0 R /Off 8 0 R >> >>"
+             b" /AS /1 /Parent 10 0 R /FT /Btn /T (agree[0]) /V /1 >>"),
+        text(14, 10, b"notes[0]", b"50 610 250 630", b"Draft"),
+        (15, b"<< /T (#subform[0]) /Parent 10 0 R /Kids [16 0 R] >>"),
+        text(16, 15, b"phone[0]", b"50 580 250 600", None),
+    ]
+
+
+def gen_xfa_hybrid() -> bytes:
+    """Annex K hybrid XFA form (12.7.3 Table 224 XFA; XFA 3.3 data binding): the AcroForm fields of xfa_hybrid_fields and an
+    XFA array of packets [(xdp:xdp) 20 (template) 21 (datasets) 22 (</xdp:xdp>) 23]. The template binds name by name, city
+    through bind match="dataRef" ref="$record.address.city", agree with items 1/0, notes with match="none", and phone in an
+    unnamed subform. The datasets packet 22 is Flate-encoded and holds the same values as the AcroForm, an empty-element
+    phone, an xfa:dataNode="dataGroup" attribute and a dd:dataDescription. No NeedsRendering: a static form. PDF 1.7."""
+    datasets = (
+        b'<xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/">\n'
+        b'  <xfa:data>\n'
+        b'    <form1>\n'
+        b'      <name>Ada</name>\n'
+        b'      <address xfa:dataNode="dataGroup"><city>Paris</city></address>\n'
+        b'      <agree>1</agree>\n'
+        b'      <notes>Draft</notes>\n'
+        b'      <phone/>\n'
+        b'    </form1>\n'
+        b'  </xfa:data>\n'
+        b'  <dd:dataDescription xmlns:dd="http://ns.adobe.com/data-description/" dd:name="form1">'
+        b'<form1><name/><address><city/></address></form1></dd:dataDescription>\n'
+        b'</xfa:datasets>\n')
+    objects: list[tuple[int, bytes]] = [
+        (1, catalog(b" /AcroForm 4 0 R")),
+        (2, pages()),
+        (3, page(extra=b" /Annots [11 0 R 12 0 R 13 0 R 14 0 R 16 0 R]")),
+        (4, b"<< /Fields [10 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >>"
+            b" /XFA [(xdp:xdp) 20 0 R (template) 21 0 R (datasets) 22 0 R (</xdp:xdp>) 23 0 R] >>"),
+        *xfa_hybrid_fields(),
+        (20, stream(b"", b'<xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/">')),
+        (21, stream(b"", XFA_HYBRID_TEMPLATE)),
+        (22, stream(b"/Filter /FlateDecode", flate(datasets))),
+        (23, stream(b"", b"</xdp:xdp>")),
+    ]
+    return simple_file(objects)
+
+
+def gen_xfa_single_stream() -> bytes:
+    """Annex K hybrid XFA form whose XFA entry is one Flate-encoded stream 20 holding the whole XDP document (12.7.3 Table 224
+    XFA): an XML declaration, a config packet, the template of xfa-hybrid.pdf, the datasets packet and a trailing comment,
+    with CR LF line ends throughout. The AcroForm fields are those of xfa-hybrid.pdf; the datasets packet holds the same
+    values. No NeedsRendering: a static form. PDF 1.7."""
+    xdp = (
+        b'<?xml version="1.0" encoding="UTF-8"?>\r\n'
+        b'<xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/">\r\n'
+        b'<config xmlns="http://www.xfa.org/schema/xci/3.1/"><present><pdf><version>1.7</version></pdf></present></config>\r\n'
+        + XFA_HYBRID_TEMPLATE + b'\r\n'
+        b'<xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/">\r\n'
+        b'<xfa:data>\r\n'
+        b'<form1><name>Ada</name><address><city>Paris</city></address><agree>1</agree><notes>Draft</notes><phone/></form1>\r\n'
+        b'</xfa:data>\r\n'
+        b'</xfa:datasets>\r\n'
+        b'<!-- localeSet, connectionSet and other packets would follow -->\r\n'
+        b'</xdp:xdp>\r\n')
+    objects: list[tuple[int, bytes]] = [
+        (1, catalog(b" /AcroForm 4 0 R")),
+        (2, pages()),
+        (3, page(extra=b" /Annots [11 0 R 12 0 R 13 0 R 14 0 R 16 0 R]")),
+        (4, b"<< /Fields [10 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >> /XFA 20 0 R >>"),
+        *xfa_hybrid_fields(),
+        (20, stream(b"/Filter /FlateDecode", flate(xdp))),
+    ]
+    return simple_file(objects)
+
+
 def fdf_file(objects: list[tuple[int, bytes]], xref: bool = False) -> bytes:
     """12.7.8.2 FDF file structure: a %FDF-1.2 header (12.7.8.2.2), the body, an optional cross-reference table (12.7.8.1)
     and a trailer whose Root is the catalog (12.7.8.2.4, Table 244). Without ``xref`` the file ends as Acrobat writes it:
@@ -8624,6 +8721,8 @@ FILES = {
     "acroform-fields.pdf": gen_acroform_fields,
     "acroform-filling.pdf": gen_acroform_filling,
     "acroform-xfa.pdf": gen_acroform_xfa,
+    "xfa-hybrid.pdf": gen_xfa_hybrid,
+    "xfa-single-stream.pdf": gen_xfa_single_stream,
     "form-data.fdf": gen_form_data_fdf,
     "form-data.xfdf": gen_form_data_xfdf,
     "ocr-page.hocr": gen_ocr_page_hocr,

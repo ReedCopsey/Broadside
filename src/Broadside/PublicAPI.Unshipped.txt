@@ -1149,3 +1149,12 @@ Broadside.Forms.PdfFormMergeOptions.WithFlatten(bool flatten) -> Broadside.Forms
 Broadside.Forms.PdfFormMergeOptions.WithRenameFields(bool rename) -> Broadside.Forms.PdfFormMergeOptions!
 static Broadside.Forms.PdfFormMerge.Fill(Broadside.PdfDocument! template, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>! records, Broadside.Forms.PdfFormMergeOptions? options = null) -> System.Collections.Generic.IEnumerable<Broadside.PdfDocument!>!
 static Broadside.Forms.PdfFormMerge.Merge(Broadside.PdfDocument! template, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>! records, Broadside.Forms.PdfFormMergeOptions? options = null) -> Broadside.PdfDocument!
+Broadside.Forms.PdfAcroForm.SynchronizeXfaData() -> int
+Broadside.Forms.PdfXfaData
+Broadside.Forms.PdfXfaData.GetValue(string! path) -> string?
+Broadside.Forms.PdfXfaData.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Broadside.Forms.PdfXfaData.SetValue(string! path, string? value) -> void
+Broadside.Forms.PdfXfaForm.Data.get -> Broadside.Forms.PdfXfaData?
+Broadside.Forms.PdfXfaForm.RemoveFromDocument() -> void
+static Broadside.Diagnostics.FormDiagnostics.XfaDataNotSynchronized.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FormDiagnostics.XfaDatasetsInvalid.get -> Broadside.Diagnostics.DiagnosticCode!

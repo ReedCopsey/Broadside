@@ -41,6 +41,16 @@ public static class FormDiagnostics
     public static DiagnosticCode XfaDataNotUpdated { get; } = new(nameof(XfaDataNotUpdated), DiagnosticArea.Form, DiagnosticSeverity.Information, "ISO 32000-2 §12.7.3 Table 224, Annex K",
         "A field was filled through the AcroForm only. This is recorded only; the XFA resource is kept unchanged, so its datasets still hold the old value.");
 
+    /// <summary>Gets the <c>XfaDatasetsInvalid</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.7.3 Table 224, Annex K</remarks>
+    public static DiagnosticCode XfaDatasetsInvalid { get; } = new(nameof(XfaDatasetsInvalid), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.7.3 Table 224, Annex K",
+        "The XFA datasets packet is not well-formed UTF-8 XML; it is kept unchanged and its data is not read or written.");
+
+    /// <summary>Gets the <c>XfaDataNotSynchronized</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.7.3 Table 224, Annex K</remarks>
+    public static DiagnosticCode XfaDataNotSynchronized { get; } = new(nameof(XfaDataNotSynchronized), DiagnosticArea.Form, DiagnosticSeverity.Information, "ISO 32000-2 §12.7.3 Table 224, Annex K",
+        "Fields were not copied into the XFA datasets: the form is dynamic, or a field's template binding is not a name match or a simple data reference, its data group is missing, or its value is rich text or several values. This is recorded only; those values keep their old XFA data.");
+
     /// <summary>Gets the <c>FlattenInvalidatesSignatures</c> code.</summary>
     /// <remarks>ISO 32000-2 §12.5.5</remarks>
     public static DiagnosticCode FlattenInvalidatesSignatures { get; } = new(nameof(FlattenInvalidatesSignatures), DiagnosticArea.Form, DiagnosticSeverity.Warning, "ISO 32000-2 §12.5.5",
@@ -241,6 +251,8 @@ public static class FormDiagnostics
         XfaFormDynamic,
         XfaPacketsInvalid,
         XfaDataNotUpdated,
+        XfaDatasetsInvalid,
+        XfaDataNotSynchronized,
         FlattenInvalidatesSignatures,
         FieldReferenceInvalid,
         FieldNotIndirect,

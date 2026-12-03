@@ -48,6 +48,7 @@
     { "name": "Broadside.Layout", "checked": true },
     { "name": "Broadside.Layout.Hyphenation", "checked": true },
     { "name": "Broadside.Signatures.TrustedLists", "checked": true },
+    { "name": "Broadside.Signatures.EuTrust", "checked": true },
     { "name": "Broadside.Rendering", "checked": true },
     { "name": "Broadside.Rendering.Android", "checked": false, "reason": "Rendering backend: draws display lists through Android Canvas; the clauses are cited where the display list is produced." },
     { "name": "Broadside.Rendering.CoreGraphics", "checked": false, "reason": "Rendering backend: draws display lists through CoreGraphics; the clauses are cited where the display list is produced." },
@@ -59,6 +60,7 @@
     { "name": "Broadside.Viewer.Blazor", "checked": false, "reason": "Viewer: the Blazor host of the viewer." },
     { "name": "Broadside.Viewer.Maui", "checked": false, "reason": "Viewer: the .NET MAUI host of the viewer." },
     { "name": "Broadside.Viewer.Uno", "checked": false, "reason": "Viewer: the Uno Platform host of the viewer." },
+    { "name": "Broadside.Viewer.WinForms", "checked": false, "reason": "Viewer: the Windows Forms host of the viewer." },
     { "name": "Broadside.Viewer.WinUI", "checked": false, "reason": "Viewer: the WinUI 3 host of the viewer." },
     { "name": "Broadside.Viewer.Wpf", "checked": false, "reason": "Viewer: the WPF host of the viewer." }
   ],

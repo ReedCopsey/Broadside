@@ -580,6 +580,17 @@ public sealed class AnnotationLayer : IAccessibleElementSource
     /// <summary>The localized name of an annotation's kind: its subtype's text (<c>annotations.kind.&lt;Subtype&gt;</c>), or the subtype itself.</summary>
     internal static string KindName(DocumentSession session, PdfAnnotation annotation)
     {
+        // A measurement is listed by what it measures (#667); its Contents is the reading.
+        if (Measurement.IsMeasurement(annotation))
+        {
+            return session.Text(annotation switch
+            {
+                PdfLineAnnotation => "measure.distance",
+                PdfPolyLineAnnotation => "measure.perimeter",
+                _ => "measure.area",
+            });
+        }
+
         string subtype = annotation.Subtype?.Value ?? annotation.Kind.ToString();
         string key = "annotations.kind." + subtype;
         string text = session.Text(key);
@@ -918,6 +929,8 @@ public sealed class AnnotationLayer : IAccessibleElementSource
             edit(annotation);
             if (regenerateAppearance)
             {
+                // A measurement whose vertices moved is measured again and its caption rewritten before it is drawn (#667).
+                Measurement.Refresh(annotation);
                 annotation.RegenerateAppearance();
             }
 

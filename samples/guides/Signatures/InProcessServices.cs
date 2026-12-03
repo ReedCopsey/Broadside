@@ -5,12 +5,16 @@ using System.Numerics;
 using System.Security.Cryptography;
 using System.Security.Cryptography.Pkcs;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Text.Json.Nodes;
 
 /// <summary>
-/// A certification authority and a time-stamping authority that run inside the sample's process. They answer HTTP requests as an
-/// <see cref="HttpMessageHandler"/>, so an <see cref="HttpClient"/> built over them never reaches the network: a GET of
-/// <see cref="CrlAddress"/> returns the authority's CRL, and a POST to <see cref="TimestampAddress"/> returns an RFC 3161 time-stamp
-/// response. In an application, the same <see cref="HttpClient"/> would go to a real authority.
+/// A certification authority, a time-stamping authority and a CSC remote signing service that run inside the sample's process. They
+/// answer HTTP requests as an <see cref="HttpMessageHandler"/>, so an <see cref="HttpClient"/> built over them never reaches the
+/// network: a GET of <see cref="CrlAddress"/> returns the authority's CRL, a POST to <see cref="TimestampAddress"/> returns an RFC 3161
+/// time-stamp response, and POSTs under <see cref="CscAddress"/> answer the CSC API v2 methods credentials/info,
+/// credentials/authorize and signatures/signHash for one credential over <see cref="Signer"/>. In an application, the same
+/// <see cref="HttpClient"/> would go to a real authority or signing service.
 /// </summary>
 internal sealed class InProcessServices : HttpMessageHandler
 {
@@ -32,6 +36,18 @@ internal sealed class InProcessServices : HttpMessageHandler
 
     /// <summary>Gets the time-stamping authority's address; nothing outside this process resolves it.</summary>
     public static Uri TimestampAddress { get; } = new("https://tsa.example.test/");
+
+    /// <summary>Gets the CSC remote signing service's base URI; nothing outside this process resolves it.</summary>
+    public static Uri CscAddress { get; } = new("https://csc.example.test/csc/v2/");
+
+    /// <summary>Gets the OAuth access token the CSC service accepts; in an application, the one your OAuth flow obtained.</summary>
+    public static string CscAccessToken => "example-access-token";
+
+    /// <summary>Gets the CSC credential's identifier.</summary>
+    public static string CscCredentialId => "ada-lovelace-qes";
+
+    /// <summary>Gets the PIN the CSC credential's explicit authorization asks for.</summary>
+    public static string CscPin => "123456";
 
     /// <summary>Gets the self-signed root that issued the signer's and the time-stamping unit's certificates.</summary>
     public X509Certificate2 Root { get; }
@@ -72,7 +88,49 @@ internal sealed class InProcessServices : HttpMessageHandler
             return Reply(Timestamp(query), "application/timestamp-reply");
         }
 
+        if (request.Method == HttpMethod.Post && request.RequestUri is { } uri && CscAddress.IsBaseOf(uri)
+            && request.Headers.Authorization?.Parameter == CscAccessToken)
+        {
+            return Csc(CscAddress.MakeRelativeUri(uri).ToString(), JsonNode.Parse(body)!.AsObject());
+        }
+
         return new HttpResponseMessage(HttpStatusCode.NotFound);
+    }
+
+    // CSC API v2.0.0.2 §11.5, §11.6 and §11.10, for one explicit credential with SCAL 2: the SAD binds the PIN's approval to the hash.
+    private HttpResponseMessage Csc(string method, JsonObject request)
+    {
+        string? hash = request["hashes"]?.AsArray().Single()?.GetValue<string>();
+        JsonObject answer;
+        switch (method)
+        {
+            case "credentials/info":
+                answer = new JsonObject
+                {
+                    ["key"] = new JsonObject { ["status"] = "enabled", ["algo"] = new JsonArray("1.2.840.113549.1.1.1"), ["len"] = 2048 },
+                    ["cert"] = new JsonObject { ["certificates"] = new JsonArray(Convert.ToBase64String(Signer.RawData), Convert.ToBase64String(Root.RawData)) },
+                    ["auth"] = new JsonObject { ["mode"] = "explicit" },
+                    ["SCAL"] = "2",
+                    ["multisign"] = 1,
+                };
+                break;
+            case "credentials/authorize" when request["authData"]?.AsArray().Any(item => (string?)item!["id"] == "PIN" && (string?)item["value"] == CscPin) == true:
+                answer = new JsonObject { ["SAD"] = "sad:" + hash };
+                break;
+            case "signatures/signHash" when (string?)request["SAD"] == "sad:" + hash:
+                using (RSA key = Signer.GetRSAPrivateKey()!)
+                {
+                    byte[] signature = key.SignHash(Convert.FromBase64String(hash!), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+                    answer = new JsonObject { ["signatures"] = new JsonArray(Convert.ToBase64String(signature)) };
+                }
+
+                break;
+            default:
+                answer = new JsonObject { ["error"] = "invalid_request", ["error_description"] = $"{method} is not authorized" };
+                return new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent(answer.ToJsonString(), Encoding.UTF8, "application/json") };
+        }
+
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(answer.ToJsonString(), Encoding.UTF8, "application/json") };
     }
 
     private static HttpResponseMessage Reply(byte[] data, string mediaType)

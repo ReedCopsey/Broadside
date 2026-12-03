@@ -27,6 +27,8 @@ internal sealed class FrameView
     private readonly SolidColorBrush _chrome = new();
     private readonly SolidColorBrush _handle = new();
     private readonly SolidColorBrush _paper = new();
+    private readonly SolidColorBrush _readoutBackground = new();
+    private readonly SolidColorBrush _readoutText = new();
     private ViewerTheme? _theme;
     private readonly Canvas _papers = new() { IsHitTestVisible = false };
     private readonly Canvas _tiles = new() { IsHitTestVisible = false };
@@ -36,6 +38,7 @@ internal sealed class FrameView
     private readonly List<Polygon> _quadPool = [];
     private readonly List<Rectangle> _chromePool = [];
     private readonly List<Ellipse> _knobPool = [];
+    private readonly List<Border> _readoutPool = [];
     private readonly RectangleGeometry _clip = new();
 
     public FrameView()
@@ -60,6 +63,7 @@ internal sealed class FrameView
         int quads = 0;
         int chrome = 0;
         int knobs = 0;
+        int readouts = 0;
         foreach (ref readonly FrameItem item in frame.Items)
         {
             switch (item.Kind)
@@ -96,6 +100,21 @@ internal sealed class FrameView
                     stroke.Fill = Brush(item.Color);
                     SetPoints(stroke, item, scale);
                     break;
+                case FrameItemKind.Readout when item.Text is { } text:
+                    // A measurement's reading below and right of the pointer (#667), in the theme's chrome colors.
+                    Border readout = Take(_readoutPool, _overlay, ref readouts, () => new Border
+                    {
+                        Background = _readoutBackground,
+                        BorderBrush = _readoutText,
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(3),
+                        Padding = new Thickness(4),
+                        Child = new TextBlock { FontSize = 12, Foreground = _readoutText },
+                    });
+                    ((TextBlock)readout.Child).Text = text;
+                    Canvas.SetLeft(readout, (item.A.X * scale) + 12);
+                    Canvas.SetTop(readout, (item.A.Y * scale) + 12);
+                    break;
                 case FrameItemKind.Chrome:
                     Rectangle ring = Take(_chromePool, _overlay, ref chrome, () => new Rectangle { Stroke = _chrome });
                     ring.StrokeThickness = item.Stroke * scale;
@@ -121,6 +140,7 @@ internal sealed class FrameView
         Hide(_quadPool, quads);
         Hide(_chromePool, chrome);
         Hide(_knobPool, knobs);
+        Hide(_readoutPool, readouts);
     }
 
     private void Recolor(ViewerTheme theme)
@@ -138,6 +158,8 @@ internal sealed class FrameView
         _chrome.Color = ToColor(ViewerTheme.WithAlpha(theme.Accent, 0xC0)); // a selected annotation's frame: the accent, a little translucent
         _handle.Color = ToColor(theme.Accent);
         _paper.Color = ToColor(theme.Paper);
+        _readoutBackground.Color = ToColor(theme.Chrome);
+        _readoutText.Color = ToColor(theme.ChromeText);
     }
 
     /// <summary>Copies a tile's pixels into a bitmap image; the pixel buffer goes back to the pool once uploaded.</summary>

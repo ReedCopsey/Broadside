@@ -97,6 +97,17 @@ public sealed class PackageVerifierTests : IDisposable
     }
 
     [Fact]
+    public void An_independently_versioned_package_may_depend_on_a_sibling_at_the_core_version()
+    {
+        TestPackage anchors = Managed("Broadside.Signatures.EuTrust");
+        anchors.Dependencies.Add(("Broadside.Signatures.TrustedLists", "1.1.0"));
+        anchors.Dependencies.Add(("System.Security.Cryptography.Xml", "10.0.13"));
+
+        Assert.True(Policy.RuleFor("Broadside.Signatures.EuTrust").IndependentVersion);
+        Assert.Empty(Verify(anchors));
+    }
+
+    [Fact]
     public void Package_without_a_symbol_package_fails()
     {
         TestPackage package = Managed("Broadside.Rendering");

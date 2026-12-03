@@ -14,3 +14,10 @@ Broadside.Signatures.PdfTrustedLists
 static Broadside.Signatures.PdfTrustedLists.OpenEuAsync(System.Net.Http.HttpClient! httpClient, Broadside.Signatures.PdfTrustedListOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Signatures.PdfTrustedList!>!
 static Broadside.Signatures.PdfTrustedLists.OpenSigned(System.IO.Stream! tsl, System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>! signingCertificates) -> Broadside.Signatures.PdfTrustedList!
 static readonly Broadside.Signatures.PdfTrustedListOptions.EuListOfTrustedListsLocation -> System.Uri!
+Broadside.Signatures.PdfTrustedListOptions.LotlSigningCertificateDigests.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Broadside.Signatures.PdfTrustedListOptions.LotlSigningCertificateDigests.set -> void
+Broadside.Signatures.PdfTrustedListOptions.WithLotlSigningCertificateDigests(params System.Collections.Generic.IEnumerable<string!>! sha256Digests) -> Broadside.Signatures.PdfTrustedListOptions!
+static Broadside.Signatures.PdfTrustedLists.OpenSigned(System.IO.Stream! tsl, System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>! signingCertificates, System.Collections.Generic.IReadOnlyList<string!>! signingCertificateDigests) -> Broadside.Signatures.PdfTrustedList!
+Broadside.Signatures.PdfTrustedListOptions.MaxLotlPivots.get -> int
+Broadside.Signatures.PdfTrustedListOptions.MaxLotlPivots.set -> void
+Broadside.Signatures.PdfTrustedListOptions.WithMaxLotlPivots(int count) -> Broadside.Signatures.PdfTrustedListOptions!

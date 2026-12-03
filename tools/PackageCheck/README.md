@@ -24,7 +24,7 @@ For every `.nupkg` in the folder, against [`package-policy.json`](package-policy
 
 | Check | Fails when |
 |---|---|
-| Dependencies | A dependency (any target framework group) is not on the package's allowlist. Another Broadside package is allowed only at the package's own version (every package shares one version). |
+| Dependencies | A dependency (any target framework group) is not on the package's allowlist. Another Broadside package is allowed only at the package's own version (every package shares one version), except in a package whose policy sets `independentVersion` (`Broadside.Signatures.EuTrust`, versioned by the date of the Official Journal notice it carries). |
 | Licence | The nuspec's licence is not the one the policy names (an SPDX expression, or `file:<path>` for the core's licence file), or a licence file it names is missing. |
 | Files | A file the policy lists (third-party notices and licences) is not in the package. |
 | README and icon | The nuspec has no `readme` or `icon`, or names a file that is not in the package. |

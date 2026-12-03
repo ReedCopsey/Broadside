@@ -66,7 +66,7 @@ document.Save("contract-compact.pdf", options);
 
 Merged and generated documents often carry the same logo, font program or form XObject once per source page. `WithMergeDuplicateObjects(true)` writes each such object once: streams that are byte for byte identical (same filters, same `DecodeParms`, same data; `Length` aside), and identical arrays, fonts, font descriptors, encodings, graphics states, shadings and functions, with every reference to a duplicate written as a reference to the copy with the lowest object number. Merging repeats until nothing more merges, so two font dictionaries merge once their font programs have. Pages, annotations, the catalog and other objects whose identity matters are never merged, and the document itself does not change, only what is written. The save records one `DuplicateObjectsMerged` information diagnostic with the counts. It needs a full save: with `IncrementalUpdate`, `Save` throws an `InvalidOperationException`.
 
-Merged and stamped documents also carry one subset of the same font per source document, each holding a few glyphs (`ABCDEF+Calibri`, `GHIJKL+Calibri`). `WithMergeFontSubsets(true)` writes each such set as one subset that holds the glyphs of all of them: Type 0 fonts over embedded TrueType programs (CIDFontType2) with the same name after the subset tag, the same encoding and a ToUnicode CMap are joined by CID, so content streams do not change. Fonts merge only when every CID two of them show has the same outline, width and ToUnicode text in both; a font left alone although another shares its name (a simple, Type 3 or CFF font, an embedded CMap, shared objects, or a conflict) is named in a `FontSubsetNotMerged` information diagnostic with the reason, and a save that merged anything records one `FontSubsetsMerged` diagnostic. Combined with `WithMergeDuplicateObjects(true)`, subsets merge first. It needs a full save as well.
+Merged and stamped documents also carry one subset of the same font per source document, each holding a few glyphs (`ABCDEF+Calibri`, `GHIJKL+Calibri`). `WithMergeFontSubsets(true)` writes each such set as one subset that holds the glyphs of all of them, and content streams do not change. Type 0 fonts over embedded TrueType (CIDFontType2) or CFF (CIDFontType0) programs with the same name after the subset tag, the same encoding and a ToUnicode CMap are joined by CID. Simple TrueType and Type 1 fonts are joined by character code: the merged font selects the same glyph for every code (a TrueType font through its program's `cmap`, a Type 1 font through a `Differences` encoding and a CFF program; a Type 1 program is converted to CFF, which drops its hints) and gets a ToUnicode CMap with each code's text. Fonts merge only when every CID or code two of them show has the same glyph, width and text in both: subsets whose codes collide stay separate. A font left alone although another shares its name (a Type 3, multiple master or non-embedded font, an embedded CMap, shared objects, incompatible programs or a conflict) is named in a `FontSubsetNotMerged` information diagnostic with the reason, and a save that merged anything records one `FontSubsetsMerged` diagnostic. Combined with `WithMergeDuplicateObjects(true)`, subsets merge first. It needs a full save as well.
 
 Conformance: [ISO 32000-2 §7.5 (file structure, incremental updates §7.5.6, cross-reference streams §7.5.8)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
@@ -428,11 +428,13 @@ document.Save("contract-redacted.pdf", result.CreateSaveOptions());
 
 Applying a redaction removes the glyphs under each area from their text-showing operators (the glyphs around them keep their
 positions), the images and the subpaths under it (a filled or stroked rectangle is cut exactly), and the replacement text
-(`ActualText`, `Alt`) of what was removed. A form XObject painted over an area is copied and the copy rewritten, so other pages
-that show it keep it. Annotations under an area are removed, form fields under it lose their value, and the page's thumbnail goes.
-The overlay (the fill, the `RO` form or the overlay text) is then drawn as a pagination artifact. Whatever cannot be cut exactly,
-such as a curve or an image that an area covers only in part, is removed whole, and a `RedactionDiagnostics` code says so; in
-strict mode that throws and the document is left as it was.
+(`ActualText`, `Alt`) of what was removed. An image that an area covers only in part keeps its other pixels: the covered ones, and
+the same pixels of its soft mask or mask, are set to the area's fill (white when there is none) and the image is written again, as
+a JPEG when it was one (`PdfRedactionImageMode.RemoveImage` removes such an image whole instead). A form XObject painted over an
+area is copied and the copy rewritten, so other pages that show it keep it. Annotations under an area are removed, form fields
+under it lose their value, and the page's thumbnail goes. The overlay (the fill, the `RO` form or the overlay text) is then drawn
+as a pagination artifact. Whatever cannot be cut exactly, such as a curve, or an image that cannot be decoded and written back, is
+removed whole, and a `RedactionDiagnostics` code says so; in strict mode that throws and the document is left as it was.
 
 ### Search and redact
 

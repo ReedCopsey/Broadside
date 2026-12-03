@@ -97,7 +97,7 @@ export async function attach(id, elementId) {
   };
 
   const inEditor = (e) => v.editor && v.editor.contains(e.target);
-  const inDialog = (e) => e.target instanceof Element && e.target.closest(".bs-dialog") !== null; // the password box (#664)
+  const inDialog = (e) => e.target instanceof Element && e.target.closest(".bs-dialog") !== null; // the password box (#664), the signature dialog and the redaction confirmation
   // The reading mode (#693) is native HTML: the browser scrolls, selects, copies and focuses it.
   const inReflow = (e) => e.target instanceof Element && e.target.closest(".bs-reflow") !== null;
   host.addEventListener("pointerdown", (e) => {
@@ -387,6 +387,8 @@ function themeOf(v, dark) {
     searchMatch: read("--broadside-search-match", "#ffd40066", "#ffd40066"),
     currentMatch: read("--broadside-current-match", "#ff8c0099", "#ff8c0099"),
     accent: read("--broadside-accent", "#337aff", "#337aff"),
+    chrome: read("--broadside-chrome", "#f5f5f7", "#2d2d30"),
+    chromeText: read("--broadside-chrome-text", "#1f1f1f", "#f0f0f0"),
   };
 }
 
@@ -403,6 +405,7 @@ function paint(v, c) {
   g.fillStyle = theme.background;
   g.fillRect(0, 0, v.canvas.width, v.canvas.height);
   const records = c[0];
+  delete v.host.dataset.measureReadout;
   for (let i = 0, o = 9; i < records; i++, o += 9) {
     switch (c[o]) {
       case 1:
@@ -435,6 +438,33 @@ function paint(v, c) {
         // The annotation tools' preview color, 0xAARRGGBB (#637).
         const argb = c[o + 1];
         v.toolColor = `rgba(${Math.floor(argb / 65536) % 256},${Math.floor(argb / 256) % 256},${argb % 256},${(Math.floor(argb / 16777216) % 256) / 255})`;
+        break;
+      }
+      case 14:
+        // A measurement's live reading (#667): where (x, y) and the pixel ratio; op 15 brings its text, op 16 draws it.
+        v.readout = { x: c[o + 1], y: c[o + 2], r: c[o + 3] || 1, t: "" };
+        break;
+      case 15:
+        if (v.readout) {
+          for (let k = 1; k <= 8 && c[o + k] !== 0; k++) v.readout.t += String.fromCharCode(c[o + k]);
+        }
+        break;
+      case 16: {
+        const ro = v.readout;
+        v.readout = null;
+        if (!ro || !ro.t) break;
+        const r = ro.r, pad = 4 * r, left = ro.x + 12 * r, top = ro.y + 12 * r;
+        g.font = `${12 * r}px system-ui, sans-serif`;
+        g.textBaseline = "top";
+        const w = g.measureText(ro.t).width + 2 * pad, h = 14 * r + 2 * pad;
+        g.fillStyle = theme.chrome;
+        g.fillRect(left, top, w, h);
+        g.strokeStyle = theme.chromeText;
+        g.lineWidth = r;
+        g.strokeRect(left, top, w, h);
+        g.fillStyle = theme.chromeText;
+        g.fillText(ro.t, left + pad, top + pad);
+        v.host.dataset.measureReadout = ro.t;
         break;
       }
       case 10:
@@ -474,6 +504,11 @@ function paint(v, c) {
       case 8:
         editor = true;
         placeEditor(v, c[o + 1], c[o + 2], c[o + 3], c[o + 4]);
+        break;
+      case 11:
+        // A resize handle of the content-editing mode's selected image or path (#807), in the theme's accent.
+        g.fillStyle = theme.accent;
+        g.fillRect(c[o + 1], c[o + 2], c[o + 3], c[o + 4]);
         break;
     }
   }

@@ -136,6 +136,9 @@ public sealed partial class AnnotationTools
     /// <summary>Gets the layer the tools add annotations to.</summary>
     internal AnnotationLayer Layer => _layer;
 
+    /// <summary>Gets or sets the measurement tools that take over the line, polyline, polygon and rectangle gestures while they measure (#667).</summary>
+    internal MeasureTools? Measuring { get; set; }
+
     /// <summary>Gets the names of the standard rubber stamps (Table 184), for a stamp picker.</summary>
     /// <remarks>ISO 32000-2 §12.5.6.12, Table 184 (<c>Name</c>).</remarks>
     public static IReadOnlyList<string> StandardStampNames { get; } =
@@ -326,10 +329,16 @@ public sealed partial class AnnotationTools
             return true;
         }
 
-        PathPoint at = Clamp(point.PageIndex, point.X, point.Y);
+        PathPoint at = Snap(tool, point.PageIndex, Clamp(point.PageIndex, point.X, point.Y));
         if (_gesture == Gesture.Vertices && (tool != _kind || point.PageIndex != _page))
         {
             PointerCancel();
+        }
+
+        // A measurement takes the scale of the viewport its first point is in (ISO 32000-2 §12.9.1, #667).
+        if (Measuring is { } measuring && measuring.Handles(tool) && (_gesture != Gesture.Vertices || _count == 0))
+        {
+            measuring.BeginGesture(point.PageIndex, at);
         }
 
         _kind = tool;
@@ -392,7 +401,7 @@ public sealed partial class AnnotationTools
             return true;
         }
 
-        PathPoint at = Clamp(point.PageIndex, point.X, point.Y);
+        PathPoint at = Snap(_kind, point.PageIndex, Clamp(point.PageIndex, point.X, point.Y));
         switch (_gesture)
         {
             case Gesture.Freehand:
@@ -442,7 +451,7 @@ public sealed partial class AnnotationTools
         }
 
         _pressed = false;
-        PathPoint at = point.PageIndex == _page ? Clamp(point.PageIndex, point.X, point.Y) : _current;
+        PathPoint at = point.PageIndex == _page ? Snap(_kind, point.PageIndex, Clamp(point.PageIndex, point.X, point.Y)) : _current;
         AnnotationTarget? result = null;
         switch (_gesture)
         {
@@ -526,6 +535,13 @@ public sealed partial class AnnotationTools
         if (vertices.Length < (polygon ? 3 : 2))
         {
             return null;
+        }
+
+        if (Measuring is { } measuring && measuring.Handles(kind))
+        {
+            AnnotationTarget? measured = measuring.Commit(page, vertices);
+            AfterCommit(measured);
+            return measured;
         }
 
         PdfAnnotationOptions options = Options(kind, interior: polygon);
@@ -790,6 +806,11 @@ public sealed partial class AnnotationTools
     private void ShowPreview(PathPoint[] points, int count, bool closed)
     {
         _preview.Set(_page, _kind, GetToolStyle(_kind), points, count, closed);
+        if (Measuring is { } measuring && measuring.Handles(_kind))
+        {
+            measuring.Update(_preview, points.AsSpan(0, count));
+        }
+
         _previewShown = true;
         PreviewChanged?.Invoke(this, _previewArgs);
     }
@@ -799,6 +820,7 @@ public sealed partial class AnnotationTools
         _gesture = Gesture.None;
         _pressed = false;
         _count = 0;
+        Measuring?.EndGesture();
         if (Interlocked.Exchange(ref _eraseGroup, null) is { } group)
         {
             group.Dispose();
@@ -922,6 +944,11 @@ public sealed partial class AnnotationTools
                         return null;
                     }
 
+                    if (Measuring is { } measuring && measuring.Handles(kind))
+                    {
+                        return measuring.Commit(page, [a, b]);
+                    }
+
                     PdfAnnotationOptions options = Options(kind, interior: kind == AnnotationToolKind.Arrow);
                     AnnotationTarget? added = TryAdd(page, p => p.AddLineAnnotation(a, b, options));
                     if (added is { } target)
@@ -978,6 +1005,11 @@ public sealed partial class AnnotationTools
                     if (width * _zoom < 1 || height * _zoom < 1)
                     {
                         return null;
+                    }
+
+                    if (Measuring is { } measuring && measuring.Handles(kind))
+                    {
+                        return measuring.Commit(page, [a, new PathPoint(b.X, a.Y), b, new PathPoint(a.X, b.Y)]);
                     }
 
                     PdfAnnotationOptions options = Options(kind, interior: true);
@@ -1148,6 +1180,52 @@ public sealed partial class AnnotationTools
         }
 
         return options;
+    }
+
+    /// <summary>Adds a measurement through the layer, as the tools add their own annotations (#667).</summary>
+    internal AnnotationTarget? AddMeasured(int pageIndex, Func<PdfPage, PdfAnnotation> create) => TryAdd(pageIndex, create);
+
+    /// <summary>The options a measurement drawn with <paramref name="kind"/>'s gesture is made with: that tool's style.</summary>
+    internal PdfAnnotationOptions MeasureOptions(AnnotationToolKind kind) => Options(kind, interior: kind is AnnotationToolKind.Polygon or AnnotationToolKind.Rectangle);
+
+    /// <summary>
+    /// A measured point moved onto the nearest corner of the page's path geometry within eight pixels, when
+    /// <see cref="MeasureTools.SnapToContent"/> is on and the page's text is loaded (#667). Allocates nothing.
+    /// </summary>
+    private PathPoint Snap(AnnotationToolKind kind, int pageIndex, PathPoint at)
+    {
+        if (Measuring is not { SnapToContent: true } measuring || !measuring.Handles(kind) || !_selection.TryGetPage(pageIndex, out SelectableText? text))
+        {
+            return at;
+        }
+
+        double reach = 2 * Slop, best = reach * reach;
+        PathPoint snapped = at;
+        foreach (Broadside.Rendering.HitTestShape shape in text.Index.Paths)
+        {
+            PdfRectangle bounds = shape.Bounds;
+            if (at.X < bounds.Left - reach || at.X > bounds.Right + reach || at.Y < bounds.Bottom - reach || at.Y > bounds.Top + reach)
+            {
+                continue;
+            }
+
+            Consider(shape.Quad.BottomLeft);
+            Consider(shape.Quad.BottomRight);
+            Consider(shape.Quad.TopRight);
+            Consider(shape.Quad.TopLeft);
+        }
+
+        return snapped;
+
+        void Consider(PathPoint corner)
+        {
+            double dx = corner.X - at.X, dy = corner.Y - at.Y, squared = (dx * dx) + (dy * dy);
+            if (squared < best)
+            {
+                best = squared;
+                snapped = corner;
+            }
+        }
     }
 
     /// <summary>The Ramer-Douglas-Peucker simplification of a stroke: the points within <paramref name="tolerance"/> of the line kept.</summary>

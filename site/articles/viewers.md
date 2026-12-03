@@ -4,7 +4,7 @@ title: "Viewers"
 
 # Viewers
 
-Broadside ships a PDF viewer control for six UI frameworks. They share one engine, `Broadside.Viewer`, which renders pages as tiles off the UI thread. Every viewer scrolls and zooms smoothly, and supports text selection and copy, search, links, form filling, dark mode and screen readers. Each shell is a package of its own, published with the library under the same version.
+Broadside ships a PDF viewer control for seven UI frameworks. They share one engine, `Broadside.Viewer`, which renders pages as tiles off the UI thread. Every viewer scrolls and zooms smoothly, and supports text selection and copy, search, links, form filling, dark mode and screen readers. Each shell is a package of its own, published with the library under the same version.
 
 | Framework | Package | Control | Platforms |
 |---|---|---|---|
@@ -14,6 +14,7 @@ Broadside ships a PDF viewer control for six UI frameworks. They share one engin
 | Uno Platform | `Broadside.Viewer.Uno` | `PdfView` | Windows, macOS, Linux, browser |
 | WinUI 3 | `Broadside.Viewer.WinUI` | `PdfView` | Windows |
 | WPF | `Broadside.Viewer.Wpf` | `PdfView` | Windows |
+| Windows Forms | `Broadside.Viewer.WinForms` | `PdfView` | Windows |
 
 A viewer shows a document from a path (or an http(s) address) in `Source`, or a `DocumentSession` your app opens and owns in `Session`. A session opened with `DocumentSession.OpenAsync(HttpClient, Uri)` reads the file through HTTP range requests, through the client you give it. `ViewerOptions` carries the `PdfOptions` documents open with: the snippets below add the bundled Standard 14 fonts, so files that use fonts without embedding them render the same on every platform.
 
@@ -106,11 +107,25 @@ _view.Options = new ViewerOptions().WithDocumentOptions(new PdfOptions().UseStan
 _view.Source = file;
 ```
 
+## Windows Forms
+
+`Broadside.Viewer.WinForms` (new in 1.1) is a native control: a `PdfView` you drop on a `Form`, with a `PdfToolbar` (a `ToolStrip`) and a `PdfSidebar` (thumbnails, outline, search, attachments, layers and comments). It is the WPF shell's controller with Windows Forms painting and input, so it behaves the same: touch and pen arrive as Windows pointer messages, the view follows per-monitor DPI and Windows high contrast, and screen readers see the pages, their text in reading order and the tagged structure. From the [Windows Forms sample](https://github.com/michaelstonis/Broadside/tree/main/samples/Broadside.Viewer.WinForms.Sample):
+
+```csharp
+private readonly PdfView _view = new() { Dock = DockStyle.Fill, Name = "Viewer", AccessibleName = "Document" };
+
+_view.Options = new ViewerOptions().WithDocumentOptions(new PdfOptions().UseStandard14Fonts().UsePredefinedCMaps());
+var toolbar = new PdfToolbar { Viewer = _view, Dock = DockStyle.Top };
+var sidebar = new PdfSidebar { Viewer = _view, Dock = DockStyle.Fill };
+```
+
+An app that already uses the WPF control can host it in a form through `ElementHost` instead; the [ElementHost sample](https://github.com/michaelstonis/Broadside/tree/main/samples/Broadside.Viewer.WinForms.ElementHost.Sample) shows how. `ElementHost` has known limits the native control does not: Tab does not move focus into or out of the hosted view, nothing of the form can draw over it (airspace), it may draw blurred for a moment when the window moves to a monitor with another scale, and the designer cannot lay out the hosted control. What the Windows Forms shell does not do yet is listed in the [known limitations](https://github.com/michaelstonis/Broadside/blob/main/docs/known-limitations.md#viewers).
+
 ## Toolbar
 
 A view shows pages and nothing else. Every shell also ships a `PdfToolbar` control (a `PdfToolbar` component in Blazor) that you bind to the view: previous and next page, a page box that takes a number or a page label, zoom out and in, a zoom picker (fit width, fit page, actual size and presets), the page layout, rotation, find and dark mode. A view without a toolbar pays nothing for it.
 
-The commands live once in `Broadside.Viewer`, in the `ViewerToolbar` model, and drive the view through `IDocumentViewer`, which every view implements. Each shell only lays the commands out with its own controls: a WPF `ToolBar`, a WinUI or Uno `CommandBar`, Avalonia and MAUI buttons and pickers, HTML in Blazor. A document whose viewer preferences ask to hide the tool bars (`HideToolbar`) starts with the toolbar hidden, unless the options say otherwise.
+The commands live once in `Broadside.Viewer`, in the `ViewerToolbar` model, and drive the view through `IDocumentViewer`, which every view implements. Each shell only lays the commands out with its own controls: a WPF `ToolBar`, a Windows Forms `ToolStrip`, a WinUI or Uno `CommandBar`, Avalonia and MAUI buttons and pickers, HTML in Blazor. A document whose viewer preferences ask to hide the tool bars (`HideToolbar`) starts with the toolbar hidden, unless the options say otherwise.
 
 ```xml
 <!-- WPF; the other XAML shells look the same -->
@@ -137,7 +152,7 @@ model.Insert(model.Items.Count, new ViewerButtonCommand("app.share", "Share", Sh
 model.Find(ViewerCommandIds.Search)!.Placement = ViewerCommandPlacement.Overflow;
 ```
 
-To restyle items without forking the control, give it a template: `ItemTemplate` in Avalonia, MAUI and Blazor, `ItemTemplateSelector` in WPF, WinUI and Uno. The template's data is the command; commands raise `PropertyChanged`, and a button command is an `ICommand`, so XAML bindings work. In Blazor, a template falls back to the default markup with `<PdfToolbarItem Command="context" />`. Typed input that names no page leaves the view where it is and sets the page command's `Error`; nothing throws.
+To restyle items without forking the control, give it a template: `ItemTemplate` in Avalonia, MAUI and Blazor, `ItemTemplateSelector` in WPF, WinUI and Uno, `ItemFactory` (a function that returns a `ToolStripItem` for a command, or `null` for the default) in Windows Forms. The template's data is the command; commands raise `PropertyChanged`, and a button command is an `ICommand`, so XAML bindings work. In Blazor, a template falls back to the default markup with `<PdfToolbarItem Command="context" />`. Typed input that names no page leaves the view where it is and sets the page command's `Error`; nothing throws.
 
 ## Side panels
 
@@ -222,7 +237,7 @@ await session.SaveAsync(stream, new PdfSaveOptions());   // or any save options:
 
 By default a save is an incremental update (ISO 32000-2 §7.5.6), so existing signatures stay valid. It falls back to a complete file when an update cannot be written, such as for a file whose cross-reference table had to be rebuilt. A remote document is saved complete, after the bytes the writer needs are fetched. A save marks every `EditHistory` of the session saved (`MarkSaved`). A save that fails leaves `IsModified` true. A session never overwrites the file it reads from: save to another path.
 
-Every view implements `IDocumentFiles`. `OpenFileAsync` shows the platform's file picker (`OpenFileDialog` in WPF, `FileOpenPicker` in WinUI and Uno, the `StorageProvider` in Avalonia, `FilePicker` in MAUI, a hidden `InputFile` in Blazor) and opens the chosen file. `SaveAsAsync` saves to a file the user picks. MAUI has no save picker, so it saves to the cache directory and offers the file through the share sheet. Blazor downloads it instead; call `DownloadAsync("name.pdf")` to choose the name. A toolbar gets Open, Save as and Download buttons from `ViewerCommandIds.File`:
+Every view implements `IDocumentFiles`. `OpenFileAsync` shows the platform's file picker (`OpenFileDialog` in WPF and Windows Forms, `FileOpenPicker` in WinUI and Uno, the `StorageProvider` in Avalonia, `FilePicker` in MAUI, a hidden `InputFile` in Blazor) and opens the chosen file. `SaveAsAsync` saves to a file the user picks. MAUI has no save picker, so it saves to the cache directory and offers the file through the share sheet. Blazor downloads it instead; call `DownloadAsync("name.pdf")` to choose the name. A toolbar gets Open, Save as and Download buttons from `ViewerCommandIds.File`:
 
 ```csharp
 toolbar.Options = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.All, .. ViewerCommandIds.File]);
@@ -230,7 +245,7 @@ toolbar.Options = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.All,
 
 Before a view closes or replaces its document it raises `Closing` (`OnClosing` in Blazor) with `IsModified`. When `OpenFileAsync` is about to show its picker, setting `Cancel` keeps the document open, for example while you ask whether to save. When the app itself replaces the document by setting `Source` or `Session`, the event only reports what is lost, and `Cancel` is ignored.
 
-A file encrypted with only an owner password opens without asking; its permissions are reported, not enforced. When a file has a user password, the session asks the options' `IPasswordPrompt` and opens again with the answer, up to `MaxPasswordAttempts` times (3 by default). The prompt is told whether the password is `Required` or was `Incorrect`, and runs on the thread that started the open. Each view sets its own prompt when the options have none: a modal password box in WPF, WinUI, Uno and Avalonia, a page sheet in MAUI, and an overlay over the viewer in Blazor. Set the view's `PasswordPrompt` to replace it. Outside Blazor, `null` asks nothing:
+A file encrypted with only an owner password opens without asking; its permissions are reported, not enforced. When a file has a user password, the session asks the options' `IPasswordPrompt` and opens again with the answer, up to `MaxPasswordAttempts` times (3 by default). The prompt is told whether the password is `Required` or was `Incorrect`, and runs on the thread that started the open. Each view sets its own prompt when the options have none: a modal password box in WPF, Windows Forms, WinUI, Uno and Avalonia, a page sheet in MAUI, and an overlay over the viewer in Blazor. Set the view's `PasswordPrompt` to replace it. Outside Blazor, `null` asks nothing:
 
 ```csharp
 var options = new ViewerOptions().UsePasswordPrompt(new MyPrompt()).WithMaxPasswordAttempts(5);
@@ -283,7 +298,29 @@ tools.Changed += (_, _) => status.Text = tools.LastError ?? "";
 
 Each tool remembers its own style (`GetToolStyle`, `SetToolStyle`). Shift constrains a rectangle to a square, an ellipse to a circle and a line or polygon edge to 45°. While you draw, the view shows the stroke or rubber band as an overlay over the page; the finished annotation reaches the screen through the annotation layer, redrawing only the overlay tiles it covers. Ink strokes drawn within 1.5 seconds of each other on one page join one ink annotation and undo as one step, a drag of the eraser undoes as one step, and every other tool's annotation is one step in the view's `EditHistory`. Strokes are simplified to within half a pixel at the current zoom; a stroke that never moves is dropped, a second finger during a stroke cancels it, and a drag that leaves the page is clamped to its crop box. On a document whose permissions withhold annotating, or whose certification signature does not permit annotations (DocMDP `P` below 3), `IsReadOnly` is true and the tools add nothing.
 
-Free text is placed at a default size on a tap or the size you drag, and its text is typed in place: the view opens its field editor over the box, in the box's font size, color and justification. A tap with `FreeText` on an existing box, or a double click on one while `AllowAnnotationEditing` is on, edits its text again; `Tools.BeginEdit(target)` does so from code. Focus leaving the editor (or Tab in the browser) commits the text as one undo step, joined to the placement of a new box; Escape cancels, and removes a new box nothing was typed into. `Tools.Editing` describes the edit in progress for a custom shell, which feeds `SetEditText` and ends it with `CommitEdit` or `CancelEdit`. Pressure, custom stamp images and measurement tools are not part of this release.
+Free text is placed at a default size on a tap or the size you drag, and its text is typed in place: the view opens its field editor over the box, in the box's font size, color and justification. A tap with `FreeText` on an existing box, or a double click on one while `AllowAnnotationEditing` is on, edits its text again; `Tools.BeginEdit(target)` does so from code. Focus leaving the editor (or Tab in the browser) commits the text as one undo step, joined to the placement of a new box; Escape cancels, and removes a new box nothing was typed into. `Tools.Editing` describes the edit in progress for a custom shell, which feeds `SetEditText` and ends it with `CommitEdit` or `CancelEdit`. Pressure and custom stamp images are not part of this release; measuring is described next.
+
+## Measurement tools
+
+Every view has `MeasureTools`, calibrated measurement over its annotation tools for drawings such as floor plans and engineering sheets. Set `Active` to a `MeasureToolKind` and the next gesture measures. `Distance` follows a rubber band from press to release. `Perimeter` and `Area` take a vertex per tap and finish on a double tap or Enter. `Rectangle` measures the area of the rectangle you drag. While you draw, a live reading such as `12.5 ft` follows the pointer in a box in the theme's chrome colors.
+
+When you release, the measurement is saved as an annotation that other PDF readers show too. A distance becomes a line annotation with the `LineDimension` intent and its reading as a caption, drawn in a gap between open arrows. A perimeter becomes a polyline with the `PolyLineDimension` intent. An area becomes a polygon with the `PolygonDimension` intent and its reading at the centroid. Each one carries the measure dictionary of its scale (ISO 32000-2 §12.9), and writing it records PDF 1.7. The toolbar's `ViewerCommandIds.Measure` command (in `ViewerCommandIds.Measuring`, not in the default toolbar) picks a tool or starts a calibration.
+
+```csharp
+MeasureTools measure = view.MeasureTools!;
+measure.Scale = new MeasureScale(PagePoints: 72, RealValue: 10, Unit: "ft"); // 1 in on the page is 10 ft
+measure.Active = MeasureToolKind.Area;
+measure.SnapToContent = true;                     // best effort: snap to corners of the page's paths
+measure.BeginCalibration();                       // or: the next line drawn sets the scale from its real length
+measure.CalibrationRequested += (_, e) => e.Scale = measure.Calibrate(e.PageIndex, e.Start, e.End, 25, "m");
+
+MeasureReading reading = Measurement.Read(annotation); // re-measure any line, polyline or polygon
+status.Text = reading.Formatted;                      // "250 sq ft"
+```
+
+The scale in force comes from the page's viewport (`VP`) whose bounding box contains the measurement's first point, when that viewport has a rectilinear measure. Otherwise it comes from `Scale`. A viewport with different x and y scales measures with both. A geospatial viewport (§12.10) cannot be measured in: the tools use `Scale` instead and say so in `LastError`. Calibration asks for the calibration line's real length with the view's own prompt, where you type a length and a unit such as `10 ft`. Answer `CalibrationRequested` with `Scale`, or with `PendingScale` for your own dialog, or replace `CalibrationPrompt`.
+
+Readings are computed from the annotation each time and stored nowhere but its caption. `MoveVertex` moves a vertex through the annotation layer, measures again and redraws the caption, as one undo step. Points are in default user space, so the page's rotation does not change a reading. The annotations panel lists measurements as Distance, Perimeter or Area, with their readings. A pointer move formats the reading into a reused buffer and allocates nothing. Angle, count and volume tools, and geospatial measurement, are not part of this release.
 
 ## Form designer
 
@@ -305,12 +342,13 @@ Design mode does not start on a form with an XFA resource, since editing the Acr
 
 ## Content editing
 
-Every view has a content-editing mode, `ContentEditing`, for fixing a typo, changing a date or moving a logo without going back to the source document. Turn it on with `IsEditing` and presses on a page go to it instead of the text selection and links: a click selects the text block, image or path under the pointer (text first, then the topmost image or path) and the view frames it; a drag moves it; Delete removes it; Escape clears the selection. A double click on a text block opens the view's field editor over the block, in the block's font size, and focus leaving it (or Enter) replaces the block's text; Escape abandons the edit.
+Every view has a content-editing mode, `ContentEditing`, for fixing a typo, changing a date or moving a logo without going back to the source document. Turn it on with `IsEditing` and presses on a page go to it instead of the text selection and links: a click selects the text block, image or path under the pointer (text first, then the topmost image or path) and the view frames it; a drag moves it; Delete removes it; Escape clears the selection. A selected image or path also shows eight resize handles, on its corners and the middles of its sides: dragging one resizes the item, and Shift keeps its aspect ratio while a corner is dragged. A double click on a text block opens the view's field editor over the block, in the block's font size, and focus leaving it (or Enter) replaces the block's text; Escape abandons the edit.
 
 ```csharp
 ContentEditing editing = view.ContentEditing!;
 editing.IsEditing = true;
-editing.SignedDocumentEditing += (_, e) => e.Cancel = !ConfirmBreakingSignatures();
+view.SignedDocumentEditing += (_, e) => e.PendingConfirmation = ConfirmBreakingSignaturesAsync(e.Message);
+editing.RepairsFound += (_, e) => status.Text = editing.Notice; // the page was repaired when it was read
 
 IReadOnlyList<ContentItem> items = await editing.ReadPageAsync(0);
 ContentItem logo = items.First(item => item.Kind == ContentItemKind.Image);
@@ -323,12 +361,12 @@ if (result.FontSubstituted)
 }
 ```
 
-An item is part of the page's content as read: text blocks are lines of the page's extracted text that follow one another down a column; images, paths and form XObjects are the content's top-level painting operators. Moving and resizing rewrite the `cm` inside the `q` … `Q` that wraps exactly the item, or wrap it in one; deleting removes its operators; `InsertText` and `InsertImage` (PNG or JPEG) draw after the page's content in a `q` … `Q` group. Text is replaced through `PdfPage.ReplaceText`, which keeps the original font where it has the new characters and falls back to another font where it does not (`ContentEditResult.FontSubstituted`, with a one-line `Notice` for the shell to show). Every change is one step of the view's `EditHistory`, which keeps the page's previous content stream object, so Ctrl+Z puts back exactly what was there.
+An item is part of the page's content as read: text blocks are lines of the page's extracted text that follow one another down a column; images, paths and form XObjects are the content's top-level painting operators. Moving and resizing rewrite the `cm` inside the `q` … `Q` that wraps exactly the item, or wrap it in one; deleting removes its operators (in a tagged document an image goes through `PdfPage.RemoveImage`, so a marked-content sequence it is alone in, its structure reference and an emptied `Figure` element go with it); `InsertText` and `InsertImage` (PNG or JPEG) draw after the page's content in a `q` … `Q` group. Text is replaced through `PdfPage.ReplaceText`, which keeps the original font where it has the new characters and falls back to another font where it does not (`ContentEditResult.FontSubstituted`, with a one-line `Notice` for the shell to show). Every change is one step of the view's `EditHistory`, which keeps the page's previous content stream object, so Ctrl+Z puts back exactly what was there.
 
 > [!NOTE]
 > Edits do not reflow the page. A replacement is shown on the block's first line, in its place, and text around it does not move; a block's other lines are removed. Keep replacements about as long as the text they replace.
 
-Text in a Type 3 font or without Unicode values can be moved and deleted but not edited (`CanEditText` is false). Content of a form XObject, which other pages may share, is locked (`IsLocked`): flatten the page to edit it. A text block whose text objects also show other text can be edited but not moved (`CanMove` is false). Changing the content of a signed document invalidates its signatures: `SignedDocumentEditing` is raised before the first change, and canceling it refuses the change. Hit testing allocates nothing; a page's items are read once per edit. The framework-free `ContentEditing` (`PointerDown`, `PointerMove`, `PointerUp`, `DeleteSelected`, `BeginTextEdit`, `SetEditText`, `CommitTextEdit`, `CancelTextEdit`, `GetScreenRectangle`) serves custom shells.
+Text in a Type 3 font or without Unicode values can be moved and deleted but not edited (`CanEditText` is false). Content of a form XObject, which other pages may share, is locked (`IsLocked`): flatten the page to edit it. A text block whose text objects also show other text can be edited but not moved (`CanMove` is false). Changing the content of a signed document invalidates its signatures: before the first change the view asks with its own dialog (Cancel is the default), unless the app handles the view's `SignedDocumentEditing` event (Blazor: `OnSignedDocumentEditing`). Canceling refuses the change; `PendingConfirmation` holds it until the app's own dialog answers, and the change is made then. Once a change is allowed, later ones do not ask. When the mode starts on a page the reader had to repair (a wrong stream length, a missing entry), `RepairsFound` reports the repairs once for that page and `Notice` says that an edit saves the repaired content. Hit testing allocates nothing; a page's items are read once per edit. The framework-free `ContentEditing` (`PointerDown`, `PointerMove`, `PointerUp`, `DeleteSelected`, `BeginTextEdit`, `SetEditText`, `CommitTextEdit`, `CancelTextEdit`, `GetScreenRectangle`, `GetHandles`, with `Zoom` and `Constrain` set before a press) serves custom shells.
 
 ## Redaction
 
@@ -567,7 +605,7 @@ Blazor WebAssembly loads the satellite assemblies of the culture the app starts 
 
 A right-to-left culture (Arabic, Hebrew, Persian, Urdu and others) lays the toolbar, the side panels, the page organizer and the dialogs out right to left. Pages are never mirrored. `ViewerStrings.IsRightToLeft(culture)` answers from the culture data, or from the language code in apps built with invariant globalization.
 
-`ViewerTheme` holds the ten colors a view draws with besides the pages' content, each `0xAARRGGBB`: `Background` (around the pages), `Paper`, `Shadow`, `Selection`, `SearchMatch`, `CurrentMatch`, `Focus`, `Chrome` and `ChromeText` (toolbar and panels), and `Accent` (selection handles, selected items). A view without a theme uses `ViewerTheme.Light`, and `ViewerTheme.Dark` while smart dark mode is on. `ViewerTheme.HighContrast` keeps selection and search highlights at a 3:1 contrast against the paper; the WPF view switches to it when Windows high contrast is on and the app set no theme. Toolbar and panels keep the platform's own look until the app sets a theme.
+`ViewerTheme` holds the ten colors a view draws with besides the pages' content, each `0xAARRGGBB`: `Background` (around the pages), `Paper`, `Shadow`, `Selection`, `SearchMatch`, `CurrentMatch`, `Focus`, `Chrome` and `ChromeText` (toolbar and panels), and `Accent` (selection handles, selected items). A view without a theme uses `ViewerTheme.Light`, and `ViewerTheme.Dark` while smart dark mode is on. `ViewerTheme.HighContrast` keeps selection and search highlights at a 3:1 contrast against the paper; the WPF and Windows Forms views switch to it when Windows high contrast is on and the app set no theme. Toolbar and panels keep the platform's own look until the app sets a theme.
 
 The XAML shells (WPF, WinUI, Uno, Avalonia, MAUI) publish the active colors as brush resources on the view, toolbar and panels, under the keys in `ViewerThemeKeys` (`BroadsideViewerSelectionBrush` and so on), so styles can use them. The Blazor components write them as CSS custom properties (`--broadside-background`, `--broadside-paper`, `--broadside-shadow`, `--broadside-selection`, `--broadside-search-match`, `--broadside-current-match`, `--broadside-focus`, `--broadside-chrome`, `--broadside-chrome-text`, `--broadside-accent`) in a low-specificity rule, so a stylesheet of the app overrides them:
 

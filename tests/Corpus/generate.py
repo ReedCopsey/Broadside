@@ -2621,6 +2621,35 @@ def gen_pdfa4e_3d() -> bytes:
     ], version="2.0", trailer_extra=b" /ID [<%s> <%s>]" % (id0, id0))
 
 
+def gen_measure_viewport() -> bytes:
+    """A plan drawn at 1 in = 10 ft with a measured dimension line (12.9.1 Tables 265 to 268; 12.5.6.7 Table 178; issues #531, #667).
+    The page's VP holds one viewport, BBox [36 36 576 756], named Plan, whose rectilinear measure (Subtype RL, R (1 in = 10 ft))
+    converts x by C 0.1388889 (10/72) into ft, distances into ft (two decimal places) and areas into sq ft. The content strokes a
+    288 x 216 room (40 ft by 30 ft) at [72 120 360 336] and labels it in Helvetica. Line annotation 6 runs along the room's top edge
+    from (72 400) to (360 400): IT LineDimension, Cap true, Contents (40 ft), the same measure (object 5), and a normal appearance
+    that draws the caption inline in a gap of the line, as Broadside's generator does."""
+    content = (b"0 0 0 RG 1 w 72 120 288 216 re S"
+               b" BT /F1 10 Tf 160 220 Td (ROOM 40 x 30 ft) Tj ET"
+               b" BT /F1 8 Tf 72 60 Td (PLAN 1 in = 10 ft) Tj ET")
+    appearance = (b"1 0 0 RG 1 w 72 400 m 205.25 400 l S 226.75 400 m 360 400 l S"
+                  b" 1 0 0 rg BT /F1 9 Tf 207.243 396.769 Td (40 ft) Tj ET")
+    measure = (b"<< /Type /Measure /Subtype /RL /R (1 in = 10 ft)"
+               b" /X [<< /Type /NumberFormat /U (ft) /C 0.1388889 /D 100 >>]"
+               b" /D [<< /Type /NumberFormat /U (ft) /C 1 /D 100 >>]"
+               b" /A [<< /Type /NumberFormat /U (sq ft) /C 1 /D 100 >>] >>")
+    return simple_file([
+        (1, catalog()),
+        (2, pages()),
+        (3, page(contents=4, font=8, extra=b" /Annots [6 0 R] /VP [<< /Type /Viewport /BBox [36 36 576 756] /Name (Plan) /Measure 5 0 R >>]")),
+        (4, stream(b"", content)),
+        (5, measure),
+        (6, b"<< /Type /Annot /Subtype /Line /Rect [60 388 372 412] /P 3 0 R /F 4 /C [1 0 0] /L [72 400 360 400]"
+            b" /IT /LineDimension /Cap true /Contents (40 ft) /Measure 5 0 R /AP << /N 7 0 R >> >>"),
+        (7, stream(b"/Type /XObject /Subtype /Form /BBox [60 388 372 412] /Resources << /Font << /F1 8 0 R >> >>", appearance)),
+        (8, HELVETICA),
+    ])
+
+
 def gen_annotations_link() -> bytes:
     return simple_file([
         (1, catalog()),
@@ -8277,6 +8306,58 @@ def gen_duplicate_font_subsets() -> bytes:
     return simple_file(objects, binary=True)
 
 
+def gen_duplicate_simple_font_subsets() -> bytes:
+    """9.9.2, 9.6.2, 9.6.3, 9.6.5, 9.9 Tables 124 and 125 (issue #731): two pages, as a merge of two documents leaves them, each
+    showing three lines in its own copies of three simple fonts: a TrueType font over ``minimal_truetype()`` (WinAnsiEncoding,
+    nonsymbolic), a Type 1 font over ``minimal_cff()`` (FontFile3 /Type1C, symbolic, no Encoding: the program's custom encoding,
+    with subroutines, flex and an endchar accent) and a Type 1 font over ``minimal_type1()`` (FontFile, no Encoding: the built-in
+    encoding, with Subrs, hint replacement and seac). Page 1 uses the ``AAAAAA+``, ``BBBBBB+`` and ``CCCCCC+`` subsets and shows
+    "H", "HIO" and "H"; page 2 the ``DDDDDD+``, ``EEEEEE+`` and ``FFFFFF+`` subsets and shows "I", Aacute, "a" (A) and "S", and
+    Aacute. A save that merges font subsets writes one font of each kind for both pages."""
+    tt_program, _ = minimal_truetype()
+    cff_program, cff_glyphs = minimal_cff()
+    cff_widths = {code: advance for _, code, advance in cff_glyphs}
+    cff_widths[0x61] = 600
+    cff_first, cff_last = min(cff_widths), max(cff_widths)
+    cff_w = b" ".join(b"%d" % cff_widths.get(c, 0) for c in range(cff_first, cff_last + 1))
+    clear, cipher, fixed = minimal_type1()
+    t1_program = clear + cipher + fixed
+    t1_names = dict(T1_ENCODING)
+    t1_width_of = {"H": 800, "I": 400, "O": 800, "F": 300, "E": 600, "T": 500, "A": 740, "Aacute": 740, "acute": 400}
+    t1_first, t1_last = min(T1_TEXT), max(T1_TEXT)
+    t1_w = b" ".join(b"%d" % t1_width_of.get(t1_names.get(c, ""), 0) for c in range(t1_first, t1_last + 1))
+    shown = [(b"H", b"HIO", b"H"), (b"I", b"\xc1aS", b"I\xc1")]
+    tags = [(b"AAAAAA", b"BBBBBB", b"CCCCCC"), (b"DDDDDD", b"EEEEEE", b"FFFFFF")]
+    kids = [3 + 20 * index for index in range(2)]
+    objects = [(1, catalog()), (2, pages(kids))]
+    for index in range(2):
+        n = 3 + 20 * index
+        tt_name = tags[index][0] + b"+BroadsideMinimal"
+        cff_name = tags[index][1] + b"+BroadsideCff"
+        t1_name = tags[index][2] + b"+BroadsideT1"
+        objects += [
+            (n, b"<< /Type /Page /Parent 2 0 R /MediaBox %s /Contents %d 0 R /Resources << /Font << /F1 %d 0 R /F2 %d 0 R "
+                b"/F3 %d 0 R >> >> >>" % (LETTER, n + 1, n + 2, n + 5, n + 8)),
+            (n + 1, stream(b"", codes_content([("F1", shown[index][0]), ("F2", shown[index][1]), ("F3", shown[index][2])]))),
+            (n + 2, b"<< /Type /Font /Subtype /TrueType /BaseFont /%s /FirstChar 72 /LastChar 73 /Widths [800 400] "
+                    b"/Encoding /WinAnsiEncoding /FontDescriptor %d 0 R >>" % (tt_name, n + 3)),
+            (n + 3, b"<< /Type /FontDescriptor /FontName /%s /Flags 32 /FontBBox [0 0 700 700] /ItalicAngle 0 /Ascent 800 "
+                    b"/Descent -200 /CapHeight 700 /StemV 200 /FontFile2 %d 0 R >>" % (tt_name, n + 4)),
+            (n + 4, stream(b"/Length1 %d" % len(tt_program), tt_program)),
+            (n + 5, b"<< /Type /Font /Subtype /Type1 /BaseFont /%s /FirstChar %d /LastChar %d /Widths [%s] "
+                    b"/FontDescriptor %d 0 R >>" % (cff_name, cff_first, cff_last, cff_w, n + 6)),
+            (n + 6, b"<< /Type /FontDescriptor /FontName /%s /Flags 4 /FontBBox [0 0 700 850] /ItalicAngle 0 /Ascent 800 "
+                    b"/Descent -200 /CapHeight 700 /StemV 200 /FontFile3 %d 0 R >>" % (cff_name, n + 7)),
+            (n + 7, stream(b"/Subtype /Type1C", cff_program)),
+            (n + 8, b"<< /Type /Font /Subtype /Type1 /BaseFont /%s /FirstChar %d /LastChar %d /Widths [%s] "
+                    b"/FontDescriptor %d 0 R >>" % (t1_name, t1_first, t1_last, t1_w, n + 9)),
+            (n + 9, b"<< /Type /FontDescriptor /FontName /%s /Flags 32 /FontBBox [0 -10 750 850] /ItalicAngle 0 "
+                    b"/Ascent 850 /Descent -10 /CapHeight 700 /StemV 100 /FontFile %d 0 R >>" % (t1_name, n + 10)),
+            (n + 10, stream(b"/Length1 %d /Length2 %d /Length3 %d" % (len(clear), len(cipher), len(fixed)), t1_program)),
+        ]
+    return simple_file(objects, binary=True)
+
+
 def gen_redact_pii() -> bytes:
     """Personal data for search and redact (issue #633): an email address, a US Social Security number and a card number split
     across kerned TJ elements (9.4.3 Table 107), a card number broken across two lines, and an email address and a number in an
@@ -8291,6 +8372,67 @@ def gen_redact_pii() -> bytes:
         b"BT 3 Tr /F1 11 Tf 72 560 Td (Scanned: ocr.copy@example.com 078-05-1120) Tj ET"
     )
     return text_file(stream(b"", content))
+
+
+def gen_redact_mixed() -> bytes:
+    """Area redaction over every kind of content (issue #624, 12.5.6.23 Table 195). Page 1 has one Redact annotation, a band from
+    x 60 to 126 with no IC (so no overlay fill), and content that straddles its right edge: Helvetica text under a Span whose
+    ActualText repeats it (14.9.4); a Type 0 font (Identity-H over CIDFontType2, 9.7.6.1); a Type 3 font of one square glyph (9.6.4);
+    an 8 x 8 DeviceRGB Flate image with an 8 x 8 DeviceGray SMask (11.6.5.2); a 16 x 16 DeviceGray baseline JPEG (7.4.8); a 4 x 4
+    DeviceGray inline image (8.9.7); a filled rectangle (8.5.3); and a form XObject (8.10.1) that page 2 paints too, whole."""
+    font, _ = minimal_truetype()
+    rgb = [[c for x in range(8) for c in (32 * x, 32 * y, 128)] for y in range(8)]
+    alpha = [[255 - 16 * y for _ in range(8)] for y in range(8)]
+    gray = [[16 * x for x in range(16)] for _ in range(16)]
+    inline = bytes([0x30, 0x70, 0xB0, 0xF0] * 4)
+    content = (
+        b"/Span << /ActualText (Secret Public) >> BDC BT /F1 18 Tf 72 720 Td (Secret Public) Tj ET EMC\n"
+        b"BT /F2 18 Tf 72 680 Td <000100020001000200010002> Tj ET\n"
+        b"BT /F3 18 Tf 70 640 Td (aaaaa) Tj ET\n"
+        b"q 80 0 0 80 90 520 cm /Im0 Do Q\n"
+        b"q 80 0 0 80 90 420 cm /Im1 Do Q\n"
+        b"q 80 0 0 80 90 320 cm BI /W 4 /H 4 /CS /G /BPC 8 ID " + inline + b" EI Q\n"
+        b"0 0 1 rg 72 250 120 40 re f\n"
+        b"q 1 0 0 1 72 120 cm /Fm0 Do Q"
+    )
+    page2 = b"BT /F1 18 Tf 72 720 Td (Page two paints the form whole) Tj ET\nq 1 0 0 1 72 600 cm /Fm0 Do Q"
+    form = b"0.85 g 0 0 200 100 re f BT 0 g /F1 14 Tf 10 40 Td (Shared Secret) Tj ET"
+    cid_tu = to_unicode(b"1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n",
+                        b"2 beginbfchar\n<0001> <0048>\n<0002> <0049>\nendbfchar\n")
+    t3_tu = to_unicode(b"1 begincodespacerange\n<00> <FF>\nendcodespacerange\n", b"1 beginbfchar\n<61> <25A0>\nendbfchar\n")
+    return simple_file([
+        (1, catalog()),
+        (2, pages([3, 4])),
+        (3, page(contents=5, resources=False,
+                 extra=b" /Resources << /Font << /F1 10 0 R /F2 11 0 R /F3 16 0 R >> /XObject << /Im0 20 0 R /Im1 22 0 R /Fm0 23 0 R >> >>"
+                       b" /Annots [24 0 R]")),
+        (4, page(contents=6, resources=False, extra=b" /Resources << /Font << /F1 10 0 R >> /XObject << /Fm0 23 0 R >> >>")),
+        (5, stream(b"", content)),
+        (6, stream(b"", page2)),
+        (10, HELVETICA),
+        (11, b"<< /Type /Font /Subtype /Type0 /BaseFont /BroadsideMinimal /Encoding /Identity-H /DescendantFonts [14 0 R] "
+             b"/ToUnicode 15 0 R >>"),
+        (12, b"<< /Type /FontDescriptor /FontName /BroadsideMinimal /Flags 4 /FontBBox [0 0 700 700] /ItalicAngle 0 "
+             b"/Ascent 800 /Descent -200 /CapHeight 700 /StemV 200 /FontFile2 13 0 R >>"),
+        (13, stream(b"/Length1 %d" % len(font), font)),
+        (14, b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /BroadsideMinimal "
+             b"/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 12 0 R "
+             b"/CIDToGIDMap /Identity /DW 1000 /W [1 [800 400]] >>"),
+        (15, cid_tu),
+        (16, b"<< /Type /Font /Subtype /Type3 /FontBBox [0 0 750 750] /FontMatrix [0.001 0 0 0.001 0 0]"
+             b" /CharProcs << /square 17 0 R >> /Encoding << /Type /Encoding /Differences [97 /square] >>"
+             b" /FirstChar 97 /LastChar 97 /Widths [1000] /ToUnicode 18 0 R >>"),
+        (17, stream(b"", b"1000 0 0 0 750 750 d1 0 0 750 750 re f")),
+        (18, t3_tu),
+        (20, stream(b"/Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceRGB /BitsPerComponent 8 "
+                    b"/SMask 21 0 R /Filter /FlateDecode", flate(pack_samples(rgb, 8)))),
+        (21, stream(b"/Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray /BitsPerComponent 8 "
+                    b"/Filter /FlateDecode", flate(pack_samples(alpha, 8)))),
+        (22, stream(b"/Type /XObject /Subtype /Image /Width 16 /Height 16 /ColorSpace /DeviceGray /BitsPerComponent 8 "
+                    b"/Filter /DCTDecode", jpeg_encode(16, 16, [gray], [(1, 1)]))),
+        (23, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 200 100] /Resources << /Font << /F1 10 0 R >> >>", form)),
+        (24, b"<< /Type /Annot /Subtype /Redact /Rect [60 100 126 760] /QuadPoints [60 760 126 760 60 100 126 100] /F 4 >>"),
+    ], binary=True)
 
 
 def replace_program(kept: str | None) -> bytes:
@@ -8565,9 +8707,12 @@ FILES = {
     "clip-before-path.pdf": gen_clip_before_path,
     "duplicate-images.pdf": gen_duplicate_images,
     "duplicate-font-subsets.pdf": gen_duplicate_font_subsets,
+    "duplicate-simple-font-subsets.pdf": gen_duplicate_simple_font_subsets,
     "redact-pii.pdf": gen_redact_pii,
+    "redact-mixed.pdf": gen_redact_mixed,
     "text-replace.pdf": gen_text_replace,
     "pdfa4e-3d.pdf": gen_pdfa4e_3d,
+    "measure-viewport.pdf": gen_measure_viewport,
 }
 
 

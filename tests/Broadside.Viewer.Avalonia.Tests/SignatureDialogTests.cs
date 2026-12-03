@@ -126,6 +126,67 @@ public sealed class SignatureDialogTests
         }
     });
 
+    [Fact]
+    public Task A_digital_id_created_in_the_dialog_is_saved_password_protected_and_signs_the_field() => Ui.RunAsync(async () =>
+    {
+        string path = await WriteAsync(SignableDocument());
+        try
+        {
+            using ViewerHarness viewer = await ViewerHarness.OpenAsync(path);
+            var placement = new SignaturePlacement(0, FieldArea, "Approver");
+            Assert.False(new SignatureDialog(new SignatureDialogModel(viewer.Viewer.Signing!, placement)).CreateIdButton.IsVisible); // opt-in
+
+            var dialog = new SignatureDialog(new SignatureDialogModel(viewer.Viewer.Signing!, placement) { CanCreateDigitalId = true });
+            MemoryStream? file = null;
+            string? suggested = null;
+            dialog.DigitalIdSavePicker = name =>
+            {
+                suggested = name;
+                file = new MemoryStream(); // the dialog closes it once the ID is written
+#pragma warning disable CA2025 // the stream outlives the task: the dialog owns it
+                return Task.FromResult<Stream?>(file);
+#pragma warning restore CA2025
+            };
+            Assert.True(dialog.CreateIdButton.IsVisible);
+            Assert.Equal("Create digital ID...", (string)dialog.CreateIdButton.Content!);
+            dialog.CreateIdButton.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Assert.True(dialog.DigitalIdPanel.IsVisible);
+            Assert.False(dialog.CreateIdSaveButton.IsEnabled);
+            Assert.Equal("Enter a name.", dialog.DigitalIdProblem.Text);
+
+            DigitalIdDialogModel form = dialog.Model.DigitalIdForm;
+            form.Name = "Ada Lovelace";
+            form.KeyType = PdfDigitalIdKeyType.EcdsaP256;
+            form.SetPassword("correct horse");
+            Assert.Equal("The passwords do not match.", dialog.DigitalIdProblem.Text);
+            form.SetConfirmation("correct horse");
+            Assert.True(dialog.CreateIdSaveButton.IsEnabled);
+
+            await dialog.CreateDigitalIdAsync();
+
+            Assert.Equal("Ada Lovelace.pfx", suggested);
+            Assert.False(dialog.DigitalIdPanel.IsVisible);
+            Assert.Equal("Digital ID: Ada Lovelace", dialog.DigitalIdStatus.Text);
+            Assert.Equal("digitalId.problem.password", form.Problem); // the password is forgotten
+            using X509Certificate2 saved = X509CertificateLoader.LoadPkcs12(file!.ToArray(), "correct horse");
+
+            // No CertificateRequested handler: the created ID signs.
+            await viewer.Viewer.CompleteSignatureAsync(dialog.Model, digital: true);
+            await viewer.SettleAsync();
+
+            PdfSignatureField field = Assert.IsType<PdfSignatureField>(viewer.Viewer.CurrentSession!.Document.AcroForm!.FindField("Approver"));
+            Assert.True(field.IsSigned);
+            Assert.Null(dialog.Model.DigitalId); // released once signed
+            PdfSignatureValidation validation = Assert.Single(await viewer.Viewer.CurrentSession.Document.ValidateSignaturesAsync(
+                new PdfSignatureValidationOptions().WithTrustAnchors([saved]), Token));
+            Assert.Equal(PdfSignatureStatus.Valid, validation.Status);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    });
+
     private static async Task<string> WriteAsync(byte[] file)
     {
         string path = Path.Combine(Path.GetTempPath(), $"broadside-sign-{Guid.NewGuid():N}.pdf");

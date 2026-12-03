@@ -43,4 +43,14 @@ public sealed class PdfPolyLineAnnotation : PdfMarkupAnnotation
     /// <summary>Gets the measure dictionary giving the scale and units of the annotation (<c>Measure</c>, PDF 1.7), as stored, or <see langword="null"/>.</summary>
     /// <remarks>ISO 32000-2 §12.5.6.9, Table 181, and §12.9, Table 266.</remarks>
     public CosDictionary? Measure => ReadDictionary(AnnotationNames.Measure);
+
+    /// <summary>Gets the typed view of <see cref="Measure"/>, or <see langword="null"/> when the annotation has none.</summary>
+    /// <returns>The measure dictionary's view; a malformed one falls back to default user space units with a diagnostic.</returns>
+    /// <remarks>ISO 32000-2 §12.5.6.9, Table 181, and §12.9.</remarks>
+    public PdfMeasure? ReadMeasure() => PdfMeasure.Read(Document, Get(AnnotationNames.Measure), Reference);
+
+    /// <summary>Sets the measure dictionary (<c>Measure</c>), or removes it; the appearance is kept until <see cref="PdfAnnotation.RegenerateAppearance"/>.</summary>
+    /// <param name="measure">The measure, such as one from <see cref="PdfMeasure.CreateUniform"/>; <see langword="null"/> removes it.</param>
+    /// <remarks>ISO 32000-2 §12.5.6.9, Table 181, and §12.9. Records PDF 1.7. A mutation.</remarks>
+    public void SetMeasure(PdfMeasure? measure) => AnnotationMeasure.Set(this, measure);
 }

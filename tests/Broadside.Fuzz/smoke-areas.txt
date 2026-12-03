@@ -51,6 +51,7 @@ table-detection             ^src/Broadside/(Text|Structure)/
 figure-detection            ^src/Broadside/(Text|Structure|Graphics)/
 function-*                  ^src/Broadside/(Graphics|Numerics)/
 optional-content            ^src/Broadside/[^/]*OptionalContent[^/]*\.cs$|^src/Broadside/(Content|Rendering)/
+font-subset-merge           ^src/Broadside/(Fonts|Writing)/
 font-*                      ^src/Broadside/Fonts/
 truetype-subset             ^src/Broadside/(Fonts|Writing)/
 cff-subset                  ^src/Broadside/(Fonts|Writing)/

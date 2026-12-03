@@ -69,9 +69,11 @@ internal sealed class ViewerController : IDisposable
     private TextSelection? _selection;
     private AnnotationLayer? _annotations;
     private AnnotationTools? _tools;
+    private MeasureTools? _measure;
     private FormDesigner? _designer;
     private long _designPointer = -1;
     private ContentEditing? _content;
+    private readonly LayoutRectangle[] _contentHandles = new LayoutRectangle[ContentEditing.HandleCount];
     private long _toolPointer = -1;
     private SigningFlow? _signing;
     private long? _placementPointer;
@@ -162,6 +164,12 @@ internal sealed class ViewerController : IDisposable
 
     /// <summary>The form designer of the open document (#678): pointer and key input go to it first while it designs.</summary>
     public FormDesigner? Designer => _designer;
+
+    /// <summary>The measurement tools of the open document (#667): they draw through <see cref="Tools"/>, so pointer input reaches them the same way.</summary>
+    public MeasureTools? Measure => _measure;
+
+    /// <summary>What the measurement tools ask for a calibration line's real length (the view's dialog), set on each document's tools.</summary>
+    public Func<MeasureCalibrationEventArgs, Task<MeasureScale?>>? CalibrationPrompt { get; set; }
     /// <summary>Gets the content-editing mode (#679): set <see cref="Viewer.ContentEditing.IsEditing"/> to edit text, images and paths in place.</summary>
     public ContentEditing? ContentEditing => _content;
 
@@ -170,6 +178,9 @@ internal sealed class ViewerController : IDisposable
 
     /// <summary>Raised when the user activates an unsigned signature field: the view opens its signature dialog (#639).</summary>
     public event EventHandler<SignaturePlacementEventArgs>? SignatureFieldRequested;
+
+    /// <summary>Raised before the first change to a signed document's content (#807): the view asks the user, or its app does.</summary>
+    public event EventHandler<SignedDocumentEditingEventArgs>? SignedDocumentEditing;
 
     /// <summary>Raised when a placement the signature dialog started ends on a page (#639).</summary>
     public event EventHandler<SignaturePlacementEventArgs>? SignaturePlaced;
@@ -294,7 +305,10 @@ internal sealed class ViewerController : IDisposable
         _content = new ContentEditing(_annotations); // the content-editing mode (#679)
         _content.Changed += (_, _) => Wake();
         _content.EditingChanged += OnToolsEditingChanged; // a text block edited in place opens the field editor over it
+        _content.SignedDocumentEditing += (_, e) => SignedDocumentEditing?.Invoke(this, e); // the view shows the warning (#807)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
+        _measure = new MeasureTools(_tools) { CalibrationPrompt = request => CalibrationPrompt?.Invoke(request) ?? Task.FromResult<MeasureScale?>(null) };
+        _measure.Changed += (_, _) => Wake(); // the live reading is drawn with the tools' preview (#667)
         _designer = new FormDesigner(_annotations, _tools);
         _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };
@@ -663,7 +677,10 @@ internal sealed class ViewerController : IDisposable
 
         if (_content is { IsEditing: true } content && TryGetPagePoint(x, y, out PagePoint contentPoint))
         {
-            // The content-editing mode takes presses on pages before the annotation tools and the text selection (#679).
+            // The content-editing mode takes presses on pages before the annotation tools and the text selection (#679); a press on
+            // a handle of the selected image or path resizes it, keeping its aspect ratio while Shift is held (#807).
+            content.Zoom = _input.Viewport.Zoom;
+            content.Constrain = (modifiers & InputModifiers.Shift) != 0;
             content.PointerDown(contentPoint, clicks);
             _toolPointer = pointerId;
             _mode = PointerMode.Content;
@@ -1831,6 +1848,18 @@ internal sealed class ViewerController : IDisposable
             FrameItemKind.Chrome,
             new LayoutRectangle(box.X - inset, box.Y - inset, box.Width + (2 * inset), box.Height + (2 * inset)),
             Stroke: 2 * _ratio));
+
+        // The resize handles of an image or a path (#807): squares in the frame's color (an outline as wide as half the square fills
+        // it), where a press resizes the item.
+        int handles = Math.Min(content.GetHandles(item, layout, viewport, _contentHandles), _contentHandles.Length);
+        foreach (LayoutRectangle handle in _contentHandles.AsSpan(0, handles))
+        {
+            double quarter = handle.Width / 4;
+            frame.Add(new FrameItem(
+                FrameItemKind.Chrome,
+                new LayoutRectangle(handle.X + quarter, handle.Y + quarter, 2 * quarter, 2 * quarter),
+                Stroke: 2 * quarter));
+        }
     }
 
     private void AddToolPreview(ViewerFrame frame, PageLayout layout, in Viewport viewport)
@@ -1852,6 +1881,13 @@ internal sealed class ViewerController : IDisposable
         foreach (Quad quad in _quads.AsSpan(0, count))
         {
             frame.Add(new FrameItem(FrameItemKind.ToolStroke, default, A: quad.BottomLeft, B: quad.BottomRight, C: quad.TopRight, D: quad.TopLeft, Color: color));
+        }
+
+        // A measurement's live reading (#667), in a box beside the pointer, in the theme's chrome colors.
+        if (!preview.Label.IsEmpty)
+        {
+            PathPoint at = preview.GetLabelPoint(layout, viewport);
+            frame.Add(new FrameItem(FrameItemKind.Readout, new LayoutRectangle(at.X, at.Y, 0, 0), A: at, Text: preview.Label.ToString()));
         }
     }
 
@@ -2319,6 +2355,7 @@ internal sealed class ViewerController : IDisposable
 
         _tools?.PointerCancel();
         _tools = null;
+        _measure = null;
         _designer?.PointerCancel();
         _designer = null;
         _content?.PointerCancel();

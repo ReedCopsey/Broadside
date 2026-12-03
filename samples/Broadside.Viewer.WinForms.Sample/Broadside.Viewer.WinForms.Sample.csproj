@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Windows Forms viewer sample (#676): Broadside.Viewer.WinForms's PdfView in a Form with the shell's PdfToolbar and PdfSidebar,
+    over the representative sample documents (samples/documents/pdf, found by walking up from the executable). Run it on Windows:
+      dotnet run (project samples/Broadside.Viewer.WinForms.Sample), optionally with a PDF file path as the program's argument
+    It builds on every host (the Windows targeting pack is a NuGet package).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- Controls belong to the form that holds them and are disposed with it. -->
+    <NoWarn>$(NoWarn);CA2000;CA2213</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The desktop SDK's implicit usings leave System.IO out. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Broadside.Viewer.WinForms/Broadside.Viewer.WinForms.csproj" />
+    <ProjectReference Include="../../src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
+    <ProjectReference Include="../../src/Broadside.Fonts.Cmaps/Broadside.Fonts.Cmaps.csproj" />
+  </ItemGroup>
+
+</Project>

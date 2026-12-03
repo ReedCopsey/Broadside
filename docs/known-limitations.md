@@ -38,11 +38,12 @@ What v1 leaves out on purpose is not listed as a limitation: JavaScript executio
 
 - **Algorithms.** EdDSA (Ed25519, Ed448), SHAKE256 and brainpool curves for signing are not supported. [#525](https://github.com/michaelstonis/Broadside/issues/525)
 - **Signature features.** Seed value dictionaries have no typed view; `Changes`, `Prop_Build` and `Cert` are not written; usage rights signatures and PKCS #1 (`adbe.x509.rsa_sha1`) signatures are not validated; signing embeds no revocation data in the CMS; CAdES signature policies and signer location are not handled; validation does not restrict a signature to its VRI entries; DocMDP is enforced at validation but other edits of a certified document are not refused; legal content attestations are not read. [#526](https://github.com/michaelstonis/Broadside/issues/526)
+- **Windows Forms next to WPF.** The Windows Forms shell has the view, the toolbar, the side panels, and the open, save and password flows. The reading mode, the signing, redaction, data exchange (XFDF and FDF) and comparison views, the page organizer and the form designer's property pane are WPF-only for now; the annotation tools, the form designer and content editing work through the view's `Tools`, `FormDesigner` and `ContentEditing` without their panes. Its accessible objects have no scroll pattern, toolbar items take no XAML-style templates (an `ItemFactory` replaces an item instead), and the theme colors are applied to the toolbar and panels directly rather than published as resources. [#833](https://github.com/michaelstonis/Broadside/issues/833)
 - **Signatures in the browser.** .NET on WebAssembly has no X.509 support, so signatures are listed but not validated there.
 
 ## Viewers
 
-The viewer packages (`Broadside.Viewer` and its Blazor, MAUI, Avalonia, Uno, WinUI and WPF controls) are part of 1.0. What they do not do:
+The viewer packages (`Broadside.Viewer` and its Blazor, MAUI, Avalonia, Uno, WinUI and WPF controls) are part of 1.0; the Windows Forms control is new in 1.1. What they do not do:
 
 - **Actions.** A viewer never performs an action itself: links and form widgets raise `ActionRequested` for the app to act on, and JavaScript actions are reported but never run. An annotation's additional actions (`AA`: the pointer entering, leaving, pressing or releasing it, or the field gaining or losing focus) are not raised.
 - **XFA forms.** A form that carries XFA shows and fills only its AcroForm fields; the viewer raises an event so the app can explain why.

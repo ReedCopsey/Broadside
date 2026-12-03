@@ -115,6 +115,7 @@ internal static class FuzzTargets
         ["font-cff"] = FontCff,
         ["truetype-subset"] = TrueTypeSubsetTarget.Target,
         ["cff-subset"] = CffSubsetTarget.Target,
+        ["font-subset-merge"] = FontSubsetMergeTarget.Target,
         ["type1-to-cff"] = Type1ToCffTarget.Target,
         ["gsub"] = GsubTarget.Target,
         ["gpos"] = GposTarget.Target,

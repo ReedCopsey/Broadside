@@ -130,6 +130,10 @@ internal static partial class EnglishStrings
         "compare.status.comparing\u001FComparing… {0} changes so far\u001E" +
         "compare.status.done\u001F{0} changes\u001E" +
         "contentEditing.fontSubstituted\u001FSome characters are shown in a substitute font: the original font has no glyphs for them.\u001E" +
+        "contentEditing.repaired\u001FThis page had errors that were repaired when it was read. Saving an edit keeps the repaired content.\u001E" +
+        "contentEditing.signed.confirm\u001FEdit anyway\u001E" +
+        "contentEditing.signed.message\u001FThis document is signed. Changing its content invalidates the signatures.\u001E" +
+        "contentEditing.signed.title\u001FEdit a signed document?\u001E" +
         "design.alignment\u001FAlignment\u001E" +
         "design.alignment.center\u001FCenter\u001E" +
         "design.alignment.left\u001FLeft\u001E" +
@@ -167,6 +171,28 @@ internal static partial class EnglishStrings
         "design.select\u001FSelect fields\u001E" +
         "design.tooltip\u001FTooltip\u001E" +
         "design.warning.locked\u001FA signature locks this field: changing it invalidates that signature.\u001E" +
+        "digitalId.confirm\u001FConfirm password\u001E" +
+        "digitalId.create\u001FCreate and save...\u001E" +
+        "digitalId.creating\u001FCreating the digital ID...\u001E" +
+        "digitalId.email\u001FEmail address (optional)\u001E" +
+        "digitalId.error\u001FThe digital ID could not be created: {0}\u001E" +
+        "digitalId.files\u001FDigital ID files\u001E" +
+        "digitalId.filter\u001FDigital ID files (*.pfx)|*.pfx\u001E" +
+        "digitalId.hint\u001FA self-signed digital ID: only people who choose to trust it trust its signatures. It is saved to a password-protected file you choose; keep the file and its password safe.\u001E" +
+        "digitalId.keyType\u001FKey type\u001E" +
+        "digitalId.keyType.EcdsaP256\u001FECDSA P-256 (PDF 2.0 readers)\u001E" +
+        "digitalId.keyType.EcdsaP384\u001FECDSA P-384 (PDF 2.0 readers)\u001E" +
+        "digitalId.keyType.Rsa2048\u001FRSA, 2048 bits\u001E" +
+        "digitalId.keyType.Rsa3072\u001FRSA, 3072 bits (recommended)\u001E" +
+        "digitalId.keyType.Rsa4096\u001FRSA, 4096 bits\u001E" +
+        "digitalId.name\u001FName\u001E" +
+        "digitalId.password\u001FPassword\u001E" +
+        "digitalId.problem.email\u001FEnter an email address such as name@example.com, or leave it empty.\u001E" +
+        "digitalId.problem.mismatch\u001FThe passwords do not match.\u001E" +
+        "digitalId.problem.name\u001FEnter a name.\u001E" +
+        "digitalId.problem.password\u001FEnter a password of at least {0} characters.\u001E" +
+        "digitalId.saveTitle\u001FSave the digital ID\u001E" +
+        "digitalId.title\u001FCreate a digital ID\u001E" +
         "files.dataFilter\u001FForm data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*\u001E" +
         "files.exportDataTitle\u001FExport data\u001E" +
         "files.fdfFilter\u001FFDF (*.fdf)|*.fdf\u001E" +
@@ -272,6 +298,17 @@ internal static partial class EnglishStrings
         "layout.singlePage\u001FSingle page\u001E" +
         "layout.twoUp\u001FTwo-up\u001E" +
         "layout.twoUpContinuous\u001FTwo-up continuous\u001E" +
+        "measure.area\u001FArea\u001E" +
+        "measure.calibrate\u001FCalibrate scale\u001E" +
+        "measure.calibrate.box.name\u001FReal length and unit\u001E" +
+        "measure.calibrate.invalid\u001FType a positive length followed by a unit, such as 10 ft.\u001E" +
+        "measure.calibrate.message\u001FThe line you drew measures {0}. Type its real length and unit, such as 10 ft.\u001E" +
+        "measure.calibrate.title\u001FCalibrate scale\u001E" +
+        "measure.distance\u001FDistance\u001E" +
+        "measure.geospatial\u001FGeospatial measure not supported: measuring at the tool's own scale.\u001E" +
+        "measure.off\u001FNo measuring\u001E" +
+        "measure.perimeter\u001FPerimeter\u001E" +
+        "measure.rectangle\u001FRectangle area\u001E" +
         "organizer.commands.name\u001FPage commands\u001E" +
         "organizer.countReadOnly\u001F{0} page(s); the pages of a remote document cannot be edited.\u001E" +
         "organizer.delete.name\u001FDelete pages\u001E" +
@@ -338,6 +375,7 @@ internal static partial class EnglishStrings
         "redaction.summary.other\u001F{0} pages redacted\u001E" +
         "reflow.error\u001FThis page could not be reflowed, so it is shown as an image: {0}\u001E" +
         "reflow.figure\u001FFigure\u001E" +
+        "reflow.link\u001FOpen {0}\u001E" +
         "reflow.loading\u001FReading page {0}…\u001E" +
         "reflow.name\u001FReading mode\u001E" +
         "reflow.noText\u001FThis page has no text to reflow, so it is shown as an image.\u001E" +
@@ -447,7 +485,9 @@ internal static partial class EnglishStrings
         "signatures.validating\u001FValidating…\u001E" +
         "signing.chooseImage\u001FChoose image...\u001E" +
         "signing.chooseImage.title\u001FChoose a signature image\u001E" +
+        "signing.createId\u001FCreate digital ID...\u001E" +
         "signing.digital\u001FSign with certificate\u001E" +
+        "signing.digitalId\u001FDigital ID: {0}\u001E" +
         "signing.electronic\u001FAdd signature image\u001E" +
         "signing.field\u001FSignature field: {0}\u001E" +
         "signing.imageChosen\u001FImage chosen\u001E" +
@@ -482,6 +522,8 @@ internal static partial class EnglishStrings
         "toolbar.formDesign.toolTip\u001FFill the form, or place, move and edit its fields\u001E" +
         "toolbar.layout\u001FPage layout\u001E" +
         "toolbar.layout.toolTip\u001FPage layout\u001E" +
+        "toolbar.measure\u001FMeasure\u001E" +
+        "toolbar.measure.toolTip\u001FMeasure distances, perimeters and areas at the drawing's scale\u001E" +
         "toolbar.more\u001FMore\u001E" +
         "toolbar.name\u001FDocument toolbar\u001E" +
         "toolbar.nextMatch\u001FNext match\u001E" +

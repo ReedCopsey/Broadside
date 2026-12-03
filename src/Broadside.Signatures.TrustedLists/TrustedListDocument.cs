@@ -18,7 +18,7 @@ internal sealed record TrustedListPointer(string Location, string TerritoryCode,
 /// next update, pointers to other lists) and every <c>TSPService</c> with its status history and extensions. Lenient: a malformed service,
 /// history instance or certificate is skipped and reported, never thrown.
 /// </summary>
-/// <remarks>ETSI TS 119 612 (the XML schema of clause 6 and Annex C). ISO 32000-2 §12.8.3.4.</remarks>
+/// <remarks>ETSI TS 119 612 clause 5 (the fields), Annex B (the XML implementation) and Annex C (the XML schema). ISO 32000-2 §12.8.3.4.</remarks>
 internal sealed class TrustedListDocument
 {
     /// <summary>The namespace of the trusted list elements.</summary>
@@ -40,6 +40,15 @@ internal sealed class TrustedListDocument
 
     /// <summary>Gets the <c>TSLType</c>.</summary>
     public string ListType { get; private set; } = "";
+
+    /// <summary>Gets the <c>TSLSequenceNumber</c>, or <see langword="null"/> when it is missing or not a number.</summary>
+    public long? SequenceNumber { get; private set; }
+
+    /// <summary>
+    /// Gets the <c>SchemeInformationURI</c> values, in list order. In the EU list of trusted lists they begin, most recent first, with the
+    /// locations of its pivot lists and the Official Journal publications they follow.
+    /// </summary>
+    public List<string> SchemeInformationUris { get; } = [];
 
     /// <summary>Gets the <c>ListIssueDateTime</c>.</summary>
     public DateTimeOffset IssuedAt { get; private set; }
@@ -92,6 +101,15 @@ internal sealed class TrustedListDocument
         XmlElement scheme = Child(root, "SchemeInformation") ?? throw new InvalidDataException("The trusted list has no SchemeInformation.");
         list.TerritoryCode = Text(Child(scheme, "SchemeTerritory")) ?? throw new InvalidDataException("The trusted list has no SchemeTerritory.");
         list.ListType = Text(Child(scheme, "TSLType")) ?? "";
+        list.SequenceNumber = long.TryParse(Text(Child(scheme, "TSLSequenceNumber")), NumberStyles.None, CultureInfo.InvariantCulture, out long sequence) ? sequence : null;
+        foreach (XmlElement uri in Children(Child(scheme, "SchemeInformationURI"), "URI"))
+        {
+            if (Text(uri) is { } value)
+            {
+                list.SchemeInformationUris.Add(value);
+            }
+        }
+
         list.IssuedAt = Time(Text(Child(scheme, "ListIssueDateTime"))) ?? throw new InvalidDataException("The trusted list has no valid ListIssueDateTime.");
         list.NextUpdate = Time(Text(Child(Child(scheme, "NextUpdate"), "dateTime")));
         foreach (XmlElement pointer in Children(Child(scheme, "PointersToOtherTSL"), "OtherTSLPointer"))
@@ -140,10 +158,12 @@ internal sealed class TrustedListDocument
             return;
         }
 
+        // §5.3.13: the pointed-to list is authenticated with one of these identities, given as §5.5.3 says: certificates (a subject name or
+        // key identifier alone cannot verify a signature, so only certificates are kept here).
         var certificates = new List<X509Certificate2>();
         foreach (XmlElement identity in Children(Child(pointer, "ServiceDigitalIdentities"), "ServiceDigitalIdentity"))
         {
-            ReadCertificates(identity, certificates, $"the pointer to {territory}");
+            ReadIdentity(identity, certificates, null, $"the pointer to {territory}");
         }
 
         Pointers.Add(new TrustedListPointer(location, territory, type ?? "", mime ?? "", certificates));
@@ -163,7 +183,8 @@ internal sealed class TrustedListDocument
         }
 
         var certificates = new List<X509Certificate2>();
-        ReadCertificates(Child(information, "ServiceDigitalIdentity"), certificates, $"the service '{name}'");
+        var identities = new List<PdfTrustServiceIdentity>();
+        ReadIdentity(Child(information, "ServiceDigitalIdentity"), certificates, identities, $"the service '{name}'");
         var history = new List<PdfTrustServiceStatusChange> { new(status, starts.Value) };
         foreach (XmlElement instance in Children(Child(service, "ServiceHistory"), "ServiceHistoryInstance"))
         {
@@ -176,7 +197,7 @@ internal sealed class TrustedListDocument
             }
 
             history.Add(new(pastStatus, pastStarts.Value));
-            ReadCertificates(Child(instance, "ServiceDigitalIdentity"), certificates, $"a history instance of the service '{name}'");
+            ReadIdentity(Child(instance, "ServiceDigitalIdentity"), certificates, identities, $"a history instance of the service '{name}'");
         }
 
         var qualifiers = new List<string>();
@@ -202,13 +223,39 @@ internal sealed class TrustedListDocument
             }
         }
 
-        Services.Add(new PdfTrustService(TerritoryCode, providerName, name, type, Distinct(certificates), history, qualifiers.Distinct(StringComparer.Ordinal), additional));
+        List<PdfTrustServiceIdentity> keyIdentities = DistinctIdentities(identities, certificates);
+        if (certificates.Count == 0 && keyIdentities.Count > 0 && keyIdentities.TrueForAll(static identity => identity.SubjectKeyIdentifier.IsEmpty))
+        {
+            Problems.Add(new(TerritoryCode, $"The service '{name}' of '{providerName}' is identified only by subject name, which names no key (ETSI TS 119 612 §5.5.3); it can anchor nothing."));
+        }
+
+        Services.Add(new PdfTrustService(TerritoryCode, providerName, name, type, Distinct(certificates), history, qualifiers.Distinct(StringComparer.Ordinal), additional, keyIdentities));
     }
 
-    private void ReadCertificates(XmlElement? identity, List<X509Certificate2> certificates, string owner)
+    /// <summary>
+    /// Reads one <c>ServiceDigitalIdentity</c> (ETSI TS 119 612 §5.5.3): its <c>X509Certificate</c> digital identifiers into
+    /// <paramref name="certificates"/>, and, when <paramref name="identities"/> is given, its <c>X509SKI</c> and <c>X509SubjectName</c>
+    /// into one identity, as §5.6.3 history instances give them.
+    /// </summary>
+    private void ReadIdentity(XmlElement? identity, List<X509Certificate2> certificates, List<PdfTrustServiceIdentity>? identities, string owner)
     {
+        byte[]? keyIdentifier = null;
+        string? subjectName = null;
         foreach (XmlElement digitalId in Children(identity, "DigitalId"))
         {
+            if (Text(Child(digitalId, "X509SKI")) is { } ski)
+            {
+                try
+                {
+                    keyIdentifier ??= Convert.FromBase64String(ski);
+                }
+                catch (FormatException exception)
+                {
+                    Problems.Add(new(TerritoryCode, $"A subject key identifier of {owner} cannot be read ({exception.Message}); it is skipped."));
+                }
+            }
+
+            subjectName ??= Text(Child(digitalId, "X509SubjectName"));
             if (Text(Child(digitalId, "X509Certificate")) is not { } base64)
             {
                 continue;
@@ -223,6 +270,39 @@ internal sealed class TrustedListDocument
                 Problems.Add(new(TerritoryCode, $"A certificate of {owner} cannot be read ({exception.Message}); it is skipped."));
             }
         }
+
+        if (identities is not null && (keyIdentifier is not null || subjectName is not null))
+        {
+            identities.Add(new PdfTrustServiceIdentity(keyIdentifier ?? [], subjectName));
+        }
+    }
+
+    /// <summary>
+    /// The identities that add something to <paramref name="certificates"/>: one per subject key identifier, leaving out those of a listed
+    /// certificate (its certificate already names the key), and subject names only when nothing else identifies the service.
+    /// </summary>
+    private static List<PdfTrustServiceIdentity> DistinctIdentities(List<PdfTrustServiceIdentity> identities, List<X509Certificate2> certificates)
+    {
+        var distinct = new List<PdfTrustServiceIdentity>();
+        foreach (PdfTrustServiceIdentity identity in identities)
+        {
+            if (identity.SubjectKeyIdentifier.IsEmpty)
+            {
+                if (certificates.Count == 0 && !distinct.Exists(known => known.SubjectKeyIdentifier.IsEmpty && known.SubjectName == identity.SubjectName))
+                {
+                    distinct.Add(identity);
+                }
+
+                continue;
+            }
+
+            if (!certificates.Exists(certificate => certificate.Extensions["2.5.29.14"] is X509SubjectKeyIdentifierExtension own && own.SubjectKeyIdentifierBytes.Span.SequenceEqual(identity.SubjectKeyIdentifier.Span)) && !distinct.Exists(known => known.SubjectKeyIdentifier.Span.SequenceEqual(identity.SubjectKeyIdentifier.Span)))
+            {
+                distinct.Add(identity);
+            }
+        }
+
+        return distinct;
     }
 
     /// <summary>

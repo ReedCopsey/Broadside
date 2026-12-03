@@ -96,7 +96,7 @@ public sealed partial class PdfViewer
         }
 
         builder.OpenElement(40, "div");
-        builder.AddAttribute(41, "class", "bs-redaction-dialog");
+        builder.AddAttribute(41, "class", "bs-dialog bs-redaction-dialog"); // bs-dialog: the viewer leaves its pointer and key input alone (#810)
         builder.AddAttribute(42, "role", "alertdialog");
         builder.AddAttribute(43, "aria-modal", "true");
         builder.AddAttribute(44, "aria-label", pending.Confirmation.TitleFor(Strings, Culture));

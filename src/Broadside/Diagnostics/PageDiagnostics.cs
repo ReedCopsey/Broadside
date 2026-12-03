@@ -76,6 +76,11 @@ public static class PageDiagnostics
     public static DiagnosticCode PageUserUnitInvalid { get; } = new(nameof(PageUserUnitInvalid), DiagnosticArea.Page, DiagnosticSeverity.Warning, "ISO 32000-2 §7.7.3.3, §7.9.5",
         "A page UserUnit entry is not a positive number; the default user unit of 1.0 is used.");
 
+    /// <summary>Gets the <c>MeasureInvalid</c> code.</summary>
+    /// <remarks>ISO 32000-2 §12.9, Tables 265 to 268</remarks>
+    public static DiagnosticCode MeasureInvalid { get; } = new(nameof(MeasureInvalid), DiagnosticArea.Page, DiagnosticSeverity.Warning, "ISO 32000-2 §12.9, Tables 265 to 268",
+        "A viewport, measure or number format dictionary is malformed (a viewport without a BBox, a rectilinear measure without R, X, D or A, or a number format without U or C); the viewport is skipped, or measurements fall back to default user space units.");
+
     /// <summary>Gets every code of this area, in declaration order.</summary>
     internal static DiagnosticCode[] Codes { get; } =
     [
@@ -93,5 +98,6 @@ public static class PageDiagnostics
         PageResourcesMissing,
         PageResourcesInvalid,
         PageUserUnitInvalid,
+        MeasureInvalid,
     ];
 }

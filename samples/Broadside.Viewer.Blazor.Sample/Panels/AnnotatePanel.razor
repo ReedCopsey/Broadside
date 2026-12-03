@@ -21,6 +21,32 @@
     touches redraw. Download (⤓) saves the document with your edits.</p>
 </section>
 
+<section class="panel-section" data-section="measure">
+  <h3>Measure</h3>
+  <PdfToolbar Viewer="Demo.Viewer" Options="MeasureCommands" />
+  <p class="hint">Distance, perimeter and area at the drawing's scale (ISO 32000-2 §12.9). Calibrate from a line of known length; each
+    measurement is saved as a dimension annotation with its scale, so other PDF readers show it too.</p>
+</section>
+
+<section class="panel-section">
+  <h3>Draw, sign and redact</h3>
+  <label class="check">Tool
+    <select value="@(Demo.Viewer?.Tools?.Active ?? AnnotationToolKind.None)" @onchange="SetTool" disabled="@(Demo.Viewer?.Tools is null)" data-input="annotation-tool">
+      @foreach (AnnotationToolKind kind in ToolKinds)
+      {
+        <option value="@kind">@kind</option>
+      }
+    </select>
+  </label>
+  <div class="button-grid">
+    <button @onclick="Sign" disabled="@(Demo.Viewer?.Signing is null)" data-action="sign">Sign…</button>
+    <button @onclick="ApplyRedactionsAsync" disabled="@(RedactionMarks == 0)" data-action="apply-redactions">Apply redactions</button>
+  </div>
+  <label class="check"><input type="checkbox" checked="@(Demo.Viewer?.Redaction?.IsPreviewing == true)" @onchange="e => SetPreview((bool)e.Value!)" data-input="preview-redactions" /> Preview redactions</label>
+  <p class="hint" data-redaction-marks="@RedactionMarks">Drag on a page with a tool to draw, mark or erase; Ctrl+Z undoes it. Sign places a drawn, typed
+    or image signature with the next click; Redact marks areas, which only Apply removes from the file (ISO 32000-2 §12.5.6.23). Marked: @RedactionMarks.</p>
+</section>
+
 <section class="panel-section">
   <h3>Edit page content</h3>
   <label class="check"><input type="checkbox" checked="@(Demo.Viewer?.ContentEditing?.IsEditing == true)" @onchange="e => SetContentEditing((bool)e.Value!)" data-input="edit-content" /> Select, drag and delete text, images and paths; double-click text to edit it</label>
@@ -61,6 +87,7 @@
 </section>
 
 @code {
+  private static readonly ViewerToolbarOptions MeasureCommands = new ViewerToolbarOptions().WithItems([.. ViewerCommandIds.Measuring]);
   private readonly List<Item> _items = [];
   private int _loadedPage = -1;
   private int _loadedVersion = -1;
@@ -72,10 +99,70 @@
   [Parameter] public bool EditAnnotations { get; set; }
   [Parameter] public EventCallback<bool> EditAnnotationsChanged { get; set; }
 
+  private static readonly AnnotationToolKind[] ToolKinds = Enum.GetValues<AnnotationToolKind>();
+
+  private int RedactionMarks => Demo.Viewer?.Redaction?.Marks.Count ?? 0;
+
+  private AnnotationTools? _tools;
+
+  protected override void OnClosed() => _tools?.Changed -= OnToolsChanged;
+
+  private void OnToolsChanged(object? sender, EventArgs e) => _ = InvokeAsync(async () =>
+  {
+    await LoadAsync(); // a shape ends its tool once it is on the page
+    StateHasChanged();
+  });
+
+  // The viewer's annotation tools (#637): pointer input on a page goes to the active one.
+  private void SetTool(ChangeEventArgs e)
+  {
+    if (Demo.Viewer?.Tools is { } tools && Enum.TryParse(e.Value as string, out AnnotationToolKind kind))
+    {
+      tools.Active = kind;
+    }
+  }
+
+  // The viewer's signature dialog (#639) without a place: the next click on a page places the signature.
+  private void Sign() => Demo.Viewer?.ShowSignatureDialog();
+
+  private void SetPreview(bool on)
+  {
+    if (Demo.Viewer?.Redaction is { } redaction)
+    {
+      redaction.IsPreviewing = on;
+    }
+  }
+
+  // Applies the marks after the viewer's confirmation (#653): the redacted file replaces the document, so the download holds it.
+  private async Task ApplyRedactionsAsync()
+  {
+    if (Demo.Viewer is not { } viewer)
+    {
+      return;
+    }
+
+    using var redacted = new MemoryStream();
+    int page = Demo.CurrentPage;
+    if (await viewer.ApplyRedactionsAsync(redacted, Demo.WorkToken) is { } result)
+    {
+      await Demo.OpenBytesAsync(Demo.Name, redacted.ToArray(), page: page);
+      Demo.Report($"Applied {result.MarkCount} redaction marks: the content under them is gone from the file.");
+    }
+  }
+
   private sealed record Item(AnnotationTarget Target, string Kind, string? Text, bool Removable, PdfRectangle Rect);
 
   protected override async Task OnDemoChangedAsync()
   {
+    // The tool picker follows the tools: a shape tool returns to None after its shape (#637).
+    AnnotationTools? tools = Demo.Viewer?.Tools;
+    if (!ReferenceEquals(tools, _tools))
+    {
+      _tools?.Changed -= OnToolsChanged;
+      _tools = tools;
+      _tools?.Changed += OnToolsChanged;
+    }
+
     if (_loadedPage != Demo.CurrentPage || _loadedVersion != Demo.Version)
     {
       await LoadAsync();

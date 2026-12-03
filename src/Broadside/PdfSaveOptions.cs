@@ -120,15 +120,20 @@ public sealed class PdfSaveOptions
     /// <remarks>
     /// <para>
     /// ISO 32000-2 §9.9.2. Merged and stamped documents often carry one subset of the same font per source document, each with its
-    /// own subset tag (<c>ABCDEF+Name</c>). The fonts merged are Type 0 fonts (§9.7.6) over a CIDFontType2 with an embedded TrueType
-    /// program (<c>FontFile2</c>) and a ToUnicode CMap stream, with the same name after the tag and the same encoding. Their glyphs
-    /// are joined by CID and subset once, and the font kept gets the merged program, <c>CIDToGIDMap</c>, <c>W</c> widths,
-    /// ToUnicode CMap and <c>CIDSet</c>; content streams are not changed.
+    /// own subset tag (<c>ABCDEF+Name</c>). Fonts merge with fonts of the same kind and the same name after the tag, and content
+    /// streams are not changed. Type 0 fonts (§9.7.6) over a CIDFontType2 (embedded TrueType, <c>FontFile2</c>) or a CIDFontType0
+    /// (embedded CFF, <c>FontFile3</c>) with a ToUnicode CMap stream and the same encoding are joined by CID and subset once; the
+    /// font kept gets the merged program, <c>CIDToGIDMap</c>, <c>W</c> widths, ToUnicode CMap and <c>CIDSet</c>. Simple TrueType and
+    /// Type 1 fonts (§9.6.2, §9.6.3) with embedded programs are joined by one-byte code: a merged TrueType font is written symbolic
+    /// with a program whose <c>cmap</c> maps each code, a merged Type 1 font with a <c>Differences</c> encoding and a <c>Type1C</c>
+    /// program (a Type 1 program is converted to CFF, its hints dropped), and both with merged <c>Widths</c> and a ToUnicode CMap.
     /// </para>
     /// <para>
-    /// Fonts merge only when every CID two of them show has the same outline, width and ToUnicode text in both, so every page draws
-    /// and extracts as before. A font left alone although another has its name (a simple or Type 3 font, CFF outlines, an embedded
-    /// CMap, shared objects, or a conflict) is named in a <c>FontSubsetNotMerged</c> diagnostic (Information) with the reason; a save
+    /// Fonts merge only when every CID or code two of them show has the same glyph, width and text in both, so every page draws,
+    /// advances and extracts as before; subsets whose codes collide (the same code for different glyphs) stay separate, since telling
+    /// them apart would mean rewriting content streams. A font left alone although another has its name (a Type 3, multiple master or
+    /// non-embedded font, an embedded CMap, shared objects, incompatible programs or a conflict) is named in a
+    /// <c>FontSubsetNotMerged</c> diagnostic (Information) with the reason; a save
     /// that merged anything records one <c>FontSubsetsMerged</c> diagnostic (Information) with the counts. The document itself does
     /// not change: only what is written does. With <see cref="MergeDuplicateObjects"/> as well, subsets merge first.
     /// </para>
@@ -522,6 +527,53 @@ public sealed class PdfSaveOptions
 
             _compressionLevel = value;
         }
+    }
+
+    /// <summary>
+    /// Gets or sets the latest PDF version the saved file may be, from 1.0 to 2.0; <see langword="null"/> (the default) for no limit.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// ISO 32000-2 §7.5.2 (file header), §7.7.2, Table 29 (the catalog's <c>Version</c>), §7.5.6 (incremental updates) and §7.12
+    /// (developer extensions). For recipients that accept only an older version, such as print shops and archives fixed on
+    /// PDF 1.4 or 1.6.
+    /// </para>
+    /// <para>
+    /// A full save writes the header version a save without a limit would write, lowered to this one: a new document's 2.0 is lowered,
+    /// and so is a read document's version, whose catalog <c>Version</c> entry is then taken out when it states a later one. When a
+    /// feature the save writes needs a later version, the save throws a <see cref="Diagnostics.DiagnosticException"/>
+    /// (<c>VersionCeilingExceeded</c>) naming every such feature and its minimum version, and writes and changes nothing, in lenient
+    /// and strict mode alike. Nothing is rewritten into an older equivalent: AES-256 is not replaced by AES-128, nor PDF 2.0 annotation
+    /// entries, associated files or structure namespaces dropped. Choose the older alternative or remove the feature yourself.
+    /// </para>
+    /// <para>
+    /// Two layouts follow the limit by themselves: below 1.5 the default <see cref="CrossReferenceLayout"/>
+    /// (<see cref="PdfCrossReferenceLayout.Table"/>) is the only one allowed, and a cross-reference stream asked for is refused; below
+    /// 2.0 the document metadata takes the layout of PDF 1.7 (the document information dictionary beside the XMP packet, as for
+    /// PDF/A-2) rather than PDF 2.0's. PDF/A-2 and PDF/A-3 saves are limited to 1.7 already, and a lower limit wins; PDF/A-4,
+    /// PDF/UA-2 and WTPDF need PDF 2.0 and are refused under a lower one. An incremental update writes no header: the limit applies to
+    /// the catalog <c>Version</c> it would write, and a document already later than the limit is refused, since an update cannot
+    /// lower it.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The value is earlier than 1.0 or later than 2.0.</exception>
+    public PdfVersion? MaximumVersion
+    {
+        get;
+        set => field = value is not { } version || (version >= new PdfVersion(1, 0) && version <= new PdfVersion(2, 0))
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(value), value, "Not a PDF version from 1.0 to 2.0.");
+    }
+
+    /// <summary>Sets <see cref="MaximumVersion"/>.</summary>
+    /// <param name="version">The latest PDF version the saved file may be, from 1.0 to 2.0, or <see langword="null"/> for no limit.</param>
+    /// <returns>These options.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is earlier than 1.0 or later than 2.0.</exception>
+    /// <remarks>ISO 32000-2 §7.5.2, §7.7.2 (Table 29), §7.5.6 and §7.12.</remarks>
+    public PdfSaveOptions WithMaximumVersion(PdfVersion? version)
+    {
+        MaximumVersion = version;
+        return this;
     }
 
     /// <summary>Sets <see cref="CrossReferenceLayout"/>.</summary>

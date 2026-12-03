@@ -41,6 +41,7 @@ Work outside the phase tickets was tracked as issues without a milestone, for ex
 | `Broadside.Viewer.Avalonia` | Avalonia shell (`PdfView`) | `Avalonia` |
 | `Broadside.Viewer.Uno` | Uno Platform shell (`PdfView`) | Uno Platform (`Uno.Sdk`) |
 | `Broadside.Viewer.WinUI` | WinUI 3 shell (`PdfView`) | `Microsoft.WindowsAppSDK` |
+| `Broadside.Viewer.WinForms` | Windows Forms shell (`PdfView`), new in 1.1 | Windows Forms (Windows Desktop SDK) |
 
 Target framework: `net10.0` only. License: MIT.
 
@@ -132,6 +133,8 @@ Viewer-driven requirements folded in here (from `docs/research/pdf-viewer-landsc
 ### Phase 6: Viewer (after Phase 3; parallel with 4 and 5)
 
 Shared viewer core: document session, page layout modes (single, continuous, facing, with and without snapping), tile scheduler with render-ahead and viewport priority, zoom with low-res-first progressive paint, selection over the hit-test index, search with background indexing, outline and thumbnails, annotation and form layers, smart dark mode, memory budget. Then one shell per framework. Capability targets are the ranked list in `docs/research/pdf-viewer-landscape.md` §5.
+
+**Windows Forms shell (decided 2026-12-02, #676).** Broadside ships a seventh shell, `Broadside.Viewer.WinForms`: a native `PdfView` control on the shared viewer core, ported from the WPF shell's framework-free controller, targeting `net10.0-windows` with `UseWindowsForms`. Its only dependency besides the viewer core is Windows Forms, its platform library, and it has the same target as the WPF shell. Hosting the WPF `PdfView` through `ElementHost` came first as a stopgap and stays as a sample (`samples/Broadside.Viewer.WinForms.ElementHost.Sample`) for apps that already use the WPF control. Parity rule: the WinForms shell got the toolbar (V1, #632), the side panels (V2, #636) and the file flows (V14, #664) at once, and every later viewer feature lands in the WinForms shell in the same release as in the WPF shell. The gaps it still has against WPF are listed in [the known limitations](../known-limitations.md). Options not taken: documenting `ElementHost` only (focus, DPI and airspace problems, no designer story) and not supporting Windows Forms.
 
 ### Phase 7: Hardening and v1 release (after Phases 3–6)
 

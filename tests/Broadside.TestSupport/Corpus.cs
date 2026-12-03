@@ -183,9 +183,12 @@ public static class Corpus
         "clipping-paths.pdf",
         "duplicate-images.pdf",
         "duplicate-font-subsets.pdf",
+        "duplicate-simple-font-subsets.pdf",
         "redact-pii.pdf",
+        "redact-mixed.pdf",
         "text-replace.pdf",
         "pdfa4e-3d.pdf",
+        "measure-viewport.pdf",
     ];
 
     private static readonly string[] Malformed =

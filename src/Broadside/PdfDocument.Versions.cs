@@ -1,3 +1,5 @@
+using System.Globalization;
+using Broadside.Diagnostics;
 using Broadside.Objects;
 using Broadside.Writing;
 
@@ -50,10 +52,87 @@ public sealed partial class PdfDocument
         }
 
         AddAccessibleFeatures(features, accessible.Any, accessible.Pdf20);
+        if (options.MaximumVersion is { } ceiling)
+        {
+            CheckVersionCeiling(options, features, ceiling);
+        }
 
         PdfVersion needed = Writing.VersionPlan.Check(Version, features, _diagnostics);
         return new VersionedSave(writer, features, needed);
     }
+
+    /// <summary>
+    /// Refuses a save that <see cref="PdfSaveOptions.MaximumVersion"/> cannot hold (issue #687), in either mode, before anything is
+    /// written or changed: a feature it writes needs a later version, the conformance level asked for is based on one (PDF/A-4,
+    /// PDF/UA-2, WTPDF), or an incremental update would have to lower a document already later (§7.5.6). The
+    /// <c>VersionCeilingExceeded</c> error names each, with the API that avoids it when there is one. Nothing is rewritten into an
+    /// older equivalent.
+    /// </summary>
+    /// <exception cref="Diagnostics.DiagnosticException">Always, when anything is above <paramref name="ceiling"/>.</exception>
+    private void CheckVersionCeiling(PdfSaveOptions options, List<VersionedFeature> features, PdfVersion ceiling)
+    {
+        var blocking = new List<string>();
+        var avoid = new List<string>();
+        if (options.PdfAConformance.Part() == 4 && Pdf20 > ceiling)
+        {
+            blocking.Add(string.Create(CultureInfo.InvariantCulture, $"{options.PdfAConformance.Describe()} (PdfSaveOptions.PdfAConformance) needs PDF {options.PdfAConformance.BaseVersion()}"));
+            avoid.Add("a PDF/A-2 or PDF/A-3 level, based on PDF 1.7");
+        }
+
+        if (options.PdfUAConformance == PdfUAConformance.PdfUA2 && Pdf20 > ceiling)
+        {
+            blocking.Add("PDF/UA-2 (PdfSaveOptions.PdfUAConformance) needs PDF 2.0");
+            avoid.Add("PdfUAConformance.PdfUA1, based on PDF 1.7");
+        }
+
+        if (options.WellTaggedConformance != PdfWellTaggedConformance.None && Pdf20 > ceiling)
+        {
+            blocking.Add("WTPDF (PdfSaveOptions.WellTaggedConformance) needs PDF 2.0");
+        }
+
+        IEnumerable<VersionedFeature> later = features
+            .Where(feature => feature.MinimumVersion > ceiling && feature != VersionedFeatures.PdfA4Output && feature != VersionedFeatures.PdfUA2Output)
+            .Distinct()
+            .OrderByDescending(feature => feature.MinimumVersion);
+        foreach (VersionedFeature feature in later)
+        {
+            blocking.Add(string.Create(CultureInfo.InvariantCulture, $"{feature} needs PDF {feature.MinimumVersion}"));
+            if (AvoidVersionedFeature(feature) is { } hint)
+            {
+                avoid.Add(hint);
+            }
+        }
+
+        if (options.IncrementalUpdate && Version > ceiling)
+        {
+            blocking.Add(string.Create(CultureInfo.InvariantCulture, $"the document is already PDF {Version}, and an incremental update cannot lower its version (ISO 32000-2 §7.5.6)"));
+            avoid.Add("a full save (PdfSaveOptions.WithIncrementalUpdate(false)), whose header the limit lowers");
+        }
+
+        if (blocking.Count == 0)
+        {
+            return;
+        }
+
+        string names = string.Join(", ", blocking.Distinct(StringComparer.Ordinal));
+        string hints = avoid.Count == 0 ? string.Empty : " To stay within it, use " + string.Join("; ", avoid.Distinct(StringComparer.Ordinal)) + ".";
+        _diagnostics.Fail(
+            SavingDiagnostics.VersionCeilingExceeded,
+            string.Create(CultureInfo.InvariantCulture, $"The save is limited to PDF {ceiling} (PdfSaveOptions.MaximumVersion), but {names}. Nothing is written: Broadside does not rewrite features into older equivalents.{hints} Otherwise remove what is named from the document, or raise MaximumVersion."));
+    }
+
+    /// <summary>The save option that avoids <paramref name="feature"/>, for the <c>VersionCeilingExceeded</c> message, or <see langword="null"/>.</summary>
+    private static string? AvoidVersionedFeature(VersionedFeature feature) =>
+        feature == VersionedFeatures.CrossReferenceStream || feature == VersionedFeatures.ObjectStreams
+            ? "PdfSaveOptions.WithCrossReferenceLayout(PdfCrossReferenceLayout.Table)"
+        : feature == VersionedFeatures.FlateCompression
+            ? "PdfSaveOptions.WithStreamCompression(PdfStreamCompression.None)"
+        : feature == VersionedFeatures.Linearization
+            ? "PdfSaveOptions.WithLinearize(false)"
+        : feature == VersionedFeatures.Rc4Encryption || feature == VersionedFeatures.Aes128Encryption || feature == VersionedFeatures.Aes256Encryption
+            || feature == VersionedFeatures.AesGcmEncryption || feature == VersionedFeatures.IntegrityProtection
+            ? "an older algorithm (PdfEncryptionOptions.WithAlgorithm: RC4 needs PDF 1.4, AES-128 PDF 1.6) or PdfSaveOptions.WithRemoveEncryption(true)"
+        : null;
 
     /// <summary>Adds what a PDF/UA or WTPDF save writes: <see cref="VersionedFeatures.PdfUAOutput"/>, and for PDF/UA-2 or WTPDF a PDF 2.0 file (#205).</summary>
     private static void AddAccessibleFeatures(List<VersionedFeature> features, bool accessible, bool pdf20)
@@ -80,8 +159,9 @@ public sealed partial class PdfDocument
     /// <param name="planned">What <see cref="CheckVersionedSave"/> planned.</param>
     /// <param name="changed">Whether the save changed the document since (dated it, completed font subsets, laid its metadata out for PDF 2.0).</param>
     /// <param name="ceiling">
-    /// The latest version a full save's header may state, for a conformance level based on an earlier version (PDF/A-2: 1.7, #201);
-    /// the check step made sure no feature of the save needs more, so a new document's 2.0 is lowered to it.
+    /// The latest version a full save's header may state, for a conformance level based on an earlier version (PDF/A-2: 1.7, #201)
+    /// or <see cref="PdfSaveOptions.MaximumVersion"/> (#687), the lower of the two; the check step made sure no feature of the save
+    /// needs more, so a new document's 2.0 is lowered to it, and a catalog <c>Version</c> later than it is taken out.
     /// </param>
     private FileWriter ApplyVersionedSave(PdfSaveOptions options, VersionedSave planned, bool changed, PdfVersion? ceiling = null)
     {
@@ -90,6 +170,16 @@ public sealed partial class PdfDocument
         if (options.IncrementalUpdate && planned.Needed > Version)
         {
             Catalog[KnownNames.Version] = new CosName(planned.Needed.ToString());
+            changed = true;
+        }
+        PdfVersion? floor = null;
+        if (!options.IncrementalUpdate && ceiling is { } limit && CatalogVersion > limit)
+        {
+            // A full save lowered to a ceiling (#687): a catalog Version later than the ceiling would state the later version again,
+            // since a reader takes the later of it and the header (§7.7.2, Table 29), so it goes and the header states the ceiling.
+            // The check step made sure no feature needs more.
+            _ = Catalog.Remove(KnownNames.Version);
+            floor = limit;
             changed = true;
         }
 
@@ -114,7 +204,7 @@ public sealed partial class PdfDocument
 
         if (!options.IncrementalUpdate)
         {
-            writer.Version = Writing.VersionPlan.Highest(features, writer.Version);
+            writer.Version = Writing.VersionPlan.Highest(features, floor is { } lowered && lowered > writer.Version ? lowered : writer.Version);
             if (ceiling is { } latest && writer.Version > latest)
             {
                 writer.Version = latest;
@@ -124,12 +214,16 @@ public sealed partial class PdfDocument
         return writer;
     }
 
+    /// <summary>Returns the lower of two version ceilings, either of which may be absent.</summary>
+    private static PdfVersion? LowestCeiling(PdfVersion? first, PdfVersion? second) =>
+        first is { } a && second is { } b ? (a < b ? a : b) : first ?? second;
+
     /// <summary>What <see cref="CheckVersionedSave"/> planned: the writer, the features the save uses and the version they need.</summary>
     private readonly record struct VersionedSave(FileWriter Writer, List<VersionedFeature> Features, PdfVersion Needed);
 
     private FileWriter PlanWriter(PdfSaveOptions options, List<VersionedFeature> features) => options.IncrementalUpdate
         ? SavePlan.CreateIncremental(_source, _loader, options, StreamEncoders, Security, features, _diagnostics)
-        : SavePlan.Create(_source, _loader, Linearization, options, StreamEncoders, Security, features, _diagnostics, _streams);
+        : SavePlan.Create(_source, _loader, Linearization, options, StreamEncoders, Security, features, _diagnostics, _streams, this);
 
     /// <summary>
     /// Adds the features the document itself uses: those its writing APIs recorded (<see cref="RequireFeature"/>), its structure tree's

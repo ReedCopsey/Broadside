@@ -26,7 +26,7 @@ namespace Broadside.Writing;
 /// <para>
 /// ISO 19005-4: 6.1.2-1 (<c>%PDF-2.n</c>), 6.1.2-2, 6.1.3-1 to -3 as above, 6.1.3-4 and -5 (a trailer <c>Info</c> only with the
 /// catalog's <c>PieceInfo</c>, holding <c>ModDate</c> alone), 6.1.5-2, 6.1.6.1-1, 6.1.12-1 (a catalog <c>Version</c> is 2.n), 6.2.3-1,
-/// 6.2.3-4 (at most one PDF/A output intent), 6.2.4.3-2 to -4, 6.2.9-2, 6.7.2-1 to -4, 6.7.3-1 to -3 and 6.7.3-5 (<c>pdfaid:rev</c> 2020).
+/// 6.2.3-4 (at most one PDF/A output intent), 6.2.4.3-2 to -4, 6.2.9-2, 6.7.2.1-1 to -4, 6.7.3-1 to -3 and 6.7.3-5 (<c>pdfaid:rev</c> 2020).
 /// </para>
 /// <para>
 /// Any other repair or deviation the parser recorded in the file structure or the object syntax (ISO 32000-2 §7.3 and §7.5: a
@@ -196,7 +196,7 @@ internal sealed partial class PdfAChecker
     }
 
     /// <summary>
-    /// The catalog's XMP packet and its PDF/A identification (6.6.2.1-1 to -4 and 6.6.4-1 to -3; ISO 19005-4 6.7.2-1 to -4, 6.7.3-1 to
+    /// The catalog's XMP packet and its PDF/A identification (6.6.2.1-1 to -4 and 6.6.4-1 to -3; ISO 19005-4 6.7.2.1-1 to -4, 6.7.3-1 to
     /// -3 and 6.7.3-5), which a save writes.
     /// </summary>
     private void CheckMetadataAsRead()
@@ -204,7 +204,7 @@ internal sealed partial class PdfAChecker
         bool part4 = _conformance.Part() == 4;
         if (_document.Metadata is not { } metadata)
         {
-            ReportAsRead("6.6.2.1-1", "6.7.2-1", "the catalog has no Metadata stream");
+            ReportAsRead("6.6.2.1-1", "6.7.2.1-1", "the catalog has no Metadata stream");
             return;
         }
 
@@ -227,18 +227,18 @@ internal sealed partial class PdfAChecker
             ReadOnlySpan<byte> processing = close < 0 ? rest : rest[..close];
             if (processing.IndexOf(" bytes="u8) >= 0)
             {
-                ReportAsRead("6.6.2.1-2", "6.7.2-2", "the XMP packet header has a bytes attribute", reference);
+                ReportAsRead("6.6.2.1-2", "6.7.2.1-2", "the XMP packet header has a bytes attribute", reference);
             }
 
             if (processing.IndexOf(" encoding="u8) >= 0)
             {
-                ReportAsRead("6.6.2.1-3", "6.7.2-3", "the XMP packet header has an encoding attribute", reference);
+                ReportAsRead("6.6.2.1-3", "6.7.2.1-3", "the XMP packet header has an encoding attribute", reference);
             }
         }
 
         if (metadata.Packet is not { } packet)
         {
-            ReportAsRead("6.6.2.1-4", "6.7.2-4", "the catalog's metadata stream is not a well-formed XMP packet", reference);
+            ReportAsRead("6.6.2.1-4", "6.7.2.1-4", "the catalog's metadata stream is not a well-formed XMP packet", reference);
             return;
         }
 

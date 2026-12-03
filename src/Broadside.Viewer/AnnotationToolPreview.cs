@@ -16,6 +16,8 @@ public sealed class AnnotationToolPreview
 {
     private PathPoint[] _points = [];
     private int _count;
+    private char[] _label = [];
+    private int _labelLength;
 
     internal AnnotationToolPreview()
     {
@@ -35,6 +37,27 @@ public sealed class AnnotationToolPreview
 
     /// <summary>Gets whether the path closes back to its first point (a rectangle, an ellipse or a polygon).</summary>
     public bool IsClosed { get; private set; }
+
+    /// <summary>
+    /// Gets the live reading of a measurement being drawn (<see cref="MeasureTools.LiveText"/>), such as <c>12.5 ft</c>, or an empty
+    /// span: the shell draws it in a box at <see cref="GetLabelPoint"/>, in the theme's chrome colors. Do not keep the span.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.9.2 (#667). Previews are shell overlays, never page content.</remarks>
+    public ReadOnlySpan<char> Label => _label.AsSpan(0, _labelLength);
+
+    /// <summary>Gets the point in default user space of the page the reading belongs to: the point under the pointer.</summary>
+    public PathPoint LabelAnchor { get; private set; }
+
+    /// <summary>Returns where the reading goes in viewport pixels: <see cref="LabelAnchor"/> through the layout.</summary>
+    /// <param name="layout">The layout the view shows.</param>
+    /// <param name="viewport">The viewport.</param>
+    /// <returns>The anchor in viewport pixels; the shell offsets its box from it so the pointer does not cover the text.</returns>
+    /// <remarks>Not a spec feature (#667). Allocates nothing.</remarks>
+    public PathPoint GetLabelPoint(PageLayout layout, in Viewport viewport)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        return PageIndex < layout.PageCount ? layout.PageToViewport(viewport, PageIndex, LabelAnchor.X, LabelAnchor.Y) : default;
+    }
 
     /// <summary>
     /// Gets the stroke color with the style's opacity, packed as <c>0xAARRGGBB</c> (gray and CMYK converted naively to RGB), for a
@@ -109,6 +132,14 @@ public sealed class AnnotationToolPreview
         _points = points;
         _count = count;
         IsClosed = closed;
+        _labelLength = 0;
+    }
+
+    internal void SetLabel(char[] buffer, int length, PathPoint anchor)
+    {
+        _label = buffer;
+        _labelLength = length;
+        LabelAnchor = anchor;
     }
 }
 

@@ -412,6 +412,22 @@
     <value>Some characters are shown in a substitute font: the original font has no glyphs for them.</value>
     <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
+  <data name="contentEditing.repaired" xml:space="preserve">
+    <value>This page had errors that were repaired when it was read. Saving an edit keeps the repaired content.</value>
+    <comment>English placeholder (#807): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="contentEditing.signed.confirm" xml:space="preserve">
+    <value>Edit anyway</value>
+    <comment>English placeholder (#807): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="contentEditing.signed.message" xml:space="preserve">
+    <value>This document is signed. Changing its content invalidates the signatures.</value>
+    <comment>English placeholder (#807): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="contentEditing.signed.title" xml:space="preserve">
+    <value>Edit a signed document?</value>
+    <comment>English placeholder (#807): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="design.alignment" xml:space="preserve">
     <value>Alignment</value>
     <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
@@ -559,6 +575,94 @@
   <data name="design.warning.locked" xml:space="preserve">
     <value>A signature locks this field: changing it invalidates that signature.</value>
     <comment>English placeholder (batch 6 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.confirm" xml:space="preserve">
+    <value>Confirm password</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.create" xml:space="preserve">
+    <value>Create and save...</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.creating" xml:space="preserve">
+    <value>Creating the digital ID...</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.email" xml:space="preserve">
+    <value>Email address (optional)</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.error" xml:space="preserve">
+    <value>The digital ID could not be created: {0}</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.files" xml:space="preserve">
+    <value>Digital ID files</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.filter" xml:space="preserve">
+    <value>Digital ID files (*.pfx)|*.pfx</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.hint" xml:space="preserve">
+    <value>A self-signed digital ID: only people who choose to trust it trust its signatures. It is saved to a password-protected file you choose; keep the file and its password safe.</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.keyType" xml:space="preserve">
+    <value>Key type</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.keyType.EcdsaP256" xml:space="preserve">
+    <value>ECDSA P-256 (PDF 2.0 readers)</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.keyType.EcdsaP384" xml:space="preserve">
+    <value>ECDSA P-384 (PDF 2.0 readers)</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.keyType.Rsa2048" xml:space="preserve">
+    <value>RSA, 2048 bits</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.keyType.Rsa3072" xml:space="preserve">
+    <value>RSA, 3072 bits (recommended)</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.keyType.Rsa4096" xml:space="preserve">
+    <value>RSA, 4096 bits</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.name" xml:space="preserve">
+    <value>Name</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.password" xml:space="preserve">
+    <value>Password</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.problem.email" xml:space="preserve">
+    <value>Enter an email address such as name@example.com, or leave it empty.</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.problem.mismatch" xml:space="preserve">
+    <value>The passwords do not match.</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.problem.name" xml:space="preserve">
+    <value>Enter a name.</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.problem.password" xml:space="preserve">
+    <value>Enter a password of at least {0} characters.</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.saveTitle" xml:space="preserve">
+    <value>Save the digital ID</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="digitalId.title" xml:space="preserve">
+    <value>Create a digital ID</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="files.dataFilter" xml:space="preserve">
     <value>Form data (*.xfdf;*.fdf)|*.xfdf;*.fdf|All files (*.*)|*.*</value>
@@ -898,6 +1002,50 @@
   <data name="layout.twoUpContinuous" xml:space="preserve">
     <value>見開き (連続)</value>
   </data>
+  <data name="measure.area" xml:space="preserve">
+    <value>Area</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate" xml:space="preserve">
+    <value>Calibrate scale</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate.box.name" xml:space="preserve">
+    <value>Real length and unit</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate.invalid" xml:space="preserve">
+    <value>Type a positive length followed by a unit, such as 10 ft.</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate.message" xml:space="preserve">
+    <value>The line you drew measures {0}. Type its real length and unit, such as 10 ft.</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.calibrate.title" xml:space="preserve">
+    <value>Calibrate scale</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.distance" xml:space="preserve">
+    <value>Distance</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.geospatial" xml:space="preserve">
+    <value>Geospatial measure not supported: measuring at the tool's own scale.</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.off" xml:space="preserve">
+    <value>No measuring</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.perimeter" xml:space="preserve">
+    <value>Perimeter</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="measure.rectangle" xml:space="preserve">
+    <value>Rectangle area</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="organizer.commands.name" xml:space="preserve">
     <value>ページのコマンド</value>
   </data>
@@ -1100,6 +1248,10 @@
   <data name="reflow.figure" xml:space="preserve">
     <value>Figure</value>
     <comment>English placeholder (batch 7 integration): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="reflow.link" xml:space="preserve">
+    <value>Open {0}</value>
+    <comment>English placeholder (#808): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="reflow.loading" xml:space="preserve">
     <value>Reading page {0}…</value>
@@ -1435,8 +1587,16 @@
   <data name="signing.chooseImage.title" xml:space="preserve">
     <value>署名画像を選択</value>
   </data>
+  <data name="signing.createId" xml:space="preserve">
+    <value>Create digital ID...</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
   <data name="signing.digital" xml:space="preserve">
     <value>証明書で署名</value>
+  </data>
+  <data name="signing.digitalId" xml:space="preserve">
+    <value>Digital ID: {0}</value>
+    <comment>English placeholder (#811): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="signing.electronic" xml:space="preserve">
     <value>署名画像を追加</value>
@@ -1549,6 +1709,14 @@
   </data>
   <data name="toolbar.layout.toolTip" xml:space="preserve">
     <value>ページレイアウト</value>
+  </data>
+  <data name="toolbar.measure" xml:space="preserve">
+    <value>Measure</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
+  </data>
+  <data name="toolbar.measure.toolTip" xml:space="preserve">
+    <value>Measure distances, perimeters and areas at the drawing's scale</value>
+    <comment>English placeholder (#667): not yet translated; needs native-speaker review before 1.1.0 ships.</comment>
   </data>
   <data name="toolbar.more" xml:space="preserve">
     <value>その他</value>

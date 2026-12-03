@@ -1,5 +1,8 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using Amazon.KeyManagementService;
+using Azure.Identity;
+using Azure.Security.KeyVault.Keys.Cryptography;
 using Broadside;
 using Broadside.Samples;
 using Broadside.Signatures;
@@ -18,11 +21,19 @@ AddLongTermValidation(root, http);
 Archive(http);
 await SignExternally(certificate, root);
 await SignDeferred(certificate, root);
+await SignWithCsc(http);
+await SignWithCloudAndTokenKeys(); // each runs only when its environment variables are set
 Validate(root, services.Requests);
 if (Environment.GetEnvironmentVariable("BROADSIDE_LOTL_CERTIFICATES") is { Length: > 0 } lotlCertificates)
 {
     // Opt-in: fetches the EU's lists over the network, so the sample runs it only when given the list of trusted lists' signers.
     await ValidateWithEuTrustedLists(lotlCertificates);
+}
+
+if (Environment.GetEnvironmentVariable("BROADSIDE_LIVE_LOTL") == "1")
+{
+    // Opt-in as well: the same lists, verified with the digests Broadside.Signatures.EuTrust carries.
+    await ValidateWithBundledEuAnchors();
 }
 
 RemoveSignatures();
@@ -173,6 +184,119 @@ static async Task CompleteDeferred(RSA remoteKey)
     #endregion
 }
 
+static async Task SignWithCsc(HttpClient http)
+{
+    #region csc
+    // A remote signing service that speaks the Cloud Signature Consortium API v2 (eIDAS remote qualified signatures). Your app
+    // obtains the OAuth access token; the signer reads the credential's certificates and signs each digest through the service.
+    PdfCscAuthorization authorization = PdfCscAuthorization.FromAccessToken(InProcessServices.CscAccessToken)
+        .WithAuthenticationData((hash, cancellationToken) =>
+            // Called once per hash: ask the user for the PIN (and the one-time password, if the credential needs one).
+            ValueTask.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string> { ["PIN"] = InProcessServices.CscPin }));
+    PdfCscSigner signer = await PdfCscSigner.CreateAsync(
+        http, InProcessServices.CscAddress, InProcessServices.CscCredentialId, authorization);
+
+    using PdfDocument document = await PdfDocument.OpenAsync("text-standard14.pdf");
+    await using FileStream output = File.Create("signed-csc.pdf");
+    await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter(PdfSignatureSubFilter.EtsiCadesDetached));
+    #endregion
+}
+
+// The cloud and token signers need a real key, so the sample runs each only when it is given one:
+//   Azure Key Vault  BROADSIDE_AZURE_KEY_ID (the key's identifier URI) and BROADSIDE_AZURE_CERTIFICATES (a PEM file: the key's
+//                    certificate, then its chain); credentials come from DefaultAzureCredential.
+//   AWS KMS          BROADSIDE_AWS_KMS_KEY_ID and BROADSIDE_AWS_KMS_CERTIFICATES (as above); credentials and region from the
+//                    AWS SDK's default chain.
+//   PKCS #11         BROADSIDE_PKCS11_MODULE (the vendor's library), BROADSIDE_PKCS11_PIN, BROADSIDE_PKCS11_LABEL (the key's and
+//                    certificate's label) and, optionally, BROADSIDE_PKCS11_TOKEN (the token's label); SoftHSM 2 works for trying it.
+static async Task SignWithCloudAndTokenKeys()
+{
+    if (Variable("BROADSIDE_AZURE_KEY_ID") is { } azureKey && Variable("BROADSIDE_AZURE_CERTIFICATES") is { } azureCertificates)
+    {
+        (X509Certificate2 certificate, X509Certificate2[] chain) = ReadCertificates(azureCertificates);
+
+        #region azure-key-vault
+        var key = new CryptographyClient(new Uri(azureKey), new DefaultAzureCredential());
+        var signer = new AzureKeyVaultSigner(key, certificate, chain);
+        using PdfDocument document = await PdfDocument.OpenAsync("text-standard14.pdf");
+        await using (FileStream output = File.Create("signed-azure-key-vault.pdf"))
+        {
+            await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter(PdfSignatureSubFilter.EtsiCadesDetached));
+        }
+        #endregion
+
+        ExpectIntact("signed-azure-key-vault.pdf");
+    }
+    else
+    {
+        Console.WriteLine("Azure Key Vault signer skipped: set BROADSIDE_AZURE_KEY_ID and BROADSIDE_AZURE_CERTIFICATES to run it.");
+    }
+
+    if (Variable("BROADSIDE_AWS_KMS_KEY_ID") is { } awsKey && Variable("BROADSIDE_AWS_KMS_CERTIFICATES") is { } awsCertificates)
+    {
+        (X509Certificate2 certificate, X509Certificate2[] chain) = ReadCertificates(awsCertificates);
+
+        #region aws-kms
+        using var kms = new AmazonKeyManagementServiceClient();
+        var signer = new AwsKmsSigner(kms, awsKey, certificate, chain);
+        using PdfDocument document = await PdfDocument.OpenAsync("text-standard14.pdf");
+        await using (FileStream output = File.Create("signed-aws-kms.pdf"))
+        {
+            await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter(PdfSignatureSubFilter.EtsiCadesDetached));
+        }
+        #endregion
+
+        ExpectIntact("signed-aws-kms.pdf");
+    }
+    else
+    {
+        Console.WriteLine("AWS KMS signer skipped: set BROADSIDE_AWS_KMS_KEY_ID and BROADSIDE_AWS_KMS_CERTIFICATES to run it.");
+    }
+
+    if (Variable("BROADSIDE_PKCS11_MODULE") is { } module && Variable("BROADSIDE_PKCS11_PIN") is { } pin && Variable("BROADSIDE_PKCS11_LABEL") is { } label)
+    {
+        #region pkcs11
+        using Pkcs11Signer signer = Pkcs11Signer.Open(module, Variable("BROADSIDE_PKCS11_TOKEN"), pin, label);
+        using PdfDocument document = await PdfDocument.OpenAsync("text-standard14.pdf");
+        await using (FileStream output = File.Create("signed-pkcs11.pdf"))
+        {
+            // SignAsync calls the signer's SignDigest through IPdfSigner's default SignDigestAsync: the token is local.
+            await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter(PdfSignatureSubFilter.EtsiCadesDetached));
+        }
+        #endregion
+
+        ExpectIntact("signed-pkcs11.pdf");
+    }
+    else
+    {
+        Console.WriteLine("PKCS #11 signer skipped: set BROADSIDE_PKCS11_MODULE, BROADSIDE_PKCS11_PIN and BROADSIDE_PKCS11_LABEL to run it.");
+    }
+
+    static string? Variable(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? value : null;
+
+    static (X509Certificate2 Certificate, X509Certificate2[] Chain) ReadCertificates(string pemFile)
+    {
+        X509Certificate2Collection certificates = [];
+        certificates.ImportFromPemFile(pemFile);
+        Sample.Expect(certificates.Count > 0, $"{pemFile} holds certificates");
+        return (certificates[0], [.. certificates.Skip(1)]);
+    }
+
+    // The trust of a real key's certificate is the deployment's business; the signature itself must be intact.
+    static void ExpectIntact(string file)
+    {
+        using PdfDocument signed = PdfDocument.Open(file);
+        PdfSignatureValidation validation = signed.ValidateSignatures()[0];
+        PdfSignatureProblemKind[] broken =
+        [
+            PdfSignatureProblemKind.DigestMismatch, PdfSignatureProblemKind.SignatureValueInvalid,
+            PdfSignatureProblemKind.SignatureEncodingInvalid, PdfSignatureProblemKind.SigningCertificateMismatch,
+        ];
+        Sample.Expect(!validation.Problems.Any(problem => broken.Contains(problem.Kind)), $"{file}: {string.Join("; ", validation.Problems)}");
+        Console.WriteLine($"{file}: signed by {validation.SignerCertificate?.Subject}");
+    }
+}
+
 static void Validate(X509Certificate2 root, int requests)
 {
     #region validate
@@ -196,7 +320,7 @@ static void Validate(X509Certificate2 root, int requests)
     Sample.Expect(results.Count == 2, "the signature and the document timestamp");
     Sample.Expect(results.All(result => result.Status == PdfSignatureStatus.Valid), string.Join("; ", results.SelectMany(result => result.Problems)));
     Sample.Expect(requests > 0, "the in-process services answered");
-    foreach (string file in new[] { "signed-b-b.pdf", "signed-external.pdf", "signed-deferred.pdf" })
+    foreach (string file in new[] { "signed-b-b.pdf", "signed-external.pdf", "signed-deferred.pdf", "signed-csc.pdf" })
     {
         using PdfDocument signed = PdfDocument.Open(file);
         Sample.Expect(signed.ValidateSignatures(new PdfSignatureValidationOptions().WithTrustAnchors(root))[0].Status == PdfSignatureStatus.Valid, file);
@@ -228,6 +352,18 @@ static async Task ValidateWithEuTrustedLists(string lotlCertificatesPem)
     #endregion
 
     Sample.Expect(trustedList.Services.Count > 0, "the territories' lists were read");
+}
+
+static async Task ValidateWithBundledEuAnchors()
+{
+    #region eu-lotl-anchors
+    using var http = new HttpClient();
+    PdfTrustedList trustedList = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+        .UseEuLotlAnchors()
+        .WithTerritories("BE", "DE", "FR"));
+    #endregion
+
+    Sample.Expect(trustedList.Services.Count > 0, "the territories' lists were read with the bundled anchors");
 }
 
 static void RemoveSignatures()

@@ -45,6 +45,13 @@
     <PackageVersion Include="Avalonia.Skia" Version="12.1.4" />
   </ItemGroup>
 
+  <ItemGroup Label="External signer samples (#662): referenced only by samples/guides/Signatures, never by the core or a package (ADR 0001, ADR 0011)">
+    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
+    <PackageVersion Include="Azure.Security.KeyVault.Keys" Version="4.10.2" />
+    <PackageVersion Include="AWSSDK.KeyManagementService" Version="4.1.1.1" />
+    <PackageVersion Include="Pkcs11Interop" Version="5.3.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Build and analysis">
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.401" />

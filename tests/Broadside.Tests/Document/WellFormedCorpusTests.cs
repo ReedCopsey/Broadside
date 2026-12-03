@@ -16,7 +16,7 @@ public sealed class WellFormedCorpusTests
 
         int expectedPages = fileName switch
         {
-            "page-tree-inherited.pdf" or "linearized.pdf" or "linearized-xref-stream.pdf" or "linearized-flate-hints.pdf" or "acroform-fields.pdf" or "annotations-nozoom.pdf" or "transparency-groups.pdf" or "text-tagged-spanning.pdf" or "text-tagged-spanning-image.pdf" or "output-intent-cmyk.pdf" or "layout-figures.pdf" or "text-replace.pdf" or "optional-content-type3.pdf" or "compare-original.pdf" => 2,
+            "page-tree-inherited.pdf" or "linearized.pdf" or "linearized-xref-stream.pdf" or "linearized-flate-hints.pdf" or "acroform-fields.pdf" or "annotations-nozoom.pdf" or "transparency-groups.pdf" or "text-tagged-spanning.pdf" or "text-tagged-spanning-image.pdf" or "output-intent-cmyk.pdf" or "layout-figures.pdf" or "text-replace.pdf" or "optional-content-type3.pdf" or "compare-original.pdf" or "redact-mixed.pdf" or "duplicate-simple-font-subsets.pdf" => 2,
             "number-tree-deep.pdf" or "page-labels.pdf" => 12,
             "page-rotation.pdf" => 4,
             "optional-content-pages.pdf" or "layout-three-column.pdf" or "layout-tables.pdf" or "duplicate-font-subsets.pdf" or "compare-revised.pdf" => 3,

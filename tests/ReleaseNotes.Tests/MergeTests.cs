@@ -84,4 +84,27 @@ public sealed class MergeTests
             ["docs: fix a typo (#13)", "feat: parse CFF charstrings (#10) (#11)", "fix: recover startxref (#12)"],
             result.Entries.Select(e => $"{e.Type}: {e.Description}").Order(StringComparer.Ordinal));
     }
+
+    [Fact]
+    public void A_chore_release_pull_request_is_replaced_by_the_pull_requests_merged_into_its_branch()
+    {
+        // An integration batch and a release pull request titled chore(release): their changes are listed, not their titles.
+        using var repo = new TempRepository();
+        repo.Tag("v1.0.0")
+            .Checkout("release", create: true)
+            .Checkout("batch", create: true)
+            .Checkout("30-redact", create: true)
+            .Commit("feat(redaction): redact text")
+            .Checkout("batch")
+            .Merge("30-redact", "Merge pull request #31 into integration batch 1")
+            .Checkout("release")
+            .Merge("batch", "Merge pull request #40 from owner/integration/batch-1\n\nchore(release): integrate batch 1 of the feature PRs")
+            .Checkout("main")
+            .Merge("release", "Merge pull request #50 from owner/release/1.1.0\n\nchore(release): 1.1.0")
+            .Tag("v1.1.0");
+
+        ReleaseNotesResult result = ReleaseNotesGenerator.Generate(repo.Root, new ReleaseNotesOptions());
+
+        Assert.Equal(["feat: redact text"], result.Entries.Select(e => $"{e.Type}: {e.Description}"));
+    }
 }

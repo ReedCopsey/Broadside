@@ -87,8 +87,12 @@ internal sealed class TrueTypeSubsetMerger
     /// of composite glyphs that no CID shows.
     /// </summary>
     /// <param name="identity">Whether each glyph's id is the CID that shows it, so that the font needs no <c>CIDToGIDMap</c> stream.</param>
+    /// <param name="codes">
+    /// Whether the keys are the one-byte codes of a simple font (§9.6.5.4), each written in a <c>cmap</c> table with a (1, 0)
+    /// subtable mapping the code and a (3, 0) subtable mapping 0xF000 plus the code to its glyph, as a symbolic font selects glyphs.
+    /// </param>
     /// <returns>The program and each CID's glyph id in it, or <see langword="null"/> when nothing was added or it would hold more than 65535 glyphs.</returns>
-    public (byte[] Program, IReadOnlyDictionary<int, int> Glyphs)? Build(bool identity)
+    public (byte[] Program, IReadOnlyDictionary<int, int> Glyphs)? Build(bool identity, bool codes = false)
     {
         if (_template is not { } template)
         {
@@ -161,7 +165,94 @@ internal sealed class TrueTypeSubsetMerger
             }
         }
 
-        return (TrueTypeSubsetter.Assemble(template.Table, new Slots(this, slots, placed)), cidGlyphs);
+        List<(uint, byte[])>? extra = codes ? [(SfntFile.Tag("cmap"), CodeCmap(cidGlyphs))] : null;
+        return (TrueTypeSubsetter.Assemble(template.Table, new Slots(this, slots, placed), extra), cidGlyphs);
+    }
+
+    /// <summary>
+    /// A <c>cmap</c> table for one-byte codes (TrueType 'cmap'; ISO 32000-2 §9.6.5.4): a (1, 0) format 6 subtable over the codes'
+    /// range and a (3, 0) format 4 subtable over 0xF000 plus that range, both giving each code its glyph and the others glyph 0. A key
+    /// of 256 or more is a code plus 256 whose glyph draws nothing (a blank), which the code's own key, when there is one, overrides.
+    /// </summary>
+    private static byte[] CodeCmap(Dictionary<int, int> keys)
+    {
+        var glyphs = new SortedDictionary<int, int>();
+        foreach ((int key, int glyph) in keys)
+        {
+            if (key >= 256)
+            {
+                _ = glyphs.TryAdd(key - 256, glyph);
+            }
+        }
+
+        foreach ((int key, int glyph) in keys)
+        {
+            if (key < 256)
+            {
+                glyphs[key] = glyph;
+            }
+        }
+
+        int first = glyphs.Count == 0 ? 0 : glyphs.Keys.First();
+        int last = glyphs.Count == 0 ? 0 : glyphs.Keys.Last();
+        int count = last - first + 1;
+        ushort[] ids = new ushort[count];
+        foreach ((int code, int glyph) in glyphs)
+        {
+            ids[code - first] = (ushort)glyph;
+        }
+
+        // Format 6: format, length, language, firstCode, entryCount, glyph ids.
+        byte[] mac = new byte[10 + (2 * count)];
+        BinaryPrimitives.WriteUInt16BigEndian(mac, 6);
+        BinaryPrimitives.WriteUInt16BigEndian(mac.AsSpan(2), (ushort)mac.Length);
+        BinaryPrimitives.WriteUInt16BigEndian(mac.AsSpan(6), (ushort)first);
+        BinaryPrimitives.WriteUInt16BigEndian(mac.AsSpan(8), (ushort)count);
+        for (int index = 0; index < count; index++)
+        {
+            BinaryPrimitives.WriteUInt16BigEndian(mac.AsSpan(10 + (2 * index)), ids[index]);
+        }
+
+        // Format 4 with two segments: 0xF000 + first to 0xF000 + last through the glyph id array, then the 0xFFFF end segment.
+        const int segments = 2;
+        int length = 16 + (segments * 8) + (2 * count);
+        byte[] windows = new byte[length];
+        Span<byte> span = windows;
+        BinaryPrimitives.WriteUInt16BigEndian(span, 4);
+        BinaryPrimitives.WriteUInt16BigEndian(span[2..], (ushort)length);
+        BinaryPrimitives.WriteUInt16BigEndian(span[6..], segments * 2);
+        BinaryPrimitives.WriteUInt16BigEndian(span[8..], 4);
+        BinaryPrimitives.WriteUInt16BigEndian(span[10..], 1);
+        BinaryPrimitives.WriteUInt16BigEndian(span[12..], 0);
+        int ends = 14;
+        int starts = ends + (segments * 2) + 2;
+        int deltas = starts + (segments * 2);
+        int offsets = deltas + (segments * 2);
+        BinaryPrimitives.WriteUInt16BigEndian(span[ends..], (ushort)(0xF000 + last));
+        BinaryPrimitives.WriteUInt16BigEndian(span[(ends + 2)..], 0xFFFF);
+        BinaryPrimitives.WriteUInt16BigEndian(span[starts..], (ushort)(0xF000 + first));
+        BinaryPrimitives.WriteUInt16BigEndian(span[(starts + 2)..], 0xFFFF);
+        BinaryPrimitives.WriteUInt16BigEndian(span[(deltas + 2)..], 1);
+
+        // The first segment's glyphs are read from the array that follows the idRangeOffset entries (offset counted from its own entry).
+        BinaryPrimitives.WriteUInt16BigEndian(span[offsets..], segments * 2);
+        for (int index = 0; index < count; index++)
+        {
+            BinaryPrimitives.WriteUInt16BigEndian(span[(offsets + (segments * 2) + (2 * index))..], ids[index]);
+        }
+
+        // The table: version 0, two encoding records ((1, 0) and (3, 0)), then the subtables.
+        byte[] table = new byte[4 + (2 * 8) + mac.Length + windows.Length];
+        BinaryPrimitives.WriteUInt16BigEndian(table.AsSpan(2), 2);
+        BinaryPrimitives.WriteUInt16BigEndian(table.AsSpan(4), 1);
+        BinaryPrimitives.WriteUInt16BigEndian(table.AsSpan(6), 0);
+        BinaryPrimitives.WriteUInt32BigEndian(table.AsSpan(8), 20);
+        BinaryPrimitives.WriteUInt16BigEndian(table.AsSpan(12), 3);
+        BinaryPrimitives.WriteUInt16BigEndian(table.AsSpan(14), 0);
+        BinaryPrimitives.WriteUInt32BigEndian(table.AsSpan(16), (uint)(20 + mac.Length));
+        mac.CopyTo(table, 20);
+        windows.CopyTo(table, 20 + mac.Length);
+        return table;
     }
 
     /// <summary>Why <paramref name="other"/> is not a subset of the same program as <paramref name="first"/>, or <see langword="null"/>.</summary>

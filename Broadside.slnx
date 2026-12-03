@@ -19,6 +19,8 @@
     <Project Path="samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj" />
     <Project Path="samples/Broadside.Viewer.Avalonia.Sample/Broadside.Viewer.Avalonia.Sample.csproj" />
     <Project Path="samples/Broadside.Viewer.Blazor.Sample/Broadside.Viewer.Blazor.Sample.csproj" />
+    <Project Path="samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj" />
+    <Project Path="samples/Broadside.Viewer.WinForms.Sample/Broadside.Viewer.WinForms.Sample.csproj" />
     <Project Path="samples/Broadside.Viewer.Wpf.Sample/Broadside.Viewer.Wpf.Sample.csproj" />
     <Project Path="samples/documents/generator/Broadside.SampleDocuments.csproj" />
     <Project Path="samples/guides/AccessibilityConformance/AccessibilityConformance.csproj" />
@@ -52,6 +54,7 @@
     <Project Path="src/Broadside.Layout/Broadside.Layout.csproj" />
     <Project Path="src/Broadside.Layout.Hyphenation/Broadside.Layout.Hyphenation.csproj" />
     <Project Path="src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
+    <Project Path="src/Broadside.Signatures.EuTrust/Broadside.Signatures.EuTrust.csproj" />
     <Project Path="src/Broadside.Rendering.Android/Broadside.Rendering.Android.csproj" />
     <Project Path="src/Broadside.Rendering.CoreGraphics/Broadside.Rendering.CoreGraphics.csproj" />
     <Project Path="src/Broadside.Rendering.Direct2D/Broadside.Rendering.Direct2D.csproj" />
@@ -62,6 +65,7 @@
     <Project Path="src/Broadside.Viewer.Blazor/Broadside.Viewer.Blazor.csproj" />
     <Project Path="src/Broadside.Viewer.Maui/Broadside.Viewer.Maui.csproj" />
     <Project Path="src/Broadside.Viewer.Uno/Broadside.Viewer.Uno.csproj" />
+    <Project Path="src/Broadside.Viewer.WinForms/Broadside.Viewer.WinForms.csproj" />
     <Project Path="src/Broadside.Viewer.WinUI/Broadside.Viewer.WinUI.csproj" />
     <Project Path="src/Broadside.Viewer.Wpf/Broadside.Viewer.Wpf.csproj" />
     <Project Path="src/Broadside.Viewer/Broadside.Viewer.csproj" />
@@ -81,6 +85,7 @@
     <Project Path="tests/Broadside.Viewer.Uno.Tests/Broadside.Viewer.Uno.Tests.csproj" />
     <Project Path="tests/Broadside.Viewer.Uno.UITests/Broadside.Viewer.Uno.UITests.csproj" />
     <Project Path="tests/Broadside.Viewer.Tests/Broadside.Viewer.Tests.csproj" />
+    <Project Path="tests/Broadside.Viewer.WinForms.Tests/Broadside.Viewer.WinForms.Tests.csproj" />
     <Project Path="tests/Broadside.Viewer.WinUI.Tests/Broadside.Viewer.WinUI.Tests.csproj" />
     <Project Path="tests/Broadside.Viewer.WinUI.UITests/Broadside.Viewer.WinUI.UITests.csproj" />
     <Project Path="tests/Broadside.Viewer.Wpf.Tests/Broadside.Viewer.Wpf.Tests.csproj" />

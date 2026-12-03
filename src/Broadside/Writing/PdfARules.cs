@@ -42,7 +42,7 @@ internal static class PdfARules
         "6.1.4", "6.1.5-1", "6.1.13",
 
         // Colour, fonts and metadata the checker leaves to veraPDF.
-        "6.2.4.2", "6.2.10.3.1", "6.2.10.3.3", "6.2.10.7", "6.7.2-5", "6.7.3-4", "6.7.3-6",
+        "6.2.4.2", "6.2.10.3.1", "6.2.10.3.3", "6.2.10.7", "6.7.2.1-5", "6.7.3-4", "6.7.3-6",
     ];
 
     /// <summary>The veraPDF rules of <paramref name="conformance"/>'s profile the checker leaves to veraPDF (issue #533).</summary>

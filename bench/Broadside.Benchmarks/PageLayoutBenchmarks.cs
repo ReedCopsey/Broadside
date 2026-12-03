@@ -5,7 +5,8 @@ namespace Broadside.Benchmarks;
 
 /// <summary>
 /// The per-frame queries of the viewer's page layout (issue #210, viewer capability 14) over a 10,000-page continuous layout of mixed
-/// sizes: the pages a viewport shows, its tiles with a render-ahead margin, and a hit test. A shell runs them on every scroll event, so
+/// sizes: the pages a viewport shows, its tiles with a render-ahead margin, a hit test, and the page transform a view hands a host
+/// that draws over the pages (issue #817). A shell runs them on every scroll event, so
 /// each must read <c>-</c> in <c>Allocated</c>; <c>Broadside.Viewer.Tests.PageLayoutAllocationTests</c> fails the build if one regresses.
 /// </summary>
 [MemoryDiagnoser]
@@ -43,4 +44,7 @@ public class PageLayoutBenchmarks
 
     [Benchmark]
     public int HitTest() => _layout!.TryGetPageAt(_viewport, 800, 500, out PagePoint point) ? point.PageIndex : -1;
+
+    [Benchmark]
+    public double PageTransform() => _layout!.GetPageTransform(_viewport, 7_500).E;
 }

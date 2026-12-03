@@ -562,6 +562,7 @@
     "Broadside.Benchmarks.OverprintBenchmarks.Render(Dpi: 72, Preview: False)": 0,
     "Broadside.Benchmarks.OverprintBenchmarks.Render(Dpi: 72, Preview: True)": 104,
     "Broadside.Benchmarks.PageLayoutBenchmarks.HitTest": 0,
+    "Broadside.Benchmarks.PageLayoutBenchmarks.PageTransform": 0,
     "Broadside.Benchmarks.PageLayoutBenchmarks.VisiblePages": 0,
     "Broadside.Benchmarks.PageLayoutBenchmarks.VisibleTiles": 0,
     "Broadside.Benchmarks.PatchGroupRenderingBenchmarks.Replay(Dpi: 300)": 0,

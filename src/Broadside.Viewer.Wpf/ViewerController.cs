@@ -68,6 +68,7 @@ internal sealed class ViewerController : IDisposable
     private TextSelection? _selection;
     private AnnotationLayer? _annotations;
     private AnnotationTools? _tools;
+    private MeasureTools? _measure;
     private FormDesigner? _designer;
     private long _designPointer = -1;
     private ContentEditing? _content;
@@ -155,6 +156,12 @@ internal sealed class ViewerController : IDisposable
 
     /// <summary>The form designer of the open document (#678): pointer and key input go to it first while it designs.</summary>
     public FormDesigner? Designer => _designer;
+
+    /// <summary>The measurement tools of the open document (#667): they draw through <see cref="Tools"/>, so pointer input reaches them the same way.</summary>
+    public MeasureTools? Measure => _measure;
+
+    /// <summary>What the measurement tools ask for a calibration line's real length (the view's dialog), set on each document's tools.</summary>
+    public Func<MeasureCalibrationEventArgs, Task<MeasureScale?>>? CalibrationPrompt { get; set; }
     /// <summary>Gets the content-editing mode (#679): set <see cref="Viewer.ContentEditing.IsEditing"/> to edit text, images and paths in place.</summary>
     public ContentEditing? ContentEditing => _content;
 
@@ -288,6 +295,8 @@ internal sealed class ViewerController : IDisposable
         _content.EditingChanged += OnToolsEditingChanged; // a text block edited in place opens the field editor over it
         _content.SignedDocumentEditing += (_, e) => SignedDocumentEditing?.Invoke(this, e); // the view shows the warning (#807)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
+        _measure = new MeasureTools(_tools) { CalibrationPrompt = request => CalibrationPrompt?.Invoke(request) ?? Task.FromResult<MeasureScale?>(null) };
+        _measure.Changed += (_, _) => Wake(); // the live reading is drawn with the tools' preview (#667)
         _designer = new FormDesigner(_annotations, _tools);
         _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
         _filling = new FormFilling(_annotations);
@@ -1780,6 +1789,13 @@ internal sealed class ViewerController : IDisposable
         {
             frame.Add(new ViewerFrame.Item(ViewerFrame.ItemKind.ToolStroke, default, color, quad.BottomLeft, quad.BottomRight, quad.TopRight, quad.TopLeft));
         }
+
+        // A measurement's live reading (#667), in a box beside the pointer, in the theme's chrome colors.
+        if (!preview.Label.IsEmpty)
+        {
+            PathPoint at = preview.GetLabelPoint(layout, viewport);
+            frame.Add(new ViewerFrame.Item(ViewerFrame.ItemKind.Readout, new LayoutRectangle(at.X, at.Y, 0, 0), preview.Label.ToString(), A: new PathPoint(_ratio, 0)));
+        }
     }
 
     private static void AddQuad(ViewerFrame frame, ViewerFrame.ItemKind kind, PageLayout layout, in Viewport viewport, int pageIndex, in Quad quad)
@@ -2214,6 +2230,7 @@ internal sealed class ViewerController : IDisposable
         _filling = null;
         _tools?.PointerCancel();
         _tools = null;
+        _measure = null;
         _designer?.PointerCancel();
         _designer = null;
         _content?.PointerCancel();

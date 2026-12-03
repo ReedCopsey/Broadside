@@ -23,6 +23,9 @@ internal sealed class ViewerFrame
 
         // A segment of the annotation tools' preview (#637): a quad A to D filled with Color (0xAARRGGBB).
         ToolStroke,
+
+        // A measurement's live reading (#667): Text in a box beside the point Destination.Left, Destination.Top; the pixel ratio in A.X.
+        Readout,
     }
 
     public long Generation { get; set; }
@@ -106,6 +109,9 @@ internal sealed class ViewerFrame
                     }
 
                     break;
+                case ItemKind.Readout when item.Text is { } text:
+                    DrawReadout(canvas, paint, theme, text, item.Destination.Left, item.Destination.Top, item.A.X > 0 ? item.A.X : 1);
+                    break;
                 case ItemKind.Chrome:
                     paint.Reset();
                     paint.Color = new SKColor(ViewerTheme.WithAlpha(theme.Accent, 0xC0));
@@ -128,10 +134,30 @@ internal sealed class ViewerFrame
         }
     }
 
+    // A measurement's reading in a rounded box of the chrome color, below and right of the pointer (#667).
+    private static void DrawReadout(SKCanvas canvas, SKPaint paint, ViewerTheme theme, string text, float x, float y, float ratio)
+    {
+        using var font = new SKFont(SKTypeface.Default, 12 * ratio);
+        float width = font.MeasureText(text);
+        font.GetFontMetrics(out SKFontMetrics metrics);
+        float pad = 4 * ratio, left = x + (12 * ratio), top = y + (12 * ratio);
+        var box = new SKRect(left, top, left + width + (2 * pad), top + (metrics.Descent - metrics.Ascent) + (2 * pad));
+        paint.Reset();
+        paint.IsAntialias = true;
+        paint.Color = new SKColor(theme.Chrome);
+        canvas.DrawRoundRect(box, 3 * ratio, 3 * ratio, paint);
+        paint.Color = new SKColor(theme.ChromeText);
+        paint.Style = SKPaintStyle.Stroke;
+        paint.StrokeWidth = ratio;
+        canvas.DrawRoundRect(box, 3 * ratio, 3 * ratio, paint);
+        paint.Style = SKPaintStyle.Fill;
+        canvas.DrawText(text, left + pad, top + pad - metrics.Ascent, SKTextAlign.Left, font, paint);
+    }
+
     // Whole device pixels: neighbouring tiles share their edges exactly, so no seam shows between them at any zoom.
     private static SKRect Snap(SKRect rect) =>
         new(MathF.Round(rect.Left), MathF.Round(rect.Top), MathF.Round(rect.Right), MathF.Round(rect.Bottom));
 
     /// <summary>One thing to draw. Selection and search-match quads use the four points; chrome carries its stroke width in A.X; handles their radius in A.X, stroke in A.Y and knob centre in B.Y.</summary>
-    public readonly record struct Item(ItemKind Kind, SKRect Destination, SKImage? Image = null, SKPoint A = default, SKPoint B = default, SKPoint C = default, SKPoint D = default, uint Color = 0);
+    public readonly record struct Item(ItemKind Kind, SKRect Destination, SKImage? Image = null, SKPoint A = default, SKPoint B = default, SKPoint C = default, SKPoint D = default, uint Color = 0, string? Text = null);
 }

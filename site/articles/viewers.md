@@ -298,7 +298,29 @@ tools.Changed += (_, _) => status.Text = tools.LastError ?? "";
 
 Each tool remembers its own style (`GetToolStyle`, `SetToolStyle`). Shift constrains a rectangle to a square, an ellipse to a circle and a line or polygon edge to 45°. While you draw, the view shows the stroke or rubber band as an overlay over the page; the finished annotation reaches the screen through the annotation layer, redrawing only the overlay tiles it covers. Ink strokes drawn within 1.5 seconds of each other on one page join one ink annotation and undo as one step, a drag of the eraser undoes as one step, and every other tool's annotation is one step in the view's `EditHistory`. Strokes are simplified to within half a pixel at the current zoom; a stroke that never moves is dropped, a second finger during a stroke cancels it, and a drag that leaves the page is clamped to its crop box. On a document whose permissions withhold annotating, or whose certification signature does not permit annotations (DocMDP `P` below 3), `IsReadOnly` is true and the tools add nothing.
 
-Free text is placed at a default size on a tap or the size you drag, and its text is typed in place: the view opens its field editor over the box, in the box's font size, color and justification. A tap with `FreeText` on an existing box, or a double click on one while `AllowAnnotationEditing` is on, edits its text again; `Tools.BeginEdit(target)` does so from code. Focus leaving the editor (or Tab in the browser) commits the text as one undo step, joined to the placement of a new box; Escape cancels, and removes a new box nothing was typed into. `Tools.Editing` describes the edit in progress for a custom shell, which feeds `SetEditText` and ends it with `CommitEdit` or `CancelEdit`. Pressure, custom stamp images and measurement tools are not part of this release.
+Free text is placed at a default size on a tap or the size you drag, and its text is typed in place: the view opens its field editor over the box, in the box's font size, color and justification. A tap with `FreeText` on an existing box, or a double click on one while `AllowAnnotationEditing` is on, edits its text again; `Tools.BeginEdit(target)` does so from code. Focus leaving the editor (or Tab in the browser) commits the text as one undo step, joined to the placement of a new box; Escape cancels, and removes a new box nothing was typed into. `Tools.Editing` describes the edit in progress for a custom shell, which feeds `SetEditText` and ends it with `CommitEdit` or `CancelEdit`. Pressure and custom stamp images are not part of this release; measuring is described next.
+
+## Measurement tools
+
+Every view has `MeasureTools`, calibrated measurement over its annotation tools for drawings such as floor plans and engineering sheets. Set `Active` to a `MeasureToolKind` and the next gesture measures. `Distance` follows a rubber band from press to release. `Perimeter` and `Area` take a vertex per tap and finish on a double tap or Enter. `Rectangle` measures the area of the rectangle you drag. While you draw, a live reading such as `12.5 ft` follows the pointer in a box in the theme's chrome colors.
+
+When you release, the measurement is saved as an annotation that other PDF readers show too. A distance becomes a line annotation with the `LineDimension` intent and its reading as a caption, drawn in a gap between open arrows. A perimeter becomes a polyline with the `PolyLineDimension` intent. An area becomes a polygon with the `PolygonDimension` intent and its reading at the centroid. Each one carries the measure dictionary of its scale (ISO 32000-2 §12.9), and writing it records PDF 1.7. The toolbar's `ViewerCommandIds.Measure` command (in `ViewerCommandIds.Measuring`, not in the default toolbar) picks a tool or starts a calibration.
+
+```csharp
+MeasureTools measure = view.MeasureTools!;
+measure.Scale = new MeasureScale(PagePoints: 72, RealValue: 10, Unit: "ft"); // 1 in on the page is 10 ft
+measure.Active = MeasureToolKind.Area;
+measure.SnapToContent = true;                     // best effort: snap to corners of the page's paths
+measure.BeginCalibration();                       // or: the next line drawn sets the scale from its real length
+measure.CalibrationRequested += (_, e) => e.Scale = measure.Calibrate(e.PageIndex, e.Start, e.End, 25, "m");
+
+MeasureReading reading = Measurement.Read(annotation); // re-measure any line, polyline or polygon
+status.Text = reading.Formatted;                      // "250 sq ft"
+```
+
+The scale in force comes from the page's viewport (`VP`) whose bounding box contains the measurement's first point, when that viewport has a rectilinear measure. Otherwise it comes from `Scale`. A viewport with different x and y scales measures with both. A geospatial viewport (§12.10) cannot be measured in: the tools use `Scale` instead and say so in `LastError`. Calibration asks for the calibration line's real length with the view's own prompt, where you type a length and a unit such as `10 ft`. Answer `CalibrationRequested` with `Scale`, or with `PendingScale` for your own dialog, or replace `CalibrationPrompt`.
+
+Readings are computed from the annotation each time and stored nowhere but its caption. `MoveVertex` moves a vertex through the annotation layer, measures again and redraws the caption, as one undo step. Points are in default user space, so the page's rotation does not change a reading. The annotations panel lists measurements as Distance, Perimeter or Area, with their readings. A pointer move formats the reading into a reused buffer and allocates nothing. Angle, count and volume tools, and geospatial measurement, are not part of this release.
 
 ## Form designer
 

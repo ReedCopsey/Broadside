@@ -167,6 +167,14 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     public FormDesigner? FormDesigner => _controller?.Designer;
 
     /// <summary>
+    /// Gets the measurement tools of the open document, or null: set <see cref="MeasureTools.Active"/> to measure a distance, perimeter
+    /// or area at the drawing's scale, or call <see cref="MeasureTools.BeginCalibration"/>; the view asks for the calibration line's real
+    /// length with its own prompt unless <see cref="MeasureTools.CalibrationRequested"/> answers (#667).
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.9.</remarks>
+    public MeasureTools? MeasureTools => _controller?.Measure;
+
+    /// <summary>
     /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,
     /// resize and delete the page's images, paths and text blocks, and double-click a text block to edit its text in place (#679).
     /// Edits stay within the item's bounds; the page is never reflowed.
@@ -339,6 +347,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
     protected override void OnInitialized()
     {
         _controller = new ViewerController(this);
+        _controller.CalibrationPrompt = AskForCalibrationAsync;
         InitializeSigning(_controller);
         InitializeContentEditing(_controller);
         _overlayPrompt = new OverlayPrompt(this);
@@ -469,6 +478,7 @@ public sealed partial class PdfViewer : ComponentBase, IDocumentViewer, IThemedV
         RenderDataInput(builder); // issue #663
         RenderPasswordPrompt(builder);
         RenderRedactionConfirmation(builder);
+        RenderCalibrationPrompt(builder); // issue #667
         RenderSignedWarning(builder); // issue #807
         builder.CloseElement();
     }

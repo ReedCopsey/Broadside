@@ -298,6 +298,17 @@ internal static partial class EnglishStrings
         "layout.singlePage\u001FSingle page\u001E" +
         "layout.twoUp\u001FTwo-up\u001E" +
         "layout.twoUpContinuous\u001FTwo-up continuous\u001E" +
+        "measure.area\u001FArea\u001E" +
+        "measure.calibrate\u001FCalibrate scale\u001E" +
+        "measure.calibrate.box.name\u001FReal length and unit\u001E" +
+        "measure.calibrate.invalid\u001FType a positive length followed by a unit, such as 10 ft.\u001E" +
+        "measure.calibrate.message\u001FThe line you drew measures {0}. Type its real length and unit, such as 10 ft.\u001E" +
+        "measure.calibrate.title\u001FCalibrate scale\u001E" +
+        "measure.distance\u001FDistance\u001E" +
+        "measure.geospatial\u001FGeospatial measure not supported: measuring at the tool's own scale.\u001E" +
+        "measure.off\u001FNo measuring\u001E" +
+        "measure.perimeter\u001FPerimeter\u001E" +
+        "measure.rectangle\u001FRectangle area\u001E" +
         "organizer.commands.name\u001FPage commands\u001E" +
         "organizer.countReadOnly\u001F{0} page(s); the pages of a remote document cannot be edited.\u001E" +
         "organizer.delete.name\u001FDelete pages\u001E" +
@@ -511,6 +522,8 @@ internal static partial class EnglishStrings
         "toolbar.formDesign.toolTip\u001FFill the form, or place, move and edit its fields\u001E" +
         "toolbar.layout\u001FPage layout\u001E" +
         "toolbar.layout.toolTip\u001FPage layout\u001E" +
+        "toolbar.measure\u001FMeasure\u001E" +
+        "toolbar.measure.toolTip\u001FMeasure distances, perimeters and areas at the drawing's scale\u001E" +
         "toolbar.more\u001FMore\u001E" +
         "toolbar.name\u001FDocument toolbar\u001E" +
         "toolbar.nextMatch\u001FNext match\u001E" +

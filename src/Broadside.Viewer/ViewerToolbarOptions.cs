@@ -45,7 +45,8 @@ public sealed class ViewerToolbarOptions
             if (!ViewerCommandIds.All.Contains(id, StringComparer.Ordinal) && !ViewerCommandIds.Editing.Contains(id, StringComparer.Ordinal)
                 && !ViewerCommandIds.File.Contains(id, StringComparer.Ordinal) && !ViewerCommandIds.Data.Contains(id, StringComparer.Ordinal)
                 && !ViewerCommandIds.Design.Contains(id, StringComparer.Ordinal)
-                && !ViewerCommandIds.Reading.Contains(id, StringComparer.Ordinal))
+                && !ViewerCommandIds.Reading.Contains(id, StringComparer.Ordinal)
+                && !ViewerCommandIds.Measuring.Contains(id, StringComparer.Ordinal))
             {
                 throw new ArgumentException($"\"{id}\" is not a built-in toolbar command; add an app's own with ViewerToolbar.Insert.", nameof(ids));
             }

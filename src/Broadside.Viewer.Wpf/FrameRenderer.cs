@@ -88,6 +88,9 @@ internal static class FrameRenderer
                     ink.Freeze();
                     context.DrawGeometry(ink, null, Quad(item));
                     break;
+                case ViewerFrame.ItemKind.Readout when item.Image is string text:
+                    DrawReadout(context, brushes, text, item.Destination.X, item.Destination.Y, item.A.X);
+                    break;
                 case ViewerFrame.ItemKind.Chrome:
                     var chrome = new Pen(brushes.AccentFrame, item.A.X);
                     chrome.Freeze();
@@ -104,6 +107,19 @@ internal static class FrameRenderer
         }
 
         context.Pop();
+    }
+
+    /// <summary>A measurement's reading in a rounded box of the chrome color, below and right of the pointer (#667).</summary>
+    private static void DrawReadout(DrawingContext context, ThemeBrushes brushes, string text, double x, double y, double ratio)
+    {
+        double scale = ratio > 0 ? ratio : 1;
+        var formatted = new FormattedText(
+            text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12 * scale, brushes.ChromeText, scale);
+        double pad = 4 * scale, left = x + (12 * scale), top = y + (12 * scale);
+        var border = new Pen(brushes.ChromeText, scale);
+        border.Freeze();
+        context.DrawRoundedRectangle(brushes.Chrome, border, new Rect(left, top, formatted.Width + (2 * pad), formatted.Height + (2 * pad)), 3 * scale, 3 * scale);
+        context.DrawText(formatted, new Point(left + pad, top + pad));
     }
 
     private static StreamGeometry Quad(in ViewerFrame.Item item)

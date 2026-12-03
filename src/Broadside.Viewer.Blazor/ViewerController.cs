@@ -73,6 +73,7 @@ internal sealed class ViewerController : IAsyncDisposable
     private DocumentSearch? _search;
     private AnnotationLayer? _annotations;
     private AnnotationTools? _tools;
+    private MeasureTools? _measure;
     private FormDesigner? _designer;
     private int _designPointer = -1;
     private ContentEditing? _content;
@@ -246,6 +247,8 @@ internal sealed class ViewerController : IAsyncDisposable
         _content.EditingChanged += OnContentEditingChanged; // a text block edited in place opens the field editor over it
         _content.SignedDocumentEditing += (_, e) => SignedDocumentEditing?.Invoke(this, e); // the view shows the warning (#807)
         _tools.Redaction.Changed += (_, _) => Wake(); // marks, the preview and an apply redraw the overlay tiles (#653)
+        _measure = new MeasureTools(_tools) { CalibrationPrompt = request => CalibrationPrompt?.Invoke(request) ?? Task.FromResult<MeasureScale?>(null) };
+        _measure.Changed += (_, _) => Wake(); // the live reading is drawn with the tools' preview (#667)
         _designer = new FormDesigner(_annotations, _tools);
         _designer.Changed += (_, _) => Wake(); // the design chrome is an overlay over the frame (#678)
         _bridge = new AccessibilityBridge(session, _annotations) { Viewer = _zoom, Observer = OnAccessibilityChange };
@@ -419,6 +422,12 @@ internal sealed class ViewerController : IAsyncDisposable
 
     /// <summary>The form designer of the open document (#678): pointer and key input go to it first while it designs.</summary>
     public FormDesigner? Designer => _designer;
+
+    /// <summary>The measurement tools of the open document (#667): they draw through <see cref="Tools"/>, so pointer input reaches them the same way.</summary>
+    public MeasureTools? Measure => _measure;
+
+    /// <summary>What the measurement tools ask for a calibration line's real length (the view's dialog), set on each document's tools.</summary>
+    public Func<MeasureCalibrationEventArgs, Task<MeasureScale?>>? CalibrationPrompt { get; set; }
     /// <summary>Gets the content-editing mode (#679): set <see cref="Viewer.ContentEditing.IsEditing"/> to edit text, images and paths in place.</summary>
     public ContentEditing? ContentEditing => _content;
 
@@ -1769,6 +1778,21 @@ internal sealed class ViewerController : IAsyncDisposable
             {
                 Add(ref records, 10, quad.BottomLeft.X, quad.BottomLeft.Y, quad.BottomRight.X, quad.BottomRight.Y, quad.TopRight.X, quad.TopRight.Y, quad.TopLeft.X, quad.TopLeft.Y);
             }
+
+            // A measurement's live reading (#667): op 14 starts it beside the pointer (x, y, pixel ratio), op 15 carries its UTF-16
+            // code units eight at a time (0 pads), op 16 draws it in the theme's chrome colors.
+            ReadOnlySpan<char> label = preview.Label;
+            if (!label.IsEmpty)
+            {
+                PathPoint at = preview.GetLabelPoint(layout, viewport);
+                Add(ref records, 14, at.X, at.Y, _ratio);
+                for (int i = 0; i < label.Length; i += 8)
+                {
+                    Add(ref records, 15, Code(label, i), Code(label, i + 1), Code(label, i + 2), Code(label, i + 3), Code(label, i + 4), Code(label, i + 5), Code(label, i + 6), Code(label, i + 7));
+                }
+
+                Add(ref records, 16);
+            }
         }
 
         // The form designer's outlines, handles and rubber band (#678): drawn as selection quads (op 3), over the tiles.
@@ -1858,6 +1882,8 @@ internal sealed class ViewerController : IAsyncDisposable
         }
     }
 
+    private static double Code(ReadOnlySpan<char> text, int index) => index < text.Length ? text[index] : 0;
+
     private void Add(ref int records, double op, double a = 0, double b = 0, double c = 0, double d = 0, double e = 0, double f = 0, double g = 0, double h = 0)
     {
         int offset = (records + 1) * Stride;
@@ -1933,6 +1959,7 @@ internal sealed class ViewerController : IAsyncDisposable
         _annotations?.ActionRequested -= OnActionRequested;
         _tools?.PointerCancel();
         _tools = null;
+        _measure = null;
         _designer?.PointerCancel();
         _designer = null;
         _content?.PointerCancel();

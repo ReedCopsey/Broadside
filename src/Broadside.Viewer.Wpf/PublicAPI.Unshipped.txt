@@ -168,4 +168,5 @@ Broadside.Viewer.Wpf.PdfPageOrganizer.RotateSelected(int quarterTurns) -> bool
 Broadside.Viewer.Wpf.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Wpf.PdfView?
 Broadside.Viewer.Wpf.PdfPageOrganizer.Viewer.set -> void
 static readonly Broadside.Viewer.Wpf.PdfPageOrganizer.ViewerProperty -> System.Windows.DependencyProperty!
+Broadside.Viewer.Wpf.PdfView.MeasureTools.get -> Broadside.Viewer.MeasureTools?
 Broadside.Viewer.Wpf.PdfView.SignedDocumentEditing -> System.EventHandler<Broadside.Viewer.SignedDocumentEditingEventArgs!>?

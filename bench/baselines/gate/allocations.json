@@ -414,6 +414,7 @@
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"factur-x-minimal.pdf\")": 74008,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"filter-chain.pdf\")": 21232,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"flate-stream.pdf\")": 20680,
+    "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"form-calculated.pdf\")": 121824,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"form-xobject-nested.pdf\")": 30904,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"functions.pdf\")": 43416,
     "Broadside.Benchmarks.OpenAndWalkBenchmarks.OpenAndWalk(File: \"hybrid-xref.pdf\")": 26960,

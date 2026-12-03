@@ -114,6 +114,7 @@ public static class Corpus
         "acroform-xfa.pdf",
         "xfa-hybrid.pdf",
         "xfa-single-stream.pdf",
+        "form-calculated.pdf",
         "colorspace-families.pdf",
         "color-operators.pdf",
         "default-colorspaces.pdf",

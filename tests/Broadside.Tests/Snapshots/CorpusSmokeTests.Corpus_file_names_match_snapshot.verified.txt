@@ -66,6 +66,7 @@
   factur-x-minimal.pdf,
   filter-chain.pdf,
   flate-stream.pdf,
+  form-calculated.pdf,
   form-xobject-nested.pdf,
   functions.pdf,
   hybrid-xref.pdf,

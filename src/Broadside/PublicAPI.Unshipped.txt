@@ -1250,3 +1250,12 @@ Broadside.Text.PageIndexText.Text.get -> string!
 Broadside.Text.PageIndexText.Tokens.get -> System.Collections.Generic.IReadOnlyList<Broadside.Text.IndexToken>!
 static Broadside.Text.PageIndexText.Normalize(string! text, Broadside.Text.IndexOptions? options = null) -> string!
 static Broadside.Text.PageIndexText.Tokenize(string! text, Broadside.Text.IndexOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Broadside.Text.IndexToken>!
+Broadside.Forms.PdfAcroForm.Recalculate() -> Broadside.Forms.PdfFormCalculation!
+Broadside.Forms.PdfFormCalculation
+Broadside.Forms.PdfFormCalculation.Calculated.get -> System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfField!>!
+Broadside.Forms.PdfFormCalculation.Formatted.get -> System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfField!>!
+Broadside.Forms.PdfFormCalculation.Unrecognized.get -> System.Collections.Generic.IReadOnlyList<Broadside.Forms.PdfField!>!
+Broadside.Forms.PdfTextField.FormattedValue.get -> string?
+static Broadside.Diagnostics.FormDiagnostics.FormScriptNotRecognized.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FormDiagnostics.FormScriptOperandMissing.get -> Broadside.Diagnostics.DiagnosticCode!
+static Broadside.Diagnostics.FormDiagnostics.FormScriptResultNotStored.get -> Broadside.Diagnostics.DiagnosticCode!

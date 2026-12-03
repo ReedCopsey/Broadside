@@ -365,6 +365,20 @@ document.Save("invoice-scripted.pdf");
 
 Broadside writes these scripts but never runs them. It has no script engine, does not check a script's syntax, and its viewers report a JavaScript action through `ActionRequested` without running it. The `AF*` functions are a convention of the viewers that run form scripts, not part of ISO 32000. Field actions need PDF 1.3, document triggers PDF 1.4, and a save raises the version to match. `Sanitize` and a PDF/A-2 or PDF/A-3 conversion remove every script written this way.
 
+### Recalculating a filled form
+
+A form filled on a server keeps stale totals and unformatted values until a viewer runs its scripts. `form.Recalculate()` brings them up to date without running JavaScript: it recognizes a closed list of the `AF*` calls and computes them in C#, culture-invariant. This is pattern matching of fixed calls, not a script engine. It walks the calculation order (`CO`) once, stores each result through `SetValue`, and writes every formatted field's appearance from its display string while `V` keeps the raw value; `PdfTextField.FormattedValue` returns the same display string. The result lists the fields `Calculated`, `Formatted` and `Unrecognized`.
+
+A script is recognized only when it is exactly one call, with literal arguments and an optional semicolon, to:
+
+- `AFSimple_Calculate` with `SUM`, `PRD`, `AVG`, `MIN` or `MAX`, over the named fields (a non-terminal name counts every field under it; an empty or non-numeric value counts as 0);
+- `AFNumber_Format` (decimals, the five separator styles, the four negative styles, a currency symbol before or after), and `AFNumber_Keystroke` only to read a field's value by its separators and currency;
+- `AFPercent_Format`;
+- `AFDate_FormatEx`, in Acrobat's date letters (`mm/dd/yyyy`, `mmmm d, yyyy`, `h:MM tt`), with English month and day names;
+- `AFSpecial_Format` 0 to 3: zip code, zip+4, phone number, social security number.
+
+Anything else (a comment, a second statement, an `event.value` assignment, another function) is left alone and recorded as a `FormScriptNotRecognized` information diagnostic with the field's name and the start of the script. A calculation that names a missing field warns with `FormScriptOperandMissing` and counts it as 0. Keystroke and validate scripts are not evaluated, and the red text of the negative number styles is not applied. The viewers' `FormFilling.RecalculatesOnCommit` runs `Recalculate` after each committed edit, so totals update as the user types.
+
 Conformance: [ISO 32000-2 §12.7 (forms)](https://github.com/michaelstonis/Broadside/blob/main/docs/conformance/iso-32000-2.md).
 
 ## Annotations

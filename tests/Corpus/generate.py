@@ -3418,6 +3418,44 @@ def gen_xfa_single_stream() -> bytes:
     return simple_file(objects)
 
 
+def gen_form_calculated() -> bytes:
+    """12.6.3 Table 199 field triggers and 12.7.3 Table 224 CO: an order line whose calculated fields hold stale values, as a
+    form filled without running its scripts leaves them. PDF 2.0, one page, every field a text field (12.7.5.3) merged with
+    its widget, each with a stale appearance 7. AcroForm 4: Fields, DA, DR (Helv 5), CO [12 0 R 14 0 R]. 10 `qty` (V (3),
+    format AFNumber_Format(0, 0, 0, 0, "", true)); 11 `price` (V (12.5), format AFNumber_Format(2, 0, 0, 0, "$", true));
+    12 `amount` (Ff 1 ReadOnly, V (0), calculate AFSimple_Calculate("PRD", new Array("qty", "price")), the $ format);
+    13 `shipping` (V (4.25), the $ format); 14 `total` (Ff 1, V (0), calculate AFSimple_Calculate("SUM", new Array("amount",
+    "shipping")), the $ format). The calculate and format actions are ECMAScript actions (12.6.4.17) of the Acrobat AF
+    functions; the correct values are amount 37.5 and total 41.75."""
+    money = b"/F << /S /JavaScript /JS (AFNumber_Format\\(2, 0, 0, 0, \"$\", true\\);) >>"
+
+    def field(num: int, y: int, name: bytes, extra: bytes, actions: bytes) -> tuple[int, bytes]:
+        return (num, b"<< /Type /Annot /Subtype /Widget /Rect [150 %d 300 %d] /P 3 0 R /F 4 /AP << /N 7 0 R >>"
+                     b" /FT /Tx /T (%s)%s /DA (/Helv 12 Tf 0 g) /Q 2 /AA << %s >> >>" % (y, y + 20, name, extra, actions))
+
+    objects: list[tuple[int, bytes]] = [
+        (1, catalog(b" /AcroForm 4 0 R")),
+        (2, pages()),
+        (3, page(contents=6, font=5, extra=b" /Annots [10 0 R 11 0 R 12 0 R 13 0 R 14 0 R]")),
+        (4, b"<< /Fields [10 0 R 11 0 R 12 0 R 13 0 R 14 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >>"
+            b" /CO [12 0 R 14 0 R] >>"),
+        (5, HELVETICA),
+        (6, stream(b"", b"BT /F1 12 Tf 50 705 Td (Quantity) Tj 0 -30 Td (Price) Tj 0 -30 Td (Amount) Tj"
+                        b" 0 -30 Td (Shipping) Tj 0 -30 Td (Total) Tj ET")),
+        (7, stream(b"/Type /XObject /Subtype /Form /BBox [0 0 150 20] /Resources << /Font << /Helv 5 0 R >> >>",
+                   b"/Tx BMC EMC")),
+        field(10, 700, b"qty", b" /V (3)", b"/F << /S /JavaScript /JS (AFNumber_Format\\(0, 0, 0, 0, \"\", true\\);) >>"),
+        field(11, 670, b"price", b" /V (12.5)", money),
+        field(12, 640, b"amount", b" /Ff 1 /V (0)",
+              b"/C << /S /JavaScript /JS (AFSimple_Calculate\\(\"PRD\", new Array\\(\"qty\", \"price\"\\)\\);) >> " + money),
+        field(13, 610, b"shipping", b" /V (4.25)", money),
+        field(14, 580, b"total", b" /Ff 1 /V (0)",
+              b"/C << /S /JavaScript /JS (AFSimple_Calculate\\(\"SUM\", new Array\\(\"amount\", \"shipping\"\\)\\);) >> " + money),
+    ]
+    id0 = file_id("form-calculated").hex().encode()
+    return simple_file(objects, version="2.0", trailer_extra=b" /ID [<%s> <%s>]" % (id0, id0))
+
+
 def fdf_file(objects: list[tuple[int, bytes]], xref: bool = False) -> bytes:
     """12.7.8.2 FDF file structure: a %FDF-1.2 header (12.7.8.2.2), the body, an optional cross-reference table (12.7.8.1)
     and a trailer whose Root is the catalog (12.7.8.2.4, Table 244). Without ``xref`` the file ends as Acrobat writes it:
@@ -8845,6 +8883,7 @@ FILES = {
     "acroform-xfa.pdf": gen_acroform_xfa,
     "xfa-hybrid.pdf": gen_xfa_hybrid,
     "xfa-single-stream.pdf": gen_xfa_single_stream,
+    "form-calculated.pdf": gen_form_calculated,
     "form-data.fdf": gen_form_data_fdf,
     "form-data.xfdf": gen_form_data_xfdf,
     "ocr-page.hocr": gen_ocr_page_hocr,

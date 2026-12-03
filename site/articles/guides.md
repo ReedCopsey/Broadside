@@ -12,7 +12,7 @@ The guides walk through each part of the library with code you can copy. Every s
 | [Reading](reading.md) | Paths, streams and bytes; diagnostics and strict mode; passwords and certificates; the objects under the model; concurrency; large files; dependency injection and logging. | Written |
 | [Rendering](rendering.md) | Every rendering backend, render options, tiles, layers, hit-testing, color management, determinism and memory budgets. | Written |
 | [Writing](writing.md) | The page canvas, fonts and subsetting, images, transparency, and flow layout. | Written |
-| [Building documents](building-documents.md) | The document builder: reports, tables, invoices and forms as nested content, tagged and accessible. | Written |
+| [Building documents](building-documents.md) | The document builder: reports, tables, invoices and forms as nested content, tagged and accessible; templates and mail merge. | Written |
 | [Editing](editing.md) | Incremental saves, page operations, merging and splitting, forms, annotations, metadata, attachments and encryption. | Written |
 | [Extracting text](extracting-text.md) | Text with positions, reading order and the layout tree. | Written |
 | [Signatures](signatures.md) | Signing, timestamps, long-term validation, external signers and validation. | Written |

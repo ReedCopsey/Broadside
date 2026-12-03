@@ -1114,3 +1114,14 @@ static Broadside.PdfMeasure.CreateRectilinear(string! scaleRatio, System.Collect
 static Broadside.PdfMeasure.CreateUniform(double pointsPerUnit, string! unit, int precision = 2) -> Broadside.PdfMeasure!
 static Broadside.PdfNumberFormat.Format(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats) -> string!
 static Broadside.PdfNumberFormat.TryFormat(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats, System.Span<char> destination, out int charsWritten) -> bool
+Broadside.Forms.PdfFormMerge
+Broadside.Forms.PdfFormMergeOptions
+Broadside.Forms.PdfFormMergeOptions.Flatten.get -> bool
+Broadside.Forms.PdfFormMergeOptions.Flatten.set -> void
+Broadside.Forms.PdfFormMergeOptions.PdfFormMergeOptions() -> void
+Broadside.Forms.PdfFormMergeOptions.RenameFields.get -> bool
+Broadside.Forms.PdfFormMergeOptions.RenameFields.set -> void
+Broadside.Forms.PdfFormMergeOptions.WithFlatten(bool flatten) -> Broadside.Forms.PdfFormMergeOptions!
+Broadside.Forms.PdfFormMergeOptions.WithRenameFields(bool rename) -> Broadside.Forms.PdfFormMergeOptions!
+static Broadside.Forms.PdfFormMerge.Fill(Broadside.PdfDocument! template, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>! records, Broadside.Forms.PdfFormMergeOptions? options = null) -> System.Collections.Generic.IEnumerable<Broadside.PdfDocument!>!
+static Broadside.Forms.PdfFormMerge.Merge(Broadside.PdfDocument! template, System.Collections.Generic.IEnumerable<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>! records, Broadside.Forms.PdfFormMergeOptions? options = null) -> Broadside.PdfDocument!

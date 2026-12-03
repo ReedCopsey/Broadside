@@ -587,6 +587,112 @@ pdf.Pages[0].AddTextAnnotation(new PdfRectangle(500, 760, 520, 780), "Reviewed")
 
 `Background(color)`, `Background(image)` and `Watermark(text)` on a section are shortcuts over the page template's own entries. `existing.AppendPages(doc => ...)` lays builder content out after the last page of an opened document, under its existing structure tree; save it with `new PdfSaveOptions().WithIncrementalUpdate(true)` to keep its bytes and signatures intact.
 
+## Templates and mail merge
+
+In Broadside the template is code. There is no visual designer, template file format, DOCX or HTML template engine, or data-binding expression language, and none is planned (see the [roadmap](roadmap.md#not-planned)). A template is a method that takes one data record and returns a document. A mail merge is a loop over the records. The code of this section is compiled and run in CI from [`samples/guides/MailMerge`](https://github.com/michaelstonis/Broadside/tree/main/samples/guides/MailMerge), which reads its customers from a CSV file.
+
+<!-- snippet: samples/guides/MailMerge/Program.cs#code-template -->
+```csharp
+/// <summary>Templates are methods: a data record in, a document out.</summary>
+internal static class Templates
+{
+    public static PdfDocument Invoice(Customer customer) => PdfDocument.Create(doc => doc
+        .WithTitle($"Invoice {customer.Number}")
+        .WithLanguage("en-US")
+        .Content(c =>
+        {
+            c.Heading(1, $"Invoice {customer.Number}");
+            c.Paragraph(customer.Name).Bold();
+            c.Paragraph(customer.City);
+            c.Table(t =>
+            {
+                t.Columns(ColumnWidth.Proportional(1), 30.Mm);
+                t.Header(h =>
+                {
+                    h.Cell("Description");
+                    h.Cell("Amount").AlignRight();
+                });
+                t.Row(r =>
+                {
+                    r.Cell($"{customer.Plan} plan, one year");
+                    r.Cell("$" + customer.Amount.ToString("0.00", CultureInfo.InvariantCulture)).AlignRight();
+                });
+            }).SpaceBefore(6.Mm);
+            if (customer.AutoPay)
+            {
+                c.Paragraph("Paid automatically; no action is needed.");
+            }
+        }));
+}
+```
+<!-- endsnippet -->
+
+Run the method per record. Append each document to one result, or save each to its own file:
+
+<!-- snippet: samples/guides/MailMerge/Program.cs#code-merge -->
+```csharp
+// Run the template once per record. Each document is appended to the first and released at once, so the run holds two at a time.
+using PdfDocument merged = Templates.Invoice(customers[0]);
+foreach (Customer customer in customers.Skip(1))
+{
+    using PdfDocument invoice = Templates.Invoice(customer);
+    merged.AppendPages(invoice);
+}
+
+merged.Save("invoices.pdf");
+```
+<!-- endsnippet -->
+
+The other common template is a fillable PDF form, made in a form designer by someone who does not write code. `PdfFormMerge` in `Broadside.Forms` fills a fresh copy of the form for each record. A record maps fully qualified field names to values. `Merge` returns one document, flattened or not:
+
+<!-- snippet: samples/guides/MailMerge/Program.cs#form-merge -->
+```csharp
+using PdfDocument template = PdfDocument.Open("renewal-form.pdf");
+
+// Each record maps the form's field names to values: text, a choice's export value or text, a check box's export value or Off.
+IEnumerable<IReadOnlyDictionary<string, string>> records = customers.Select(customer => new Dictionary<string, string>
+{
+    ["name"] = customer.Name,
+    ["city"] = customer.City,
+    ["plan"] = customer.Plan,
+    ["autopay"] = customer.AutoPay ? "Yes" : "Off",
+});
+
+// Flattened, the merged file has no fields: each record's values are page content.
+using PdfDocument merged = PdfFormMerge.Merge(template, records, new PdfFormMergeOptions().WithFlatten(true));
+merged.Save("renewal-forms.pdf");
+```
+<!-- endsnippet -->
+
+`Fill` yields one copy per record. It makes each copy only when the loop reaches it, so a run of 10,000 records holds one copy at a time:
+
+<!-- snippet: samples/guides/MailMerge/Program.cs#form-fill -->
+```csharp
+using PdfDocument template = PdfDocument.Open("renewal-form.pdf");
+IEnumerable<IReadOnlyDictionary<string, string>> records = customers.Select(customer => new Dictionary<string, string>
+{
+    ["name"] = customer.Name,
+    ["plan"] = customer.Plan,
+});
+
+// Fill makes each copy as the loop reaches it; save and dispose it there, and a run of any size holds one copy at a time.
+int index = 0;
+foreach (PdfDocument copy in PdfFormMerge.Fill(template, records))
+{
+    using (copy)
+    {
+        copy.Save($"renewal-{customers[index++].Number}.pdf");
+    }
+}
+```
+<!-- endsnippet -->
+
+- **Values.** A text field takes the text. A check box or radio button takes the export value of the widget to turn on, or `Off`. A combo or list box takes an option's export value or its displayed text. An empty value clears the field.
+- **Errors.** A key that names no field, a choice that is not in the list, an export value no widget has, a signature field and a push button all throw `ArgumentException`. The message names the key and the record's 0-based index. A key with an empty value that names no field is ignored, so optional CSV columns are harmless.
+- **Field names when merging.** One form cannot hold two fields with the same name and different values. So `Merge` renames the fields of record *n* to `name#n` unless the copies are flattened. With `WithRenameFields(false)` the first record keeps the template's names and the others get `_1`, `_2`, and so on.
+- **The template** is only read. Each copy carries its pages, fields, outline, structure, title and language, and is filled on the template's engine, so the same font resolvers draw the appearances. Signature fields are left as they are.
+- **In parallel.** Reads of a document may run at the same time, so workers can fill from one template while nothing changes it. Giving each worker its own template instance (`PdfDocument.Open` per worker) avoids sharing its caches.
+
 ## Testing your templates with Verify
 
 A template is a function, so a test calls it with fixed data and a fixed clock, and snapshots what matters. Raw PDF bytes make poor snapshots; the structure tree and the text read well in a diff, and a hash of the bytes guards against any change:

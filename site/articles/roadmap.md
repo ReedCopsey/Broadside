@@ -26,6 +26,10 @@ Capability order: Read, then Render, then Write and Edit, then the cross-cutting
 
 The dependency graph between tracks, and the exit criteria of each phase, are in the plan.
 
+## Not planned
+
+- **Visual template designers and template formats** (a designer UI, DLEX- or DITO-style template files, DOCX or HTML templates, data-binding expressions). The template is code: a method that takes a data record and builds the document with the document builder, run once per record. For fillable PDF forms, `PdfFormMerge` fills a copy per record. See [Templates and mail merge](building-documents.md#templates-and-mail-merge) (issue [#698](https://github.com/michaelstonis/Broadside/issues/698)).
+
 ## Releases
 
 Releases are published from `main`, every package with the same version. Previews (`0.1.0-preview.N`) came first; Broadside is now at its 1.0 release candidate (`1.0.0-rc.N`), and 1.0.0 follows once the owner is satisfied it is ready. Work merged into the integration branch `spec/33-broadside-v1` reaches the next release when it merges into `main`. What each release changed is on the [releases page](https://github.com/michaelstonis/Broadside/releases) and in the [changelog](https://github.com/michaelstonis/Broadside/blob/main/CHANGELOG.md).

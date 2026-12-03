@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using Broadside.Annotations;
 using Broadside.Fonts;
 using Broadside.Signatures;
@@ -39,6 +40,8 @@ public sealed class SignatureDialogModel
     private string _typedName = string.Empty;
     private ReadOnlyMemory<byte>? _image;
     private SignaturePlacement? _placement;
+    private bool _canCreateDigitalId;
+    private X509Certificate2? _digitalId;
 
     /// <summary>Initializes a new instance of the <see cref="SignatureDialogModel"/> class.</summary>
     /// <param name="flow">The signing flow of the view's document.</param>
@@ -52,6 +55,7 @@ public sealed class SignatureDialogModel
         _placement = placement;
         Pad = new SignaturePad(padWidth, padHeight);
         Pad.Changed += (_, _) => OnChanged();
+        DigitalIdForm.Changed += (_, _) => OnChanged();
     }
 
     /// <summary>Raised when the tab, what it holds or the placement changed: update the buttons.</summary>
@@ -125,6 +129,31 @@ public sealed class SignatureDialogModel
     /// <summary>Gets or sets the ink of a drawn or typed electronic signature (dark blue by default).</summary>
     public PdfDeviceColor Color { get; set; } = new(0, 0, 0.45);
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the dialog offers its "create digital ID" form (<see cref="DigitalIdForm"/>). A view sets
+    /// it from <see cref="ViewerOptions.DigitalIdCreation"/>; it stays <see langword="false"/> where <see cref="DigitalIdDialogModel.IsSupported"/> is not.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.8.3.3. Off by default: the app opts in.</remarks>
+    public bool CanCreateDigitalId
+    {
+        get => _canCreateDigitalId;
+        set
+        {
+            _canCreateDigitalId = value && DigitalIdDialogModel.IsSupported;
+            OnChanged();
+        }
+    }
+
+    /// <summary>Gets the state of the "create digital ID" form.</summary>
+    public DigitalIdDialogModel DigitalIdForm { get; } = new();
+
+    /// <summary>
+    /// Gets the digital ID the user created in the dialog (<see cref="CreateDigitalIdAsync"/>), or <see langword="null"/>. The dialog
+    /// model owns it: <see cref="ReleaseDigitalId"/> disposes it.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.8.3.3.</remarks>
+    public X509Certificate2? DigitalId => _digitalId;
+
     /// <summary>Gets a value indicating whether the current tab holds a signature.</summary>
     public bool HasSignature => _kind switch
     {
@@ -187,6 +216,52 @@ public sealed class SignatureDialogModel
         return _placement is { } placement
             ? new SigningRequest(placement.FieldName, placement.PageIndex, placement.Area, pad, image, Reason, Location)
             : new SigningRequest(null, 0, default, null, null, Reason, Location);
+    }
+
+    /// <summary>
+    /// Creates a self-signed digital ID from <see cref="DigitalIdForm"/>, writes it to <paramref name="output"/> as a password-protected
+    /// PKCS #12 file (<see cref="DigitalIdDialogModel.CreateAsync"/>) and keeps it as <see cref="DigitalId"/>, which the next digital
+    /// signature offers as its signer (<see cref="CreateCertificateRequest"/>). An ID created before is disposed.
+    /// </summary>
+    /// <param name="output">The file the user picked; it is not closed.</param>
+    /// <param name="cancellationToken">Cancels before the key is generated.</param>
+    /// <returns>The new ID.</returns>
+    /// <exception cref="InvalidOperationException">The dialog does not offer the form (<see cref="CanCreateDigitalId"/>), or the form has a problem.</exception>
+    /// <remarks>ISO 32000-2 §12.8.3.3; RFC 7292.</remarks>
+    public async Task<X509Certificate2> CreateDigitalIdAsync(Stream output, CancellationToken cancellationToken = default)
+    {
+        if (!_canCreateDigitalId)
+        {
+            throw new InvalidOperationException("The dialog does not offer creating a digital ID (CanCreateDigitalId).");
+        }
+
+        X509Certificate2 id = await DigitalIdForm.CreateAsync(output, cancellationToken).ConfigureAwait(true);
+        _digitalId?.Dispose();
+        _digitalId = id;
+        OnChanged();
+        return id;
+    }
+
+    /// <summary>
+    /// The arguments of the view's <c>CertificateRequested</c> event for a digital signature: <see cref="CreateRequest"/>, and as its
+    /// signer a <see cref="PdfCertificateSigner"/> over <see cref="DigitalId"/> when the user created one, which the app may replace or
+    /// clear to cancel.
+    /// </summary>
+    /// <returns>The arguments.</returns>
+    /// <remarks>ISO 32000-2 §12.8.1.</remarks>
+    public CertificateRequestedEventArgs CreateCertificateRequest() =>
+        new(CreateRequest()) { Signer = _digitalId is { } id ? new PdfCertificateSigner(id) : null };
+
+    /// <summary>Disposes <see cref="DigitalId"/> and forgets it, with the form's passwords: a view calls it once the dialog's result is carried out.</summary>
+    public void ReleaseDigitalId()
+    {
+        DigitalIdForm.ClearPasswords();
+        if (_digitalId is { } id)
+        {
+            _digitalId = null;
+            id.Dispose();
+            OnChanged();
+        }
     }
 
     private SignaturePad CreatePad()

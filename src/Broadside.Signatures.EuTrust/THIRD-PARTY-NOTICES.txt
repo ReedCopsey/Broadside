@@ -1,0 +1,25 @@
+Broadside.Signatures.EuTrust third-party notices
+================================================
+
+Broadside is licensed under the MIT License (LICENSE). This package also carries data published by the European Union.
+
+
+EU list of trusted lists: signing-certificate digests
+-----------------------------------------------------
+
+Used for:  PdfEuLotlAnchors.SigningCertificateDigests and PdfTrustedListOptions.UseEuLotlAnchors(): the SHA-256 digests of the
+           certificates allowed to sign the European Commission's list of trusted lists (LOTL).
+Source:    European Commission, "Information related to data on Member States' trusted lists as notified under Commission Implementing Decision (EU) 2015/1505 as amended by Commission Implementing Decision (EU) 2025/2164" (C/2026/1944),
+           Official Journal of the European Union, C series, 15.4.2026.
+           https://eur-lex.europa.eu/eli/C/2026/1944/oj
+           Retrieved from the Publications Office of the European Union (https://publications.europa.eu/resource/oj/C_202601944).
+           The LOTL itself (https://ec.europa.eu/tools/lotl/eu-lotl.xml) names this notice as the latest relevant publication.
+Terms:     © European Union. Reuse of the Commission's documents is authorized, provided the source is acknowledged, under
+           Commission Decision 2011/833/EU of 12 December 2011 on the reuse of Commission documents (OJ L 330, 14.12.2011, p. 39).
+           The Commission accepts no responsibility or liability for the content of the Member States' trusted lists.
+Modified:  The digests are copied from section 1 of the notice ("SHA-256 digest (hexadecimal) value"), with the spaces between bytes
+           removed and in lowercase. Each was checked against the SHA-256 of the PEM certificate the notice's annex gives for it.
+           Nothing else of the notice is included.
+
+The repository's tests also carry a copy of the list of trusted lists as the Commission published it (sequence number 399), unchanged,
+to check that these digests verify it. It is not part of this package.

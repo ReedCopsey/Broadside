@@ -39,13 +39,24 @@ internal static class TestTrustedLists
     private static int _serial = 0x6770;
 
     /// <summary>The XML of a list for <paramref name="territory"/>, unsigned.</summary>
-    public static string Xml(string territory, IEnumerable<TestService> services, IEnumerable<TestPointer>? pointers = null, DateTimeOffset? issued = null, DateTimeOffset? nextUpdate = null, string type = GenericType, string extraServiceXml = "")
+    public static string Xml(string territory, IEnumerable<TestService> services, IEnumerable<TestPointer>? pointers = null, DateTimeOffset? issued = null, DateTimeOffset? nextUpdate = null, string type = GenericType, string extraServiceXml = "", long sequence = 1, IEnumerable<string>? schemeUris = null)
     {
         DateTimeOffset issuedAt = issued ?? DateTimeOffset.UtcNow.AddDays(-1);
         DateTimeOffset next = nextUpdate ?? DateTimeOffset.UtcNow.AddMonths(6);
         var xml = new StringBuilder();
         xml.Append(CultureInfo.InvariantCulture, $"""<tsl:TrustServiceStatusList xmlns:tsl="http://uri.etsi.org/02231/v2#" xmlns:tslx="http://uri.etsi.org/02231/v2/additionaltypes#" xmlns:ecc="http://uri.etsi.org/TrstSvc/SvcInfoExt/eSigDir-1999-93-EC-TrustedList/#" Id="tsl-{territory}" TSLTag="http://uri.etsi.org/19612/TSLTag">""");
-        xml.Append(CultureInfo.InvariantCulture, $"""<tsl:SchemeInformation><tsl:TSLVersionIdentifier>5</tsl:TSLVersionIdentifier><tsl:TSLSequenceNumber>1</tsl:TSLSequenceNumber><tsl:TSLType>{type}</tsl:TSLType><tsl:SchemeTerritory>{territory}</tsl:SchemeTerritory><tsl:ListIssueDateTime>{Time(issuedAt)}</tsl:ListIssueDateTime><tsl:NextUpdate><tsl:dateTime>{Time(next)}</tsl:dateTime></tsl:NextUpdate>""");
+        xml.Append(CultureInfo.InvariantCulture, $"""<tsl:SchemeInformation><tsl:TSLVersionIdentifier>5</tsl:TSLVersionIdentifier><tsl:TSLSequenceNumber>{sequence}</tsl:TSLSequenceNumber><tsl:TSLType>{type}</tsl:TSLType><tsl:SchemeTerritory>{territory}</tsl:SchemeTerritory><tsl:ListIssueDateTime>{Time(issuedAt)}</tsl:ListIssueDateTime><tsl:NextUpdate><tsl:dateTime>{Time(next)}</tsl:dateTime></tsl:NextUpdate>""");
+        if (schemeUris is not null)
+        {
+            xml.Append("<tsl:SchemeInformationURI>");
+            foreach (string uri in schemeUris)
+            {
+                xml.Append(CultureInfo.InvariantCulture, $"""<tsl:URI xml:lang="en">{SecurityElement.Escape(uri)}</tsl:URI>""");
+            }
+
+            xml.Append("</tsl:SchemeInformationURI>");
+        }
+
         if (pointers is not null)
         {
             xml.Append("<tsl:PointersToOtherTSL>");

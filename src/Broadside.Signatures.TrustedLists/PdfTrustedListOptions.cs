@@ -19,6 +19,7 @@ public sealed class PdfTrustedListOptions
     private IReadOnlyList<X509Certificate2>? _lotlSigningCertificates;
     private IReadOnlyList<string>? _lotlSigningCertificateDigests;
     private IReadOnlyList<string>? _territories;
+    private int _maxLotlPivots = 16;
 
     /// <summary>
     /// Gets or sets the certificates allowed to sign the list of trusted lists: those the European Commission publishes in the Official
@@ -60,6 +61,29 @@ public sealed class PdfTrustedListOptions
         set => _territories = value is null ? null : [.. value];
     }
 
+    /// <summary>
+    /// Gets or sets the most pivot lists <see cref="PdfTrustedLists.OpenEuAsync"/> fetches when the pinned certificates no longer sign the list
+    /// of trusted lists; 16 by default, 0 to refuse the list instead. The European Commission rotates its signing certificates by publishing a
+    /// "pivot" list of trusted lists that names the new ones and is signed with the old; the current list names its pivots, most recent first.
+    /// They are followed back to one a pinned certificate signs, then forward: each must be signed by a certificate the previous one names,
+    /// and the current list by one the last names. A break, a loop, or a chain longer than this refuses the list.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    /// <remarks>
+    /// Not in ETSI TS 119 612: the Commission's notice in OJ C, C/2026/1944 (15.4.2026), §2.1 and §2.2 (replacing OJ C 276, 16.8.2019, p. 1),
+    /// and its "LOTL Pivot Mechanism Explanation" (https://ec.europa.eu/tools/lotl/pivot-lotl-explanation.html), §4 and §7.1.
+    /// ISO 32000-2 §12.8.3.4.
+    /// </remarks>
+    public int MaxLotlPivots
+    {
+        get => _maxLotlPivots;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            _maxLotlPivots = value;
+        }
+    }
+
     /// <summary>Gets or sets where the list of trusted lists is fetched from; <see cref="EuListOfTrustedListsLocation"/> by default.</summary>
     /// <remarks>ETSI TS 119 612, <c>TSLLocation</c>. ISO 32000-2 §12.8.3.4.</remarks>
     public Uri LotlLocation { get; set; } = EuListOfTrustedListsLocation;
@@ -91,6 +115,17 @@ public sealed class PdfTrustedListOptions
     public PdfTrustedListOptions WithTerritories(params IEnumerable<string> codes)
     {
         Territories = [.. codes];
+        return this;
+    }
+
+    /// <summary>Sets <see cref="MaxLotlPivots"/>.</summary>
+    /// <param name="count">The most pivot lists fetched; 0 to follow none.</param>
+    /// <returns>These options.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is negative.</exception>
+    /// <remarks>The Commission's notice in OJ C, C/2026/1944, §2.2. ISO 32000-2 §12.8.3.4.</remarks>
+    public PdfTrustedListOptions WithMaxLotlPivots(int count)
+    {
+        MaxLotlPivots = count;
         return this;
     }
 

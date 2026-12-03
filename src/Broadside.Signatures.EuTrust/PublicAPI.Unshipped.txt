@@ -1,0 +1,8 @@
+#nullable enable
+Broadside.Signatures.EuTrustTrustedListOptionsExtensions
+Broadside.Signatures.PdfEuLotlAnchors
+static Broadside.Signatures.EuTrustTrustedListOptionsExtensions.UseEuLotlAnchors(this Broadside.Signatures.PdfTrustedListOptions! options) -> Broadside.Signatures.PdfTrustedListOptions!
+static Broadside.Signatures.PdfEuLotlAnchors.NoticeDate.get -> System.DateOnly
+static Broadside.Signatures.PdfEuLotlAnchors.NoticeLocation.get -> System.Uri!
+static Broadside.Signatures.PdfEuLotlAnchors.NoticeReference.get -> string!
+static Broadside.Signatures.PdfEuLotlAnchors.SigningCertificateDigests.get -> System.Collections.Generic.IReadOnlyList<string!>!

@@ -2,9 +2,10 @@
 
   <!--
     The signatures guide (site/articles/signatures.md): PAdES signatures, timestamps, long-term validation data, external signers and
-    validation. The certification authority, its CRL and the time-stamping authority run inside the process (InProcessServices.cs)
-    behind the HttpClient every network option is given, so the sample never touches the network. run-samples.sh checks the signed
-    files with poppler's pdfsig.
+    validation. The certification authority, its CRL, the time-stamping authority and a CSC remote signing service run inside the
+    process (InProcessServices.cs) behind the HttpClient every network option is given, so the sample never touches the network.
+    The Azure Key Vault, AWS KMS and PKCS #11 signers (ExternalSigners/) sign only when their environment variables are set.
+    run-samples.sh checks the signed files with poppler's pdfsig.
   -->
   <PropertyGroup>
     <AssemblyName>Broadside.Samples.Signatures</AssemblyName>
@@ -13,6 +14,14 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/Broadside/Broadside.csproj" />
     <ProjectReference Include="../../../src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
+    <ProjectReference Include="../../../src/Broadside.Signatures.EuTrust/Broadside.Signatures.EuTrust.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="The external signer samples (ExternalSigners/): each SDK is the sample's only, never the core's (ADR 0001)">
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Azure.Security.KeyVault.Keys" />
+    <PackageReference Include="AWSSDK.KeyManagementService" />
+    <PackageReference Include="Pkcs11Interop" />
   </ItemGroup>
 
   <ItemGroup>

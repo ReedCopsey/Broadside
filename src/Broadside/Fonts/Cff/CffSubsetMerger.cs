@@ -20,9 +20,10 @@ namespace Broadside.Fonts.Cff;
 /// <para>
 /// Each glyph's charstring is taken with its subroutines inlined (<see cref="CffSubsetter.Reach"/>): subsets of one program may
 /// prune or renumber their subroutines differently, so only inlined charstrings compare, and the merged program has no subroutines. A
-/// charstring that calls no subroutine is taken as it is, whatever operators it uses; a subset with a glyph that calls subroutines
-/// the walk cannot inline statically (a number computed by arithmetic, say) is refused. Glyphs compare by their inlined charstring and by the
-/// Font DICT that draws them (its FontMatrix and its Private DICT, which holds the hints and the width base), so two glyphs are the
+/// charstring that calls no subroutine is taken as it is, whatever other operators it uses; a subset with a glyph that calls
+/// subroutines the walk cannot inline statically (a number computed by arithmetic, say) is refused, and so is one with a glyph that
+/// uses the <c>random</c> operator (5177 §4.4), whose value the interpreter draws from the glyph id, which the merged program
+/// changes. Glyphs compare by their inlined charstring and by the Font DICT that draws them (its FontMatrix and its Private DICT, which holds the hints and the width base), so two glyphs are the
 /// same only when they draw the same outline at the same size. A glyph whose charstring draws nothing (a blank a subset that keeps
 /// glyph ids writes for a glyph it left out, or a space) gives way to one that draws something. Every source must agree on the Top
 /// DICT FontMatrix and on whether it is CID-keyed. A name-keyed output has one Private DICT, so every source must have the same.
@@ -362,14 +363,18 @@ internal sealed class CffSubsetMerger
     }
 
     /// <summary>
-    /// Whether a charstring stands alone: it calls no subroutine (5177 §4.7), so it draws the same in any program with the same Font
-    /// DICT; with the StandardEncoding codes of its <c>endchar</c> accent (Appendix C). <see langword="false"/> as well when the scan
-    /// cannot tell: a <c>hintmask</c> or <c>endchar</c> reached while an arithmetic, storage or conditional operator left the number
-    /// of operands unknown, or a truncated number.
+    /// Whether a charstring stands alone: it calls no subroutine (5177 §4.7) and no <c>random</c> (§4.4), so it draws the same in any
+    /// program with the same Font DICT and at any glyph id; with the StandardEncoding codes of its <c>endchar</c> accent (Appendix C).
+    /// <see langword="false"/> as well when the scan cannot tell: a <c>hintmask</c> or <c>endchar</c> reached while an arithmetic,
+    /// storage or conditional operator left the number of operands unknown, or a truncated number.
     /// </summary>
-    private static bool Standalone(ReadOnlySpan<byte> code, out int[] accents)
+    /// <param name="code">The charstring.</param>
+    /// <param name="accents">The StandardEncoding codes of its <c>endchar</c> accent, or none.</param>
+    /// <param name="random">Whether it stops at a <c>random</c> operator, whose value the interpreter draws from the glyph id.</param>
+    private static bool Standalone(ReadOnlySpan<byte> code, out int[] accents, out bool random)
     {
         accents = [];
+        random = false;
         int stems = 0;
         int count = 0;
         Span<double> last = stackalloc double[2];
@@ -443,6 +448,12 @@ internal sealed class CffSubsetMerger
                     return true;
                 case 12:
                     int escaped = position < code.Length ? code[position++] : -1;
+                    if (escaped == 23)
+                    {
+                        // random: the interpreter seeds it with the glyph id, so the glyph would draw differently under its merged id.
+                        random = true;
+                        return false;
+                    }
 
                     // dotsection and the flex operators clear the stack; any other leaves an unknown number of operands.
                     count = escaped is 0 or 34 or 35 or 36 or 37 ? 0 : -1;
@@ -499,11 +510,13 @@ internal sealed class CffSubsetMerger
         List<int> accents = reach.Walk(glyph);
         if (reach.All || !reach.Flattened || !reach.Flat.TryGetValue(glyph, out byte[]? flat))
         {
-            // A charstring that calls no subroutine needs no inlining, whatever operators it uses (arithmetic included).
+            // A charstring that calls no subroutine needs no inlining, whatever operators it uses (arithmetic included) but random.
             ReadOnlySpan<byte> raw = source.Font.CharStrings.Get(source.Font.Data.Span, glyph);
-            if (!Standalone(raw, out int[]? plainAccents))
+            if (!Standalone(raw, out int[]? plainAccents, out bool random))
             {
-                refusal = "its charstrings call subroutines the merge cannot inline";
+                refusal = random
+                    ? "its charstrings use the random operator, which draws differently under another glyph id"
+                    : "its charstrings call subroutines the merge cannot inline";
                 return null;
             }
 

@@ -1155,6 +1155,75 @@ Broadside.Viewer.PageOpenRequestedEventArgs.File.get -> System.Threading.Tasks.T
 Broadside.Viewer.PageOpenRequestedEventArgs.File.set -> void
 Broadside.Viewer.PageOpenRequestedEventArgs.InsertIndex.get -> int
 Broadside.Viewer.PageOpenRequestedEventArgs.PageOpenRequestedEventArgs(int insertIndex) -> void
+Broadside.Viewer.AnnotationToolPreview.GetLabelPoint(Broadside.Viewer.PageLayout! layout, in Broadside.Viewer.Viewport viewport) -> Broadside.Graphics.PathPoint
+Broadside.Viewer.AnnotationToolPreview.Label.get -> System.ReadOnlySpan<char>
+Broadside.Viewer.AnnotationToolPreview.LabelAnchor.get -> Broadside.Graphics.PathPoint
+Broadside.Viewer.IDocumentViewer.MeasureTools.get -> Broadside.Viewer.MeasureTools?
+Broadside.Viewer.MeasureCalibrationEventArgs
+Broadside.Viewer.MeasureCalibrationEventArgs.End.get -> Broadside.Graphics.PathPoint
+Broadside.Viewer.MeasureCalibrationEventArgs.Measured.get -> string!
+Broadside.Viewer.MeasureCalibrationEventArgs.PageIndex.get -> int
+Broadside.Viewer.MeasureCalibrationEventArgs.PendingScale.get -> System.Threading.Tasks.Task<Broadside.Viewer.MeasureScale?>?
+Broadside.Viewer.MeasureCalibrationEventArgs.PendingScale.set -> void
+Broadside.Viewer.MeasureCalibrationEventArgs.Scale.get -> Broadside.Viewer.MeasureScale?
+Broadside.Viewer.MeasureCalibrationEventArgs.Scale.set -> void
+Broadside.Viewer.MeasureCalibrationEventArgs.Start.get -> Broadside.Graphics.PathPoint
+Broadside.Viewer.MeasureReading
+Broadside.Viewer.MeasureReading.Formatted.get -> string!
+Broadside.Viewer.MeasureReading.Formatted.init -> void
+Broadside.Viewer.MeasureReading.IsMeasured.get -> bool
+Broadside.Viewer.MeasureReading.Kind.get -> Broadside.Viewer.MeasureToolKind
+Broadside.Viewer.MeasureReading.Kind.init -> void
+Broadside.Viewer.MeasureReading.MeasureReading(Broadside.Viewer.MeasureToolKind Kind, double Value, string! Unit, string! Formatted) -> void
+Broadside.Viewer.MeasureReading.Unit.get -> string!
+Broadside.Viewer.MeasureReading.Unit.init -> void
+Broadside.Viewer.MeasureReading.Value.get -> double
+Broadside.Viewer.MeasureReading.Value.init -> void
+Broadside.Viewer.MeasureScale
+Broadside.Viewer.MeasureScale.MeasureScale(double PagePoints, double RealValue, string! Unit, int Precision = 2) -> void
+Broadside.Viewer.MeasureScale.PagePoints.get -> double
+Broadside.Viewer.MeasureScale.PagePoints.init -> void
+Broadside.Viewer.MeasureScale.Precision.get -> int
+Broadside.Viewer.MeasureScale.Precision.init -> void
+Broadside.Viewer.MeasureScale.RealValue.get -> double
+Broadside.Viewer.MeasureScale.RealValue.init -> void
+Broadside.Viewer.MeasureScale.ToMeasure() -> Broadside.PdfMeasure!
+Broadside.Viewer.MeasureScale.Unit.get -> string!
+Broadside.Viewer.MeasureScale.Unit.init -> void
+Broadside.Viewer.MeasureScale.UnitsPerPoint.get -> double
+Broadside.Viewer.MeasureToolKind
+Broadside.Viewer.MeasureToolKind.Area = 2 -> Broadside.Viewer.MeasureToolKind
+Broadside.Viewer.MeasureToolKind.Distance = 0 -> Broadside.Viewer.MeasureToolKind
+Broadside.Viewer.MeasureToolKind.Perimeter = 1 -> Broadside.Viewer.MeasureToolKind
+Broadside.Viewer.MeasureToolKind.Rectangle = 3 -> Broadside.Viewer.MeasureToolKind
+Broadside.Viewer.MeasureTools
+Broadside.Viewer.MeasureTools.Active.get -> Broadside.Viewer.MeasureToolKind?
+Broadside.Viewer.MeasureTools.Active.set -> void
+Broadside.Viewer.MeasureTools.BeginCalibration() -> void
+Broadside.Viewer.MeasureTools.Calibrate(int pageIndex, Broadside.Graphics.PathPoint start, Broadside.Graphics.PathPoint end, double knownLength, string! unit) -> Broadside.Viewer.MeasureScale!
+Broadside.Viewer.MeasureTools.CalibrationPrompt.get -> System.Func<Broadside.Viewer.MeasureCalibrationEventArgs!, System.Threading.Tasks.Task<Broadside.Viewer.MeasureScale?>!>?
+Broadside.Viewer.MeasureTools.CalibrationPrompt.set -> void
+Broadside.Viewer.MeasureTools.CalibrationRequested -> System.EventHandler<Broadside.Viewer.MeasureCalibrationEventArgs!>?
+Broadside.Viewer.MeasureTools.Changed -> System.EventHandler?
+Broadside.Viewer.MeasureTools.IsCalibrating.get -> bool
+Broadside.Viewer.MeasureTools.LastError.get -> string?
+Broadside.Viewer.MeasureTools.Live.get -> Broadside.Viewer.MeasureReading?
+Broadside.Viewer.MeasureTools.LiveText.get -> System.ReadOnlySpan<char>
+Broadside.Viewer.MeasureTools.MeasureTools(Broadside.Viewer.AnnotationTools! tools, Broadside.Viewer.EditHistory? history = null) -> void
+Broadside.Viewer.MeasureTools.MoveVertex(Broadside.Viewer.AnnotationTarget target, int index, Broadside.Graphics.PathPoint point) -> bool
+Broadside.Viewer.MeasureTools.Scale.get -> Broadside.Viewer.MeasureScale!
+Broadside.Viewer.MeasureTools.Scale.set -> void
+Broadside.Viewer.MeasureTools.ScaleAt(int pageIndex, Broadside.PdfRectangle area) -> Broadside.Viewer.MeasureScale?
+Broadside.Viewer.MeasureTools.SnapToContent.get -> bool
+Broadside.Viewer.MeasureTools.SnapToContent.set -> void
+Broadside.Viewer.MeasureTools.Tools.get -> Broadside.Viewer.AnnotationTools!
+Broadside.Viewer.Measurement
+const Broadside.Viewer.ViewerCommandIds.Measure = "measure" -> string!
+static Broadside.Viewer.MeasureScale.OneToOne.get -> Broadside.Viewer.MeasureScale!
+static Broadside.Viewer.MeasureScale.TryParseLength(string? text, System.IFormatProvider? provider, out double length, out string! unit) -> bool
+static Broadside.Viewer.Measurement.IsMeasurement(Broadside.Annotations.PdfAnnotation! annotation) -> bool
+static Broadside.Viewer.Measurement.Read(Broadside.Annotations.PdfAnnotation! annotation) -> Broadside.Viewer.MeasureReading!
+static Broadside.Viewer.ViewerCommandIds.Measuring.get -> System.Collections.Generic.IReadOnlyList<string!>!
 const Broadside.Viewer.ContentEditing.HandleCount = 8 -> int
 const Broadside.Viewer.ContentEditing.HandleSize = 8 -> double
 Broadside.Viewer.ContentEditing.Constrain.get -> bool
@@ -1181,3 +1250,35 @@ Broadside.Viewer.ReflowSpan.Action.init -> void
 Broadside.Viewer.ReflowSpan.Annotation.get -> Broadside.Annotations.PdfLinkAnnotation?
 Broadside.Viewer.ReflowSpan.Annotation.init -> void
 Broadside.Viewer.ViewerActionEventArgs.ViewerActionEventArgs(Broadside.Annotations.PdfAnnotation? annotation, Broadside.PdfAction? action, Broadside.PdfExplicitDestination? destination) -> void
+Broadside.Viewer.DigitalIdDialogModel
+Broadside.Viewer.DigitalIdDialogModel.CanCreate.get -> bool
+Broadside.Viewer.DigitalIdDialogModel.Changed -> System.EventHandler?
+Broadside.Viewer.DigitalIdDialogModel.ClearPasswords() -> void
+Broadside.Viewer.DigitalIdDialogModel.CreateAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Broadside.Viewer.DigitalIdDialogModel.DigitalIdDialogModel() -> void
+Broadside.Viewer.DigitalIdDialogModel.Email.get -> string!
+Broadside.Viewer.DigitalIdDialogModel.Email.set -> void
+Broadside.Viewer.DigitalIdDialogModel.IsCreating.get -> bool
+Broadside.Viewer.DigitalIdDialogModel.KeyType.get -> Broadside.Signatures.PdfDigitalIdKeyType
+Broadside.Viewer.DigitalIdDialogModel.KeyType.set -> void
+Broadside.Viewer.DigitalIdDialogModel.Name.get -> string!
+Broadside.Viewer.DigitalIdDialogModel.Name.set -> void
+Broadside.Viewer.DigitalIdDialogModel.Problem.get -> string?
+Broadside.Viewer.DigitalIdDialogModel.SetConfirmation(string? confirmation) -> void
+Broadside.Viewer.DigitalIdDialogModel.SetPassword(string? password) -> void
+Broadside.Viewer.DigitalIdDialogModel.SuggestedFileName.get -> string!
+Broadside.Viewer.SignatureDialogModel.CanCreateDigitalId.get -> bool
+Broadside.Viewer.SignatureDialogModel.CanCreateDigitalId.set -> void
+Broadside.Viewer.SignatureDialogModel.CreateCertificateRequest() -> Broadside.Viewer.CertificateRequestedEventArgs!
+Broadside.Viewer.SignatureDialogModel.CreateDigitalIdAsync(System.IO.Stream! output, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Broadside.Viewer.SignatureDialogModel.DigitalId.get -> System.Security.Cryptography.X509Certificates.X509Certificate2?
+Broadside.Viewer.SignatureDialogModel.DigitalIdForm.get -> Broadside.Viewer.DigitalIdDialogModel!
+Broadside.Viewer.SignatureDialogModel.ReleaseDigitalId() -> void
+Broadside.Viewer.ViewerOptions.DigitalIdCreation.get -> bool
+Broadside.Viewer.ViewerOptions.DigitalIdCreation.set -> void
+Broadside.Viewer.ViewerOptions.WithDigitalIdCreation(bool enabled) -> Broadside.Viewer.ViewerOptions!
+const Broadside.Viewer.DigitalIdDialogModel.FileExtension = ".pfx" -> string!
+const Broadside.Viewer.DigitalIdDialogModel.MinimumPasswordLength = 8 -> int
+static Broadside.Viewer.DigitalIdDialogModel.IsSupported.get -> bool
+static Broadside.Viewer.DigitalIdDialogModel.KeyTypeText(Broadside.Signatures.PdfDigitalIdKeyType keyType) -> string!
+static Broadside.Viewer.DigitalIdDialogModel.KeyTypes.get -> System.Collections.Generic.IReadOnlyList<Broadside.Signatures.PdfDigitalIdKeyType>!

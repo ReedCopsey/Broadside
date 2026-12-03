@@ -14,6 +14,7 @@
     <ProjectReference Include="../../src/Broadside.Fonts.Cmaps/Broadside.Fonts.Cmaps.csproj" />
     <ProjectReference Include="../../src/Broadside.Layout.Hyphenation/Broadside.Layout.Hyphenation.csproj" />
     <ProjectReference Include="../../src/Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
+    <ProjectReference Include="../../src/Broadside.Signatures.EuTrust/Broadside.Signatures.EuTrust.csproj" />
     <ProjectReference Include="../../src/Broadside.Fonts.Standard14/Broadside.Fonts.Standard14.csproj" />
     <ProjectReference Include="../../src/Broadside.Layout/Broadside.Layout.csproj" />
     <ProjectReference Include="../../src/Broadside.Viewer/Broadside.Viewer.csproj" />

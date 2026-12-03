@@ -26,6 +26,7 @@ internal sealed class FrameLayers
     private readonly Pool<Rectangle> _rings;
     private readonly Pool<Rectangle> _bars;
     private readonly Pool<Ellipse> _knobs;
+    private readonly Pool<Border> _readouts;
 
     public FrameLayers(Panel host)
     {
@@ -36,6 +37,7 @@ internal sealed class FrameLayers
         _rings = new Pool<Rectangle>(host, () => new Rectangle());
         _bars = new Pool<Rectangle>(host, () => new Rectangle());
         _knobs = new Pool<Ellipse>(host, () => new Ellipse());
+        _readouts = new Pool<Border>(host, () => new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), Padding = new Thickness(4), Child = new TextBlock { FontSize = 12 } });
     }
 
     /// <summary>How many tile images the last frame showed (diagnostics and tests).</summary>
@@ -53,6 +55,7 @@ internal sealed class FrameLayers
         _rings.Begin();
         _bars.Begin();
         _knobs.Begin();
+        _readouts.Begin();
         ThemeBrushes brushes = _brushes = ThemeBrushes.For(frame.Theme, _brushes);
         foreach (ref readonly ViewerFrame.Item item in frame.Items)
         {
@@ -104,6 +107,17 @@ internal sealed class FrameLayers
                     ring.StrokeThickness = Math.Max(item.Width * scale, 1);
                     Place(ring, d, scale);
                     break;
+                case ViewerFrame.ItemKind.Readout when item.Text is { } text:
+                    // A measurement's reading below and right of the pointer (#667), in the theme's chrome colors.
+                    Border readout = _readouts.Next();
+                    readout.Background = brushes.Chrome;
+                    readout.BorderBrush = brushes.ChromeText;
+                    var label = (TextBlock)readout.Child;
+                    label.Foreground = brushes.ChromeText;
+                    label.Text = text;
+                    Canvas.SetLeft(readout, (d.X * scale) + 12);
+                    Canvas.SetTop(readout, (d.Y * scale) + 12);
+                    break;
                 case ViewerFrame.ItemKind.Handle:
                     double width = 2 * ratio;
                     Rectangle bar = _bars.Next();
@@ -124,6 +138,7 @@ internal sealed class FrameLayers
         _rings.End();
         _bars.End();
         _knobs.End();
+        _readouts.End();
     }
 
     private static void Place(FrameworkElement element, in LayoutRectangle r, double scale)

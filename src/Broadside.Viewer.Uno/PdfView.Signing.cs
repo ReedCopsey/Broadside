@@ -17,7 +17,9 @@ public sealed partial class PdfView
 
     /// <summary>
     /// Raised before a digital signature is made from the signature dialog: supply the signer (<see cref="CertificateRequestedEventArgs.Signer"/>),
-    /// such as a <see cref="PdfCertificateSigner"/> for a certificate the app let the user pick. The view never reads a certificate store.
+    /// such as a <see cref="PdfCertificateSigner"/> for a certificate the app let the user pick. The view never reads a certificate store. When the user created a digital ID in the dialog
+    /// (<see cref="ViewerOptions.DigitalIdCreation"/>), the signer is already a <see cref="PdfCertificateSigner"/> over it, which the
+    /// handler may replace, or clear to cancel.
     /// </summary>
     /// <remarks>ISO 32000-2 §12.8.1.</remarks>
     public event EventHandler<CertificateRequestedEventArgs>? CertificateRequested;
@@ -42,12 +44,20 @@ public sealed partial class PdfView
             return;
         }
 
-        var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement)) { XamlRoot = root };
+        var dialog = new SignatureDialog(new SignatureDialogModel(signing, placement) { CanCreateDigitalId = Options?.DigitalIdCreation == true })
+        {
+            XamlRoot = root,
+            ViewTheme = ViewerTheme.Resolve(Options?.Theme, ColorFilter == Broadside.Rendering.ColorFilter.DarkMode),
+        };
         using CancellationTokenRegistration closing = cancellationToken.Register(() => dialog.Hide());
         await dialog.ShowAsync();
         if (dialog.Result != SignatureDialogResult.Canceled)
         {
             await CompleteSignatureAsync(dialog.Model, dialog.Result == SignatureDialogResult.Digital).ConfigureAwait(true);
+        }
+        else
+        {
+            dialog.Model.ReleaseDigitalId();
         }
     }
 
@@ -97,7 +107,7 @@ public sealed partial class PdfView
                 return;
             }
 
-            var request = new CertificateRequestedEventArgs(model.CreateRequest());
+            CertificateRequestedEventArgs request = model.CreateCertificateRequest();
             CertificateRequested?.Invoke(this, request);
             if ((request.PendingSigner is { } pending ? await pending.ConfigureAwait(true) : request.Signer) is { } signer)
             {
@@ -109,6 +119,10 @@ public sealed partial class PdfView
 #pragma warning restore CA1031
         {
             Error?.Invoke(this, new PdfViewErrorEventArgs(exception));
+        }
+        finally
+        {
+            model.ReleaseDigitalId();
         }
     }
 

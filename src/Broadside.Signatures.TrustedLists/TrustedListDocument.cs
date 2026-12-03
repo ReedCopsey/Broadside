@@ -41,6 +41,15 @@ internal sealed class TrustedListDocument
     /// <summary>Gets the <c>TSLType</c>.</summary>
     public string ListType { get; private set; } = "";
 
+    /// <summary>Gets the <c>TSLSequenceNumber</c>, or <see langword="null"/> when it is missing or not a number.</summary>
+    public long? SequenceNumber { get; private set; }
+
+    /// <summary>
+    /// Gets the <c>SchemeInformationURI</c> values, in list order. In the EU list of trusted lists they begin, most recent first, with the
+    /// locations of its pivot lists and the Official Journal publications they follow.
+    /// </summary>
+    public List<string> SchemeInformationUris { get; } = [];
+
     /// <summary>Gets the <c>ListIssueDateTime</c>.</summary>
     public DateTimeOffset IssuedAt { get; private set; }
 
@@ -92,6 +101,15 @@ internal sealed class TrustedListDocument
         XmlElement scheme = Child(root, "SchemeInformation") ?? throw new InvalidDataException("The trusted list has no SchemeInformation.");
         list.TerritoryCode = Text(Child(scheme, "SchemeTerritory")) ?? throw new InvalidDataException("The trusted list has no SchemeTerritory.");
         list.ListType = Text(Child(scheme, "TSLType")) ?? "";
+        list.SequenceNumber = long.TryParse(Text(Child(scheme, "TSLSequenceNumber")), NumberStyles.None, CultureInfo.InvariantCulture, out long sequence) ? sequence : null;
+        foreach (XmlElement uri in Children(Child(scheme, "SchemeInformationURI"), "URI"))
+        {
+            if (Text(uri) is { } value)
+            {
+                list.SchemeInformationUris.Add(value);
+            }
+        }
+
         list.IssuedAt = Time(Text(Child(scheme, "ListIssueDateTime"))) ?? throw new InvalidDataException("The trusted list has no valid ListIssueDateTime.");
         list.NextUpdate = Time(Text(Child(Child(scheme, "NextUpdate"), "dateTime")));
         foreach (XmlElement pointer in Children(Child(scheme, "PointersToOtherTSL"), "OtherTSLPointer"))

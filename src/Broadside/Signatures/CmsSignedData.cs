@@ -460,32 +460,43 @@ internal static class CmsSignedData
             return;
         }
 
-        // RSASSA-PSS-params (RFC 4055 §3.1): the digest, MGF1 with the same digest, and a salt as long as the digest, which is what
-        // the platform's RSASignaturePadding.Pss signs with; the trailer field is the default.
-        string digestOid = DigestOid(digestAlgorithm);
         using (writer.PushSequence())
         {
             writer.WriteObjectIdentifier(RsaPssOid);
+            writer.WriteEncodedValue(RsaPssParameters(digestAlgorithm));
+        }
+    }
+
+    /// <summary>
+    /// The DER-encoded <c>RSASSA-PSS-params</c> (RFC 4055 §3.1) of a signature with <paramref name="digestAlgorithm"/>: the digest,
+    /// MGF1 with the same digest, and a salt as long as the digest, which is what the platform's <see cref="RSASignaturePadding.Pss"/>
+    /// signs with; the trailer field is the default.
+    /// </summary>
+    public static byte[] RsaPssParameters(HashAlgorithmName digestAlgorithm)
+    {
+        string digestOid = DigestOid(digestAlgorithm);
+        var writer = new AsnWriter(AsnEncodingRules.DER);
+        using (writer.PushSequence())
+        {
+            using (writer.PushSequence(new Asn1Tag(TagClass.ContextSpecific, 0, isConstructed: true)))
+            {
+                WriteAlgorithm(writer, digestOid, withNullParameters: false);
+            }
+
+            using (writer.PushSequence(new Asn1Tag(TagClass.ContextSpecific, 1, isConstructed: true)))
             using (writer.PushSequence())
             {
-                using (writer.PushSequence(new Asn1Tag(TagClass.ContextSpecific, 0, isConstructed: true)))
-                {
-                    WriteAlgorithm(writer, digestOid, withNullParameters: false);
-                }
+                writer.WriteObjectIdentifier(Mgf1Oid);
+                WriteAlgorithm(writer, digestOid, withNullParameters: false);
+            }
 
-                using (writer.PushSequence(new Asn1Tag(TagClass.ContextSpecific, 1, isConstructed: true)))
-                using (writer.PushSequence())
-                {
-                    writer.WriteObjectIdentifier(Mgf1Oid);
-                    WriteAlgorithm(writer, digestOid, withNullParameters: false);
-                }
-
-                using (writer.PushSequence(new Asn1Tag(TagClass.ContextSpecific, 2, isConstructed: true)))
-                {
-                    writer.WriteInteger(IncrementalDigest.HashData(digestAlgorithm, []).Length);
-                }
+            using (writer.PushSequence(new Asn1Tag(TagClass.ContextSpecific, 2, isConstructed: true)))
+            {
+                writer.WriteInteger(IncrementalDigest.HashData(digestAlgorithm, []).Length);
             }
         }
+
+        return writer.Encode();
     }
 
     private static void WriteAlgorithm(AsnWriter writer, string oid, bool withNullParameters)

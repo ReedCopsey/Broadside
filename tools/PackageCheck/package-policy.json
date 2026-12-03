@@ -63,6 +63,12 @@
       "$comment": "Issue #677: XML signatures of trusted lists need System.Security.Cryptography.Xml, kept out of the core (ADR 0001 allows it; #545 keeps System.Xml out of the core).",
       "dependencies": [ "@microsoft-managed", "System.Security.Cryptography.Xml" ]
     },
+    "Broadside.Signatures.EuTrust": {
+      "$comment": "Issue #815: the European Commission's LOTL signing-certificate digests from the Official Journal, credited in THIRD-PARTY-NOTICES.txt. Versioned on its own (the notice's date), so it depends on Broadside.Signatures.TrustedLists at the core's version, not its own; that package's System.Security.Cryptography.Xml flows through.",
+      "dependencies": [ "@microsoft-managed", "System.Security.Cryptography.Xml" ],
+      "files": [ "THIRD-PARTY-NOTICES.txt" ],
+      "independentVersion": true
+    },
     "Broadside.Rendering.Skia": {
       "$comment": "A backend may depend on its platform library and nothing else.",
       "dependencies": [ "@microsoft-managed", "SkiaSharp" ]

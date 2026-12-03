@@ -169,4 +169,5 @@ Broadside.Viewer.Avalonia.PdfPageOrganizer.RotateSelected(int quarterTurns) -> b
 Broadside.Viewer.Avalonia.PdfPageOrganizer.Viewer.get -> Broadside.Viewer.Avalonia.PdfView?
 Broadside.Viewer.Avalonia.PdfPageOrganizer.Viewer.set -> void
 static readonly Broadside.Viewer.Avalonia.PdfPageOrganizer.ViewerProperty -> Avalonia.StyledProperty<Broadside.Viewer.Avalonia.PdfView?>!
+Broadside.Viewer.Avalonia.PdfView.MeasureTools.get -> Broadside.Viewer.MeasureTools?
 Broadside.Viewer.Avalonia.PdfView.SignedDocumentEditing -> System.EventHandler<Broadside.Viewer.SignedDocumentEditingEventArgs!>?

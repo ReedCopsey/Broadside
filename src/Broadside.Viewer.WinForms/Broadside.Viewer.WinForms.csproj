@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Windows Forms shell of the viewer core (#676). Windows Forms comes from the Windows Desktop SDK (UseWindowsForms), the only
+    dependency beyond Broadside.Viewer (ADR 0001: a shell depends on its platform library). The Windows targeting pack is a NuGet
+    package, so the project builds and packs on every host, as the WPF shell does; it runs, and its tests run, on Windows only.
+    Tiles draw with the managed software rasterizer, bit-identical on every platform, and are copied into GDI+ bitmaps off the UI
+    thread; a host can pick another backend through ViewerOptions.UseBackend.
+  -->
+  <PropertyGroup>
+    <Description>Windows Forms viewer for Broadside: a PdfView control on the shared viewer core, with a toolbar, side panels (thumbnails, outline, search, attachments, layers, comments) and open, save and password flows. Tiles render off the UI thread with the fully managed software rasterizer and are painted double-buffered; mouse, touch, pen and keyboard input, text selection, links, form fields, find-in-document, smart dark mode and accessibility (pages, their text in reading order, and the tagged structure). Depends on Windows Forms only.</Description>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
+    <!-- Windows Forms is neither trimmable nor AOT-compatible; the shell itself uses no reflection. -->
+    <IsTrimmable>false</IsTrimmable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <!-- Not published yet: nothing to validate against until its first release. -->
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+    <!-- Child controls belong to the control that holds them and are disposed with it (Control.Dispose disposes its Controls), also
+         when a helper that builds them keeps a reference. -->
+    <NoWarn>$(NoWarn);CA1001;CA2000;CA2213</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The shared files (the controller, its frame and surface, the side panels' logic) are the WPF shell's with another namespace:
+      Broadside.Rendering.Bitmap and System.Drawing.Bitmap would collide, so the shell names System.Drawing and System.Windows.Forms
+      types explicitly where it needs them.
+    -->
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Broadside.Viewer/Broadside.Viewer.csproj" />
+  </ItemGroup>
+
+</Project>

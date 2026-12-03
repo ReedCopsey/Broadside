@@ -324,6 +324,13 @@ jobs:
         if: runner.os == 'Windows' && (env.PROJECTS == 'all' || contains(env.PROJECTS, 'tests/Broadside.Viewer.Wpf.Tests/'))
         run: dotnet test --project tests/Broadside.Viewer.Wpf.Tests -c Release --no-build --minimum-expected-tests 1 --results-directory artifacts/test-results -- --report-xunit-trx
 
+      - name: Test the Windows Forms viewer (Windows)
+        # The Windows Forms shell (issue #676): the shared controller, a composed frame's snapshot, the guard that its shared files are
+        # the WPF shell's, and the control, toolbar, side panels, file flows and accessible objects on an STA thread. Needs the Windows
+        # Desktop runtime and the runner's interactive desktop; outside Broadside.Core.slnf.
+        if: runner.os == 'Windows' && (env.PROJECTS == 'all' || contains(env.PROJECTS, 'tests/Broadside.Viewer.WinForms.Tests/'))
+        run: dotnet test --project tests/Broadside.Viewer.WinForms.Tests -c Release --no-build --minimum-expected-tests 1 --results-directory artifacts/test-results -- --report-xunit-trx
+
       - name: Test that every corpus page renders to the same bytes twice (narrowed pull request, Windows and macOS)
         # The cross-platform render-hash test (RenderHashTests, issue #233), the one core test a narrowed pull request runs on these
         # two OSes; render-determinism.yml compares the hashes across them.
@@ -487,7 +494,8 @@ jobs:
           if-no-files-found: ignore
 
   # Validates the files Broadside writes in a PDF/A mode with veraPDF, the PDF Association's reference validator (issue #201; spec
-  # story 42; PDF/A-4 and 4f, #203): every test in the VeraPdf trait saves a document as PDF/A and asserts that veraPDF reports no failed rule. veraPDF is a
+  # story 42; PDF/A-4 and 4f, #203): every test in the VeraPdf trait saves a document as PDF/A and asserts that veraPDF reports no failed rule, and one
+  # runs veraPDF over tests/Corpus and snapshots where it and Broadside's own PDF/A and PDF/UA validation disagree (#805). veraPDF is a
   # Java tool used here only, never by the library (ADR 0001); its release is pinned and checksummed like qpdf above, and
   # BROADSIDE_REQUIRE_VERAPDF makes a test fail rather than skip if the tool cannot be found, so the check never silently stops.
   verapdf:
@@ -575,6 +583,17 @@ jobs:
       # runs the same samples with the qpdf and pdfsig checks.
       - name: Validate the guide samples' PDF/A and PDF/UA output with veraPDF
         run: samples/guides/run-samples.sh -c Release --verapdf
+
+      # The first test step also runs veraPDF over every file of tests/Corpus (#805, CorpusVeraPdfValidationTests) against PDF/A-2B, PDF/A-4,
+      # PDF/UA-1, PDF/UA-2 and the level a file claims, and snapshots each rule where its verdict and ValidatePdfA or ValidatePdfUA
+      # differ. A changed or new snapshot fails the job; the received files are uploaded so they can be reviewed and committed.
+      - name: Upload the received veraPDF snapshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: verapdf-received-snapshots
+          path: tests/**/Snapshots/*.received.*
+          if-no-files-found: ignore
 
   # Validates the Factur-X and ZUGFeRD 2.x e-invoices Broadside writes with the Mustang validator (issue #732): every test in the
   # Mustang trait saves one hybrid invoice per profile (MINIMUM, BASIC WL, BASIC, EN 16931, EXTENDED, XRECHNUNG) as PDF/A-3 and
@@ -684,7 +703,7 @@ jobs:
       - name: Build the packages whose citations are checked
         shell: bash
         run: |
-          for package in Broadside Broadside.Fonts.Cmaps Broadside.Fonts.Standard14 Broadside.Layout Broadside.Layout.Hyphenation Broadside.Signatures.TrustedLists Broadside.Rendering; do
+          for package in Broadside Broadside.Fonts.Cmaps Broadside.Fonts.Standard14 Broadside.Layout Broadside.Layout.Hyphenation Broadside.Signatures.TrustedLists Broadside.Signatures.EuTrust Broadside.Rendering; do
             dotnet build "src/${package}/${package}.csproj" -warnaserror
           done
 
@@ -733,6 +752,9 @@ jobs:
           dotnet format bench/Broadside.Rendering.Direct2D.Benchmarks/Broadside.Rendering.Direct2D.Benchmarks.csproj --verify-no-changes
           dotnet format tests/Broadside.Viewer.Wpf.Tests/Broadside.Viewer.Wpf.Tests.csproj --verify-no-changes
           dotnet format samples/Broadside.Viewer.Wpf.Sample/Broadside.Viewer.Wpf.Sample.csproj --verify-no-changes
+          dotnet format samples/Broadside.Viewer.WinForms.ElementHost.Sample/Broadside.Viewer.WinForms.ElementHost.Sample.csproj --verify-no-changes
+          dotnet format tests/Broadside.Viewer.WinForms.Tests/Broadside.Viewer.WinForms.Tests.csproj --verify-no-changes
+          dotnet format samples/Broadside.Viewer.WinForms.Sample/Broadside.Viewer.WinForms.Sample.csproj --verify-no-changes
           dotnet format samples/Broadside.BuilderSamples/Broadside.BuilderSamples.csproj --verify-no-changes
           dotnet format tests/Broadside.Viewer.WinUI.UITests/Broadside.Viewer.WinUI.UITests.csproj --verify-no-changes
 

@@ -20,6 +20,7 @@ The [API reference](../api/readme.md) is generated from the XML documentation of
 | `Broadside.Layout` | `net10.0` | The whole public API. |
 | `Broadside.Layout.Hyphenation` | `net10.0` | The whole public API. |
 | `Broadside.Signatures.TrustedLists` | `net10.0` | The whole public API. |
+| `Broadside.Signatures.EuTrust` | `net10.0` | The whole public API. Versioned on its own: the version is the date of the Official Journal notice it carries. |
 | `Broadside.Viewer` | `net10.0` | The whole public API. |
 | `Broadside.Viewer.Avalonia` | `net10.0` | The whole public API. It depends on Avalonia 12.1.4 and runs on Windows, macOS and Linux desktops. |
 | `Broadside.Viewer.Blazor` | `net10.0` | The whole public API. It runs in the browser only. |
@@ -27,6 +28,7 @@ The [API reference](../api/readme.md) is generated from the XML documentation of
 | `Broadside.Viewer.Uno` | `net10.0` | The whole public API. One `net10.0` assembly that Uno's Skia desktop and WebAssembly heads both load; the Uno.Sdk version is pinned in `global.json`. |
 | `Broadside.Viewer.WinUI` | `net10.0-windows10.0.19041.0` | The whole public API. The Windows App SDK is a NuGet package and the library has no XAML or resources, so it builds on Linux. |
 | `Broadside.Viewer.Wpf` | `net10.0-windows` | The whole public API. The Windows targeting pack and WPF's build tasks are NuGet packages, so it builds on Linux; it runs on Windows only. |
+| `Broadside.Viewer.WinForms` | `net10.0-windows` | The whole public API. The Windows targeting pack is a NuGet package, so it builds on Linux; it runs on Windows only. |
 
 ## Broadside.Rendering.CoreGraphics
 

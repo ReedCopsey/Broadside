@@ -79,6 +79,7 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     public PdfView()
     {
         Controller = new ViewerController(this, FrameRenderer.CreateImage);
+        Controller.CalibrationPrompt = AskForCalibrationAsync;
         _reflowHost = new ReflowList(this);
         InitializeSigning();
         InitializeContentEditing();
@@ -202,6 +203,14 @@ public sealed partial class PdfView : FrameworkElement, IViewerHost, IDocumentVi
     /// edit form fields with the pointer and the arrow keys (#678); a <see cref="PdfFormDesignerPane"/> edits the selected field's properties.
     /// </summary>
     public FormDesigner? FormDesigner => Controller.Designer;
+
+    /// <summary>
+    /// Gets the measurement tools of the open document, or null: set <see cref="MeasureTools.Active"/> to measure a distance, perimeter
+    /// or area at the drawing's scale, or call <see cref="MeasureTools.BeginCalibration"/>; the view asks for the calibration line's real
+    /// length with its own dialog unless <see cref="MeasureTools.CalibrationRequested"/> answers (#667).
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.9.</remarks>
+    public MeasureTools? MeasureTools => Controller.Measure;
 
     /// <summary>
     /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,

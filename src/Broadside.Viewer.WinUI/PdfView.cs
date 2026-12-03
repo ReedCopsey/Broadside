@@ -77,6 +77,7 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     public PdfView()
     {
         _controller = new ViewerController(new Host(this), new WriteableTileImageFactory());
+        _controller.CalibrationPrompt = AskForCalibrationAsync;
         InitializeSigning();
         InitializeContentEditing();
         PasswordPrompt = new DialogPrompt(this);
@@ -215,6 +216,14 @@ public sealed partial class PdfView : UserControl, IDocumentViewer, IDisposable
     /// resize and edit form fields with the pointer and the arrow keys (#678); a <see cref="PdfFormDesignerPane"/> edits the selected field's properties.
     /// </summary>
     public FormDesigner? FormDesigner => _controller.Designer;
+
+    /// <summary>
+    /// Gets the measurement tools of the open document, or null: set <see cref="MeasureTools.Active"/> to measure a distance, perimeter
+    /// or area at the drawing's scale, or call <see cref="MeasureTools.BeginCalibration"/>; the view asks for the calibration line's real
+    /// length with its own prompt unless <see cref="MeasureTools.CalibrationRequested"/> answers (#667).
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.9.</remarks>
+    public MeasureTools? MeasureTools => _controller.Measure;
 
     /// <summary>
     /// Gets the content-editing mode of the open document, or null: set <see cref="Viewer.ContentEditing.IsEditing"/> to select, move,

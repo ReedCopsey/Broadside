@@ -1114,3 +1114,27 @@ static Broadside.PdfMeasure.CreateRectilinear(string! scaleRatio, System.Collect
 static Broadside.PdfMeasure.CreateUniform(double pointsPerUnit, string! unit, int precision = 2) -> Broadside.PdfMeasure!
 static Broadside.PdfNumberFormat.Format(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats) -> string!
 static Broadside.PdfNumberFormat.TryFormat(double value, System.Collections.Generic.IReadOnlyList<Broadside.PdfNumberFormat!>! formats, System.Span<char> destination, out int charsWritten) -> bool
+Broadside.PdfSaveOptions.MaximumVersion.get -> Broadside.PdfVersion?
+Broadside.PdfSaveOptions.MaximumVersion.set -> void
+Broadside.PdfSaveOptions.WithMaximumVersion(Broadside.PdfVersion? version) -> Broadside.PdfSaveOptions!
+static Broadside.Diagnostics.SavingDiagnostics.VersionCeilingExceeded.get -> Broadside.Diagnostics.DiagnosticCode!
+Broadside.Signatures.PdfCscAuthorization
+Broadside.Signatures.PdfCscAuthorization.WithAuthenticationData(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyDictionary<string!, string!>!>>! getAuthenticationData) -> Broadside.Signatures.PdfCscAuthorization!
+Broadside.Signatures.PdfCscAuthorization.WithCredentialAuthorization(System.Func<System.ReadOnlyMemory<byte>, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<string!>>! getSad) -> Broadside.Signatures.PdfCscAuthorization!
+Broadside.Signatures.PdfCscException
+Broadside.Signatures.PdfCscException.Error.get -> string?
+Broadside.Signatures.PdfCscException.ErrorDescription.get -> string?
+Broadside.Signatures.PdfCscException.PdfCscException() -> void
+Broadside.Signatures.PdfCscException.PdfCscException(string? message) -> void
+Broadside.Signatures.PdfCscException.PdfCscException(string? message, System.Exception? innerException) -> void
+Broadside.Signatures.PdfCscException.StatusCode.get -> System.Net.HttpStatusCode?
+Broadside.Signatures.PdfCscSigner
+Broadside.Signatures.PdfCscSigner.Certificate.get -> System.Security.Cryptography.X509Certificates.X509Certificate2!
+Broadside.Signatures.PdfCscSigner.CertificateChain.get -> System.Collections.Generic.IReadOnlyList<System.Security.Cryptography.X509Certificates.X509Certificate2!>!
+Broadside.Signatures.PdfCscSigner.CredentialId.get -> string!
+Broadside.Signatures.PdfCscSigner.RsaSignaturePadding.get -> System.Security.Cryptography.RSASignaturePadding!
+Broadside.Signatures.PdfCscSigner.ServiceUri.get -> System.Uri!
+Broadside.Signatures.PdfCscSigner.SignDigest(System.ReadOnlySpan<byte> digest, System.Security.Cryptography.HashAlgorithmName digestAlgorithm) -> byte[]!
+Broadside.Signatures.PdfCscSigner.SignDigestAsync(System.ReadOnlyMemory<byte> digest, System.Security.Cryptography.HashAlgorithmName digestAlgorithm, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<byte[]!>
+static Broadside.Signatures.PdfCscAuthorization.FromAccessToken(string! bearerToken) -> Broadside.Signatures.PdfCscAuthorization!
+static Broadside.Signatures.PdfCscSigner.CreateAsync(System.Net.Http.HttpClient! httpClient, System.Uri! serviceUri, string! credentialId, Broadside.Signatures.PdfCscAuthorization! authorization, System.Security.Cryptography.RSASignaturePadding? rsaSignaturePadding = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Broadside.Signatures.PdfCscSigner!>!

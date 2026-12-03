@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>The EU list of trusted lists' signing-certificate anchors for Broadside.Signatures.TrustedLists: the SHA-256 digests of the certificates the European Commission publishes in the Official Journal of the European Union for signing the list of trusted lists, applied with PdfTrustedListOptions.UseEuLotlAnchors(). The package is only as current as its latest release: upgrade when the Commission publishes a new notice. No native dependencies.</Description>
+    <RootNamespace>Broadside.Signatures</RootNamespace>
+    <PackageTags>$(PackageTags);signatures;eidas;trusted-lists;lotl</PackageTags>
+    <!--
+      Issue #815: versioned on its own, not with the core. The version is the publication date of the Official Journal notice whose
+      digests it carries (year.month.day), with a fourth part for a later release of the same notice (a code fix); tools/EuLotlAnchors
+      sets EuLotlAnchorsVersion when it records a new notice. MinVer still runs so that the package is a pre-release exactly when the core
+      is (it depends on Broadside.Signatures.TrustedLists at the core's version): SetEuLotlAnchorsVersion below keeps MinVer's pre-release
+      identifiers and replaces its numbers. The release workflow packs it with the others and its push skips a version NuGet.org has.
+    -->
+    <EuLotlAnchorsVersion>2026.4.15</EuLotlAnchorsVersion>
+    <!-- Not published yet: nothing to validate against until its first release. -->
+    <PackageValidationBaselineVersion></PackageValidationBaselineVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Broadside.Signatures.TrustedLists/Broadside.Signatures.TrustedLists.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="The source of the data">
+    <None Include="THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <Target Name="SetEuLotlAnchorsVersion" AfterTargets="MinVer">
+    <PropertyGroup>
+      <PackageVersion>$(EuLotlAnchorsVersion)</PackageVersion>
+      <PackageVersion Condition="'$(MinVerPreRelease)' != ''">$(EuLotlAnchorsVersion)-$(MinVerPreRelease)</PackageVersion>
+      <Version>$(PackageVersion)</Version>
+      <InformationalVersion>$(PackageVersion)</InformationalVersion>
+      <AssemblyVersion>$(EuLotlAnchorsVersion)</AssemblyVersion>
+      <FileVersion>$(EuLotlAnchorsVersion)</FileVersion>
+    </PropertyGroup>
+  </Target>
+
+</Project>

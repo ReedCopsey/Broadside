@@ -36,6 +36,9 @@ internal sealed class ViewerFrame
 
         /// <summary>A segment of the annotation tools' preview (#637): the quadrilateral <see cref="Item.A"/> to <see cref="Item.D"/> filled with <see cref="Item.Color"/>.</summary>
         ToolStroke,
+
+        /// <summary>A measurement's live reading (#667): <see cref="Item.Text"/> in a box beside the point at <see cref="Item.Destination"/>'s corner; the pixel ratio in <see cref="Item.Width"/>.</summary>
+        Readout,
     }
 
     /// <summary>Gets or sets the frame's width in device pixels.</summary>
@@ -102,5 +105,8 @@ internal sealed class ViewerFrame
 
         /// <summary>Gets a tool stroke's color, <c>0xAARRGGBB</c>.</summary>
         public uint Color { get; init; }
+
+        /// <summary>Gets a readout's text.</summary>
+        public string? Text { get; init; }
     }
 }

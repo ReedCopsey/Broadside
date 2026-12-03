@@ -105,6 +105,54 @@ internal static class VeraPdf
         return result;
     }
 
+    /// <summary>
+    /// Validates several files in one veraPDF run and returns, by file path, the identifiers of the rules each fails
+    /// (<c>clause-testNumber</c>, as <c>6.2.4.3-2</c>), or <see langword="null"/> for a file veraPDF could not validate.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlySet<string>?> FailedRuleIdsByFile(IReadOnlyList<string> paths, string flavour)
+    {
+        var result = new Dictionary<string, IReadOnlySet<string>?>(StringComparer.Ordinal);
+        if (paths.Count == 0)
+        {
+            return result;
+        }
+
+        var start = new ProcessStartInfo(Find())
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        foreach (string argument in new[] { "--flavour", flavour, "--format", "xml" }.Concat(paths))
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using Process process = Process.Start(start)!;
+        Task<string> error = process.StandardError.ReadToEndAsync();
+        string output = process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        int xml = output.IndexOf('<', StringComparison.Ordinal);
+        Assert.True(xml >= 0, $"veraPDF wrote no report (exit code {process.ExitCode}): {error.Result}");
+        XDocument report = XDocument.Parse(output[xml..]);
+        foreach (XElement job in report.Descendants("job"))
+        {
+            string? name = ((string?)job.Element("item")?.Element("name"))?.Trim();
+            if (name is null)
+            {
+                continue;
+            }
+
+            XElement? details = job.Descendants("details").FirstOrDefault();
+            result[Path.GetFullPath(name)] = details?.Elements("rule")
+                .Where(rule => (string?)rule.Attribute("status") == "failed")
+                .Select(rule => $"{(string?)rule.Attribute("clause")}-{(string?)rule.Attribute("testNumber")}")
+                .ToHashSet(StringComparer.Ordinal);
+        }
+
+        return result;
+    }
+
     private static string Checks(XElement rule) => string.Concat(rule.Elements("check").Take(3)
         .Select(check => $" | {((string?)check.Element("errorMessage"))?.Trim()} at {((string?)check.Element("context"))?.Trim()}"));
 

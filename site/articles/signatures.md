@@ -156,7 +156,54 @@ await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter
 ```
 <!-- endsnippet -->
 
-For an RSA key, `RsaSignaturePadding` chooses PKCS #1 v1.5 (the default) or PSS; an ECDSA signer returns the DER-encoded signature value.
+For an RSA key, `RsaSignaturePadding` chooses PKCS #1 v1.5 (the default) or PSS; an ECDSA signer returns the DER-encoded signature value, or `r` and `s` concatenated (what PKCS #11 tokens and Azure Key Vault return).
+
+### Remote signing services (CSC API)
+
+`PdfCscSigner` is a ready-made signer for remote signing services that implement the [Cloud Signature Consortium API](https://cloudsignatureconsortium.org/wp-content/uploads/2023/04/csc-api-v2.0.0.2.pdf) v2, the interface of eIDAS remote qualified signature creation devices. It uses only the `HttpClient` you give it. `CreateAsync` reads the credential's certificate chain and key algorithms (`credentials/info`). Each digest is then signed by `signatures/signHash`, RSA PKCS #1 v1.5, RSASSA-PSS or ECDSA, after `credentials/authorize` when the credential needs Signature Activation Data:
+
+<!-- snippet: samples/guides/Signatures/Program.cs#csc -->
+```csharp
+// A remote signing service that speaks the Cloud Signature Consortium API v2 (eIDAS remote qualified signatures). Your app
+// obtains the OAuth access token; the signer reads the credential's certificates and signs each digest through the service.
+PdfCscAuthorization authorization = PdfCscAuthorization.FromAccessToken(InProcessServices.CscAccessToken)
+    .WithAuthenticationData((hash, cancellationToken) =>
+        // Called once per hash: ask the user for the PIN (and the one-time password, if the credential needs one).
+        ValueTask.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string> { ["PIN"] = InProcessServices.CscPin }));
+PdfCscSigner signer = await PdfCscSigner.CreateAsync(
+    http, InProcessServices.CscAddress, InProcessServices.CscCredentialId, authorization);
+
+using PdfDocument document = await PdfDocument.OpenAsync("text-standard14.pdf");
+await using FileStream output = File.Create("signed-csc.pdf");
+await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter(PdfSignatureSubFilter.EtsiCadesDetached));
+```
+<!-- endsnippet -->
+
+- Your app obtains the OAuth access token; the library runs no OAuth flow.
+- A credential with explicit authorization gets one `credentials/authorize` per hash. `WithAuthenticationData` supplies the PIN or one-time password for that request. When your app obtains the SAD another way (a push to the user's phone, a credential-scoped OAuth code flow), return it from `WithCredentialAuthorization` instead. Either callback is called once per hash, which is what a SCAL 2 credential requires.
+- Every signature value the service returns is checked against the certificate for the digest and algorithm sent. A value made over another digest or with another hash algorithm is refused.
+- Errors, including an access token that expires mid-sign (HTTP 401), surface as `PdfCscException` with the service's `error` and `error_description`. Nothing is retried, and nothing is written.
+- The signer is asynchronous only: sign with `SignAsync`.
+
+### Cloud keys and hardware tokens
+
+The Azure Key Vault, AWS KMS and PKCS #11 signers need their vendors' SDKs. The core package depends only on the .NET libraries, so these signers are maintained samples to copy into your app rather than packages. Each signs a precomputed digest. The signatures sample runs each one only when its environment variables name a real key:
+
+- [`AzureKeyVaultSigner`](https://github.com/michaelstonis/Broadside/blob/main/samples/guides/Signatures/ExternalSigners/AzureKeyVaultSigner.cs) calls `CryptographyClient.SignAsync` with RS256 to RS512, PS256 to PS512, or ES256 to ES512 (`BROADSIDE_AZURE_KEY_ID`, `BROADSIDE_AZURE_CERTIFICATES`).
+- [`AwsKmsSigner`](https://github.com/michaelstonis/Broadside/blob/main/samples/guides/Signatures/ExternalSigners/AwsKmsSigner.cs) calls `SignAsync` with `MessageType.DIGEST` (`BROADSIDE_AWS_KMS_KEY_ID`, `BROADSIDE_AWS_KMS_CERTIFICATES`).
+- [`Pkcs11Signer`](https://github.com/michaelstonis/Broadside/blob/main/samples/guides/Signatures/ExternalSigners/Pkcs11Signer.cs) calls `C_Sign` through Pkcs11Interop. It uses `CKM_RSA_PKCS` over the digest's `DigestInfo`, or `CKM_ECDSA` (`BROADSIDE_PKCS11_MODULE`, `BROADSIDE_PKCS11_PIN`, `BROADSIDE_PKCS11_LABEL`).
+
+<!-- snippet: samples/guides/Signatures/Program.cs#azure-key-vault -->
+```csharp
+var key = new CryptographyClient(new Uri(azureKey), new DefaultAzureCredential());
+var signer = new AzureKeyVaultSigner(key, certificate, chain);
+using PdfDocument document = await PdfDocument.OpenAsync("text-standard14.pdf");
+await using (FileStream output = File.Create("signed-azure-key-vault.pdf"))
+{
+    await document.SignAsync(output, signer, new PdfSignatureOptions().WithSubFilter(PdfSignatureSubFilter.EtsiCadesDetached));
+}
+```
+<!-- endsnippet -->
 
 ## Deferred signing
 
@@ -222,7 +269,7 @@ foreach (PdfSignatureValidation signature in document.ValidateSignatures(options
 
 ### EU trusted lists
 
-Whether an EU signature is qualified depends on its certification authority being listed, with the status granted, in its member state's trusted list (ETSI TS 119 612), which the European Commission's list of trusted lists points to. The `Broadside.Signatures.TrustedLists` package reads them; it is separate from the core because XML signatures need `System.Security.Cryptography.Xml`. `PdfTrustedLists.OpenEuAsync` fetches the list of trusted lists through the `HttpClient` you pass, verifies its XML signature with the certificates the Official Journal publishes (you pin them, as certificates with `WithLotlSigningCertificates` or as the SHA-256 digests the Journal prints with `WithLotlSigningCertificateDigests`: none are built in, because the Commission replaces them), then fetches and verifies each territory's list with the certificates the list of trusted lists gives for it. A certificate pinned by digest is taken from the list's `KeyInfo`; other certificates there are never trusted. The list's XAdES signing-certificate property must name the certificate that verifies it, and a list with more than one signature, a signature outside its root or a reference to anything but the list and its signed properties is refused. `PdfTrustedLists.OpenSigned` reads one list offline. Lists signed with RSA or ECDSA verify. Nothing is fetched unless you call `OpenEuAsync`.
+Whether an EU signature is qualified depends on its certification authority being listed, with the status granted, in its member state's trusted list (ETSI TS 119 612), which the European Commission's list of trusted lists points to. The `Broadside.Signatures.TrustedLists` package reads them; it is separate from the core because XML signatures need `System.Security.Cryptography.Xml`. `PdfTrustedLists.OpenEuAsync` fetches the list of trusted lists through the `HttpClient` you pass, verifies its XML signature with the certificates the Official Journal publishes (you pin them, as certificates with `WithLotlSigningCertificates` or as the SHA-256 digests the Journal prints with `WithLotlSigningCertificateDigests`; the core package builds none in, because the Commission replaces them, and the `Broadside.Signatures.EuTrust` package below carries the published digests), then fetches and verifies each territory's list with the certificates the list of trusted lists gives for it. A certificate pinned by digest is taken from the list's `KeyInfo`; other certificates there are never trusted. The list's XAdES signing-certificate property must name the certificate that verifies it, and a list with more than one signature, a signature outside its root or a reference to anything but the list and its signed properties is refused. `PdfTrustedLists.OpenSigned` reads one list offline. Lists signed with RSA or ECDSA verify. Nothing is fetched unless you call `OpenEuAsync`.
 
 <!-- snippet: samples/guides/Signatures/Program.cs#trusted-lists -->
 ```csharp
@@ -248,11 +295,24 @@ foreach (PdfSignatureValidation signature in await document.ValidateSignaturesAs
 ```
 <!-- endsnippet -->
 
+The `Broadside.Signatures.EuTrust` package carries those digests so you don't have to copy them: `UseEuLotlAnchors()` adds the SHA-256 digests the Official Journal of the European Union publishes for the list of trusted lists' signers to `LotlSigningCertificateDigests`, keeping any you pinned before it. `PdfEuLotlAnchors` names the notice they come from (`NoticeReference`, `NoticeDate`, `NoticeLocation`; now C/2026/1944 of 15 April 2026), and the package's version is that notice's date, independent of the core's.
+
+<!-- snippet: samples/guides/Signatures/Program.cs#eu-lotl-anchors -->
+```csharp
+using var http = new HttpClient();
+PdfTrustedList trustedList = await PdfTrustedLists.OpenEuAsync(http, new PdfTrustedListOptions()
+    .UseEuLotlAnchors()
+    .WithTerritories("BE", "DE", "FR"));
+```
+<!-- endsnippet -->
+
+The package is only as current as its latest release. When the Commission publishes a new notice, a release with the new digests follows (a weekly job compares the package with the notice the live list names); until you upgrade, a list of trusted lists signed by a certificate only the new notice names is refused, so validation fails closed, and a certificate the Commission withdraws stays trusted on older versions. The Commission can also change the certificates between notices with a "pivot" list of trusted lists, which the package does not follow; pin the new digest yourself with `WithLotlSigningCertificateDigests` before `UseEuLotlAnchors()` until a release carries it.
+
 With `WithTrustedList`, the certificates of the list's qualified certification authorities (`CA/QC`) are trust anchors beside `TrustAnchors`, but only at times their status was granted: the time of a valid signature time-stamp, or the validation time when there is none. A signature made after the authority's status was withdrawn is not trusted unless a time-stamp shows it existed before. `TrustService` names the service the path reached, and `IsQualified` is true when the signature is valid, the service is granted, and the signer's certificate is qualified for electronic signatures with its key in a qualified device, by its QC statements (ETSI EN 319 412-5) or the service's qualifiers (`QCStatement`, `QCForESig`, `QCWithQSCD`); a `NotQualified` or `QCForESeal` qualifier rules it out, and the qualifications' criteria lists are not evaluated.
 
 A service is matched by its certificates, by another certificate of the same key and subject, or by a subject key identifier alone (as history instances give it) when the signature carries the certificate of that key; a subject name alone matches nothing.
 
-A territory whose list cannot be fetched or does not verify is skipped and listed in `PdfTrustedList.Problems`, as are malformed entries; the other territories still load. If the list of trusted lists itself does not verify, `OpenEuAsync` throws. A list used after its next update was due still counts, and each signature it anchors gets a `TrustedListExpired` problem that is only a warning (`IsWarning`): the status stays `Valid`.
+A territory whose list cannot be fetched or does not verify is skipped and listed in `PdfTrustedList.Problems`, as are malformed entries; the other territories still load. When the Commission rotates its signing certificates, it publishes "pivot" lists of trusted lists that name the new certificates and are signed with the old ones; the current list names them. If your pinned certificates no longer sign the list, `OpenEuAsync` follows those pivots back to one a pinned certificate signs, checks that each later pivot and finally the list are signed by certificates the previous pivot names, and adds each step to `Problems`, so you know to re-pin from the latest Official Journal publication. A broken chain, a loop or more than `MaxLotlPivots` pivots (16 by default; `WithMaxLotlPivots(0)` turns this off) refuses the list. If the list of trusted lists itself does not verify, `OpenEuAsync` throws. A list used after its next update was due still counts, and each signature it anchors gets a `TrustedListExpired` problem that is only a warning (`IsWarning`): the status stays `Valid`.
 
 `Save` writes the verified list to a stream and `PdfTrustedList.OpenSnapshot` reads it back without the package and without verifying anything again, so store the snapshot where only your application can write it.
 

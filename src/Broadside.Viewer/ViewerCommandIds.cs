@@ -93,6 +93,14 @@ public static class ViewerCommandIds
     /// <remarks>Issue #693; ISO 32000-2 §14.8.1.</remarks>
     public const string ReadingMode = "view.readingMode";
 
+    /// <summary>
+    /// The measure group: no measuring, distance, perimeter, area, rectangle area, or calibrate the scale from a line of known length (a
+    /// <see cref="ViewerChoiceCommand"/> over the view's <see cref="IDocumentViewer.MeasureTools"/>). Not in <see cref="All"/>: an app that
+    /// measures adds it (<see cref="Measuring"/>). Enabled when the view has measurement tools.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.9. Issue #667.</remarks>
+    public const string Measure = "measure";
+
     /// <summary>Gets every built-in identifier of the default toolbar, in the default order.</summary>
     public static IReadOnlyList<string> All { get; } =
         [PagePrevious, PageNext, PageNumber, ZoomOut, ZoomIn, ZoomMode, LayoutMode, Rotate, Search, DarkMode];
@@ -131,4 +139,11 @@ public static class ViewerCommandIds
     /// </summary>
     /// <remarks>Issue #693.</remarks>
     public static IReadOnlyList<string> Reading { get; } = [ReadingMode];
+
+    /// <summary>
+    /// Gets the built-in measure command, <see cref="Measure"/>: left out of the default toolbar, and accepted by
+    /// <see cref="ViewerToolbarOptions.WithItems"/> and <see cref="ViewerToolbar.CreateBuiltIn"/>.
+    /// </summary>
+    /// <remarks>ISO 32000-2 §12.9. Issue #667.</remarks>
+    public static IReadOnlyList<string> Measuring { get; } = [Measure];
 }

@@ -141,6 +141,7 @@ Page	PageResourcesInvalid	Error	ISO 32000-2 §7.7.3.3, §7.9.5
 Page	PageUserUnitInvalid	Warning	ISO 32000-2 §7.7.3.3, §7.9.5
 Page	MeasureInvalid	Warning	ISO 32000-2 §12.9, Tables 265 to 268
 Saving	VersionRaised	Warning	ISO 32000-2 §7.5.2, §7.7.2 Table 29
+Saving	VersionCeilingExceeded	Error	ISO 32000-2 §7.5.2, §7.7.2 Table 29, §7.5.6, §7.12
 Saving	ObjectNumberOutOfRange	Warning	ISO 32000-2 §7.5.4, §7.5.6, Annex C Table C.1
 Saving	PdfANonConformant	Warning	ISO 19005 (PDF/A); veraPDF validation profiles
 Saving	PdfANotIdentified	Information	ISO 19005 (PDF/A); veraPDF validation profiles

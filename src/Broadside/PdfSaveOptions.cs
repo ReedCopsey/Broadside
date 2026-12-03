@@ -529,6 +529,53 @@ public sealed class PdfSaveOptions
         }
     }
 
+    /// <summary>
+    /// Gets or sets the latest PDF version the saved file may be, from 1.0 to 2.0; <see langword="null"/> (the default) for no limit.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// ISO 32000-2 §7.5.2 (file header), §7.7.2, Table 29 (the catalog's <c>Version</c>), §7.5.6 (incremental updates) and §7.12
+    /// (developer extensions). For recipients that accept only an older version, such as print shops and archives fixed on
+    /// PDF 1.4 or 1.6.
+    /// </para>
+    /// <para>
+    /// A full save writes the header version a save without a limit would write, lowered to this one: a new document's 2.0 is lowered,
+    /// and so is a read document's version, whose catalog <c>Version</c> entry is then taken out when it states a later one. When a
+    /// feature the save writes needs a later version, the save throws a <see cref="Diagnostics.DiagnosticException"/>
+    /// (<c>VersionCeilingExceeded</c>) naming every such feature and its minimum version, and writes and changes nothing, in lenient
+    /// and strict mode alike. Nothing is rewritten into an older equivalent: AES-256 is not replaced by AES-128, nor PDF 2.0 annotation
+    /// entries, associated files or structure namespaces dropped. Choose the older alternative or remove the feature yourself.
+    /// </para>
+    /// <para>
+    /// Two layouts follow the limit by themselves: below 1.5 the default <see cref="CrossReferenceLayout"/>
+    /// (<see cref="PdfCrossReferenceLayout.Table"/>) is the only one allowed, and a cross-reference stream asked for is refused; below
+    /// 2.0 the document metadata takes the layout of PDF 1.7 (the document information dictionary beside the XMP packet, as for
+    /// PDF/A-2) rather than PDF 2.0's. PDF/A-2 and PDF/A-3 saves are limited to 1.7 already, and a lower limit wins; PDF/A-4,
+    /// PDF/UA-2 and WTPDF need PDF 2.0 and are refused under a lower one. An incremental update writes no header: the limit applies to
+    /// the catalog <c>Version</c> it would write, and a document already later than the limit is refused, since an update cannot
+    /// lower it.
+    /// </para>
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The value is earlier than 1.0 or later than 2.0.</exception>
+    public PdfVersion? MaximumVersion
+    {
+        get;
+        set => field = value is not { } version || (version >= new PdfVersion(1, 0) && version <= new PdfVersion(2, 0))
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(value), value, "Not a PDF version from 1.0 to 2.0.");
+    }
+
+    /// <summary>Sets <see cref="MaximumVersion"/>.</summary>
+    /// <param name="version">The latest PDF version the saved file may be, from 1.0 to 2.0, or <see langword="null"/> for no limit.</param>
+    /// <returns>These options.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is earlier than 1.0 or later than 2.0.</exception>
+    /// <remarks>ISO 32000-2 §7.5.2, §7.7.2 (Table 29), §7.5.6 and §7.12.</remarks>
+    public PdfSaveOptions WithMaximumVersion(PdfVersion? version)
+    {
+        MaximumVersion = version;
+        return this;
+    }
+
     /// <summary>Sets <see cref="CrossReferenceLayout"/>.</summary>
     /// <param name="layout">The layout.</param>
     /// <returns>These options.</returns>
